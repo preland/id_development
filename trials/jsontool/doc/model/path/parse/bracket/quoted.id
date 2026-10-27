@@ -8,18 +8,22 @@ quoted_character(string path, int index) {
 } chain (string path, int index) {
   path_key_byte(path_character);
 } return int consumed;
-given fixture_path_buffers ("a", 0):(1) then fixture_key_buffer_text:("a")
-given fixture_path_buffers ("\\\"", 0):(2) then fixture_key_buffer_text:("\"")
-given fixture_path_buffers ("\\\\", 0):(2) then fixture_key_buffer_text:("\\")
+given fixture_path_buffers {
+  ("a", 0):(1) then fixture_key_buffer_text:("a")
+  ("\\\"", 0):(2) then fixture_key_buffer_text:("\"")
+  ("\\\\", 0):(2) then fixture_key_buffer_text:("\\")
+}
 
 quoted_copy(string path, int index) {
   while (index < len(path) && character_code_at(path, index) != (import k_quote)) {
     index = index + quoted_character(path, index);
   }
 } return int index;
-given fixture_path_buffers ("ab\"", 0):(2) then fixture_key_buffer_text:("ab")
-given fixture_path_buffers ("a\\\"b\"", 0):(4) then fixture_key_buffer_text:("a\"b")
-given fixture_path_buffers ("ab", 0):(2) then fixture_key_buffer_text:("ab")
+given fixture_path_buffers {
+  ("ab\"", 0):(2) then fixture_key_buffer_text:("ab")
+  ("a\\\"b\"", 0):(4) then fixture_key_buffer_text:("a\"b")
+  ("ab", 0):(2) then fixture_key_buffer_text:("ab")
+}
 
 quoted_finish(string path, int string_end, int off) {
   int end_position = string_end + 2;
@@ -33,7 +37,9 @@ quoted_finish(string path, int string_end, int off) {
     push_segment(0, off, (import json_context)[(import c_pk)] - off);
   }
 } return int end_position;
-given fixture_path_buffers ("\"]", 0, 0):(2) then fixture_segment_count:(1)
-given fixture_path_buffers ("]", 0, 0):(-1) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=0 perr=5 pep=0 fk=0 fr=0 seen=0")
-given fixture_path_buffers ("\"x", 0, 0):(-1) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=0 perr=4 pep=1 fk=0 fr=0 seen=0")
-given fixture_path_buffers ("\"]", 0, 0):(2) then fixture_segments_text:(".")
+given fixture_path_buffers {
+  ("\"]", 0, 0):(2) then fixture_segment_count:(1)
+  ("]", 0, 0):(-1) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=0 perr=5 pep=0 fk=0 fr=0 seen=0")
+  ("\"x", 0, 0):(-1) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=0 perr=4 pep=1 fk=0 fr=0 seen=0")
+  ("\"]", 0, 0):(2) then fixture_segments_text:(".")
+}

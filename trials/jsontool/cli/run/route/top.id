@@ -2,9 +2,11 @@ cli_command(string[] argv) {
   int command_index = command_index_of(argv[1]);
   int exit_status = cli_pick(argv, command_index);
 } return int exit_status;
-given fixture_arguments stdin "[1]" (["p", "validate"]):(0)
-given fixture_arguments (["p", "zzz"]):(2) then eprints:("jsontool: unknown command 'zzz'\nTry 'jsontool --help' for usage.\n")
-given fixture_arguments stdin "[1]" (["p", "fmt", "--compact"]):(0) then fixture_output_text:("[1]\n")
+given fixture_arguments {
+  stdin "[1]" (["p", "validate"]):(0)
+  (["p", "zzz"]):(2) then eprints:("jsontool: unknown command 'zzz'\nTry 'jsontool --help' for usage.\n")
+  stdin "[1]" (["p", "fmt", "--compact"]):(0) then fixture_output_text:("[1]\n")
+}
 
 cli_route(string[] argv) {
   int exit_status = cli_word(argv[1]);
@@ -12,9 +14,11 @@ cli_route(string[] argv) {
     exit_status = cli_command(argv);
   }
 } return int exit_status;
-given fixture_arguments (["p", "--version"]):(0) then prints:("jsontool 1.0.0\n")
-given fixture_arguments stdin "{}" (["p", "fmt"]):(0) then fixture_output_text:("{}\n")
-given fixture_arguments (["p", "nope"]):(2)
+given fixture_arguments {
+  (["p", "--version"]):(0) then prints:("jsontool 1.0.0\n")
+  stdin "{}" (["p", "fmt"]):(0) then fixture_output_text:("{}\n")
+  (["p", "nope"]):(2)
+}
 
 cli_dispatch(int argc, string[] argv) {
   int exit_status = 2;
@@ -24,7 +28,9 @@ cli_dispatch(int argc, string[] argv) {
     exit_status = cli_route(argv);
   }
 } return int exit_status;
-given fixture_arguments (1, ["p"]):(2)
-given fixture_arguments (2, ["p", "--version"]):(0) then prints:("jsontool 1.0.0\n")
-given fixture_arguments stdin "[]" (2, ["p", "fmt"]):(0) then fixture_output_text:("[]\n")
-given fixture_arguments (2, ["p", "keys", "--raw"]):(2) then eprints:("jsontool: option --raw is not valid for 'keys'\n")
+given fixture_arguments {
+  (1, ["p"]):(2)
+  (2, ["p", "--version"]):(0) then prints:("jsontool 1.0.0\n")
+  stdin "[]" (2, ["p", "fmt"]):(0) then fixture_output_text:("[]\n")
+  (2, ["p", "keys", "--raw"]):(2) then eprints:("jsontool: option --raw is not valid for 'keys'\n")
+}

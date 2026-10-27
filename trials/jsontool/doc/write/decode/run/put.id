@@ -4,17 +4,21 @@ hex_escape_length(int byte_position) {
     escape_length = 12;
   }
 } return int escape_length;
-given fixture_loaded_input stdin "\\u0041" (0):(6)
-given fixture_loaded_input stdin "\\ud83d\\ude00" (0):(12)
-given fixture_loaded_input stdin "\\udc00" (0):(6)
+given fixture_loaded_input {
+  stdin "\\u0041" (0):(6)
+  stdin "\\ud83d\\ude00" (0):(12)
+  stdin "\\udc00" (0):(6)
+}
 
 decode_put(int byte_position, word destination, int output_offset) {
   int current_byte = byte_at(byte_position);
   int put_next_offset = decode_put_at(current_byte, byte_position, destination, output_offset);
 } return int put_next_offset;
-given fixture_buffer_addresses stdin "a" (0, (import saved_first_address), 0):(1) then fixture_first_buffer:("a")
-given fixture_buffer_addresses stdin "\\n" (0, (import saved_first_address), 0):(1) then fixture_first_buffer:("\n")
-given fixture_buffer_addresses stdin "\\u00e9" (0, (import saved_first_address), 0):(2) then fixture_first_buffer:("é")
+given fixture_buffer_addresses {
+  stdin "a" (0, (import saved_first_address), 0):(1) then fixture_first_buffer:("a")
+  stdin "\\n" (0, (import saved_first_address), 0):(1) then fixture_first_buffer:("\n")
+  stdin "\\u00e9" (0, (import saved_first_address), 0):(2) then fixture_first_buffer:("é")
+}
 
 decode_put_at(int current_byte, int byte_position, word destination, int output_offset) {
   int put_at_next_offset = output_offset + 1;
@@ -24,6 +28,8 @@ decode_put_at(int current_byte, int byte_position, word destination, int output_
     put_at_next_offset = decode_escape(byte_position, destination, output_offset);
   }
 } return int put_at_next_offset;
-given fixture_buffer_addresses stdin "x" (120, 0, (import saved_first_address), 0):(1) then fixture_first_buffer:("x")
-given fixture_buffer_addresses stdin "\\t" (92, 0, (import saved_first_address), 0):(1) then fixture_first_buffer:("\t")
-given fixture_buffer_addresses stdin "x" (65, 0, (import saved_first_address), 2):(3) then fixture_first_buffer:("")
+given fixture_buffer_addresses {
+  stdin "x" (120, 0, (import saved_first_address), 0):(1) then fixture_first_buffer:("x")
+  stdin "\\t" (92, 0, (import saved_first_address), 0):(1) then fixture_first_buffer:("\t")
+  stdin "x" (65, 0, (import saved_first_address), 2):(3) then fixture_first_buffer:("")
+}

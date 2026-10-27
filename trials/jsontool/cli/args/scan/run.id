@@ -24,23 +24,27 @@ argument_run(string[] argv, int index, int command_index, int kind) {
     next_position = arguments_after_separator(argv, index + 1);
   }
 } return int next_position;
-given fixture_arguments (["p", "fmt", "f.json"], 2, 0, 0):(3) then (import positional_arguments)[0]:("f.json")
-given fixture_arguments (["p", "fmt", "--indent", "4"], 2, 0, 1):(4) then (import json_context)[(import c_ind)]:(4)
-given fixture_arguments (["p", "fmt", "--indent=5"], 2, 0, 2):(3) then (import json_context)[(import c_ind)]:(5)
-given fixture_arguments (["p", "fmt", "--compact"], 2, 0, 3):(3) then (import json_context)[(import c_ind)]:(-1)
-given fixture_arguments (["p", "get", "--raw"], 2, 2, 4):(3) then (import json_context)[(import c_raw)]:(1)
-given fixture_arguments (["p", "fmt", "-h"], 2, 0, 5):(-2)
-given fixture_arguments (["p", "fmt", "-x"], 2, 0, 6):(-1) then eprints:("jsontool: unknown option '-x'\nTry 'jsontool --help' for usage.\n")
-given fixture_arguments (["p", "fmt", "--", "a", "b"], 2, 0, 7):(5) then len((import positional_arguments)):(2)
+given fixture_arguments {
+  (["p", "fmt", "f.json"], 2, 0, 0):(3) then (import positional_arguments)[0]:("f.json")
+  (["p", "fmt", "--indent", "4"], 2, 0, 1):(4) then (import json_context)[(import c_ind)]:(4)
+  (["p", "fmt", "--indent=5"], 2, 0, 2):(3) then (import json_context)[(import c_ind)]:(5)
+  (["p", "fmt", "--compact"], 2, 0, 3):(3) then (import json_context)[(import c_ind)]:(-1)
+  (["p", "get", "--raw"], 2, 2, 4):(3) then (import json_context)[(import c_raw)]:(1)
+  (["p", "fmt", "-h"], 2, 0, 5):(-2)
+  (["p", "fmt", "-x"], 2, 0, 6):(-1) then eprints:("jsontool: unknown option '-x'\nTry 'jsontool --help' for usage.\n")
+  (["p", "fmt", "--", "a", "b"], 2, 0, 7):(5) then len((import positional_arguments)):(2)
+}
 
 argument_one(string[] argv, int index, int command_index) {
   int kind = option_kind(argv[index]);
   int next_position = argument_run(argv, index, command_index, kind);
 } return int next_position;
-given fixture_arguments (["p", "get", ".a"], 2, 2):(3) then (import positional_arguments)[0]:(".a")
-given fixture_arguments (["p", "fmt", "--compact"], 2, 0):(3) then (import json_context)[(import c_ind)]:(-1)
-given fixture_arguments (["p", "fmt", "--indent", "3"], 2, 0):(4) then (import json_context)[(import c_ind)]:(3)
-given fixture_arguments (["p", "fmt", "--help"], 2, 0):(-2)
+given fixture_arguments {
+  (["p", "get", ".a"], 2, 2):(3) then (import positional_arguments)[0]:(".a")
+  (["p", "fmt", "--compact"], 2, 0):(3) then (import json_context)[(import c_ind)]:(-1)
+  (["p", "fmt", "--indent", "3"], 2, 0):(4) then (import json_context)[(import c_ind)]:(3)
+  (["p", "fmt", "--help"], 2, 0):(-2)
+}
 
 arguments_scan(string[] argv, int command_index) {
   int index = 2;
@@ -48,10 +52,12 @@ arguments_scan(string[] argv, int command_index) {
     index = argument_one(argv, index, command_index);
   }
 } return int index;
-given fixture_arguments (["p", "fmt", "--indent", "4", "f.json"], 0):(5) then (import json_context)[(import c_ind)]:(4)
-given fixture_arguments (["p", "fmt", "--indent", "4", "f.json"], 0):(5) then (import positional_arguments)[0]:("f.json")
-given fixture_arguments (["p", "fmt", "-h"], 0):(-2)
-given fixture_arguments (["p", "fmt", "--bogus"], 0):(-1) then eprints:("jsontool: unknown option '--bogus'\nTry 'jsontool --help' for usage.\n")
-given fixture_arguments (["p", "validate", "--compact"], 1):(-1) then len((import positional_arguments)):(0)
-given fixture_arguments (["p", "fmt"], 0):(2) then len((import positional_arguments)):(0)
-given fixture_arguments (["p", "get", "--raw", ".a", "f"], 2):(5) then len((import positional_arguments)):(2)
+given fixture_arguments {
+  (["p", "fmt", "--indent", "4", "f.json"], 0):(5) then (import json_context)[(import c_ind)]:(4)
+  (["p", "fmt", "--indent", "4", "f.json"], 0):(5) then (import positional_arguments)[0]:("f.json")
+  (["p", "fmt", "-h"], 0):(-2)
+  (["p", "fmt", "--bogus"], 0):(-1) then eprints:("jsontool: unknown option '--bogus'\nTry 'jsontool --help' for usage.\n")
+  (["p", "validate", "--compact"], 1):(-1) then len((import positional_arguments)):(0)
+  (["p", "fmt"], 0):(2) then len((import positional_arguments)):(0)
+  (["p", "get", "--raw", ".a", "f"], 2):(5) then len((import positional_arguments)):(2)
+}

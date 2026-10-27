@@ -5,12 +5,14 @@ decode_range(int from, int to, word destination) {
     from = from + decode_advance(from);
   }
 } return int output_offset;
-given fixture_buffer_addresses stdin "abc" (0, 3, (import saved_first_address)):(3) then fixture_first_buffer:("abc")
-given fixture_buffer_addresses stdin "a\\nb" (0, 4, (import saved_first_address)):(3) then fixture_first_buffer:("a\nb")
-given fixture_buffer_addresses stdin "\\u00e9" (0, 6, (import saved_first_address)):(2) then fixture_first_buffer:("é")
-given fixture_buffer_addresses stdin "\\ud83d\\ude00" (0, 12, (import saved_first_address)):(4) then fixture_first_buffer:("😀")
-given fixture_buffer_addresses stdin "abc" (1, 1, (import saved_first_address)):(0)
-given fixture_buffer_addresses stdin "\\\"\\\\\\/" (0, 6, (import saved_first_address)):(3) then fixture_first_buffer:("\"\\/")
+given fixture_buffer_addresses {
+  stdin "abc" (0, 3, (import saved_first_address)):(3) then fixture_first_buffer:("abc")
+  stdin "a\\nb" (0, 4, (import saved_first_address)):(3) then fixture_first_buffer:("a\nb")
+  stdin "\\u00e9" (0, 6, (import saved_first_address)):(2) then fixture_first_buffer:("é")
+  stdin "\\ud83d\\ude00" (0, 12, (import saved_first_address)):(4) then fixture_first_buffer:("😀")
+  stdin "abc" (1, 1, (import saved_first_address)):(0)
+  stdin "\\\"\\\\\\/" (0, 6, (import saved_first_address)):(3) then fixture_first_buffer:("\"\\/")
+}
 
 decode_advance(int byte_position) {
   int escape_width = 1;
@@ -19,10 +21,12 @@ decode_advance(int byte_position) {
     escape_width = escape_run_length(byte_position, escape_letter);
   }
 } return int escape_width;
-given fixture_loaded_input stdin "a" (0):(1)
-given fixture_loaded_input stdin "\\n" (0):(2)
-given fixture_loaded_input stdin "\\u0041" (0):(6)
-given fixture_loaded_input stdin "\\ud83d\\ude00" (0):(12)
+given fixture_loaded_input {
+  stdin "a" (0):(1)
+  stdin "\\n" (0):(2)
+  stdin "\\u0041" (0):(6)
+  stdin "\\ud83d\\ude00" (0):(12)
+}
 
 escape_run_length(int byte_position, int escape_letter) {
   int escape_bytes = 2;

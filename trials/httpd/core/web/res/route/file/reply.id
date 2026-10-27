@@ -2,16 +2,20 @@ server_reply_not_modified(int modified_time, string[] response) {
   response[(import http_s_headers)] = server_modified_line(modified_time);
   int status_code = 304;
 } return int status_code;
-given server_fixture_response (784111777, (import fixture_response)):(304) then (import fixture_response)[(import http_s_headers)]:("Last-Modified: Sun, 06 Nov 1994 08:49:37 GMT\r\n")
-given server_fixture_response (0, (import fixture_response)):(304) then (import fixture_response)[(import http_s_headers)]:("Last-Modified: Thu, 01 Jan 1970 00:00:00 GMT\r\n")
+given server_fixture_response {
+  (784111777, (import fixture_response)):(304) then (import fixture_response)[(import http_s_headers)]:("Last-Modified: Sun, 06 Nov 1994 08:49:37 GMT\r\n")
+  (0, (import fixture_response)):(304) then (import fixture_response)[(import http_s_headers)]:("Last-Modified: Thu, 01 Jan 1970 00:00:00 GMT\r\n")
+}
 
 server_reply_full(string full_path, int modified_time, string[] response) {
   response[(import http_s_headers)] = server_content_type_line(full_path) + server_modified_line(modified_time);
   response[(import http_s_file)] = full_path;
   int status_code = 200;
 } return int status_code;
-given server_fixture_response ("/s/a.txt", 784111777, (import fixture_response)):(200) then (import fixture_response)[(import http_s_headers)]:("Content-Type: text/plain; charset=utf-8\r\nLast-Modified: Sun, 06 Nov 1994 08:49:37 GMT\r\n") then (import fixture_response)[(import http_s_file)]:("/s/a.txt")
-given server_fixture_response ("/s/a.png", -1, (import fixture_response)):(200) then (import fixture_response)[(import http_s_headers)]:("Content-Type: image/png\r\n")
+given server_fixture_response {
+  ("/s/a.txt", 784111777, (import fixture_response)):(200) then (import fixture_response)[(import http_s_headers)]:("Content-Type: text/plain; charset=utf-8\r\nLast-Modified: Sun, 06 Nov 1994 08:49:37 GMT\r\n") then (import fixture_response)[(import http_s_file)]:("/s/a.txt")
+  ("/s/a.png", -1, (import fixture_response)):(200) then (import fixture_response)[(import http_s_headers)]:("Content-Type: image/png\r\n")
+}
 
 server_pick_status(int file_size, int fresh) {
   int status_code = 200;

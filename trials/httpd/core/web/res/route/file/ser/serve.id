@@ -7,9 +7,11 @@ server_reply(int code, string full_path, int modified_time, string[] response) {
     status_code = server_reply_full(full_path, modified_time, response);
   }
 } return int status_code;
-given server_fixture_response (500, "/f", -1, (import fixture_response)):(500) then (import fixture_response)[(import http_s_file)]:("")
-given server_fixture_response (304, "/f", 0, (import fixture_response)):(304) then (import fixture_response)[(import http_s_headers)]:("Last-Modified: Thu, 01 Jan 1970 00:00:00 GMT\r\n")
-given server_fixture_response (200, "/f.css", 0, (import fixture_response)):(200) then (import fixture_response)[(import http_s_file)]:("/f.css")
+given server_fixture_response {
+  (500, "/f", -1, (import fixture_response)):(500) then (import fixture_response)[(import http_s_file)]:("")
+  (304, "/f", 0, (import fixture_response)):(304) then (import fixture_response)[(import http_s_headers)]:("Last-Modified: Thu, 01 Jan 1970 00:00:00 GMT\r\n")
+  (200, "/f.css", 0, (import fixture_response)):(200) then (import fixture_response)[(import http_s_file)]:("/f.css")
+}
 
 server_file_ok(string full_path, string[] request, string[] response) {
   int file_size = fs_size(full_path);

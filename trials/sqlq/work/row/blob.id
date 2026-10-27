@@ -8,9 +8,11 @@ sqq_take(int sqq_st, string sqq_out) {
 } chain (int sqq_st, string sqq_out) {
   int sqq_w = fs_save(sqq_out, sqq_ad, sqq_got);
 } return int sqq_w;
-given sqq_t_mem given sqq_t_row("select x'00ff10'") given sqq_t_file given sqq_t_want([0, 255, 16]) ((import sqq_t_st), (import sqq_t_path)):(3) then sqq_t_same:(1)
-given sqq_t_mem given sqq_t_row("select x''") given sqq_t_file given sqq_t_want([]) ((import sqq_t_st), (import sqq_t_path)):(0) then sqq_t_same:(1)
-given sqq_t_mem given sqq_t_row("select x'41'") given sqq_t_file given sqq_t_want([66]) ((import sqq_t_st), (import sqq_t_path)):(1) then sqq_t_same:(0)
+given sqq_t_mem {
+  given sqq_t_row("select x'00ff10'") given sqq_t_file given sqq_t_want([0, 255, 16]) ((import sqq_t_st), (import sqq_t_path)):(3) then sqq_t_same:(1)
+  given sqq_t_row("select x''") given sqq_t_file given sqq_t_want([]) ((import sqq_t_st), (import sqq_t_path)):(0) then sqq_t_same:(1)
+  given sqq_t_row("select x'41'") given sqq_t_file given sqq_t_want([66]) ((import sqq_t_st), (import sqq_t_path)):(1) then sqq_t_same:(0)
+}
 
 // Runs the statement sqq_sql with sqq_args bound and writes the first column of its first row to the file sqq_out. Answers the bytes written, or -1 when the statement or the file failed or there was no row.
 sqq_blob(int sqq_db, string sqq_out, string sqq_sql, string[] sqq_args) {
@@ -23,9 +25,11 @@ sqq_blob(int sqq_db, string sqq_out, string sqq_sql, string[] sqq_args) {
   }
   int sqq_fin = sq_finalize(sqq_st);
 } return int sqq_w;
-given sqq_t_mem given sqq_t_file given sqq_t_want([1, 2]) ((import sqq_t_db), (import sqq_t_path), "select x'0102'", []):(2) then sqq_t_same:(1)
-given sqq_t_mem given sqq_t_file given sqq_t_want([1, 2]) ((import sqq_t_db), (import sqq_t_path), "select x'0102' where 0", []):(-1) then sqq_t_same:(0)
-given sqq_t_mem given sqq_t_file given sqq_t_want([9, 8, 7]) ((import sqq_t_db), (import sqq_t_path), "select ?", [(import sqq_t_at)]):(3) then sqq_t_same:(1)
+given sqq_t_mem {
+  given sqq_t_file given sqq_t_want([1, 2]) ((import sqq_t_db), (import sqq_t_path), "select x'0102'", []):(2) then sqq_t_same:(1)
+  given sqq_t_file given sqq_t_want([1, 2]) ((import sqq_t_db), (import sqq_t_path), "select x'0102' where 0", []):(-1) then sqq_t_same:(0)
+  given sqq_t_file given sqq_t_want([9, 8, 7]) ((import sqq_t_db), (import sqq_t_path), "select ?", [(import sqq_t_at)]):(3) then sqq_t_same:(1)
+}
 
 // Writes the blob a command line asks for, as sqq_blob does, and prints its length; a line on standard error when none was written. Answers 0, or 1 after that line.
 sqq_save_blob(int sqq_db, string[] sqq_av) {
@@ -40,5 +44,7 @@ sqq_save_blob(int sqq_db, string[] sqq_av) {
     eprint("sqlq: no blob written: the statement failed, gave no row or the file would not open");
   }
 } return int sqq_rc;
-given sqq_t_mem given sqq_t_file given sqq_t_want([0, 255]) ((import sqq_t_db), ["sqlq", ":memory:", "blob", (import sqq_t_path), "select x'00ff'"]):(0) then prints:("2\n") then sqq_t_same:(1)
-given sqq_t_mem ((import sqq_t_db), ["sqlq", ":memory:", "blob", "/tmp/sqq_t_no_dir/o", "select x'00ff'"]):(1) then eprints:("sqlq: no blob written: the statement failed, gave no row or the file would not open\n")
+given sqq_t_mem {
+  given sqq_t_file given sqq_t_want([0, 255]) ((import sqq_t_db), ["sqlq", ":memory:", "blob", (import sqq_t_path), "select x'00ff'"]):(0) then prints:("2\n") then sqq_t_same:(1)
+  ((import sqq_t_db), ["sqlq", ":memory:", "blob", "/tmp/sqq_t_no_dir/o", "select x'00ff'"]):(1) then eprints:("sqlq: no blob written: the statement failed, gave no row or the file would not open\n")
+}

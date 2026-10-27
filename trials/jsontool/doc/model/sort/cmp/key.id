@@ -3,17 +3,21 @@ key_decode(int key_node, int slot) {
   int to = node_get(key_node, (import f_to)) - 1;
   int key_length = decode_range(from, to, (import buffer_addresses)[slot]);
 } return int key_length;
-given fixture_parsed_document stdin "{\"ab\":1}" (1, 2):(2) then fixture_first_buffer:("ab")
-given fixture_parsed_document stdin "{\"a\\u00e9\":1}" (1, 2):(3) then fixture_first_buffer:("aé")
-given fixture_parsed_document stdin "{\"k\":1,\"zz\":2}" (3, 3):(2) then fixture_second_buffer:("t_s1 zz")
+given fixture_parsed_document {
+  stdin "{\"ab\":1}" (1, 2):(2) then fixture_first_buffer:("ab")
+  stdin "{\"a\\u00e9\":1}" (1, 2):(3) then fixture_first_buffer:("aé")
+  stdin "{\"k\":1,\"zz\":2}" (3, 3):(2) then fixture_second_buffer:("t_s1 zz")
+}
 
 byte_diff(int index) {
   int byte_difference = peek8((import buffer_addresses)[(import w_s0)] + index) - peek8((import buffer_addresses)[(import w_s1)] + index);
   int sign_result = fixed_point_sign(byte_difference);
 } return int sign_result;
-given fixture_two_decoded_keys stdin "{\"ab\":0,\"ac\":0}" (1):(-1)
-given fixture_two_decoded_keys stdin "{\"ab\":0,\"ac\":0}" (0):(0)
-given fixture_two_decoded_keys stdin "{\"ac\":0,\"ab\":0}" (1):(1)
+given fixture_two_decoded_keys {
+  stdin "{\"ab\":0,\"ac\":0}" (1):(-1)
+  stdin "{\"ab\":0,\"ac\":0}" (0):(0)
+  stdin "{\"ac\":0,\"ab\":0}" (1):(1)
+}
 
 memory_difference(int compare_total) {
   int index = 0;
@@ -23,7 +27,9 @@ memory_difference(int compare_total) {
     index = index + 1;
   }
 } return int diff_result;
-given fixture_two_decoded_keys stdin "{\"ab\":0,\"ac\":0}" (2):(-1)
-given fixture_two_decoded_keys stdin "{\"ab\":0,\"ac\":0}" (1):(0)
-given fixture_two_decoded_keys stdin "{\"ab\":0,\"ac\":0}" (0):(0)
-given fixture_two_decoded_keys stdin "{\"bb\":0,\"ac\":0}" (2):(1)
+given fixture_two_decoded_keys {
+  stdin "{\"ab\":0,\"ac\":0}" (2):(-1)
+  stdin "{\"ab\":0,\"ac\":0}" (1):(0)
+  stdin "{\"ab\":0,\"ac\":0}" (0):(0)
+  stdin "{\"bb\":0,\"ac\":0}" (2):(1)
+}

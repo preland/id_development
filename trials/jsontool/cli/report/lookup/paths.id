@@ -3,8 +3,10 @@ read_error_message(string file) {
   string why = errno_text(read_error_number);
   string message = "jsontool: " + source_name(file, "<stdin>") + ": cannot read: " + why;
 } return string message;
-given fixture_failed_load ("x.json"):("jsontool: x.json: cannot read: no such file or directory")
-given fixture_failed_load ("-"):("jsontool: <stdin>: cannot read: no such file or directory")
+given fixture_failed_load {
+  ("x.json"):("jsontool: x.json: cannot read: no such file or directory")
+  ("-"):("jsontool: <stdin>: cannot read: no such file or directory")
+}
 
 path_message(string path) {
   int code = (import json_context)[(import c_perr)];
@@ -20,6 +22,8 @@ segment_body(int segment_form, int segment_first, int segment_second) {
     segment_label = "." + str_of_mem((import buffer_addresses)[(import w_pth)] + segment_first, segment_second);
   }
 } return string segment_label;
-given fixture_walk_path(".a[1]") stdin "0" (0, 0, 1):(".a")
-given fixture_walk_path(".a[1]") stdin "0" (1, 7, 0):("[7]")
-given fixture_walk_path(".a[1]") stdin "0" (1, -1, 0):("[-1]")
+given fixture_walk_path(".a[1]") {
+  stdin "0" (0, 0, 1):(".a")
+  stdin "0" (1, 7, 0):("[7]")
+  stdin "0" (1, -1, 0):("[-1]")
+}

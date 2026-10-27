@@ -6,9 +6,11 @@ key_end(int byte_position) {
     key_end_position = json_fail((import e_key), byte_position);
   }
 } return int key_end_position;
-given fixture_loaded_input stdin "\"a\"" (0):(3)
-given fixture_loaded_input stdin "x" (0):(-1) then (import json_context)[(import c_err)]:(2)
-given fixture_loaded_input stdin "\"a" (0):(-1) then (import json_context)[(import c_err)]:(13)
+given fixture_loaded_input {
+  stdin "\"a\"" (0):(3)
+  stdin "x" (0):(-1) then (import json_context)[(import c_err)]:(2)
+  stdin "\"a" (0):(-1) then (import json_context)[(import c_err)]:(13)
+}
 
 colon_step(int scan_position) {
   int next_state = (import s_val);
@@ -19,8 +21,10 @@ colon_step(int scan_position) {
     next_state = (import s_bad);
   }
 } return int next_state;
-given fixture_loaded_input stdin ": 1" (0):(0) then (import json_context)[(import c_pos)]:(2)
-given fixture_loaded_input stdin "1" (0):(4) then (import json_context)[(import c_err)]:(3)
+given fixture_loaded_input {
+  stdin ": 1" (0):(0) then (import json_context)[(import c_pos)]:(2)
+  stdin "1" (0):(4) then (import json_context)[(import c_err)]:(3)
+}
 
 key_take(int byte_position, int end) {
   int node = node_new((import kn_key), byte_position, end);
@@ -29,6 +33,8 @@ key_take(int byte_position, int end) {
 } chain (int byte_position, int end) {
   int next_state = colon_step(scan_position);
 } return int next_state;
-given fixture_loaded_input stdin "\"a\":1" (0, 3):(0) then fixture_node_dump:("7:0-3:-1:-1;")
-given fixture_loaded_input stdin "\"a\":1" (0, 3):(0) then (import json_context)[(import c_pos)]:(4)
-given fixture_loaded_input stdin "\"a\" 1" (0, 3):(4) then (import json_context)[(import c_err)]:(3)
+given fixture_loaded_input {
+  stdin "\"a\":1" (0, 3):(0) then fixture_node_dump:("7:0-3:-1:-1;")
+  stdin "\"a\":1" (0, 3):(0) then (import json_context)[(import c_pos)]:(4)
+  stdin "\"a\" 1" (0, 3):(4) then (import json_context)[(import c_err)]:(3)
+}

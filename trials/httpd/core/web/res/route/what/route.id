@@ -7,9 +7,11 @@ server_dispatch_kind(string full_path, string normalized_path, int entry_kind, s
     status_code = server_directory(full_path, normalized_path, request, response);
   }
 } return int status_code;
-given server_fixture_response ("/nonexistent-hd-x", "/", 404, ["GET", "/", "HTTP/1.1", "/", "", "", "GET / HTTP/1.1", "", "", "0"], (import fixture_response)):(404)
-given server_fixture_response ("/tmp", "/tmp", 2, ["GET", "/tmp", "HTTP/1.1", "/tmp", "", "", "GET /tmp HTTP/1.1", "", "", "0"], (import fixture_response)):(301)
-given server_fixture_response ("/nonexistent-hd-x", "/", 1, ["GET", "/", "HTTP/1.1", "/", "", "", "GET / HTTP/1.1", "", "", "0"], (import fixture_response)):(404) then calls server_file:[1]
+given server_fixture_response {
+  ("/nonexistent-hd-x", "/", 404, ["GET", "/", "HTTP/1.1", "/", "", "", "GET / HTTP/1.1", "", "", "0"], (import fixture_response)):(404)
+  ("/tmp", "/tmp", 2, ["GET", "/tmp", "HTTP/1.1", "/tmp", "", "", "GET /tmp HTTP/1.1", "", "", "0"], (import fixture_response)):(301)
+  ("/nonexistent-hd-x", "/", 1, ["GET", "/", "HTTP/1.1", "/", "", "", "GET / HTTP/1.1", "", "", "0"], (import fixture_response)):(404) then calls server_file:[1]
+}
 
 server_route(string root, string normalized_path, string[] request, string[] response) {
   string full_path = root + normalized_path;

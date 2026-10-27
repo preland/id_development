@@ -6,18 +6,22 @@ csv_quote_fill(word base, int index, int end_index, word buffer) {
     index = index + 1 + csv_doubled_quote(base, index);
   }
 } return int copied_length;
-given csv_sample_buffers ((import sample_quoted), 1, 5, (import scratch_buffer)):(3)
-given csv_sample_buffers ((import sample_quoted), 8, 11, (import scratch_buffer)):(3)
-given csv_sample_buffers ((import sample_quoted), 5, 5, (import scratch_buffer)):(0)
+given csv_sample_buffers {
+  ((import sample_quoted), 1, 5, (import scratch_buffer)):(3)
+  ((import sample_quoted), 8, 11, (import scratch_buffer)):(3)
+  ((import sample_quoted), 5, 5, (import scratch_buffer)):(0)
+}
 
 csv_quote_copy(word base, int index, int end_index) {
   word buffer = alloc(end_index - index + 1);
   int row_total = csv_quote_fill(base, index, end_index, buffer);
   string field_text = str_of_mem(buffer, row_total);
 } return string field_text;
-given csv_sample_buffers ((import sample_quoted), 1, 5):("a\"b")
-given csv_sample_buffers ((import sample_quoted), 8, 11):("c\nd")
-given csv_sample_buffers ((import sample_quoted), 5, 5):("")
+given csv_sample_buffers {
+  ((import sample_quoted), 1, 5):("a\"b")
+  ((import sample_quoted), 8, 11):("c\nd")
+  ((import sample_quoted), 5, 5):("")
+}
 
 csv_quoted(word base, int[] scan_state, string[] row, string[] diag) {
   int line_number = scan_state[(import s_line)];
@@ -32,6 +36,8 @@ csv_quoted(word base, int[] scan_state, string[] row, string[] diag) {
     push(diag, "line " + line_number + ": quoted field is never closed (missing closing quote)");
   }
 } return void;
-given csv_sample_buffers ((import sample_quoted), [0, 1, -1, 0], [], []):((import sample_quoted), [6, 1, -1, 0], ["a\"b"], [])
-given csv_sample_buffers ((import sample_quoted), [7, 1, -1, 0], [], []):((import sample_quoted), [12, 2, -1, 0], ["c\nd"], [])
-given csv_sample_buffers ((import sample_unclosed), [4, 2, -1, 0], [], []):((import sample_unclosed), [11, 2, -1, 0], ["never"], ["line 2: quoted field is never closed (missing closing quote)"])
+given csv_sample_buffers {
+  ((import sample_quoted), [0, 1, -1, 0], [], []):((import sample_quoted), [6, 1, -1, 0], ["a\"b"], [])
+  ((import sample_quoted), [7, 1, -1, 0], [], []):((import sample_quoted), [12, 2, -1, 0], ["c\nd"], [])
+  ((import sample_unclosed), [4, 2, -1, 0], [], []):((import sample_unclosed), [11, 2, -1, 0], ["never"], ["line 2: quoted field is never closed (missing closing quote)"])
+}

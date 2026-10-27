@@ -10,18 +10,22 @@ segment_run(string path, int index, int piece_kind) {
     end_position = path_fail((import pe_start), index);
   }
 } return int end_position;
-given fixture_path_buffers ("[3]", 0, 2):(3)
-given fixture_path_buffers (".a", 0, 1):(2)
-given fixture_path_buffers ("x", 0, 0):(-1) then (import json_context)[(import c_perr)]:(1)
-given fixture_path_buffers ("x", 0, 0):(-1) then (import json_context)[(import c_pep)]:(0)
+given fixture_path_buffers {
+  ("[3]", 0, 2):(3)
+  (".a", 0, 1):(2)
+  ("x", 0, 0):(-1) then (import json_context)[(import c_perr)]:(1)
+  ("x", 0, 0):(-1) then (import json_context)[(import c_pep)]:(0)
+}
 
 path_segment(string path, int index) {
   int piece_type = segment_kind_of(character_code_at(path, index));
   int end_position = segment_run(path, index, piece_type);
 } return int end_position;
-given fixture_path_buffers (".a", 0):(2)
-given fixture_path_buffers ("x", 0):(-1) then (import json_context)[(import c_perr)]:(1)
-given fixture_path_buffers (".a[1]", 2):(5) then fixture_segments_text:("[1]")
+given fixture_path_buffers {
+  (".a", 0):(2)
+  ("x", 0):(-1) then (import json_context)[(import c_perr)]:(1)
+  (".a[1]", 2):(5) then fixture_segments_text:("[1]")
+}
 
 path_parse(string path) {
   path_start(len(path));
@@ -32,13 +36,15 @@ path_parse(string path) {
 } chain (string path) {
   int code = (import json_context)[(import c_perr)];
 } return int code;
-given state_start (".a.b[2].c"):(0) then fixture_segments_text:(".a.b[2].c")
-given state_start ("."):(0) then fixture_segment_count:(0)
-given state_start (""):(0) then fixture_segment_count:(0)
-given state_start (".a["):(3) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=1 perr=3 pep=3 fk=0 fr=0 seen=0")
-given state_start ("a"):(1)
-given state_start ("[-1]"):(0) then fixture_segments_text:("[-1]")
-given state_start (".a..b"):(2) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=1 perr=2 pep=3 fk=0 fr=0 seen=0")
-given state_start (".a[\"x.y\"].z"):(0) then fixture_segments_text:(".a.x.y.z")
-given state_start (".[0]"):(0) then fixture_segments_text:("[0]")
-given state_start ("[\"a\\\"b\"]"):(0) then fixture_key_buffer_text:("a\"b")
+given state_start {
+  (".a.b[2].c"):(0) then fixture_segments_text:(".a.b[2].c")
+  ("."):(0) then fixture_segment_count:(0)
+  (""):(0) then fixture_segment_count:(0)
+  (".a["):(3) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=1 perr=3 pep=3 fk=0 fr=0 seen=0")
+  ("a"):(1)
+  ("[-1]"):(0) then fixture_segments_text:("[-1]")
+  (".a..b"):(2) then context_state:("pos=0 len=0 cap=0 err=0 erp=0 root=-1 of=0 oh=-1 ind=2 raw=0 errno=0 werr=0 pk=1 perr=2 pep=3 fk=0 fr=0 seen=0")
+  (".a[\"x.y\"].z"):(0) then fixture_segments_text:(".a.x.y.z")
+  (".[0]"):(0) then fixture_segments_text:("[0]")
+  ("[\"a\\\"b\"]"):(0) then fixture_key_buffer_text:("a\"b")
+}

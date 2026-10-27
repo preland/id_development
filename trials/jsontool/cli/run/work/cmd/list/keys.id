@@ -6,17 +6,21 @@ emit_raw(int node) {
   output_memory((import buffer_addresses)[(import w_s0)], raw_length);
   output_byte((import k_nl));
 } return void;
-given fixture_parsed_document stdin "\"a\\nb\"" (0):() then fixture_output_text:("a\nb\n")
-given fixture_parsed_document stdin "\"\\ud83d\\ude00\"" (0):() then fixture_output_text:("😀\n")
-given fixture_parsed_document stdin "{\"k\":1}" (1):() then fixture_output_text:("k\n")
-given fixture_parsed_document stdin "\"\"" (0):() then fixture_output_text:("\n")
+given fixture_parsed_document {
+  stdin "\"a\\nb\"" (0):() then fixture_output_text:("a\nb\n")
+  stdin "\"\\ud83d\\ude00\"" (0):() then fixture_output_text:("😀\n")
+  stdin "{\"k\":1}" (1):() then fixture_output_text:("k\n")
+  stdin "\"\"" (0):() then fixture_output_text:("\n")
+}
 
 keys_run(int root) {
   keys_emit(root);
   int code = out_finish();
 } return int code;
-given fixture_parsed_document stdin "{\"a\":1}" (0):(0) then fixture_output_text:("a\n")
-given fixture_parsed_document stdin "{\"a\":1,\"b\":2}" (0):(0) then fixture_output_text:("a\nb\n")
+given fixture_parsed_document {
+  stdin "{\"a\":1}" (0):(0) then fixture_output_text:("a\n")
+  stdin "{\"a\":1,\"b\":2}" (0):(0) then fixture_output_text:("a\nb\n")
+}
 
 keys_pick(int code, int root) {
   int exit_status = code;
@@ -27,7 +31,9 @@ keys_pick(int code, int root) {
     exit_status = 1;
   }
 } return int exit_status;
-given fixture_parsed_document stdin "{\"a\":1}" (0, 0):(0) then fixture_output_text:("a\n")
-given fixture_parsed_document stdin "[1]" (0, 0):(1) then eprints:("jsontool: keys: the top-level value is not an object\n")
-given fixture_parsed_document stdin "[1]" (1, 0):(1) then eprints:("")
-given fixture_parsed_document stdin "\"s\"" (0, 0):(1) then fixture_output_text:("")
+given fixture_parsed_document {
+  stdin "{\"a\":1}" (0, 0):(0) then fixture_output_text:("a\n")
+  stdin "[1]" (0, 0):(1) then eprints:("jsontool: keys: the top-level value is not an object\n")
+  stdin "[1]" (1, 0):(1) then eprints:("")
+  stdin "\"s\"" (0, 0):(1) then fixture_output_text:("")
+}

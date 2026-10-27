@@ -10,10 +10,12 @@ emit_route(int kind, int sibling_node) {
     route_marker = (import em_pop);
   }
 } return int route_marker;
-given fixture_loaded_input (7, 3):(3) then fixture_output_text:(": ")
-given fixture_loaded_input (3, 4):(4) then fixture_output_text:(",\n")
-given fixture_loaded_input (3, -1):(-2) then fixture_output_text:("")
-given fixture_loaded_input (5, -1):(-2) then (import json_context)[(import c_of)]:(0)
+given fixture_loaded_input {
+  (7, 3):(3) then fixture_output_text:(": ")
+  (3, 4):(4) then fixture_output_text:(",\n")
+  (3, -1):(-2) then fixture_output_text:("")
+  (5, -1):(-2) then (import json_context)[(import c_of)]:(0)
+}
 
 emit_after(int done_node) {
   int kind = node_get(done_node, (import f_kind));
@@ -24,10 +26,12 @@ emit_after(int done_node) {
     after_marker = emit_route(kind, after_node);
   }
 } return int after_marker;
-given fixture_parsed_document stdin "[1" (1):(-2)
-given fixture_parsed_document stdin "[1]" (1):(-1)
-given fixture_parsed_document stdin "[1,2" (1):(2) then fixture_output_text:(",\n  ")
-given fixture_parsed_document stdin "{\"a\"" (1):(-1)
+given fixture_parsed_document {
+  stdin "[1" (1):(-2)
+  stdin "[1]" (1):(-1)
+  stdin "[1,2" (1):(2) then fixture_output_text:(",\n  ")
+  stdin "{\"a\"" (1):(-1)
+}
 
 emit_up(int finished_node) {
   int resume_node = emit_after(finished_node);
@@ -36,6 +40,8 @@ emit_up(int finished_node) {
     resume_node = emit_after(finished_node);
   }
 } return int resume_node;
-given fixture_parsed_document stdin "[1" (1):(-1) then fixture_output_text:("\n]")
-given fixture_parsed_document stdin "[1,2" (1):(2) then fixture_output_text:(",\n  ")
-given fixture_parsed_document stdin "[[1" (2):(-1) then fixture_output_text:("\n  ]\n]")
+given fixture_parsed_document {
+  stdin "[1" (1):(-1) then fixture_output_text:("\n]")
+  stdin "[1,2" (1):(2) then fixture_output_text:(",\n  ")
+  stdin "[[1" (2):(-1) then fixture_output_text:("\n  ]\n]")
+}

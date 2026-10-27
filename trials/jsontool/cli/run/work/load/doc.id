@@ -18,15 +18,19 @@ doc_check(string file, int parser_state) {
     code = 1;
   }
 } return int code;
-given fixture_parsed_document stdin "[1]" ("f.json", 3):(0) then eprints:("")
-given fixture_parsed_document stdin "[1 2]" ("f.json", 4):(1) then eprints:("f.json:1:4: error: expected ',' or ']' after an array element (found '2')\n")
-given fixture_parsed_document stdin "[1 2]" ("-", 4):(1) then eprints:("<stdin>:1:4: error: expected ',' or ']' after an array element (found '2')\n")
+given fixture_parsed_document {
+  stdin "[1]" ("f.json", 3):(0) then eprints:("")
+  stdin "[1 2]" ("f.json", 4):(1) then eprints:("f.json:1:4: error: expected ',' or ']' after an array element (found '2')\n")
+  stdin "[1 2]" ("-", 4):(1) then eprints:("<stdin>:1:4: error: expected ',' or ']' after an array element (found '2')\n")
+}
 
 doc_parse(string file) {
   buffer_setup();
   int parser_state = parse_doc();
   int code = doc_check(file, parser_state);
 } return int code;
-given fixture_loaded_input stdin "[1]" ("f"):(0) then fixture_node_count:(2)
-given fixture_loaded_input stdin "[" ("f"):(1) then eprints:("f:1:2: error: expected a value (found end of input)\n")
-given fixture_loaded_input stdin "1 2" ("f"):(1) then (import json_context)[(import c_err)]:(7)
+given fixture_loaded_input {
+  stdin "[1]" ("f"):(0) then fixture_node_count:(2)
+  stdin "[" ("f"):(1) then eprints:("f:1:2: error: expected a value (found end of input)\n")
+  stdin "1 2" ("f"):(1) then (import json_context)[(import c_err)]:(7)
+}

@@ -13,9 +13,11 @@ sqq_bind_one(int sqq_st, int sqq_i, string sqq_a) {
     sqq_rc = sqq_bind_file(sqq_st, sqq_i, sqq_path);
   }
 } return int sqq_rc;
-given sqq_t_mem given sqq_t_prep("select typeof(?)") ((import sqq_t_st), 1, "42"):(0) then sqq_t_next:("integer")
-given sqq_t_mem given sqq_t_prep("select typeof(?)") ((import sqq_t_st), 1, "4x2"):(0) then sqq_t_next:("text")
-given sqq_t_mem given sqq_t_prep("select typeof(?)") given sqq_t_file ((import sqq_t_st), 1, "@/tmp/sqq_t_no_such_file"):(-1)
+given sqq_t_mem {
+  given sqq_t_prep("select typeof(?)") ((import sqq_t_st), 1, "42"):(0) then sqq_t_next:("integer")
+  given sqq_t_prep("select typeof(?)") ((import sqq_t_st), 1, "4x2"):(0) then sqq_t_next:("text")
+  given sqq_t_prep("select typeof(?)") given sqq_t_file ((import sqq_t_st), 1, "@/tmp/sqq_t_no_such_file"):(-1)
+}
 
 // Binds sqq_args in order to parameters 1, 2, ... of sqq_st, stopping at the first that fails. Answers 0 or that failure's code.
 sqq_bind(int sqq_st, string[] sqq_args) {
@@ -26,5 +28,7 @@ sqq_bind(int sqq_st, string[] sqq_args) {
     sqq_i = sqq_i + 1;
   }
 } return int sqq_rc;
-given sqq_t_mem given sqq_t_prep("select ?, ?") ((import sqq_t_st), ["a", "2"]):(0)
-given sqq_t_mem given sqq_t_prep("select ?") ((import sqq_t_st), ["a", "b"]):(25)
+given sqq_t_mem {
+  given sqq_t_prep("select ?, ?") ((import sqq_t_st), ["a", "2"]):(0)
+  given sqq_t_prep("select ?") ((import sqq_t_st), ["a", "b"]):(25)
+}

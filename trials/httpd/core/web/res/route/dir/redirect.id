@@ -14,8 +14,10 @@ server_redirect(string normalized_path, string[] request, string[] response) {
 } chain (string normalized_path, string[] request, string[] response) {
   int status_code = 301;
 } return int status_code;
-given server_fixture_response ("/a b", ["GET", "/a b", "HTTP/1.1", "/a b", "x=1", "", "GET /a b HTTP/1.1", "", "", "0"], (import fixture_response)):(301) then (import fixture_response)[(import http_s_headers)]:("Location: /a%20b/?x=1\r\n")
-given server_fixture_response ("/d", ["GET", "/d", "HTTP/1.1", "/d", "", "", "GET /d HTTP/1.1", "", "", "0"], (import fixture_response)):(301) then (import fixture_response)[(import http_s_headers)]:("Location: /d/\r\n")
+given server_fixture_response {
+  ("/a b", ["GET", "/a b", "HTTP/1.1", "/a b", "x=1", "", "GET /a b HTTP/1.1", "", "", "0"], (import fixture_response)):(301) then (import fixture_response)[(import http_s_headers)]:("Location: /a%20b/?x=1\r\n")
+  ("/d", ["GET", "/d", "HTTP/1.1", "/d", "", "", "GET /d HTTP/1.1", "", "", "0"], (import fixture_response)):(301) then (import fixture_response)[(import http_s_headers)]:("Location: /d/\r\n")
+}
 
 server_directory(string full_path, string normalized_path, string[] request, string[] response) {
   int slash = string_ends_with(full_path, "/");

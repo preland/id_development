@@ -18,17 +18,21 @@ cli_after(int scan_outcome, int command_index) {
     exit_status = cli_check(command_index);
   }
 } return int exit_status;
-given fixture_arguments (-2, 0):(0)
-given fixture_arguments (-1, 0):(2)
-given fixture_arguments stdin "[1]" (2, 0):(0) then fixture_output_text:("[\n  1\n]\n")
+given fixture_arguments {
+  (-2, 0):(0)
+  (-1, 0):(2)
+  stdin "[1]" (2, 0):(0) then fixture_output_text:("[\n  1\n]\n")
+}
 
 cli_go(string[] argv, int command_index) {
   int scanned_through = arguments_scan(argv, command_index);
   int exit_status = cli_after(scanned_through, command_index);
 } return int exit_status;
-given fixture_arguments stdin "[1,2]" (["p", "fmt", "--compact"], 0):(0) then fixture_output_text:("[1,2]\n")
-given fixture_arguments (["p", "fmt", "-h"], 0):(0)
-given fixture_arguments (["p", "fmt", "--bogus"], 0):(2) then eprints:("jsontool: unknown option '--bogus'\nTry 'jsontool --help' for usage.\n")
-given fixture_arguments stdin "[1]" (["p", "fmt", "--indent", "2", "--compact"], 0):(2) then eprints:("jsontool: --indent and --compact cannot be combined\n")
-given fixture_arguments stdin "{\"a\":1}" (["p", "fmt", "--indent", "0"], 0):(0) then fixture_output_text:("{\n\"a\": 1\n}\n")
-given fixture_arguments stdin "[1]" (["p", "fmt", "--indent=4"], 0):(0) then fixture_output_text:("[\n    1\n]\n")
+given fixture_arguments {
+  stdin "[1,2]" (["p", "fmt", "--compact"], 0):(0) then fixture_output_text:("[1,2]\n")
+  (["p", "fmt", "-h"], 0):(0)
+  (["p", "fmt", "--bogus"], 0):(2) then eprints:("jsontool: unknown option '--bogus'\nTry 'jsontool --help' for usage.\n")
+  stdin "[1]" (["p", "fmt", "--indent", "2", "--compact"], 0):(2) then eprints:("jsontool: --indent and --compact cannot be combined\n")
+  stdin "{\"a\":1}" (["p", "fmt", "--indent", "0"], 0):(0) then fixture_output_text:("{\n\"a\": 1\n}\n")
+  stdin "[1]" (["p", "fmt", "--indent=4"], 0):(0) then fixture_output_text:("[\n    1\n]\n")
+}

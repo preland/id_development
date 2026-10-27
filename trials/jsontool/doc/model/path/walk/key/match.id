@@ -5,9 +5,11 @@ memory_same(int off, int compare_length) {
   }
   int ok = index == compare_length;
 } return int ok;
-given fixture_decoded_key stdin "{\"a\":1}" (0, 1):(1)
-given fixture_decoded_key stdin "{\"b\":1}" (0, 1):(0)
-given fixture_decoded_key stdin "{\"a\":1}" (0, 0):(1)
+given fixture_decoded_key {
+  stdin "{\"a\":1}" (0, 1):(1)
+  stdin "{\"b\":1}" (0, 1):(0)
+  stdin "{\"a\":1}" (0, 0):(1)
+}
 
 key_equals(int candidate_node, int off, int expected_length) {
   int decoded_length = key_decode(candidate_node, (import w_s0));
@@ -16,10 +18,12 @@ key_equals(int candidate_node, int off, int expected_length) {
     ok = memory_same(off, expected_length);
   }
 } return int ok;
-given fixture_walk_path(".a[1]") stdin "{\"a\":7}" (1, 0, 1):(1)
-given fixture_walk_path(".a[1]") stdin "{\"b\":7}" (1, 0, 1):(0)
-given fixture_walk_path(".a[1]") stdin "{\"ab\":7}" (1, 0, 1):(0)
-given fixture_walk_path(".a[1]") stdin "{\"\\u0061\":7}" (1, 0, 1):(1)
+given fixture_walk_path(".a[1]") {
+  stdin "{\"a\":7}" (1, 0, 1):(1)
+  stdin "{\"b\":7}" (1, 0, 1):(0)
+  stdin "{\"ab\":7}" (1, 0, 1):(0)
+  stdin "{\"\\u0061\":7}" (1, 0, 1):(1)
+}
 
 key_pick(int hit, int picked_node, int off, int pick_length) {
   int picked_hit = hit;
@@ -27,5 +31,7 @@ key_pick(int hit, int picked_node, int off, int pick_length) {
     picked_hit = node_get(picked_node, (import f_next));
   }
 } return int picked_hit;
-given fixture_walk_path(".a[1]") stdin "{\"a\":7}" (-1, 1, 0, 1):(2)
-given fixture_walk_path(".a[1]") stdin "{\"b\":7}" (5, 1, 0, 1):(5)
+given fixture_walk_path(".a[1]") {
+  stdin "{\"a\":7}" (-1, 1, 0, 1):(2)
+  stdin "{\"b\":7}" (5, 1, 0, 1):(5)
+}
