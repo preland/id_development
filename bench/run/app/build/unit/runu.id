@@ -4,9 +4,11 @@ br_same(string work, int tc, string name, int rc) {
     same = br_sh("cmp -s " + br_outp(work, tc, name) + " " + br_outp(work, (import br_base), name)) == 0;
   }
 } return int same;
-given br_t_work ((import br_tw), 0, "x", 1):(0)
-given br_t_work given br_t_out(0, "x", "hi") ((import br_tw), 0, "x", 0):(1)
-given br_t_work given br_t_out(0, "x", "hi") given br_t_out(5, "x", "ho") ((import br_tw), 5, "x", 0):(0)
+given br_t_work {
+  ((import br_tw), 0, "x", 1):(0)
+  given br_t_out(0, "x", "hi") ((import br_tw), 0, "x", 0):(1)
+  given br_t_out(0, "x", "hi") given br_t_out(5, "x", "ho") ((import br_tw), 5, "x", 0):(0)
+}
 
 br_do_run(string work, int tc, int i, int rep, int core) {
   string name = (import br_names)[i];
@@ -23,8 +25,10 @@ br_do_run(string work, int tc, int i, int rep, int core) {
 } chain (string work, int tc, int i, int rep, int core) {
   int w = br_append(path_join(work, "results.tsv"), row);
 } return void;
-given br_t_work given br_t_exe("exit 0", 0, "nbody") ((import br_tw), 0, 0, 0, 0):() then br_t_status:("1")
-given br_t_work given br_t_exe("exit 1", 0, "nbody") ((import br_tw), 0, 0, 0, 0):() then br_t_status:("0")
+given br_t_work {
+  given br_t_exe("exit 0", 0, "nbody") ((import br_tw), 0, 0, 0, 0):() then br_t_status:("1")
+  given br_t_exe("exit 1", 0, "nbody") ((import br_tw), 0, 0, 0, 0):() then br_t_status:("0")
+}
 
 br_run_one(string work, int tc, int i, int rep, int core) {
   string key = "R\t" + (import br_tc)[tc] + "\t" + (import br_names)[i] + "\t" + rep + "\t";
@@ -33,5 +37,7 @@ br_run_one(string work, int tc, int i, int rep, int core) {
     br_do_run(work, tc, i, rep, core);
   }
 } return void;
-given br_t_work ((import br_tw), 0, 0, 0, 0):() then br_t_count:(1)
-given br_t_work given br_t_row("R\tgcc-O2\tnbody\t0\t1\t1\t1\t1\t1\n") ((import br_tw), 0, 0, 0, 0):() then br_t_count:(1)
+given br_t_work {
+  ((import br_tw), 0, 0, 0, 0):() then br_t_count:(1)
+  given br_t_row("R\tgcc-O2\tnbody\t0\t1\t1\t1\t1\t1\n") ((import br_tw), 0, 0, 0, 0):() then br_t_count:(1)
+}
