@@ -68,6 +68,7 @@
             export IDC_WASI_COMPILER_RT="${wasiCompilerRt}/lib/wasi/libclang_rt.builtins-wasm32.a"
           '' + pkgs.lib.optionalString (!pkgs.stdenv.isDarwin) ''
             export ID_PIPEWIRE_LIB="${pkgs.pipewire}/lib/libpipewire-0.3.so.0"
+            export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -isystem ${pkgs.pipewire.dev}/include/pipewire-0.3 -isystem ${pkgs.pipewire.dev}/include/spa-0.2 -D_REENTRANT"
             export ID_XKBCOMMON_LIB="${pkgs.libxkbcommon}/lib/libxkbcommon.so.0"
           '';
         in {
