@@ -35,7 +35,7 @@
           # on NixOS). macOS uses system frameworks, so nothing is needed there.
           gfxLibs = with pkgs;
             if stdenv.isDarwin then [ ]
-            else [ libx11 libGL libglvnd mesa libxkbcommon pipewire zlib sqlite ];
+            else [ libx11 libGL libglvnd mesa libxkbcommon pipewire zlib sqlite clap ];
           # `idc/bin/idc --target wasm` drives clang itself rather than through
           # the wrapper (the wrapper mis-handles `--target=wasm32-*`), so it
           # needs the unwrapped binary plus a wasm32-wasi sysroot and
@@ -69,6 +69,7 @@
           '' + pkgs.lib.optionalString (!pkgs.stdenv.isDarwin) ''
             export ID_PIPEWIRE_LIB="${pkgs.pipewire}/lib/libpipewire-0.3.so.0"
             export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -isystem ${pkgs.pipewire.dev}/include/pipewire-0.3 -isystem ${pkgs.pipewire.dev}/include/spa-0.2 -D_REENTRANT"
+            export ID_CLAP_TEST_BUNDLE="${pkgs.lsp-plugins}/lib/clap/lsp-plugins.clap"
             export ID_XKBCOMMON_LIB="${pkgs.libxkbcommon}/lib/libxkbcommon.so.0"
           '';
         in {
