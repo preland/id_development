@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-03T16:15",
+  "updated": "2026-11-03T17:05",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -253,8 +253,8 @@
                 "id": "P1.5a",
                 "title": "Channels between threads that own their state",
                 "status": "active",
-                "debt": ["idrun has no channel builtins.", "LLVM passes channel ends as ptr while the runtime declares i32 (ll_ty maps sender/receiver to ptr)."],
-                "note": "16:15 step 3 part 2 DONE idc 90916321 + regen 9faf791d: spawn/actor_join builtins, actor marker (text) + proof (E0801/E0804/E0803), spawn takes only an actor function value (fv_actor_arg), id_spawn runs the IdFn raw fn; conform chan 16/0 c+llvm (07-echo-actor), 5 invalid cases. Left for step 3: multi-end spawn (trampoline), close-then-join exit epilogue, trap at join (06 in design numbering), wasm refusal of spawn/actor_join. 15:40 step 3 part 1 DONE idc 09212377 + regen f71a13e9: chan_send/chan_wait/chan_take builtins, conform chan 14/0 (c+llvm), chan/06-ops-builtin, invalid chan_send_arg. Next part 2: spawn/actor_join builtins, actor text check + invalid cases (export write, mutable export read, print, thr_map), then part 3 exit epilogue + trap-at-join case. Found: LLVM passes channel ends as ptr against i32 decls (ll_ty maps sender/receiver to ptr). 14:55 D-p15-ops (a) decided: chan_send/chan_wait/chan_take/spawn/actor_join become builtins, no close builtin (end closes when freed), actor checked by text, structured-exit epilogue in C+LLVM; step 3 lane CH3 launched. 03:15 step 2 DONE idc 0975234c (chan_new/chan_sender builtins). idrun has no channel builtins (debt)."
+                "debt": ["idrun has no channel builtins.", "The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults)."],
+                "note": "16:50 idc cd9301e9 + regen 98a9cc0e: LLVM channel ends are i32 (ll_ty3, ll_zero, lw_bret2 chan_sender); no ptr channel call left in chan/07 IR. Exit close-then-join waits on decision D-p15-exit (borrowed parameters vs F10 join order). 16:15 step 3 part 2 DONE idc 90916321 + regen 9faf791d: spawn/actor_join builtins, actor marker (text) + proof (E0801/E0804/E0803), spawn takes only an actor function value (fv_actor_arg), id_spawn runs the IdFn raw fn; conform chan 16/0 c+llvm (07-echo-actor), 5 invalid cases. Left for step 3: multi-end spawn (trampoline), close-then-join exit epilogue, trap at join (06 in design numbering), wasm refusal of spawn/actor_join. 15:40 step 3 part 1 DONE idc 09212377 + regen f71a13e9: chan_send/chan_wait/chan_take builtins, conform chan 14/0 (c+llvm), chan/06-ops-builtin, invalid chan_send_arg. Next part 2: spawn/actor_join builtins, actor text check + invalid cases (export write, mutable export read, print, thr_map), then part 3 exit epilogue + trap-at-join case. Found: LLVM passes channel ends as ptr against i32 decls (ll_ty maps sender/receiver to ptr). 14:55 D-p15-ops (a) decided: chan_send/chan_wait/chan_take/spawn/actor_join become builtins, no close builtin (end closes when freed), actor checked by text, structured-exit epilogue in C+LLVM; step 3 lane CH3 launched. 03:15 step 2 DONE idc 0975234c (chan_new/chan_sender builtins). idrun has no channel builtins (debt)."
               },
               {
                 "id": "P1.5b",
@@ -545,12 +545,13 @@
                 "id": "P2.3b",
                 "title": "HTTP/1.1 complete: keep-alive, chunked, range, redirects, gzip; concurrent server on P1.5",
                 "status": "active",
-                "note": "07:39 idstd b5cf870: Range for memory replies (206/416/multi-range whole; 3 str_sub count bugs fixed at merge). Left: file ranges, client redirects, gzip Content-Encoding, client keep-alive. curl is refused by the guard: oracles must be id clients or openssl/node."
+                "note": "17:05 redirects DONE idstd 29f2406: http_redirect_next (301/302/303 to GET, 307/308 keep, 5 hops, same-URL stop), http_call_follow with credential strip on origin change (http_redirect_headers), url_resolve (no dot-segment removal), gz_decompress_checked (CRC32+ISIZE). Left: keep-alive, file ranges, concurrent server. Gzip not wired into the client: bodies are read as text and refuse NUL (needs the P1.2 bytes read path). 07:39 idstd b5cf870: Range for memory replies (206/416/multi-range whole; 3 str_sub count bugs fixed at merge). Left: file ranges, client redirects, gzip Content-Encoding, client keep-alive. curl is refused by the guard: oracles must be id clients or openssl/node."
               },
               {
                 "id": "P2.3c",
                 "title": "WebSocket; HTTP/2 later if the rubric asks",
-                "status": "todo"
+                "status": "active",
+                "note": "16:55 half A DONE idstd 63a3c3b: core/fmt/ws (handshake accept key, upgrade check + 101 response, frame encode/decode, mask, fragment reassembly, close payload), sha1_hash in core/data/hash/legacy (E0705 forbids a sha1 dir beside sha256), base64_encode; whole idstd EXIT 0. Half B (connection takeover after 101) needs a serve hook that does not exist."
               }
             ]
           },
