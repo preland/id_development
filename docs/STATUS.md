@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1658 | 4202 | 10792 | 3 | 0 |
+| `idc/compiler` | 1666 | 4218 | 10841 | 3 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
 | `idc/runtime` | 76 | 156 | 333 | 0 | 0 |
 | `idc/tools` | 658 | 1614 | 4384 | 3 | 0 |
@@ -45,14 +45,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
 | `idstd/core/text` | 94 | 227 | 809 | 0 | 0 |
 | `idstd/host/dev` | 139 | 267 | 573 | 0 | 0 |
-| `idstd/host/io` | 234 | 407 | 1182 | 0 | 0 |
+| `idstd/host/io` | 247 | 441 | 1289 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 123 | 185 | 474 | 0 | 0 |
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
 | `idstd/kit/media` | 436 | 1098 | 3120 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 10638 | 25083 | 66590 | 368 | 0 |
-| of which idstd | 2074 | 4715 | 14343 | 2 | 0 |
+| **all** | 10659 | 25133 | 66746 | 368 | 0 |
+| of which idstd | 2087 | 4749 | 14450 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2633 | 1405 | 161 |
+| `idc/compiler` | 0 | 3 | 2641 | 1411 | 163 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 142 | 12 | 2 |
 | `idc/tools` | 3 | 0 | 1007 | 489 | 115 |
@@ -90,14 +90,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
 | `idstd/core/text` | 0 | 0 | 119 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 243 | 21 | 3 |
-| `idstd/host/io` | 0 | 0 | 245 | 114 | 48 |
+| `idstd/host/io` | 0 | 0 | 260 | 129 | 52 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 118 | 59 | 8 |
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 703 | 280 | 113 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16283 | 6604 | 1828 |
-| of which idstd | 0 | 2 | 2771 | 1300 | 642 |
+| **all** | 363 | 5 | 16306 | 6625 | 1834 |
+| of which idstd | 0 | 2 | 2786 | 1315 | 646 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 142 | 115 | 7 | 629 | 710 |
+| `idc/compiler` | 67 | 14 | 8 | 142 | 116 | 7 | 629 | 710 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 3 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
@@ -135,14 +135,14 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/core/math` | 0 | 1 | 1 | 0 | 3 | 0 | 0 | 0 |
 | `idstd/core/text` | 0 | 2 | 1 | 0 | 5 | 0 | 3 | 0 |
 | `idstd/host/dev` | 0 | 3 | 3 | 0 | 4 | 0 | 0 | 0 |
-| `idstd/host/io` | 0 | 4 | 2 | 0 | 3 | 0 | 4 | 0 |
+| `idstd/host/io` | 0 | 4 | 2 | 0 | 4 | 0 | 4 | 0 |
 | `idstd/host/num` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/host/os` | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 23 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3579 | 3055 | 113 | 3024 | 710 |
-| of which idstd | 0 | 4 | 2 | 0 | 120 | 20 | 129 | 0 |
+| **all** | 169 | 15 | 3 | 3579 | 3057 | 113 | 3024 | 710 |
+| of which idstd | 0 | 4 | 2 | 0 | 121 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 
@@ -252,7 +252,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
         - `P2.1b3` External proof: gzip -t and gzip -dc | cmp on 3 files; size vs gzip -6 (done)
         - `P2.1b4` NAMES.md registration (done)
         - `P2.1b5` Dynamic-Huffman blocks (code lengths limited to 15) (done)
-      - `P2.1c` Embedded KV/database (or SQLite via FFI) for web backends and daemons (active)
+      - `P2.1c` Embedded KV/database (or SQLite via FFI) for web backends and daemons (done)
     - `P2.2` Crypto core (active)
       - `P2.2a` Hashes: SHA-2 family, SHA-3/Keccak, BLAKE2b, HMAC, HKDF (done)
         - `P2.2a1` SHA-512 and SHA-384 (done)
@@ -338,8 +338,7 @@ The `debt` list of each item in `.claude/plan.json`.
 - `P1.5a`: idrun has no channel builtins.
 - `P1.5a`: LLVM passes channel ends as ptr while the runtime declares i32 (ll_ty maps sender/receiver to ptr).
 - `P1.7`: The shallow-free mutation of the unwrap was never run.
-- `P1.11h`: Killed case runs record no passes, so a cold library precheck over 58 s never finishes.
-- `P1.11h`: The precheck cache is keyed by path form.
+- `P1.11h`: The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths.
 - `P2.2d`: The constant-time harness at ~/.cache/idt/ct-harness has a main without cases.
 - `P2.2d`: Where the harness belongs is undecided.
 - `P2.5c`: A service must send READY=1 after RELOADING=1.
