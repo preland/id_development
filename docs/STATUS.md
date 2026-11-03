@@ -15,87 +15,89 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 
 | tree | files | functions | cases | short of two | exempt |
 |---|---:|---:|---:|---:|---:|
-| `bench` | 98 | 216 | 448 | 0 | 0 |
+| `bench` | 97 | 214 | 444 | 0 | 0 |
 | `blocks` | 269 | 622 | 1836 | 0 | 0 |
-| `c2id` | 1068 | 2618 | 5385 | 306 | 0 |
+| `c2id` | 1106 | 2707 | 5728 | 297 | 0 |
 | `callgraph` | 50 | 105 | 239 | 0 | 0 |
+| `daw` | 1105 | 2655 | 7399 | 52 | 0 |
 | `demos` | 336 | 718 | 1642 | 0 | 0 |
 | `editor` | 152 | 383 | 875 | 0 | 0 |
 | `gym` | 299 | 616 | 2385 | 0 | 0 |
 | `iconcheck` | 5 | 10 | 25 | 0 | 0 |
-| `idem` | 1473 | 3598 | 7371 | 0 | 0 |
+| `idem` | 1105 | 2547 | 5356 | 0 | 0 |
 | `idmcp` | 62 | 140 | 550 | 0 | 0 |
 | `idtheme` | 18 | 45 | 109 | 0 | 0 |
-| `kernel` | 103 | 238 | 422 | 0 | 51 |
+| `kernel` | 107 | 238 | 503 | 11 | 0 |
 | `launcher` | 83 | 187 | 626 | 0 | 0 |
 | `quill` | 613 | 1455 | 4015 | 0 | 0 |
 | `quillcheck` | 74 | 186 | 552 | 0 | 0 |
 | `themecheck` | 22 | 60 | 151 | 0 | 0 |
-| `trials` | 383 | 901 | 2754 | 0 | 0 |
+| `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1472 | 3787 | 9503 | 1 | 0 |
+| `idc/compiler` | 1639 | 4157 | 10656 | 2 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
-| `idc/runtime` | 49 | 91 | 3 | 1 | 89 |
-| `idc/tools` | 636 | 1559 | 4215 | 3 | 0 |
-| `idstd/core/data` | 65 | 156 | 428 | 0 | 0 |
-| `idstd/core/fmt` | 149 | 360 | 1355 | 0 | 0 |
+| `idc/runtime` | 76 | 156 | 333 | 0 | 0 |
+| `idc/tools` | 654 | 1604 | 4360 | 3 | 0 |
+| `idstd/core/data` | 172 | 438 | 1319 | 0 | 0 |
+| `idstd/core/fmt` | 399 | 955 | 3232 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
-| `idstd/core/math` | 20 | 52 | 135 | 0 | 0 |
-| `idstd/core/text` | 90 | 217 | 752 | 0 | 0 |
-| `idstd/host/dev` | 134 | 267 | 573 | 0 | 0 |
-| `idstd/host/io` | 207 | 354 | 1038 | 0 | 0 |
-| `idstd/host/num` | 21 | 19 | 99 | 0 | 0 |
-| `idstd/host/os` | 113 | 164 | 417 | 0 | 0 |
+| `idstd/core/math` | 20 | 52 | 138 | 0 | 0 |
+| `idstd/core/text` | 94 | 227 | 809 | 0 | 0 |
+| `idstd/host/dev` | 139 | 267 | 573 | 0 | 0 |
+| `idstd/host/io` | 214 | 363 | 1064 | 0 | 0 |
+| `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
+| `idstd/host/os` | 113 | 164 | 418 | 0 | 0 |
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
-| `idstd/kit/media` | 221 | 559 | 1884 | 0 | 0 |
+| `idstd/kit/media` | 411 | 1028 | 2931 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 8977 | 21286 | 54495 | 311 | 140 |
-| of which idstd | 1426 | 3143 | 9838 | 0 | 0 |
+| **all** | 10529 | 24818 | 65819 | 367 | 0 |
+| of which idstd | 1988 | 4505 | 13732 | 2 | 0 |
 
-*short of two* counts the functions with fewer than two test cases that the compiler does not exempt: a freestanding function that reaches an `asm` body is exempt, and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
+*short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
 ## Cases per function
 
 | tree | 0 cases | 1 | 2 | 3-4 | 5+ |
 |---|---:|---:|---:|---:|---:|
-| `bench` | 0 | 0 | 203 | 13 | 0 |
+| `bench` | 0 | 0 | 201 | 13 | 0 |
 | `blocks` | 0 | 0 | 336 | 219 | 67 |
-| `c2id` | 306 | 0 | 1836 | 439 | 37 |
+| `c2id` | 297 | 0 | 1859 | 493 | 58 |
 | `callgraph` | 0 | 0 | 90 | 11 | 4 |
+| `daw` | 52 | 0 | 1489 | 893 | 221 |
 | `demos` | 0 | 0 | 586 | 123 | 9 |
 | `editor` | 0 | 0 | 311 | 67 | 5 |
 | `gym` | 0 | 0 | 203 | 254 | 159 |
 | `iconcheck` | 0 | 0 | 6 | 4 | 0 |
-| `idem` | 0 | 0 | 3480 | 105 | 13 |
+| `idem` | 0 | 0 | 2412 | 111 | 24 |
 | `idmcp` | 0 | 0 | 43 | 60 | 37 |
 | `idtheme` | 0 | 0 | 36 | 6 | 3 |
-| `kernel` | 51 | 0 | 158 | 24 | 5 |
+| `kernel` | 11 | 0 | 197 | 25 | 5 |
 | `launcher` | 0 | 0 | 85 | 62 | 40 |
 | `quill` | 0 | 0 | 878 | 466 | 111 |
 | `quillcheck` | 0 | 0 | 78 | 92 | 16 |
 | `themecheck` | 0 | 0 | 44 | 12 | 4 |
-| `trials` | 0 | 0 | 465 | 320 | 116 |
+| `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 1 | 2434 | 1244 | 108 |
+| `idc/compiler` | 0 | 2 | 2612 | 1383 | 160 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
-| `idc/runtime` | 90 | 0 | 0 | 1 | 0 |
-| `idc/tools` | 3 | 0 | 973 | 471 | 112 |
-| `idstd/core/data` | 0 | 0 | 105 | 38 | 13 |
-| `idstd/core/fmt` | 0 | 0 | 136 | 145 | 79 |
+| `idc/runtime` | 0 | 0 | 142 | 12 | 2 |
+| `idc/tools` | 3 | 0 | 1000 | 486 | 115 |
+| `idstd/core/data` | 0 | 0 | 242 | 140 | 56 |
+| `idstd/core/fmt` | 0 | 0 | 486 | 298 | 171 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
-| `idstd/core/math` | 0 | 0 | 32 | 17 | 3 |
-| `idstd/core/text` | 0 | 0 | 119 | 35 | 63 |
+| `idstd/core/math` | 0 | 0 | 32 | 16 | 4 |
+| `idstd/core/text` | 0 | 0 | 119 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 243 | 21 | 3 |
-| `idstd/host/io` | 0 | 0 | 219 | 89 | 46 |
-| `idstd/host/num` | 0 | 0 | 1 | 8 | 10 |
+| `idstd/host/io` | 0 | 0 | 223 | 93 | 47 |
+| `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 106 | 50 | 8 |
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
-| `idstd/kit/media` | 0 | 0 | 274 | 182 | 103 |
+| `idstd/kit/media` | 0 | 2 | 661 | 256 | 109 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 450 | 1 | 14448 | 5036 | 1351 |
-| of which idstd | 0 | 0 | 1791 | 876 | 476 |
+| **all** | 363 | 4 | 16153 | 6486 | 1812 |
+| of which idstd | 0 | 2 | 2669 | 1207 | 627 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -105,47 +107,48 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `bench` | 0 | 5 | 3 | 4 | 15 | 0 | 0 | 0 |
 | `blocks` | 0 | 2 | 1 | 0 | 6 | 0 | 0 | 0 |
-| `c2id` | 15 | 11 | 5 | 99 | 93 | 3 | 78 | 0 |
+| `c2id` | 15 | 11 | 5 | 3250 | 2020 | 6 | 982 | 0 |
 | `callgraph` | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `daw` | 0 | 3 | 2 | 67 | 132 | 4 | 120 | 0 |
 | `demos` | 2 | 9 | 4 | 44 | 31 | 43 | 35 | 0 |
 | `editor` | 5 | 8 | 5 | 2 | 14 | 2 | 41 | 0 |
 | `gym` | 0 | 2 | 1 | 0 | 44 | 0 | 0 | 0 |
 | `iconcheck` | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| `idem` | 26 | 15 | 7 | 11 | 119 | 217 | 1306 | 0 |
+| `idem` | 23 | 15 | 6 | 9 | 71 | 25 | 1035 | 0 |
 | `idmcp` | 0 | 2 | 1 | 2 | 15 | 0 | 0 | 0 |
 | `idtheme` | 0 | 4 | 2 | 0 | 1 | 0 | 0 | 0 |
-| `kernel` | 5 | 8 | 5 | 17 | 3 | 0 | 14 | 0 |
+| `kernel` | 5 | 8 | 5 | 17 | 3 | 2 | 30 | 0 |
 | `launcher` | 0 | 1 | 1 | 0 | 39 | 0 | 0 | 0 |
 | `quill` | 16 | 11 | 6 | 1 | 76 | 0 | 3 | 0 |
 | `quillcheck` | 4 | 9 | 5 | 1 | 27 | 0 | 0 | 0 |
 | `themecheck` | 1 | 4 | 3 | 0 | 6 | 0 | 2 | 0 |
-| `trials` | 4 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
+| `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 133 | 103 | 7 | 570 | 685 |
+| `idc/compiler` | 67 | 14 | 8 | 142 | 115 | 7 | 620 | 709 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
-| `idc/runtime` | 5 | 5 | 3 | 0 | 0 | 0 | 0 | 0 |
-| `idc/tools` | 22 | 7 | 4 | 20 | 149 | 3 | 15 | 0 |
-| `idstd/core/data` | 0 | 2 | 1 | 0 | 4 | 0 | 0 | 0 |
-| `idstd/core/fmt` | 0 | 3 | 1 | 0 | 5 | 0 | 6 | 0 |
+| `idc/runtime` | 5 | 5 | 3 | 3 | 3 | 1 | 0 | 0 |
+| `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
+| `idstd/core/data` | 0 | 2 | 2 | 0 | 37 | 0 | 0 | 0 |
+| `idstd/core/fmt` | 0 | 3 | 2 | 0 | 39 | 20 | 6 | 0 |
 | `idstd/core/learn` | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | `idstd/core/math` | 0 | 1 | 1 | 0 | 3 | 0 | 0 | 0 |
-| `idstd/core/text` | 0 | 2 | 1 | 0 | 1 | 0 | 3 | 0 |
+| `idstd/core/text` | 0 | 2 | 1 | 0 | 5 | 0 | 3 | 0 |
 | `idstd/host/dev` | 0 | 3 | 3 | 0 | 4 | 0 | 0 | 0 |
 | `idstd/host/io` | 0 | 4 | 2 | 0 | 3 | 0 | 4 | 0 |
 | `idstd/host/num` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/host/os` | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `idstd/kit/media` | 0 | 3 | 3 | 0 | 2 | 0 | 29 | 0 |
+| `idstd/kit/media` | 0 | 3 | 2 | 0 | 24 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 173 | 15 | 5 | 351 | 933 | 275 | 2131 | 685 |
-| of which idstd | 0 | 4 | 2 | 0 | 26 | 0 | 64 | 0 |
+| **all** | 169 | 15 | 3 | 3579 | 3054 | 113 | 3015 | 709 |
+| of which idstd | 0 | 4 | 2 | 0 | 119 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 
 ## Test sections
 
-`idc/tests/run.sh --list` shows the sections and their indices: `core`, `core_parse`, `core_guard`, `core_self`, `core_rest`, `invalid_1of4`, `invalid_2of4`, `invalid_3of4`, `invalid_4of4`, `diagnostics`, `diagnostics_docs` (3 parts), `runtime_invalid`, `self_host_build_demos`, `self_host_build_link`, `self_host_build_project` (3 parts), `self_host_build_stage0`, `self_host_build_boot_cold`, `self_host_build_expr`, `backends_fs`, `backends_fs_list`, `backends_ipc`, `backends_link`, `backends_link_lib`, `backends_link_att`, `backends_link_pkg`, `backends_link_gfx`, `backends_demos`, `backends_display`, `backends_galaxy`, `backends_galaxy_run`, `stdlib_import`, `stdlib_dce`, `stdlib_precheck`, `wasm`, `wasm_js`, `wasm_js_std`, `lib`, `lib_csv`, `opt`, `conform_eprint`, `conform_float`, `conform_flow`, `conform_fn`, `conform_free`, `conform_int`, `conform_list_1of2`, `conform_list_2of2`, `conform_order`, `conform_store`, `conform_str`, `conform_struct`, `conform_trap`, `conform_closure`, `conform_const`, `tests_feature` (5 parts), `fix`, `idstd_real` (3 parts), `kernel_build`, `kernel_boot`, `kernel_kfree`, `editor`, `mutscore`, `statusgen`, `tmpguard` (22 parts)
+`idc/tests/run.sh --list` shows the sections and their indices: `core`, `core_parse`, `core_guard`, `core_self`, `core_rest`, `invalid_1of4`, `invalid_2of4`, `invalid_3of4`, `invalid_4of4`, `diagnostics`, `diagnostics_docs` (3 parts), `runtime_invalid`, `self_host_build_demos`, `self_host_build_link`, `self_host_build_project` (3 parts), `self_host_build_stage0`, `self_host_build_boot_cold`, `self_host_build_expr`, `backends_fs`, `backends_fs_list`, `backends_ipc`, `backends_link`, `backends_link_lib`, `backends_link_att`, `backends_link_pkg`, `backends_link_gfx`, `backends_demos`, `backends_display`, `backends_galaxy`, `backends_galaxy_run`, `stdlib_import`, `stdlib_dce`, `stdlib_precheck`, `wasm`, `wasm_js`, `wasm_js_std`, `lib`, `lib_csv`, `opt`, `conform_bytes`, `conform_chan`, `conform_eprint`, `conform_float`, `conform_flow`, `conform_fn`, `conform_free`, `conform_int`, `conform_list_1of2`, `conform_list_2of2`, `conform_order`, `conform_store`, `conform_str`, `conform_struct`, `conform_trap`, `conform_closure`, `conform_const`, `conform_leak`, `tests_feature` (5 parts), `fix`, `idstd_real` (3 parts), `kernel_build`, `kernel_boot`, `kernel_kfree`, `editor`, `mutscore`, `statusgen`, `gui_1of4`, `gui_2of4`, `gui_3of4`, `gui_4of4`, `tmpguard` (22 parts)
 
 ## Benchmarks
 
