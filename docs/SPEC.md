@@ -567,6 +567,40 @@ leaves a *list argument* unmodified: `push(xs, v)` on a parameter is accepted,
 and becomes an error when a parallel map takes a list as input
 (`docs/THREADS.md`, section 5).
 
+### 1.4 Native contracts
+
+The compiler cannot read the C behind a `native`, so by default it assumes the C
+may keep every argument it is given, and the caller never frees one. `borrows` is
+a marker written before the type of a `native` parameter that says otherwise:
+
+```
+native nat_sum(borrows int[] xs) return int;
+```
+
+It applies to a heap parameter of a `native`: a string, list, `bytes`, struct or
+`word`. On an `int` or a `float`, or on a parameter of a function that has a
+body, it promises nothing and is refused (`E0808`).
+
+**What the compiler does with it.** The escape analysis
+(`idc/compiler/parse/mid/types/check/store/assign/rule/escape/flow/sum/arg/borrow.id`,
+`esc_native_mask`) clears both summary bits for that parameter, so the argument
+counts as not kept and the caller frees a list it passed once the call returns
+(`idc/tests/conform/free/60-borrows-freed` frees one list; the twin
+`61-borrows-undeclared-kept`, which lacks the marker, frees none). A native with
+no marker, or a parameter past the fifteenth, keeps its argument as before.
+
+**What it does not check.** The C is not read. Like `pure native` (§1.3), the
+promise is believed, not proved, and a wrong one frees a list the C still holds.
+
+**The rule for authors.** Mark a parameter `borrows` only when the C does not
+retain the pointer after returning: it does not store it, return it, or hand it
+to a thread that outlives the call.
+
+idstd's natives were audited against this rule on 2026-11-02 (idstd commits
+`512c134` and `76a7877`). The ones left unmarked on purpose are `clap_open`'s
+path and plugin id, and the out argument of `thread_run_string` and
+`thread_run_list`.
+
 ## 2. Integer arithmetic
 
 ### 2.0 How an integer is written

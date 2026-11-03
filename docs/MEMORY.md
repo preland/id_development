@@ -55,7 +55,8 @@ tells a heap string from a literal (F2, option d).
   list of lists as lists; `id_list_free_strs` frees the cells of a list of
   strings as strings; `id_free_walk(list, descriptor)` frees a struct by its
   type with a work list (section 3.5b), and each such struct has a generated
-  wrapper `idfr_NAME` that passes its descriptor. All three go through
+  wrapper `idfr_NAME` (on the C target it runs `id_frs_run` with a per-struct
+  step instead; LLVM passes the descriptor). All three go through
   `id_list_free` and `id_str_free`, so the guard and the counters see every
   block.
 - The **flat store** (`alloc`, `peek`, `poke`) is one byte array that only
@@ -209,8 +210,11 @@ Two rules in the table exist for a reason that is easy to miss:
   harness changes what is provable, and it is the general shape of the harness
   problem: the harness is a caller that keeps values, so it must be a
   *consumer in the analysis*, not an afterthought.
-- **A `native` keeps everything.** idstd's natives are C. Their bodies are not
-  visible, and a list-consuming native (a buffer it retains) is possible.
+- **A `native` keeps everything, unless a parameter is marked `borrows`.**
+  idstd's natives are C. Their bodies are not visible, and a list-consuming
+  native (a buffer it retains) is possible. `borrows` (SPEC section 1.4) is the
+  author's unchecked promise that the C does not retain that parameter, and the
+  analysis then counts it unkept.
 
 ### What the slice does not do
 
@@ -682,8 +686,10 @@ the shallow sense, and:
 
 **The free.** `idfr_NAME(p)`, one per such struct, defined by both backends
 (`emit_frees`, `back/tgt/c/emit/prog/head/decl/frees.id`; `ll_frees`,
-`back/tgt/ll/mod/sect/frees.id`), calls the runtime's `id_free_walk(p,
-descriptor)`. The descriptor (`esc_desc`, `deep/ty/desc.id`) is one string per
+`back/tgt/ll/mod/sect/frees.id`). The C target's calls the runtime's work-stack
+drain `id_frs_run(p, idfs_NAME)` with a per-struct step that frees by the field
+types (`frees.id`, `frees/step.id`); the LLVM target's still calls
+`id_free_walk(p, descriptor)`. The descriptor (`esc_desc`, `deep/ty/desc.id`) is one string per
 type: `s` a string, `.` nothing to free, `l` and the descriptor of the elements
 for a list, `S`, the field count and the descriptors of the fields for a
 struct, `@N;` for a struct already being described at offset N (a tree of
@@ -718,7 +724,9 @@ leaks that copy for good, where before the literal was only static data.
 `tests/conform/free/50` pins the freed case (one list, three strings),
 `free/51` the refused one (unchanged) and `leak/08` fifty passes with every
 pass freed.
-A function value in a field is not freed. The freestanding build owns
+A struct has no function-valued field (SPEC section 1.2; refused in
+`mid/types/registry/derived/struct/decl/fields/types/why.id`), so there is none
+to free. The freestanding build owns
 strings and frees a struct by type through `free_walk` (section 2a); closures
 stay hosted-only there. `tests/conform/free/18` to `23`
 pin the rows above on C, LLVM and wasm, the refusals (`22`, `23`) included.
@@ -969,7 +977,7 @@ a list of strings (section 3.2) and the fields of a struct (section 3.5b) are
 freed with it when the sign bit says they are the result's alone. *Open inside
 it:* moves through a callee (a parameter stored as an element of another).
 
-**F9. Natives.** Keep everything (today). Alternatives: a declaration form that
+**F9. Natives.** Keep everything unless a parameter is marked `borrows` (SPEC section 1.4; taken, with idstd audited 2026-11-02). The alternatives were: a declaration form that
 says which parameters a native keeps (syntax, which SPEC section 6 rules out for the
 freeing itself, but not obviously for the contract of foreign code), or an
 audit of idstd's natives recorded in one place. *Trade:* today's answer makes

@@ -126,7 +126,8 @@ bound (it is listed in the `.d.ts` as a comment and stays callable as
   made and nothing else names. The bindings free the `0` arguments after the
   call and release a fresh result after lifting it; anything the analysis
   cannot prove stays in the arena until `dispose()`, which is the old behaviour
-  (an argument passed to a native counts as kept). If the `--keeps` run fails
+  (an argument passed to a native counts as kept, unless the native marks that
+  parameter `borrows`, docs/SPEC.md section 1.4). If the `--keeps` run fails
   there is no table and nothing is released. `load(url, { freeArgs: false })`
   turns all of it off; `freeArgs: ["fn1", "fn2"]` (or `true`) still releases
   every string and list argument of the named functions by the caller's promise,
@@ -349,7 +350,7 @@ string, `node` memory after 50 000 / 100 000 / 150 000 / 200 000 calls):
 | after (default) | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 |
 
 That is ~4.9 MiB per 1 000 calls before, flat after. `shout`, whose argument
-reaches a native and so counts as kept, still grows by its argument per call
+reaches a native not marked `borrows` and so counts as kept, still grows by its argument per call
 (tests/wasm_js/check.mjs asserts both).
 
 ### Forks
