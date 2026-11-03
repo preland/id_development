@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1657 | 4200 | 10780 | 3 | 0 |
+| `idc/compiler` | 1658 | 4202 | 10792 | 3 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
 | `idc/runtime` | 76 | 156 | 333 | 0 | 0 |
 | `idc/tools` | 658 | 1614 | 4384 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
 | `idstd/kit/media` | 436 | 1098 | 3120 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 10637 | 25081 | 66578 | 368 | 0 |
+| **all** | 10638 | 25083 | 66590 | 368 | 0 |
 | of which idstd | 2074 | 4715 | 14343 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2632 | 1404 | 161 |
+| `idc/compiler` | 0 | 3 | 2633 | 1405 | 161 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 142 | 12 | 2 |
 | `idc/tools` | 3 | 0 | 1007 | 489 | 115 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 703 | 280 | 113 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16282 | 6603 | 1828 |
+| **all** | 363 | 5 | 16283 | 6604 | 1828 |
 | of which idstd | 0 | 2 | 2771 | 1300 | 642 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -336,6 +336,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
 The `debt` list of each item in `.claude/plan.json`.
 
 - `P1.5a`: idrun has no channel builtins.
+- `P1.5a`: LLVM passes channel ends as ptr while the runtime declares i32 (ll_ty maps sender/receiver to ptr).
 - `P1.7`: The shallow-free mutation of the unwrap was never run.
 - `P1.11h`: Killed case runs record no passes, so a cold library precheck over 58 s never finishes.
 - `P1.11h`: The precheck cache is keyed by path form.
