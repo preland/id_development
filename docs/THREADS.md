@@ -72,6 +72,17 @@ int[] xs = chan_recv(c);          // blocks; messages arrive in send order
 join(handle);
 ```
 
+**Built so far (P1.5a step 2).** `chan_new(cap)` and `chan_sender(rx)` are
+builtins with typed results: `chan_new` answers `receiver(?)`, which any
+`receiver(T)` accepts (it cannot take its type from the declaration, so the
+compatibility rule stands in for that), and `chan_sender(receiver(T))` answers
+`sender(T)`; a non-receiver argument is an error. C has them in the runtime
+prelude and LLVM declares `@id_chan_new` and `@id_chan_sender`. A second sender
+is a run-time trap on C and LLVM, not a compile error; wasm refuses channels.
+String messages (step 4a) are not done, and the `idrun` interpreter has no
+channel builtins. Cases: `tests/conform/chan/04-typed-builtin`, `05-second-sender`;
+`tests/invalid/chan_sender_arg`. The block above is the design's spelling, not the built types.
+
 - **Runtime.** Per-thread arena/store/export copy (`__thread` on the same
   globals, plus a startup copy of exports, since each export has a declaring
   function that runs per thread). A channel is a mutex-protected queue of

@@ -453,7 +453,8 @@ takes a local list is a move, not a keep, when `esc_deepk` proves it: the
 list is declared earlier in the same statement list as the constructor, is
 mentioned there once, is mentioned nowhere in the function outside the span
 from its declaration to that constructor (so nothing reads it afterwards, in
-a loop or not), and the walk finds nothing that keeps it, no non-fresh store,
+a loop or not), is not also handed to another constructor
+(`esc_ctorprior` is 0: two `Bag`s over one list would both free it), and the walk finds nothing that keeps it, no non-fresh store,
 no element read out and no element that something else holds (`deep/mv/`).
 Only a list of a type whose elements are not lists themselves (`esc_mvty`) is
 taken: strings, structs, scalars. A moved name is not owned by its function
@@ -490,10 +491,16 @@ A string must be declared by a fresh string expression and be mentioned only
 at its declaration and the push (`esc_mvstr`, `deep/mv/str.id`): a literal or a
 caller's string is refused. A struct must have none of the walk bits that stop a
 struct from owning what it holds (4, 8, 32, 128) and every list it takes over
-must itself be a proved move (`esc_mvsd`, `deep/mv/sd.id`). A local `Pt[]` has
-no deep-owner kind (`esc_dkind("Pt[]")` is 0), so moved structs are given back
-only when the list is moved on into a struct, e.g. `Bag b = Bag(pts, n)`, whose
-type-directed free (`idfr_Bag`) walks it. Cases: conform free/34 (freed), 35 to
+must itself be a proved move (`esc_mvsd`, `deep/mv/sd.id`). A name already
+handed to a constructor is not moved again (`esc_ctorprior` is 0 in
+`esc_movable`; conform free/79 to 82). A local `Pt[]` is deep-owned (`esc_dkind2`
+answers kind 5, S2): `esc_deepk` applies the struct rule to it, a replaced
+element is freed (`esc_slot_of`), and the free is per struct (`idfl_X`,
+`idfls_X` in C; `@idfl_X`, `@idfrd_l_X` in LLVM). A list whose element is read
+out (returned, or a field returned) stays shallow. Conform free/68 (freed with
+its elements), 69 (read-out refused) and 70 (replaced slot freed) pin it; a
+`Pt[]` moved on into a struct, e.g. `Bag b = Bag(pts, n)`, is still freed by
+the struct's type-directed free (`idfr_Bag`). Cases: conform free/34 (freed), 35 to
 37 (read, literal, loop: refused), leak/06; free/38 (freed), 39 to 41 (read,
 caller's string, loop: refused), leak/07. Without the proof the three refused
 struct cases free what is still reachable (free/41 aborts under
@@ -561,9 +568,17 @@ the free-the-replaced-value rule the slice already emits for locals.
 All of these must hold, and each refusal is silent (the old list is simply
 not freed):
 
-- the analysis is on and the program has a `main`, and it is not a test-harness
-  build: a library has callers the compiler never sees, and a harness reads
-  exports from its own code;
+- the analysis is on and the program has a `main`, and the store is in the
+  program part, not in the harness's copy of it: a library has callers the
+  compiler never sees, and the harness copy reads exports from its own code
+  (case arguments such as `given fill(1) ((import xs))` are `cimport` nodes the
+  proof below does not count, and freeing there traps `use of a freed list`).
+  Every `bin/idc` build emits both parts, so the program part frees in a real
+  build and the harness copy never does. The test is per store (`esc_xown`
+  reads the harness flag); an earlier form kept it in the memoised
+  `esc_xcheck`, which was first filled while the harness was emitted, so the
+  program part reused that refusal and no build ever freed the old value
+  (`leak/10-export-replaced-tested` pins the fix);
 - the export is not a `conf.id` constant and is a flat list (`esc_dkind` is 0:
   not a list of lists, of strings, of structs or of bytes);
 - every declaration of the export stores a fresh list (no bit 2 from
@@ -705,8 +720,25 @@ straight to a callee that neither keeps it nor may break it (`esc_tmp_fn`, so
 
 **What is not done.** A struct reached only through a name the function did
 not make (a parameter, an element, an export) is never freed by this function.
-A struct or a string moved by name into a constructor is not
-taken (a field built that way needs a call or a concatenation).
+Replacing a field inside a callee
+(design fork D-2b, F4) is refused in this version: the old value is not freed
+there.
+
+**A struct or a string moved by name into a constructor** (landed, S1) is a
+move, like the list of section 3.2: a local passed by name to a constructor and
+never read again goes into the new struct, which then owns and frees it
+(`esc_ctorarg`, `esc_mvsd`). A name handed to two constructors is a move for
+neither (`esc_ctorprior`, `deep/mv/prior.id`): the second constructor would own
+a block the first still points at. `esc_movable` asks the same for a list
+(section 3.2); conform free/64 pins the struct case and free/79 the list case.
+
+**A store into a field frees the value it replaces** (landed, S4). `t.f = v`
+into a deep-owned struct's string or list field frees the old value first
+(the `esc_slot_fn` fallback, in the C emitters and the IR builder), and a
+literal stored into a field is copied (flag bit 1024), so the struct owns
+everything it holds, as the constructor's literal copy above does for
+construction. Conform free/73, 74, 77 and 78 pin the stores; the callee case
+above is refused in this version.
 **The literal-copy rule.** A string literal is a static object, which the
 struct must not free, so a constructor argument that is a literal is copied to
 the heap (`id_str_dup`) and the struct then owns the copy: `Pt("lit")` is
@@ -741,12 +773,24 @@ string or list into a `word` exist only in the freestanding runtime's `asm`
 layer (`docs/KERNEL.md`); any program that used them on a value would have to be
 treated as keeping it. The C runtime does not expose them to id code.
 
+A `word` computed from a `word` parameter keeps the block that parameter points
+into. A word derived by `+` or `-` (`esc_wadd`), or poked as a value
+(`esc_pokec`), takes the context of the whole expression, so a parameter kept
+that way is kept and not freed. The `--keeps` block of `tests_feature` pins it
+(`keep_derived`).
+
 ### 3.7 Values captured by harness cases
 
-Covered in section 2 for `calls` clauses. The rest of the harness is unproblematic:
-the arguments of a case are built by the harness and owned by it, and a callee
-never frees a parameter; `given` setups run ordinary functions; `then` checks
-compare values after the call.
+Covered in section 2 for `calls` clauses. Most of the rest of the harness is
+unproblematic: the arguments of a case are built by the harness and owned by
+it, and a callee never frees a parameter; `given` setups run ordinary
+functions; `then` checks compare values after the call.
+
+The exception is an export read in a case argument. `given fill(1) ((import
+xs))` hands the harness a `cimport` node, which the export proof of section 3.4
+does not count as a reader, so the harness copy of an export store must not free
+the old list (it traps `use of a freed list`). That is why section 3.4 asks for
+the program part.
 
 ## 4. Where frees are inserted
 
@@ -985,7 +1029,10 @@ any list passed to an fs or gfx native immortal; any other answer adds a
 contract someone has to keep true.
 
 **F10. The harness and memory.** The harness is a caller that keeps values. The
-slice makes recorded functions' parameters kept. The alternative is to have the
+slice makes recorded functions' parameters kept. The harness also read a
+different answer than the program for an export, because the per-name memo
+`esc_xm` was filled while the harness copy was emitted and the program part
+reused it (section 3.4, fixed by asking per store). The alternative is to have the
 recorder copy the arguments it keeps. *Trade:* copying makes the harness safe
 against any future analysis and costs memory and a deep-copy rule for lists of
 lists; the `calls`-keeps rule is one line and only ever makes the analysis more

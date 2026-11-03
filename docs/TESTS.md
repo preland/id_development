@@ -543,6 +543,12 @@ harness carries the named function whether or not anything else calls it. It
 adds nothing to `n`. A failing case prints a function value as
 `a function value`: the running harness has the pointer, not the name.
 
+A failing case prints a float (and each element of a `float[]`) with the
+shortest of `%.15g`, `%.16g` and `%.17g` that reads back to the same double
+(`idtc_show_double`), so the message can be pasted into an `EXPECTED`. A case
+`sumf(0.1, 0.2)` expecting `0.3` reports `0.30000000000000004`, not `0.3`.
+`str_of_float` and `print` are unchanged. LLVM and wasm share the C harness.
+
 **A closure** (docs/SPEC.md 1.1.1) is a function value too, and a case builds one
 where it is wanted, with `bind` written as a function value's name is, its
 values the literals a case takes anywhere:
