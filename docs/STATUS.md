@@ -45,14 +45,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
 | `idstd/core/text` | 94 | 227 | 809 | 0 | 0 |
 | `idstd/host/dev` | 139 | 267 | 573 | 0 | 0 |
-| `idstd/host/io` | 248 | 442 | 1291 | 0 | 0 |
+| `idstd/host/io` | 252 | 449 | 1322 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 123 | 185 | 474 | 0 | 0 |
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
 | `idstd/kit/media` | 436 | 1098 | 3120 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 10679 | 25183 | 66997 | 368 | 0 |
-| of which idstd | 2107 | 4799 | 14698 | 2 | 0 |
+| **all** | 10683 | 25190 | 67028 | 368 | 0 |
+| of which idstd | 2111 | 4806 | 14729 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -90,14 +90,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
 | `idstd/core/text` | 0 | 0 | 119 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 243 | 21 | 3 |
-| `idstd/host/io` | 0 | 0 | 261 | 129 | 52 |
+| `idstd/host/io` | 0 | 0 | 263 | 131 | 55 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 118 | 59 | 8 |
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 703 | 280 | 113 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16315 | 6646 | 1854 |
-| of which idstd | 0 | 2 | 2797 | 1334 | 666 |
+| **all** | 363 | 5 | 16317 | 6648 | 1857 |
+| of which idstd | 0 | 2 | 2799 | 1336 | 669 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 142 | 116 | 7 | 629 | 710 |
+| `idc/compiler` | 67 | 14 | 8 | 142 | 116 | 7 | 630 | 711 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 3 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 23 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3579 | 3062 | 113 | 3024 | 710 |
+| **all** | 169 | 15 | 3 | 3579 | 3062 | 113 | 3025 | 711 |
 | of which idstd | 0 | 4 | 2 | 0 | 126 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -199,9 +199,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
         - `P1.1b3` Step 7 L3: word parameters get keeps bits in the escape summary (analysis only) (done)
         - `P1.1b4` Step 7 L4: scratch proof for alloc/mem_of_str-rooted word locals (analysis only; report accepted fraction of production sites) (done)
         - `P1.1b5` Step 7 L5: store free lists + emitted frees (hosted C, LLVM twin); L0 slope flat on c/llvm/wasm (done)
-        - `P1.1b6` Step 7 L6: extend the scratch proof to alias locals where idstd hot paths are refused (str_pad, errtext, tree text) (active)
+        - `P1.1b6` Step 7 L6: extend the scratch proof to alias locals where idstd hot paths are refused (str_pad, errtext, tree text) (done)
         - `P1.1b7` Step 7 L7: bytes twins for fs_load-style APIs, migrate callers, retire word-box API (active)
-        - `P1.1b8` Step 7 L8: IDW_KEEPS for natives; shout measurement flat in tests/wasm_js (todo)
+        - `P1.1b8` Step 7 L8: IDW_KEEPS for natives; shout measurement flat in tests/wasm_js (active)
         - `P1.1b9` Step 7 L9: freestanding store free list; fork F9 (mem_of_str alias vs copy) for the user (todo)
         - `P1.1b10` Step 2b: structs reached by name (param/element made fresh by callee): design (done)
         - `P1.1b11` Verify the earlier steps 1-6 with the leak conform area on c/llvm/wasm (allocated == freed per case) (done)
@@ -335,6 +335,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
 
 The `debt` list of each item in `.claude/plan.json`.
 
+- `P1.1b8`: No case pins a native borrows mark: removing one only changes the idc --scratch report. A conform free case per hot native would catch it.
 - `P1.5a`: idrun has no channel builtins.
 - `P1.5a`: The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults).
 - `P1.7`: The shallow-free mutation of the unwrap was never run.
