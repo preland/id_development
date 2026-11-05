@@ -45,14 +45,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
 | `idstd/core/text` | 94 | 227 | 809 | 0 | 0 |
 | `idstd/host/dev` | 147 | 286 | 623 | 0 | 0 |
-| `idstd/host/io` | 272 | 497 | 1474 | 0 | 0 |
+| `idstd/host/io` | 271 | 494 | 1468 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
-| `idstd/host/os` | 123 | 185 | 474 | 0 | 0 |
+| `idstd/host/os` | 125 | 189 | 483 | 0 | 0 |
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
-| `idstd/kit/media` | 539 | 1393 | 3852 | 2 | 0 |
+| `idstd/kit/media` | 566 | 1466 | 4016 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 10974 | 25963 | 69123 | 368 | 0 |
-| of which idstd | 2257 | 5206 | 15826 | 2 | 0 |
+| **all** | 11002 | 26037 | 69290 | 368 | 0 |
+| of which idstd | 2285 | 5280 | 15993 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -90,14 +90,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
 | `idstd/core/text` | 0 | 0 | 119 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 252 | 31 | 3 |
-| `idstd/host/io` | 0 | 0 | 286 | 148 | 63 |
+| `idstd/host/io` | 0 | 0 | 283 | 148 | 63 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
-| `idstd/host/os` | 0 | 0 | 118 | 59 | 8 |
+| `idstd/host/os` | 0 | 0 | 121 | 60 | 8 |
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
-| `idstd/kit/media` | 0 | 2 | 928 | 336 | 127 |
+| `idstd/kit/media` | 0 | 2 | 987 | 350 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16805 | 6873 | 1917 |
-| of which idstd | 0 | 2 | 3063 | 1434 | 707 |
+| **all** | 363 | 5 | 16864 | 6888 | 1917 |
+| of which idstd | 0 | 2 | 3122 | 1449 | 707 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -137,12 +137,12 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/host/dev` | 0 | 3 | 2 | 0 | 4 | 0 | 0 | 0 |
 | `idstd/host/io` | 0 | 4 | 2 | 0 | 4 | 0 | 4 | 0 |
 | `idstd/host/num` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `idstd/host/os` | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `idstd/host/os` | 0 | 2 | 1 | 0 | 1 | 0 | 0 | 0 |
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
+| `idstd/kit/media` | 0 | 3 | 2 | 0 | 40 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3587 | 3095 | 113 | 3042 | 711 |
-| of which idstd | 0 | 4 | 2 | 0 | 144 | 20 | 129 | 0 |
+| **all** | 169 | 15 | 3 | 3587 | 3098 | 113 | 3042 | 711 |
+| of which idstd | 0 | 4 | 2 | 0 | 147 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 
@@ -335,7 +335,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
 
 The `debt` list of each item in `.claude/plan.json`.
 
-- `P1.1b8`: No case pins a native borrows mark: removing one only changes the idc --scratch report. A conform free case per hot native would catch it.
+- `P1.1b7`: idc compiler/parse/conf.id lines 126-127: NUL-byte trap advice still names stdio_slurp (retired); say stdio_slurp_bytes at the next compiler batch.
+- `P1.1b7`: trials/play does not build: show.id and fix/a.id call aud_sine_s16, which is not in idstd e315a15 (pre-existing); w72 pl_open cases unchecked because of it.
+- `P1.1b7`: No gate builds a c2id-translated program against current idstd: idstd b668715 broke every translation (E0402 fd_k vs idstd_csv_error) for 2 days unnoticed. Add one c2id case build to the idstd gate.
 - `P1.1b13`: 2026-11-04 measured on the GMKtec: cold stage-1 rebuild after sync is one ~130 s step (frontend 71 s, cases 28 s, link 10 s), not two <=55 s runs; a warm compiler/parse --check is 29 s. Lanes (58 s cap) still cannot rebuild stage 1.
 - `P1.5a`: idrun has no channel builtins.
 - `P1.5a`: The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults).
@@ -351,4 +353,4 @@ The `debt` list of each item in `.claude/plan.json`.
 - `P1.11h`: statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.
 - `P1.11h`: The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths.
 - `P2.2d`: statusgen has no ct row yet.
-- `P2.5c`: A service must send READY=1 after RELOADING=1.
+- `P2.4a`: WebP mutant next.id grouped(0) -> symbol(0) did not go red at G6: the body.id end-to-end case either cannot tell group 0 from group 1 for pixel 13 or was not run (check with IDC_SHOW_NOT_RUN=1, or build a fixture whose two groups give different green).
