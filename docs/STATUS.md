@@ -35,24 +35,24 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1666 | 4218 | 10844 | 3 | 0 |
+| `idc/compiler` | 1690 | 4279 | 11021 | 3 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
 | `idc/runtime` | 76 | 156 | 333 | 0 | 0 |
-| `idc/tools` | 658 | 1614 | 4384 | 3 | 0 |
+| `idc/tools` | 670 | 1639 | 4457 | 3 | 0 |
 | `idstd/core/data` | 176 | 450 | 1352 | 0 | 0 |
-| `idstd/core/fmt` | 442 | 1062 | 3676 | 0 | 0 |
+| `idstd/core/fmt` | 453 | 1090 | 3806 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
 | `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
 | `idstd/core/text` | 94 | 227 | 809 | 0 | 0 |
 | `idstd/host/dev` | 139 | 267 | 573 | 0 | 0 |
-| `idstd/host/io` | 252 | 449 | 1322 | 0 | 0 |
+| `idstd/host/io` | 264 | 482 | 1425 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 123 | 185 | 474 | 0 | 0 |
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
-| `idstd/kit/media` | 436 | 1098 | 3120 | 2 | 0 |
+| `idstd/kit/media` | 458 | 1162 | 3298 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 10683 | 25190 | 67028 | 368 | 0 |
-| of which idstd | 2111 | 4806 | 14729 | 2 | 0 |
+| **all** | 10764 | 25401 | 67689 | 368 | 0 |
+| of which idstd | 2156 | 4931 | 15140 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -80,24 +80,24 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2639 | 1413 | 163 |
+| `idc/compiler` | 0 | 3 | 2662 | 1449 | 165 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 142 | 12 | 2 |
-| `idc/tools` | 3 | 0 | 1007 | 489 | 115 |
+| `idc/tools` | 3 | 0 | 1026 | 492 | 118 |
 | `idstd/core/data` | 0 | 0 | 250 | 143 | 57 |
-| `idstd/core/fmt` | 0 | 0 | 513 | 350 | 199 |
+| `idstd/core/fmt` | 0 | 0 | 516 | 362 | 212 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
 | `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
 | `idstd/core/text` | 0 | 0 | 119 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 243 | 21 | 3 |
-| `idstd/host/io` | 0 | 0 | 263 | 131 | 55 |
+| `idstd/host/io` | 0 | 0 | 277 | 146 | 59 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 118 | 59 | 8 |
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
-| `idstd/kit/media` | 0 | 2 | 703 | 280 | 113 |
+| `idstd/kit/media` | 0 | 2 | 741 | 301 | 118 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16317 | 6648 | 1857 |
-| of which idstd | 0 | 2 | 2799 | 1336 | 669 |
+| **all** | 363 | 5 | 16414 | 6735 | 1884 |
+| of which idstd | 0 | 2 | 2854 | 1384 | 691 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -125,12 +125,12 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 142 | 116 | 7 | 630 | 711 |
+| `idc/compiler` | 67 | 14 | 8 | 142 | 117 | 7 | 634 | 711 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 3 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
 | `idstd/core/data` | 0 | 2 | 2 | 0 | 37 | 0 | 0 | 0 |
-| `idstd/core/fmt` | 0 | 3 | 2 | 0 | 46 | 20 | 6 | 0 |
+| `idstd/core/fmt` | 0 | 3 | 2 | 0 | 49 | 20 | 6 | 0 |
 | `idstd/core/learn` | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | `idstd/core/math` | 0 | 1 | 1 | 0 | 3 | 0 | 0 | 0 |
 | `idstd/core/text` | 0 | 2 | 1 | 0 | 5 | 0 | 3 | 0 |
@@ -141,8 +141,8 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 23 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3579 | 3062 | 113 | 3025 | 711 |
-| of which idstd | 0 | 4 | 2 | 0 | 126 | 20 | 129 | 0 |
+| **all** | 169 | 15 | 3 | 3579 | 3066 | 113 | 3029 | 711 |
+| of which idstd | 0 | 4 | 2 | 0 | 129 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 
@@ -261,14 +261,14 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
         - `P2.2a4` HKDF-SHA256 (RFC 5869 case 1) (done)
         - `P2.2a5` SHA-3/Keccak (done)
         - `P2.2a6` BLAKE2b (done)
-        - `P2.2a7` E0705 false positive: sha512 directory rejected as a numbered copy of sha256 (todo)
+        - `P2.2a7` E0705 false positive: sha512 directory rejected as a numbered copy of sha256 (done)
       - `P2.2b` Symmetric: ChaCha20-Poly1305, AES-GCM (done)
       - `P2.2c` Field/bigint arithmetic, X25519, Ed25519, P-256 (done)
-      - `P2.2d` Constant-time test harness (timing variance checks on secret-dependent code) (active)
+      - `P2.2d` Constant-time test harness (timing variance checks on secret-dependent code) (done)
     - `P2.3` Networking (active)
       - `P2.3a` TLS 1.3 client+server (X.509 parsing, cert verification) (active)
       - `P2.3b` HTTP/1.1 complete: keep-alive, chunked, range, redirects, gzip; concurrent server on P1.5 (active)
-      - `P2.3c` WebSocket; HTTP/2 later if the rubric asks (active)
+      - `P2.3c` WebSocket; HTTP/2 later if the rubric asks (done)
     - `P2.4` Media codecs (todo)
       - `P2.4a` Images: PNG, JPEG (enc/dec), WebP decode, colour management (ICC basics) (active)
       - `P2.4b` Audio: FLAC, Ogg/Vorbis or Opus, MP3 decode; resampler (active)
@@ -336,11 +336,11 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
 The `debt` list of each item in `.claude/plan.json`.
 
 - `P1.1b8`: No case pins a native borrows mark: removing one only changes the idc --scratch report. A conform free case per hot native would catch it.
+- `P1.1b13`: 2026-11-04 measured on the GMKtec: cold stage-1 rebuild after sync is one ~130 s step (frontend 71 s, cases 28 s, link 10 s), not two <=55 s runs; a warm compiler/parse --check is 29 s. Lanes (58 s cap) still cannot rebuild stage 1.
 - `P1.5a`: idrun has no channel builtins.
 - `P1.5a`: The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults).
 - `P1.7`: The shallow-free mutation of the unwrap was never run.
-- `P1.11h`: statusgen --write exits 2 with no message when TMPDIR=/tmp/claude-1000 (works with a scratch TMPDIR); cause not found.
+- `P1.11h`: statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.
 - `P1.11h`: The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths.
-- `P2.2d`: The constant-time harness at ~/.cache/idt/ct-harness has a main without cases.
-- `P2.2d`: Where the harness belongs is undecided.
+- `P2.2d`: statusgen has no ct row yet.
 - `P2.5c`: A service must send READY=1 after RELOADING=1.

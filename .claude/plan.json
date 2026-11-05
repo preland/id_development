@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-03T17:45",
+  "updated": "2026-11-04T21:40",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -124,8 +124,10 @@
                     "id": "P1.1b8",
                     "title": "Step 7 L8: IDW_KEEPS for natives; shout measurement flat in tests/wasm_js",
                     "status": "active",
-                    "note": "17:45 DONE idstd 26a89be: borrows on 27 native word params after a C-body audit (.handoff/p11/l8_audit_2026-11-03.tsv); idc --scratch scratch 8 -> 44, kept 50 -> 14; whole idstd EXIT 0. Left: the 14 remaining (9 id callees ending at other natives, 7 stores/exports), and the shout measurement in tests/wasm_js. 17:20 NEXT: 34 of 50 scratch refusals are native word parameters lacking borrows (see P1.1b6 note); each marking needs a C-body audit that the native does not keep the address; fs_pread_mem/fs_pwrite_mem word offsets are not addresses. L2 done (idstd 512c134, 76a7877); IDW_KEEPS measurement can start",
-                    "debt": ["No case pins a native borrows mark: removing one only changes the idc --scratch report. A conform free case per hot native would catch it."]
+                    "note": "17:25 idstd c20916a: borrows on 5 more natives (stdio_read_mem, stdio_read_some_mem, sock_sendto_mem, sock_unix_sendto_mem, gfx_sys_clip_copy; audit in w45 l8b_audit.tsv); idc fcd6a1b7 conform free/90-92 pin the compiler rule (mutation red). The 7 store/export rows are genuine keeps; wav_save unresolved (poke32 derived address). --scratch counts after not measured. 2026-11-04 15:58 lane w45: the 14 remaining refusals + conform free cases pinning borrows marks. 17:45 DONE idstd 26a89be: borrows on 27 native word params after a C-body audit (.handoff/p11/l8_audit_2026-11-03.tsv); idc --scratch scratch 8 -> 44, kept 50 -> 14; whole idstd EXIT 0. Left: the 14 remaining (9 id callees ending at other natives, 7 stores/exports), and the shout measurement in tests/wasm_js. 17:20 NEXT: 34 of 50 scratch refusals are native word parameters lacking borrows (see P1.1b6 note); each marking needs a C-body audit that the native does not keep the address; fs_pread_mem/fs_pwrite_mem word offsets are not addresses. L2 done (idstd 512c134, 76a7877); IDW_KEEPS measurement can start",
+                    "debt": [
+                      "No case pins a native borrows mark: removing one only changes the idc --scratch report. A conform free case per hot native would catch it."
+                    ]
                   },
                   {
                     "id": "P1.1b9",
@@ -212,6 +214,9 @@
                         "status": "done",
                         "note": "19:06 DONE idc 630d5bcf (d2 + regenerated stage 0). B1 done without any stamp: stepping stone only via IDC_STAGE_PARSE in a scratch cache; fresh-cache stage0->stage1 honest; regen --check fixpoint clean; cases 8679->8684. Pre-existing: plain pipe frees old natc, --emit-c does not (same at dd111764) -> core_self parity likely red, not fixed."
                       }
+                    ],
+                    "debt": [
+                      "2026-11-04 measured on the GMKtec: cold stage-1 rebuild after sync is one ~130 s step (frontend 71 s, cases 28 s, link 10 s), not two <=55 s runs; a warm compiler/parse --check is 29 s. Lanes (58 s cap) still cannot rebuild stage 1."
                     ]
                   }
                 ],
@@ -229,14 +234,14 @@
             "id": "P1.2",
             "title": "bytes type (NUL-safe binary) end to end: builtins, idstd fs/sock/http, C and wasm boundaries",
             "status": "active",
-            "note": "08:12 idstd a09d6ee: sock_send_bytes/sock_receive_bytes (+ _buf natives), http_write_bytes; http_write and TLS record read migrated. Left: HTTP read path (word addresses, ~20 fns), TLS sends (record layer int[]), external _mem/int[] callers in qmon, daw/shared/control, trials/httpget. Decided 2026-10-06; U1 list literals, U2 int lengths (may revisit), U3 mutable (2026-10-23). SPEC 4.1 written. Done: compiler, literals, bytes[], jsbind/libgen, idstd buf/fs/stdio/zip/inflate input. Left: sock/http migration, zip/inflate output, remove int[] and _mem I/O natives (p12 DESIGN step 7).",
+            "note": "17:25 idstd 6ca23e2: TLS sends records as bytes via idstd_http_send_bytes (30000 ms timeout is a lane guess; TLS now depends on an http helper: move the send loop to the sock layer). External callers left: trials/httpget/show.id:19, daw/shared/control/line.id:8 (sock_recv_mem). 2026-11-04 15:58 lane w47: TLS sends on bytes; external callers listed. 08:12 idstd a09d6ee: sock_send_bytes/sock_receive_bytes (+ _buf natives), http_write_bytes; http_write and TLS record read migrated. Left: HTTP read path (word addresses, ~20 fns), TLS sends (record layer int[]), external _mem/int[] callers in qmon, daw/shared/control, trials/httpget. Decided 2026-10-06; U1 list literals, U2 int lengths (may revisit), U3 mutable (2026-10-23). SPEC 4.1 written. Done: compiler, literals, bytes[], jsbind/libgen, idstd buf/fs/stdio/zip/inflate input. Left: sock/http migration, zip/inflate output, remove int[] and _mem I/O natives (p12 DESIGN step 7).",
             "owner": "2026-10-23 f6: lane 0 done (idc 0f031060); lanes 1-2 running in scratchpad/B1 (merged with lanes 3-4 + regen as one commit)"
           },
           {
             "id": "P1.3",
             "title": "Integer model: unsigned 32/64, wide multiply (u64xu64->u128), checked vs wrapping ops, constant-time primitives",
             "status": "active",
-            "note": "Crypto, codecs, hashing. P13 accepted (Q1-Q8). Done: rotl, umul_hi, uword_of_int, checked ops, LLVM inline ushr/rotl/ult/umul_hi, format_word_unsigned/format_word_hex. Left: ct/public marker + taint pass, value_barrier, ct-on-wasm refusal, idstd core/data/ct, (0x...) failure hint, F5 1024-bit add gate."
+            "note": "21:20 DONE in idc 0878167a: ct marker + public qualifier + taint pass (E0821-E0826), value_barrier builtin (C/LLVM/idrun), E0827 ct on wasm (now reachable via 81ac4a6c); conform ct/01 c+llvm; 6 invalid cases. Calls: len is public; public args to non-ct callees still E0825. Left: idstd core/data/ct (ct_mask/select/eq...), (0x...) hint, F5 1024-bit add gate. Crypto, codecs, hashing. P13 accepted (Q1-Q8). Done: rotl, umul_hi, uword_of_int, checked ops, LLVM inline ushr/rotl/ult/umul_hi, format_word_unsigned/format_word_hex. Left: ct/public marker + taint pass, value_barrier, ct-on-wasm refusal, idstd core/data/ct, (0x...) failure hint, F5 1024-bit add gate."
           },
           {
             "id": "P1.4",
@@ -254,8 +259,11 @@
                 "id": "P1.5a",
                 "title": "Channels between threads that own their state",
                 "status": "active",
-                "debt": ["idrun has no channel builtins.", "The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults)."],
-                "note": "16:50 idc cd9301e9 + regen 98a9cc0e: LLVM channel ends are i32 (ll_ty3, ll_zero, lw_bret2 chan_sender); no ptr channel call left in chan/07 IR. Exit close-then-join waits on decision D-p15-exit (borrowed parameters vs F10 join order). 16:15 step 3 part 2 DONE idc 90916321 + regen 9faf791d: spawn/actor_join builtins, actor marker (text) + proof (E0801/E0804/E0803), spawn takes only an actor function value (fv_actor_arg), id_spawn runs the IdFn raw fn; conform chan 16/0 c+llvm (07-echo-actor), 5 invalid cases. Left for step 3: multi-end spawn (trampoline), close-then-join exit epilogue, trap at join (06 in design numbering), wasm refusal of spawn/actor_join. 15:40 step 3 part 1 DONE idc 09212377 + regen f71a13e9: chan_send/chan_wait/chan_take builtins, conform chan 14/0 (c+llvm), chan/06-ops-builtin, invalid chan_send_arg. Next part 2: spawn/actor_join builtins, actor text check + invalid cases (export write, mutable export read, print, thr_map), then part 3 exit epilogue + trap-at-join case. Found: LLVM passes channel ends as ptr against i32 decls (ll_ty maps sender/receiver to ptr). 14:55 D-p15-ops (a) decided: chan_send/chan_wait/chan_take/spawn/actor_join become builtins, no close builtin (end closes when freed), actor checked by text, structured-exit epilogue in C+LLVM; step 3 lane CH3 launched. 03:15 step 2 DONE idc 0975234c (chan_new/chan_sender builtins). idrun has no channel builtins (debt)."
+                "debt": [
+                  "idrun has no channel builtins.",
+                  "The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults)."
+                ],
+                "note": "21:20 step 3 DONE idc 0878167a + stage 0 9af85ddb: multi-end spawn (id_spawn_n + end mask), close-then-join epilogue C+LLVM, runtime closes actor end params at thread exit, trap re-raised at join, E0811-E0814; conform chan 23/23 c+llvm. Debt: E0814 printed twice; a stale end handle whose slot was reused can close the new channel (no generations); copying an end is not tracked; actor params limited to int/sender/receiver; spawn arg types not compared with actor params. Next: step 4 (strings/lists/structs by move), 5 LLVM/targets, 6 determinism, 7 perf/docs. 16:40 orchestrator calls (report to user): one runtime id_spawn_n(n, endmask, f, a..d) instead of per-actor trampolines; the runtime closes an actor's end parameters at thread exit (covers trap; DESIGN 3 id_thread_leave), the escape pass owns only end locals; actor params limited to int/sender/receiver (E0811+); id_chan_close(0) no-op. w43 part 1 mapped code only (NOTES.md), part 2 implementing. 2026-11-04 15:58 D-p15-exit decided (a): multi-end spawn via generated trampoline, actors reply on a channel, exit epilogue closes owned ends then joins (F10); no language change. Lane w43 (C1) building multi-end spawn, epilogue, trap at join, wasm refusal. 16:50 idc cd9301e9 + regen 98a9cc0e: LLVM channel ends are i32 (ll_ty3, ll_zero, lw_bret2 chan_sender); no ptr channel call left in chan/07 IR. Exit close-then-join waits on decision D-p15-exit (borrowed parameters vs F10 join order). 16:15 step 3 part 2 DONE idc 90916321 + regen 9faf791d: spawn/actor_join builtins, actor marker (text) + proof (E0801/E0804/E0803), spawn takes only an actor function value (fv_actor_arg), id_spawn runs the IdFn raw fn; conform chan 16/0 c+llvm (07-echo-actor), 5 invalid cases. Left for step 3: multi-end spawn (trampoline), close-then-join exit epilogue, trap at join (06 in design numbering), wasm refusal of spawn/actor_join. 15:40 step 3 part 1 DONE idc 09212377 + regen f71a13e9: chan_send/chan_wait/chan_take builtins, conform chan 14/0 (c+llvm), chan/06-ops-builtin, invalid chan_send_arg. Next part 2: spawn/actor_join builtins, actor text check + invalid cases (export write, mutable export read, print, thr_map), then part 3 exit epilogue + trap-at-join case. Found: LLVM passes channel ends as ptr against i32 decls (ll_ty maps sender/receiver to ptr). 14:55 D-p15-ops (a) decided: chan_send/chan_wait/chan_take/spawn/actor_join become builtins, no close builtin (end closes when freed), actor checked by text, structured-exit epilogue in C+LLVM; step 3 lane CH3 launched. 03:15 step 2 DONE idc 0975234c (chan_new/chan_sender builtins). idrun has no channel builtins (debt)."
               },
               {
                 "id": "P1.5b",
@@ -297,7 +305,9 @@
             "id": "P1.7",
             "title": "Perf parity: get every bench within the rubric bar (knuc, csv, strbuild, btrees, json)",
             "status": "active",
-            "debt": ["The shallow-free mutation of the unwrap was never run."],
+            "debt": [
+              "The shallow-free mutation of the unwrap was never run."
+            ],
             "note": "14:55 D-p17-design keep (unwrap stays shipped); D-l5-alloc0 B confirmed (alloc(0) takes 1 byte). 09:03 B2 MERGED idc 26e37707 + regen b247dc09: single-field list structs unwrapped on C/wasm/LLVM; btrees 0.97x gcc (quiet machine), was 1.69x. Next: knuc (2.31x; A2 str_sub reuse only 5%, needs hash-map layout design), strbuild (1.59x; L-C0 attribution first), csv/json rows. 08:38 B2 MEASURED (GMKtec, quiet, depth 18, 3 interleaved rounds): btrees id-unwrapped 1430-1452 ms vs gcc -O2 1492-1502 ms = 0.97x gcc (current id 2522-2530 = 1.69x); output identical; lists allocated halved. Not merged: conform free/18 differs on llvm (still wrapped) -> lane P17B2L adds LLVM lowering (w29). 08:35 B2 (unwrap emission, C + wasm via C) in w29: compiler builds with cases; runtime verification lane running. 07:08 B1 analysis + idc --layout in idc 7800cda9 (btrees Tree unwrapped, emitted C unchanged). Next L-B2 emission after the stage-0 fix. D7 1.25x gcc -O2 on every row. 2026-10-23 f6: hmap copies+4x growth, digit-loop int<->string, generated struct frees, arg-temporary frees, string fast loops landed; query bench numbers live (bench/run). 2026-11-02 (DAW sprint): UNCOMMITTED idc change in compiler/parse/conf.id + regenerated bootstrap/idlex.c, idparse.c: id_list_get/id_list_set out-of-bounds path moved to a _Noreturn cold id_list_oob; dense DAW render 3.58 s -> 3.03 s, WAV byte-identical; conform sections 0 and 46 pass, 51/52/1 never finished (cold rebuild cost); isolated list:1/2 and list:2/2 chunks hit 175 s on all 40 tries with no output (infra, not a result) -> still unverified. Also UNCOMMITTED idc/bin/idc: backend .gen.o under per-process $WORK (fixes lane link failures). Also found (P1.4 input): straight-line DSP code keeps per-access bounds checks that only loop hoisting removes 2026-11-02 ~08:00: uncommitted idc change (id_list_get/set OOB path moved to _Noreturn cold id_list_oob; dense render 15% faster): conform list area 137 passed 0 failed in 8 shards (the earlier list:1/2 timeouts were halves taking ~4.5 min, not hangs); other areas running in quarter shards. All conform areas green in quarter shards; committed on idc language-integrity: 8bbaac4b (.gen.o under $WORK), 9653ee79 (cold id_list_oob). Umbrella submodule pointer not committed.",
             "steps_note": "03:20 GMKtec quiet-machine numbers (idc 23b2180e emitted C, gcc 16 -O2 single TU, taskset, outputs identical): btrees 1.46x, strbuild 1.79x, knuc 2.31x, sortb 1.24x (meets). results.md is old (loaded machine). 03:30 diagnosis by hand-edited C: bounds/null checks only 2-7% everywhere. knuc: per-position str_sub alloc+free ~25-30%, hash_map parallel-list layout (cache, guess), id_imod on pow2 ~10% (idstd hash_map). strbuild: allocation traffic; `\"\" + int` = 2 allocs + 1 free, folding it = 12% (lane PF1 running). btrees: Tree = list holding kids list -> 2 blocks + 2 pointer chases per node (unwrap single-field records, idc). Order: alloc elision for non-escaping temp strings; \"\" + x fold; single-field record unwrap. 04:30 DONE idc 0379eeeb \"\" + x fold: strbuild 1.31 -> 1.16 s (1.59x). 04:55 hash_map mask instead of modulo (lane PF2, w15 slot.id): NO measurable gain alone (2.18-2.24 vs 2.21-2.25 s), not merged. Design scratchpad P17_DESIGN.md written (decision D-p17-design). 05:10 hand-edited C on GMKtec: (B) btrees one-field struct unwrap 943 -> 559 ms = 0.86x gcc (beats C); (A) knuc in-place str_sub reuse only 5.4% (2.19x) -> under the 10% bar, knuc's cost is hash-map probe/compare/layout.",
             "owner": "2026-11-02: cold id_list_oob and .gen.o-under-$WORK are COMMITTED (idc 9653ee79, 8bbaac4b; the earlier UNCOMMITTED wording in the note is history). Bench re-run on a quiet machine still pending"
@@ -373,7 +383,10 @@
                 "id": "P1.11h",
                 "title": "Umbrella projects built with the flag reach zero untested rows (c2id, idem, others per P1.11a)",
                 "status": "active",
-                "debt": ["statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.", "The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths."],
+                "debt": [
+                  "statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.",
+                  "The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths."
+                ],
                 "note": "16:12 idc d03d3371: cases run in waves of 2000, each recorded as it ends, so killed runs keep passes (0 -> 1753 -> 3506 over three 58 s runs); regen lex-2 then took 23 s (was 124 s timeout). 06:23 statusgen runs again (idc 4572bf49 kernel rows via kbuild staged core; digit-run E0407 between idstd json and mutscore fixed: idstd 87607d9 string_digits_end, idc ecfde808); STATUS.md regenerated umbrella 5aa5387d: kernel 11 short, idc/runtime 0. Benchmarks table in STATUS.md is from old bench/results (stale). Debt: killed case runs record no passes, so a cold precheck >58 s never finishes under the cap; precheck cache keyed by path form. 03:15 idem packer c75008fb + importer 9c7bc463 build again; daw/tools claplist..wavpitch done (daw a536fb4, 20a9d27); 03:35 daw f958159: fixtures use fs_mktemp (no files in source dirs), wavqa + fakeengine without the flag (fake_serve loop and fake_state status branch untested). 03:35 daw 14e5420 apctest (+ bug: controller state 25 cells, read at 26; cases sleep in real time, cold run ~50 s). 03:58 daw cf2efd9 fxrender: ALL daw/tools build without the flag. daw ea3c9b9: gui + 4 tools load WAVs as bytes (engine still wav_load). 04:05 kernel/prog's 51 rows: asm leaves without a host-triple overload are exempt (docs/KERNEL.md:135-149). 04:40 idc 7c6066e0 made CALLERS of host-less asm owe cases (KERNEL.md right, STATUS.md:56 stale). 06:00 kernel f6d69a1: host asm overloads + cases, 51 short -> 11 (left: never-returning loops hold/sh_loop/sh_hi + callers, shell input needs a scripted in8 = design). statusgen kernel row is stale: sg_fsrow uses --no-std but the kernel needs the staged idstd core (kbuild); tests/kernel.sh timed out twice, untested. quillcheck red since idc fdac3086 (bool prints true/false): lane QK. Route: host-triple asm overloads for leaf asm functions. Left: apctest 14, fxrender 24, kernel/prog 51, games/pong (API rot + E0407)."
               },
               {
@@ -505,8 +518,8 @@
                   {
                     "id": "P2.2a7",
                     "title": "E0705 false positive: sha512 directory rejected as a numbered copy of sha256",
-                    "status": "todo",
-                    "note": "workaround dir name sha_wide; raise with the user"
+                    "status": "done",
+                    "note": "18:20 DONE idc f121ebcb + docs/ERRORS.md; idstd renames in G3 (w51). 17:05 D-e0705 decided (d): the shared-base branch refuses only when both numbers are a single digit (chunk2/chunk3 refused; sha1/sha256, sha256/sha512, utf8/utf16 accepted; md4/md5 still refused). idlayout + bin/idc bash twin; then idstd renames sha_wide->sha512, legacy->sha1 in G2. Lane w49. 2026-11-04 15:58 E0705 lives in idc tools/idlayout (no compiler rebuild); lane w44 fixing. workaround dir name sha_wide; raise with the user"
                   }
                 ]
               },
@@ -525,9 +538,11 @@
               {
                 "id": "P2.2d",
                 "title": "Constant-time test harness (timing variance checks on secret-dependent code)",
-                "status": "active",
-                "debt": ["The constant-time harness at ~/.cache/idt/ct-harness has a main without cases.", "Where the harness belongs is undecided."],
-                "note": "08:47 hmac_sha256 signal explained, no fix: fixed-vs-random key |t| 476, but fixed key A vs fixed key B 3.1 and random vs random 0.6 (20000 samples each): no key-VALUE dependence; the fixed class repeats one key (warm caches/predictors), a known fixed-vs-random artifact. 08:12 harness works (scratch tool, copy in ~/.cache/idt/ct-harness; main has no cases so not in a repo yet - placement is a user call). Stats in idstd e21f76e core/math/stat. Results (|t|>4.5 = leak): early-exit control 210-367 LEAK; aead_difference 1.2-1.5 ok; x25519 1.5-2.2, ed25519_sign 1.1-2.0, p256_multiply_base 1.8-2.0 ok; tls_finished_check 18.7 LEAK -> fixed idstd 8822d23 (1.21-1.64); hmac_sha256 fixed-vs-random key 166-472 LEAK, cause NOT found (no data-dependent branch seen in key/mask; next: fixed-vs-fixed control)."
+                "status": "done",
+                "debt": [
+                  "statusgen has no ct row yet."
+                ],
+                "note": "18:55 DONE idc d892e71f tools/ct (D-ct-harness a): ct TARGET [SAMPLES], exit 0/1/2; cases on parsing, t threshold (mutation red), report row; real run: early_exit_control |t| 69.6 LEAK rc 1. Next (not done): a statusgen row for the last ct result. 08:47 hmac_sha256 signal explained, no fix: fixed-vs-random key |t| 476, but fixed key A vs fixed key B 3.1 and random vs random 0.6 (20000 samples each): no key-VALUE dependence; the fixed class repeats one key (warm caches/predictors), a known fixed-vs-random artifact. 08:12 harness works (scratch tool, copy in ~/.cache/idt/ct-harness; main has no cases so not in a repo yet - placement is a user call). Stats in idstd e21f76e core/math/stat. Results (|t|>4.5 = leak): early-exit control 210-367 LEAK; aead_difference 1.2-1.5 ok; x25519 1.5-2.2, ed25519_sign 1.1-2.0, p256_multiply_base 1.8-2.0 ok; tls_finished_check 18.7 LEAK -> fixed idstd 8822d23 (1.21-1.64); hmac_sha256 fixed-vs-random key 166-472 LEAK, cause NOT found (no data-dependent branch seen in key/mask; next: fixed-vs-fixed control)."
               }
             ]
           },
@@ -540,19 +555,19 @@
                 "id": "P2.3a",
                 "title": "TLS 1.3 client+server (X.509 parsing, cert verification)",
                 "status": "active",
-                "note": "07:39 SERVER WORKS too: idstd b5cf870 tls_accept(_secure); openssl s_client -tls1_3: Verify return code 0, ecdsa_secp256r1_sha256, TLS_AES_128_GCM_SHA256, reply received. Client+server both proven against openssl on loopback. Left: HelloRetryRequest, hostname/SAN, multi-level chains, client certs, partial-send retry. 07:08 CLIENT WORKS: idstd e56d03d tls_connect/send/receive/close; demo vs loopback openssl s_server -tls1_3 -www: TLSv1.3 TLS_AES_128_GCM_SHA256, HTTP 200, 3808 bytes, close 0; wrong CA -> -106. Halves: 64c8636 (handshake msgs), f471c2d (key schedule). Left: server side, hostname/SAN check, multi-level chain, basic constraints, entropy source (no CSPRNG in idstd), partial send retry. 06:08 half A in idstd f471c2d: key schedule + record seal/open (AES-128-GCM, ChaCha20-Poly1305), cases from openssl keylog sessions. Also in idstd: DER+X.509 walk 8e5578f, P-256 ECDH/ECDSA 966ed84. Half B next: handshake messages, ECDHE (x25519/P-256), cert chain verify. Gaps: record length field unchecked; seq < 2^31 (int is 32-bit)."
+                "note": "20:45 idstd cfdfa10: tls_host_check (RFC 6125 SAN dNSName/iPAddress, one-label wildcard, CN refused), tls_ca_check (basicConstraints cA/pathLen, keyUsage keyCertSign), tls_chain_walk (leaf->intermediates->anchor, depth 5), codes -112..-115; mutations red. Not live-tested: needs openssl s_server with a SAN leaf + intermediate (live test pending). An empty name skips the host check (callers passing \"\" get no verification). 07:39 SERVER WORKS too: idstd b5cf870 tls_accept(_secure); openssl s_client -tls1_3: Verify return code 0, ecdsa_secp256r1_sha256, TLS_AES_128_GCM_SHA256, reply received. Client+server both proven against openssl on loopback. Left: HelloRetryRequest, hostname/SAN, multi-level chains, client certs, partial-send retry. 07:08 CLIENT WORKS: idstd e56d03d tls_connect/send/receive/close; demo vs loopback openssl s_server -tls1_3 -www: TLSv1.3 TLS_AES_128_GCM_SHA256, HTTP 200, 3808 bytes, close 0; wrong CA -> -106. Halves: 64c8636 (handshake msgs), f471c2d (key schedule). Left: server side, hostname/SAN check, multi-level chain, basic constraints, entropy source (no CSPRNG in idstd), partial send retry. 06:08 half A in idstd f471c2d: key schedule + record seal/open (AES-128-GCM, ChaCha20-Poly1305), cases from openssl keylog sessions. Also in idstd: DER+X.509 walk 8e5578f, P-256 ECDH/ECDSA 966ed84. Half B next: handshake messages, ECDHE (x25519/P-256), cert chain verify. Gaps: record length field unchecked; seq < 2^31 (int is 32-bit)."
               },
               {
                 "id": "P2.3b",
                 "title": "HTTP/1.1 complete: keep-alive, chunked, range, redirects, gzip; concurrent server on P1.5",
                 "status": "active",
-                "note": "17:05 redirects DONE idstd 29f2406: http_redirect_next (301/302/303 to GET, 307/308 keep, 5 hops, same-URL stop), http_call_follow with credential strip on origin change (http_redirect_headers), url_resolve (no dot-segment removal), gz_decompress_checked (CRC32+ISIZE). Left: keep-alive, file ranges, concurrent server. Gzip not wired into the client: bodies are read as text and refuse NUL (needs the P1.2 bytes read path). 07:39 idstd b5cf870: Range for memory replies (206/416/multi-range whole; 3 str_sub count bugs fixed at merge). Left: file ranges, client redirects, gzip Content-Encoding, client keep-alive. curl is refused by the guard: oracles must be id clients or openssl/node."
+                "note": "17:25 MERGED idstd 1dfc7a8. 17:10 w46 DONE (unmerged, in G1): file Range via http_write_range (fs_pread_mem slices <=64 KiB), 206/416 on file replies; whole idstd EXIT 0 in its tree, mutation red. DRIFT: server keep-alive already existed (http_serve_conn, idstd_http_more, Keep-Alive max, idle timeout) although this note listed it as left. Left: client keep-alive (pool + Connection header in client/exchange.id; client still sends Connection: close), concurrent server (P1.5), slices >64 KiB untested. 2026-11-04 15:58 lane w46: server keep-alive + file ranges. 17:05 redirects DONE idstd 29f2406: http_redirect_next (301/302/303 to GET, 307/308 keep, 5 hops, same-URL stop), http_call_follow with credential strip on origin change (http_redirect_headers), url_resolve (no dot-segment removal), gz_decompress_checked (CRC32+ISIZE). Left: keep-alive, file ranges, concurrent server. Gzip not wired into the client: bodies are read as text and refuse NUL (needs the P1.2 bytes read path). 07:39 idstd b5cf870: Range for memory replies (206/416/multi-range whole; 3 str_sub count bugs fixed at merge). Left: file ranges, client redirects, gzip Content-Encoding, client keep-alive. curl is refused by the guard: oracles must be id clients or openssl/node."
               },
               {
                 "id": "P2.3c",
                 "title": "WebSocket; HTTP/2 later if the rubric asks",
-                "status": "active",
-                "note": "16:55 half A DONE idstd 63a3c3b: core/fmt/ws (handshake accept key, upgrade check + 101 response, frame encode/decode, mask, fragment reassembly, close payload), sha1_hash in core/data/hash/legacy (E0705 forbids a sha1 dir beside sha256), base64_encode; whole idstd EXIT 0. Half B (connection takeover after 101) needs a serve hook that does not exist."
+                "status": "done",
+                "note": "18:20 DONE idstd 9d5075c: http_serve_ws(port, path, handler, rounds, ms), ws_read_message/ws_send_text/ws_send_binary/ws_close (host/io/net/ws), 426 Upgrade Required; socketpair cases, pong mutation red. Not live-tested against a browser. 17:00 D-ws-takeover decided (a): a second serve entry http_serve_ws(port, path, ws_handler) where ws_handler is a named function taking (int sock) that runs the frame loop; serve calls it after writing the 101 and closes when it returns; serial until P1.5. Lane queued for G2, based on w46's server tree (keep-alive) to avoid a conflict. 16:55 half A DONE idstd 63a3c3b: core/fmt/ws (handshake accept key, upgrade check + 101 response, frame encode/decode, mask, fragment reassembly, close payload), sha1_hash in core/data/hash/legacy (E0705 forbids a sha1 dir beside sha256), base64_encode; whole idstd EXIT 0. Half B (connection takeover after 101) needs a serve hook that does not exist."
               }
             ]
           },
@@ -572,7 +587,7 @@
                 "id": "P2.4b",
                 "title": "Audio: FLAC, Ogg/Vorbis or Opus, MP3 decode; resampler",
                 "status": "active",
-                "note": "07:08 flac_info/flac_decode in idstd e56d03d (kit/media/audio/flac): matches flac -d on 56 streams; CONSTANT subframes unit-cased only; depths 12/20/32 refused. Left: Ogg/Vorbis or Opus, MP3, resampler."
+                "note": "20:45 idstd d4e6e6b MP3 half A (headers, ID3v2/Xing, side info, reservoir, scale factors, Huffman tables 0-3 + A/B). Tables 4-31 missing; band edges and LSF partition constants written from memory: must be checked against a reference decoder (live test). Half B next. 07:08 flac_info/flac_decode in idstd e56d03d (kit/media/audio/flac): matches flac -d on 56 streams; CONSTANT subframes unit-cased only; depths 12/20/32 refused. Left: Ogg/Vorbis or Opus, MP3, resampler."
               },
               {
                 "id": "P2.4c",
@@ -608,12 +623,15 @@
                 "id": "P2.5c",
                 "title": "Daemon kit: daemonize, pidfile, sd_notify, log rotation, reload on SIGHUP",
                 "status": "active",
-                "debt": ["A service must send READY=1 after RELOADING=1."],
+                "debt": [
+                  "A service must send READY=1 after RELOADING=1."
+                ],
                 "note": "07:44 PROVEN under systemd-run --user -p Type=notify: start returned on READY=1, STATUS shown, second copy REFUSED by the pidfile, SIGHUP -> event 1, stop -> SIGTERM -> event 2, pidfile released, log rotated to .1/.2. Debt: after RELOADING=1 a service must send READY=1 again (systemd stays in reload-notify) - document in daemon_notify. No fork builtin, so no double-fork daemonize. 07:39 idstd b5cf870 host/os/daemon: pidfile, sd_notify, SIGHUP/SIGTERM events, log rotation; no fork builtin so no daemonize. Not yet run under systemd-run."
               }
             ]
           }
-        ]
+        ],
+        "debt": []
       },
       {
         "id": "P3",
@@ -937,5 +955,6 @@
         ]
       }
     ]
-  }
+  },
+  "rebuild_budget": "User 2026-11-04: at most 6 compiler rebuild batches, 6 idstd gates, 8 live tests for the rest of P1+P2; ledger in .handoff/REBUILDS.md"
 }
