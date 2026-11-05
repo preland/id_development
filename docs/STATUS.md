@@ -333,8 +333,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `X.4` Compiler batch in <= 10 min, ideally < 5 (pipeline optimization; P1/P2 paused for it, user 2026-11-05) (active)
       - `X.4a` Measure each batch part and profile the front end (done)
       - `X.4b` Fix the front-end, unit-build, sharding and precheck costs (10 commits in idc) (done)
-      - `X.4c` Pool schedule: width x unit jobs ~ cores, longest jobs first; core_self under 170 s in the pool (active)
+      - `X.4c` Pool schedule: 6 wide x 2 unit jobs, core_self first and un-niced, its steps parallel (alone 105 -> 65 s) (done)
       - `X.4d` Next front-end hotspots: find_str linear scans (25%), esc_xscan, case_fidx (todo)
+      - `X.4e` Cut conform CPU (672 builds; bin/idc per-build overhead and the LTO link dominate) (todo)
 
 ## Known debt
 

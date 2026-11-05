@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05T07:49",
+  "updated": "2026-11-05T08:23",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -982,7 +982,7 @@
             "id": "X.4",
             "title": "Compiler batch in <= 10 min, ideally < 5 (pipeline optimization; P1/P2 paused for it, user 2026-11-05)",
             "status": "active",
-            "note": "07:49 First cold batch on the real tree 345 s (stage 118 + regen --check 55 + 8-way pool 172), before the core_self -O2 and pool-width fixes. idc f0f73f43..9adec1ef: linear given-block expansion and per-case then index (front end on compiler/parse 66.9 -> 15.5 s), stage 0 regenerated (stage rebuild 57 s), unit_split free-helper fix (stdlib harness cc 130 -> 12 s), nproc unit jobs, all-core case shards and 8000-case waves (stdlib case run 104 -> 29 s), library pre-check skips the discarded compile, conform_free in four sections, core_self fixpoint at -O2. Notes and every measurement: .handoff/PIPELINE.md; driver scratchpad/batch/batch.sh.",
+            "note": "08:23 Realistic cold batch (forced stage rebuild + every case rerun) 176-182 s, real-tree batch on committed idc d5c6124c 135 s (only red: kernel 11 short, pre-existing). Was 2-4 h per batch in practice, ~25 min raw. idc f0f73f43..d5c6124c (12 commits). Driver scratchpad/batch/batch.sh (stage, then a 6-way pool, 2 unit jobs, IDC_NO_PRECHECK=1, nice 10 except core_self). Pool is now CPU-bound: 890 job-s, conform 565 of it (672 builds, ~0.5-1.5 s each). Notes: .handoff/PIPELINE.md.",
             "children": [
               {
                 "id": "X.4a",
@@ -996,12 +996,17 @@
               },
               {
                 "id": "X.4c",
-                "title": "Pool schedule: width x unit jobs ~ cores, longest jobs first; core_self under 170 s in the pool",
-                "status": "active"
+                "title": "Pool schedule: 6 wide x 2 unit jobs, core_self first and un-niced, its steps parallel (alone 105 -> 65 s)",
+                "status": "done"
               },
               {
                 "id": "X.4d",
                 "title": "Next front-end hotspots: find_str linear scans (25%), esc_xscan, case_fidx",
+                "status": "todo"
+              },
+              {
+                "id": "X.4e",
+                "title": "Cut conform CPU (672 builds; bin/idc per-build overhead and the LTO link dominate)",
                 "status": "todo"
               }
             ],
