@@ -367,3 +367,4 @@ The `debt` list of each item in `.claude/plan.json`.
 - `P2.4a`: WebP mutant next.id grouped(0) -> symbol(0) did not go red at G6: the body.id end-to-end case either cannot tell group 0 from group 1 for pixel 13 or was not run (check with IDC_SHOW_NOT_RUN=1, or build a fixture whose two groups give different green).
 - `X.4`: The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std.
 - `X.4`: statusgen fails with "mutscore lint printed no summary for the tree c2id" under batch load only (r10); alone it is green. Not investigated.
+- `X.4`: tests/cache.sh "a build creates one front-end cache entry (had 0, now 3)" is red and was already red at 1cef29ba; cache.sh is not a run.sh section, so no gate runs it.
