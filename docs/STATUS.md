@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1801 | 4568 | 11766 | 3 | 0 |
+| `idc/compiler` | 1802 | 4569 | 11769 | 3 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
 | `idc/runtime` | 82 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 671 | 1643 | 4470 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1466 | 4016 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 11011 | 26060 | 69343 | 368 | 0 |
+| **all** | 11012 | 26061 | 69346 | 368 | 0 |
 | of which idstd | 2285 | 5280 | 15993 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2849 | 1535 | 181 |
+| `idc/compiler` | 0 | 3 | 2849 | 1536 | 181 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1027 | 494 | 119 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 987 | 350 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16881 | 6894 | 1917 |
+| **all** | 363 | 5 | 16881 | 6895 | 1917 |
 | of which idstd | 0 | 2 | 3122 | 1449 | 707 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -368,3 +368,5 @@ The `debt` list of each item in `.claude/plan.json`.
 - `X.4`: The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std.
 - `X.4`: statusgen fails with "mutscore lint printed no summary for the tree c2id" under batch load only (r10); alone it is green. Not investigated.
 - `X.4`: tests/cache.sh "a build creates one front-end cache entry (had 0, now 3)" is red and was already red at 1cef29ba; cache.sh is not a run.sh section, so no gate runs it.
+- `X.4`: Outside the batch, wasm_js_std and lib fail "a lib_exports name that is an idstd function is refused": the fixture idstd_daemon_fixture_double (idstd 4d5c002, P2.5c) has the logic of the tests' twice helper, so E0402 fires first. Already red before the pipeline work. idstd fixtures share the uniqueness space with user programs, so any x*2 helper collides.
+- `X.4`: Outside the batch, diagnostics_docs_2 fails the E0808 Correct example: native weigh has no linux implementation, so the example cannot build. Already red before the pipeline work (docs/ERRORS.md, C ABI v2).

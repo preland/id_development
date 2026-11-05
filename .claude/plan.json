@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05T10:16",
+  "updated": "2026-11-05T11:26",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -982,7 +982,7 @@
             "id": "X.4",
             "title": "Compiler batch in <= 10 min, ideally < 5 (pipeline optimization; P1/P2 paused for it, user 2026-11-05)",
             "status": "active",
-            "note": "10:16 Batch after a compiler change (forced stage rebuild + every case rerun) 106 s (r18; 158-160 s when the caches start empty), warm 60 s (r16). Biggest find: every bin/idc cache was capped at 50 entries and thrashed to 0% hits in batches (b350c09e: 2000 entries within IDC_CACHE_BYTES, decision D-cache-budget). Front end on compiler/parse 66.9 -> 8.9 s (fn_index lookups, const_add memo, esc_xscan bucket index; byte-identical). Also: LLVM runtime object and binary cached, gcc LTO link jobs nproc, regen lex-1/parse-front removed, conform wasm --no-js, mutscore lint quadratic fixed (c2id 19.8 -> 3.7 s), cache.sh repaired (IDC_CASE_SHARDS=1). A stage-1 rebuild after an edit ~15-20 s. idc d5c6124c..dbdd97c8. Driver .handoff/tools/batch.sh; sampler .handoff/tools/fesample.sh. Notes: .handoff/PIPELINE.md.",
+            "note": "11:26 invalid_1of4 spawn_plain_fn fixed (idc bf214f23 + stage 0 1561b19d): type-check keys ignored the actor marker, so an actor twin of a program let the plain one skip E0633; the bigger caches kept such a pair alive. Batch after that compiler change r20 102 s, green but the known kernel 11. 10:58 tests_feature_1 regression fixed (idc c0f51054): since 1a81bba0 a failing shard wave recorded its callers' passes, which hid not-run lines; now a failing wave records none. 10:16 Batch after a compiler change (forced stage rebuild + every case rerun) 106 s (r18; 158-160 s when the caches start empty), warm 60 s (r16). Biggest find: every bin/idc cache was capped at 50 entries and thrashed to 0% hits in batches (b350c09e: 2000 entries within IDC_CACHE_BYTES, decision D-cache-budget). Front end on compiler/parse 66.9 -> 8.9 s (fn_index lookups, const_add memo, esc_xscan bucket index; byte-identical). Also: LLVM runtime object and binary cached, gcc LTO link jobs nproc, regen lex-1/parse-front removed, conform wasm --no-js, mutscore lint quadratic fixed (c2id 19.8 -> 3.7 s), cache.sh repaired (IDC_CASE_SHARDS=1). A stage-1 rebuild after an edit ~15-20 s. idc d5c6124c..dbdd97c8. Driver .handoff/tools/batch.sh; sampler .handoff/tools/fesample.sh. Notes: .handoff/PIPELINE.md.",
             "children": [
               {
                 "id": "X.4a",
@@ -1013,7 +1013,9 @@
             "debt": [
               "The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std.",
               "statusgen fails with \"mutscore lint printed no summary for the tree c2id\" under batch load only (r10); alone it is green. Not investigated.",
-              "tests/cache.sh \"a build creates one front-end cache entry (had 0, now 3)\" is red and was already red at 1cef29ba; cache.sh is not a run.sh section, so no gate runs it."
+              "tests/cache.sh \"a build creates one front-end cache entry (had 0, now 3)\" is red and was already red at 1cef29ba; cache.sh is not a run.sh section, so no gate runs it.",
+              "Outside the batch, wasm_js_std and lib fail \"a lib_exports name that is an idstd function is refused\": the fixture idstd_daemon_fixture_double (idstd 4d5c002, P2.5c) has the logic of the tests' twice helper, so E0402 fires first. Already red before the pipeline work. idstd fixtures share the uniqueness space with user programs, so any x*2 helper collides.",
+              "Outside the batch, diagnostics_docs_2 fails the E0808 Correct example: native weigh has no linux implementation, so the example cannot build. Already red before the pipeline work (docs/ERRORS.md, C ABI v2)."
             ]
           }
         ]
