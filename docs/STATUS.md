@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1797 | 4559 | 11745 | 3 | 0 |
+| `idc/compiler` | 1801 | 4568 | 11766 | 3 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
 | `idc/runtime` | 82 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 671 | 1643 | 4470 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1466 | 4016 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 11007 | 26051 | 69322 | 368 | 0 |
+| **all** | 11011 | 26060 | 69343 | 368 | 0 |
 | of which idstd | 2285 | 5280 | 15993 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2842 | 1533 | 181 |
+| `idc/compiler` | 0 | 3 | 2849 | 1535 | 181 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1027 | 494 | 119 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 987 | 350 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16874 | 6892 | 1917 |
+| **all** | 363 | 5 | 16881 | 6894 | 1917 |
 | of which idstd | 0 | 2 | 3122 | 1449 | 707 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 150 | 130 | 7 | 648 | 711 |
+| `idc/compiler` | 67 | 14 | 8 | 150 | 130 | 7 | 654 | 711 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 40 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3587 | 3098 | 113 | 3043 | 711 |
+| **all** | 169 | 15 | 3 | 3587 | 3098 | 113 | 3049 | 711 |
 | of which idstd | 0 | 4 | 2 | 0 | 147 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -334,8 +334,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `X.4a` Measure each batch part and profile the front end (done)
       - `X.4b` Fix the front-end, unit-build, sharding and precheck costs (10 commits in idc) (done)
       - `X.4c` Pool schedule: 6 wide x 2 unit jobs, core_self first and un-niced, its steps parallel (alone 105 -> 65 s) (done)
-      - `X.4d` Next front-end hotspots: find_str linear scans (25%), esc_xscan, case_fidx (todo)
-      - `X.4e` Cut conform CPU (672 builds; bin/idc per-build overhead and the LTO link dominate) (todo)
+      - `X.4d` Next front-end hotspots: done fn_index (4 callers), const_add memo, esc_xscan index; rejected per-function case index (2%) and (name, unit) variable index (0%); left: count_file/check_file_at, reg_report3 (active)
+      - `X.4e` Cut conform CPU: done cached LLVM runtime object (-12% conform job-s); left: bin/idc per-build overhead (~0.1 s), wasm steps (todo)
 
 ## Known debt
 
@@ -365,5 +365,5 @@ The `debt` list of each item in `.claude/plan.json`.
 - `P2.2`: statusgen has no ct row; hmac_sha256 fixed-vs-random |t| 476 unexplained.
 - `P2.2d`: statusgen has no ct row yet.
 - `P2.4a`: WebP mutant next.id grouped(0) -> symbol(0) did not go red at G6: the body.id end-to-end case either cannot tell group 0 from group 1 for pixel 13 or was not run (check with IDC_SHOW_NOT_RUN=1, or build a fixture whose two groups give different green).
-- `X.4`: A stale stage 1 is rebuilt under the caller's --std: a test that passes a fixture stdlib (stdlib.sh) then compiles the compiler against it and fails with E0304 on string_join. Seen after a comment-only compiler edit; rebuild stage 1 first. Pre-existing.
 - `X.4`: The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std.
+- `X.4`: statusgen fails with "mutscore lint printed no summary for the tree c2id" under batch load only (r10); alone it is green. Not investigated.
