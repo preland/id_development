@@ -359,15 +359,15 @@ Incorrect:
 
 ```id
 one(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 two(int x) {
-  int y = x * 2;
+  int y = x / 2 + 1;
 } return int y;
 
 three(int x) {
-  int y = x - 3;
+  int y = x % 3 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -379,11 +379,11 @@ Correct:
 
 ```id
 one(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 two(int x) {
-  int y = x * 2;
+  int y = x / 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -432,7 +432,7 @@ Incorrect:
 
 ```id
 inc(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -444,7 +444,7 @@ Correct:
 
 ```id
 inc(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -551,11 +551,11 @@ Incorrect:
 
 ```id
 first(int a) {
-  int total = a + 1;
+  int total = a * 2 + 1;
 } return int total;
 
 second(int a) {
-  string total = "" + a;
+  string total = "a" + a + "!";
 } return string total;
 
 main(int argc, string[] argv) {
@@ -568,11 +568,11 @@ Correct:
 
 ```id
 first(int a) {
-  int total = a + 1;
+  int total = a * 2 + 1;
 } return int total;
 
 second(int a) {
-  string text = "" + a;
+  string text = "a" + a + "!";
 } return string text;
 
 main(int argc, string[] argv) {
@@ -693,7 +693,7 @@ Incorrect:
 
 ```id
 size(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -705,7 +705,7 @@ Correct:
 
 ```id
 size(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -756,7 +756,7 @@ Incorrect:
 
 ```id
 helper(int asset_at_v) {
-  int total = asset_at_v + 1;
+  int total = asset_at_v * 2 + 1;
 } return int total;
 
 main(int argc, string[] argv) {
@@ -768,7 +768,7 @@ Correct:
 
 ```id
 helper(int asset) {
-  int total = asset + 1;
+  int total = asset * 2 + 1;
 } return int total;
 
 main(int argc, string[] argv) {
@@ -905,11 +905,11 @@ Incorrect:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
 
 twice(int x) {
-  int y = x + 3;
+  int y = x + 3 + x;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -921,11 +921,11 @@ Correct:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
 
 thrice(int x) {
-  int y = x + 3;
+  int y = x + 3 + x;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -944,11 +944,11 @@ Incorrect:
 
 ```id
 double_it(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
 
 twice(int n) {
-  int m = n * 2;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -960,7 +960,7 @@ Correct:
 
 ```id
 double_it(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -1063,7 +1063,7 @@ Incorrect:
 
 ```id
 callee(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
 
 forwarder(int x) {
@@ -1079,7 +1079,7 @@ Correct:
 
 ```id
 callee(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -1165,19 +1165,25 @@ an index or field read, a call to any function or builtin, a list literal. The
 function is reported when all of these hold:
 
 - the reduced expression is exactly one operation;
-- no operand is a literal (`xs[0]`, `x + 1` and `f("a", x)` are not reported: a
-  literal is a value that deserves a name, which a constant in conf.id gives it
-  without a function);
-- nothing reads the function as a function value, in a function body or in a
-  case (`bind(f, 3)`);
-- it is not a test fixture: not named by a `given` or a `then` of any case
-  (`then CHECK(LIT, ...)` included), and not a helper that only such fixtures
-  call;
+- either no operand is a literal, or the operation is an operator or an index
+  (`x * 2`, `xs[0]`: the call is no shorter than the expression, and
+  `a + twice(a)` would say less than `a * 3`), or it is a call that reads no
+  parameter (`is_reach("conf.id")`, `f((import g))`: a constant spelled as a
+  call). A call that pairs a parameter with a literal, such as
+  `character_in(c, 48, 57)`, names what the literal means and is not reported;
 - its name is not one the runtime provides: a function named for a builtin or a
   runtime routine (the reserved names, and `eprint`) is the freestanding
   implementation of it, as `poke8(word a, word v) { st8(a, v); } return void;`
   is in `idc/runtime`, and generated code calls it by that fixed name, so there
-  is no call site to write the expression at.
+  is no call site to write the expression at;
+- it is not an adapter: a function nothing calls by name that leaves at least
+  one of its parameters unread. Such a function exists only to be handed over
+  as a function value to a slot whose signature it takes on, such as
+  `g_step(int dt) { sim_step(); } return void;` for an engine that passes each
+  frame's `dt`, and no statement can stand where a function value goes. A
+  function value that reads every parameter, such as `pick(int[] xs, int i) {
+  int v = xs[i]; } return int v;`, is still reported: pass a function that does
+  the work, or write the expression where the value was called.
 
 A function with an `if`, `while` or `chain`, with a local that is unused or used
 twice, with an assignment, or with any statement that is no part of the one
@@ -1185,6 +1191,11 @@ expression is never reported. Neither is one with a local that converts, such as
 `word aw = a;` or `int x = w;`, since the declared type is the point of it. The
 report says VALUE (the function returns the expression) or VOID-CALL (a void
 function whose only statement is a call).
+
+A test fixture and a function passed as a value are ordinary functions and are
+reported like any other, except an adapter (above). A case writes the expression itself: `then
+fs_exists((import path)):(1)`, `then (import table)[(import row)]:(5)`, `given
+integer_list_set((import flags), 0, 1)`.
 
 The fix is to write the expression at each call site and delete the function,
 moving its cases to a caller that still pins the behaviour. The scan runs after
@@ -1522,20 +1533,20 @@ Incorrect:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
-(1 + 1):(4)
-(2):(4)
+(1 + 1):(5)
+(2):(5)
 ```
 
 Correct:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
-(2):(4)
-(3):(6)
+(2):(5)
+(3):(7)
 ```
 
 ## E0507 a bound a case may not claim
@@ -1548,20 +1559,20 @@ Incorrect:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
-(1):(2)[time:O(n^3)]
-(2):(4)[time:O(n^3)]
+(1):(3)[time:O(n^3)]
+(2):(5)[time:O(n^3)]
 ```
 
 Correct:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
-(1):(2)[time:O(1)]
-(2):(4)[time:O(1)]
+(1):(3)[time:O(1)]
+(2):(5)[time:O(1)]
 ```
 
 ## E0508 a constraint that is not time or mem
@@ -1574,20 +1585,20 @@ Incorrect:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
-(1):(2)[cpu:O(1)]
-(2):(4)[cpu:O(1)]
+(1):(3)[cpu:O(1)]
+(2):(5)[cpu:O(1)]
 ```
 
 Correct:
 
 ```id
 twice(int x) {
-  int y = x * 2;
+  int y = x * 2 + 1;
 } return int y;
-(1):(2)[time:O(1)]
-(2):(4)[time:O(1)]
+(1):(3)[time:O(1)]
+(2):(5)[time:O(1)]
 ```
 
 ## E0509 a stdin value that is not a string
@@ -1745,6 +1756,13 @@ result with, so the function must exist in the build and return `void`. A name t
 program does not define, or a function that returns a value, is not a setup. Name a
 `void` function, and make the value-returning function the function under test.
 
+A `given` may also name one of the builtins that write memory, `poke8`, `poke16`,
+`poke32` and `poke64`, each argument a word: `given poke32((import addr), 7)`. Any
+other builtin is refused with a message naming the fix: `ticks` and `getkey` (their
+result is the clock's or the terminal's, so the case could not be cached; pass the
+value in as a literal), a builtin that returns a value (`given peek32(...)`: check
+it with `then peek32(ARGS):(value)` instead), and the rest (`print`, `push`).
+
 Incorrect:
 
 ```id
@@ -1805,8 +1823,11 @@ given mk given bump((import buf), 1, 7) ([0]):([0])
 ## E0516 a function name among a setup's arguments
 
 A setup runs before the case and takes values: a literal, or `(import NAME)` for an
-exported variable. A function name is a value only in the arguments of the function
-under test, so a `given` cannot pass one. Write the literal the setup needs.
+exported variable. A function name is a value only where a function is expected: in
+the arguments of the function under test, and for a setup's parameter of a function
+type (`func(T) return R`), where the named function must have exactly that
+signature. For any other parameter it is refused, which catches a setup's name
+written where its export was meant. Write the literal the setup needs.
 
 Incorrect:
 
@@ -1836,6 +1857,22 @@ use(int[] xs) {
   int a = len(xs);
 } return int[] xs;
 given mk given bump((import buf), 1, 7) ([0]):([0])
+```
+
+Also correct, the parameter is a function type:
+
+```id
+triple_it(int x) {
+  int y = x * 3 + 1;
+} return int y;
+run_with(func(int) return int f, int v) {
+  export int out = f(v);
+} return void;
+peek(int k) {
+  int r = (import out) + k * 2;
+} return int r;
+given run_with(triple_it, 7) (0):(22)
+given run_with(triple_it, 1) (1):(6)
 ```
 
 ## E0517 a calls clause naming no function
@@ -2132,7 +2169,7 @@ Incorrect:
 
 ```id
 describe(int n) {
-  string s = "n" + n;
+  string s = "n" + n + "!";
 } return int s;
 
 main(int argc, string[] argv) {
@@ -2144,7 +2181,7 @@ Correct:
 
 ```id
 describe(int n) {
-  string s = "n" + n;
+  string s = "n" + n + "!";
 } return string s;
 
 main(int argc, string[] argv) {
@@ -2190,7 +2227,7 @@ Incorrect:
 
 ```id
 inc(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -2202,7 +2239,7 @@ Correct:
 
 ```id
 inc(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -2219,7 +2256,7 @@ Incorrect:
 
 ```id
 inc(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -2231,7 +2268,7 @@ Correct:
 
 ```id
 inc(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {
@@ -3126,7 +3163,7 @@ Incorrect:
 
 ```id
 twice(int n) {
-  int r = n * 2;
+  int r = n * 2 + 1;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -3138,7 +3175,7 @@ Correct:
 
 ```id
 twice(int n) {
-  int r = n * 2;
+  int r = n * 2 + 1;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -3267,7 +3304,7 @@ Incorrect:
 
 ```id
 add_to(int n, int x) {
-  int r = n + x;
+  int r = n * 2 + x;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -3279,7 +3316,7 @@ Correct:
 
 ```id
 add_to(int n, int x) {
-  int r = n + x;
+  int r = n * 2 + x;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -3754,7 +3791,7 @@ Correct:
 
 ```id
 pure bump(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -3787,7 +3824,7 @@ Correct:
 
 ```id
 pure shout(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -3807,7 +3844,7 @@ Incorrect:
 
 ```id
 inner(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 pure outer(int x) {
@@ -3823,7 +3860,7 @@ Correct:
 
 ```id
 pure inner(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 pure outer(int x) {
@@ -3890,7 +3927,7 @@ pure apply(func(int) return int f, int x) {
 } return int y;
 
 pure inc(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -3906,7 +3943,7 @@ pure apply(pure func(int) return int f, int x) {
 } return int y;
 
 pure inc(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -3931,7 +3968,7 @@ pure apply(pure func(int) return int f, int x) {
 } return int y;
 
 inc(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -3947,7 +3984,7 @@ pure apply(pure func(int) return int f, int x) {
 } return int y;
 
 pure inc(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -4026,6 +4063,7 @@ Incorrect:
 
 ```id
 feed(sender(word) out) {
+  chan_send(out, 1);
   print(1);
 } return void;
 
@@ -4038,6 +4076,7 @@ Correct:
 
 ```id
 feed(sender(int) out) {
+  chan_send(out, 1);
   print(1);
 } return void;
 
@@ -4057,6 +4096,7 @@ Incorrect:
 
 ```id
 feed(sender(func(int) return int) out) {
+  chan_send(out, 1);
   print(1);
 } return void;
 
@@ -4069,6 +4109,7 @@ Correct:
 
 ```id
 feed(sender(int) out) {
+  chan_send(out, 1);
   print(1);
 } return void;
 
@@ -4133,7 +4174,7 @@ Correct:
 
 ```id
 actor work(receiver(int) rx) {
-  int got = chan_wait(rx);
+  int got = chan_wait(rx) + 1;
 } return int got;
 
 main(int argc, string[] argv) {
@@ -4185,7 +4226,7 @@ Incorrect (built with `--target wasm`):
 
 ```text
 actor work(receiver(int) rx) {
-  int got = chan_wait(rx);
+  int got = chan_wait(rx) + 1;
 } return int got;
 
 main(int argc, string[] argv) {
@@ -4198,7 +4239,7 @@ Correct:
 
 ```id
 actor work(receiver(int) rx) {
-  int got = chan_wait(rx);
+  int got = chan_wait(rx) + 1;
 } return int got;
 
 main(int argc, string[] argv) {
@@ -4234,7 +4275,7 @@ Correct:
 
 ```id
 ct pick(int k) {
-  int r = k * 2;
+  int r = k * 2 + 1;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -4313,7 +4354,8 @@ Incorrect:
 
 ```id
 ct mix(public int v, int k) {
-  int r = v << k;
+  int t = v << k;
+  int r = t + v;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -4325,7 +4367,8 @@ Correct:
 
 ```id
 ct mix(public int v, int k) {
-  int r = k << 3;
+  int t = k << 3;
+  int r = t + v;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -4343,11 +4386,12 @@ Incorrect:
 
 ```id
 pure step(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 ct use(int k) {
-  int r = step(k);
+  int t = step(k);
+  int r = t + 1;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -4359,7 +4403,7 @@ Correct:
 
 ```id
 ct step(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 ct use(int k) {
@@ -4382,11 +4426,12 @@ Incorrect:
 
 ```id
 ct inner(public int n) {
-  int r = n + 1;
+  int r = n * 2 + 1;
 } return int r;
 
 ct outer(int k) {
-  int r = inner(k);
+  int t = inner(k);
+  int r = t + 1;
 } return int r;
 
 main(int argc, string[] argv) {
@@ -4398,7 +4443,7 @@ Correct:
 
 ```id
 ct inner(int n) {
-  int r = n + 1;
+  int r = n * 2 + 1;
 } return int r;
 
 ct outer(int k) {
@@ -4422,7 +4467,7 @@ Incorrect (built with `--target wasm`):
 
 ```text
 ct step(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -4434,7 +4479,7 @@ Correct:
 
 ```id
 ct step(int x) {
-  int y = x + 1;
+  int y = x * 2 + 1;
 } return int y;
 
 main(int argc, string[] argv) {
@@ -4552,7 +4597,7 @@ Correct:
 
 ```id
 extern cx_count(int n) {
-  int m = n + 1;
+  int m = n * 2 + 1;
 } return int m;
 
 main(int argc, string[] argv) {

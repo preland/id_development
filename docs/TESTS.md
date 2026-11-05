@@ -225,38 +225,47 @@ count() {
   check whose only job is to call another function with fixed values:
 
   ```
-  slot(int i) {
-    int n = (import err_n)[i];
-  } return int n;
-  given err_setup ("x"):() then slot(0):(1)
-  given err_setup ("y"):() then slot(0):(1) then slot(1):(0)
+  slot_text(int i) {
+    string s = "slot " + i + ": " + (import err_n)[i];
+  } return string s;
+  given err_setup ("x"):() then slot_text(0):("slot 0: 1")
+  given err_setup ("y"):() then slot_text(0):("slot 0: 1") then slot_text(1):("slot 1: 0")
   ```
 
-  `slot` is one operation on its parameter, which E0408 would refuse in a
-  program, but a function a `then` names is a test fixture and exempt.
+  A check function is an ordinary function: one that is only
+  `(import err_n)[i]` is E0408, and the case says `then (import err_n)[0]:(1)`
+  itself.
 
   The check is called after the call under test and after the checks written
   before it, in the order written, so an `(import NAME)` among the literals
   is the value the export holds by then, and the rule against reading back
   what the case's own call made (below) applies to it as to a check's
   expected value; a setup's own arguments are the exemption, not a check's.
-  A function's name cannot be a literal here, as it cannot be for a setup. A
-  failing check shows the call with its arguments:
+  For the same reason such an `(import NAME)` needs no `given` that sets it
+  when the function under test reaches the function that declares it, as for
+  `then (import NAME)` below: the call has set it by then, and an export it did
+  not set traps when read. A function's name cannot be a literal here, though
+  a setup may take one for a parameter of a function type. A failing check
+  shows the call with its arguments:
 
   ```
-  err.id:9: test failed: err_report("x") then slot(1) = 0, expected 2
+  err.id:9: test failed: err_report("x") then slot_text(1) = "slot 1: 0", expected "slot 1: 2"
   ```
 
   `then CHECK:(VALUE)` still means a check with no parameters, and
   `then CHECK():(VALUE)` reads the same. The literals are part of the case's
   tokens, so changing one changes its cache key and the case runs again
-  (tested in `idc/tests/cache.sh`). A function named in `then CHECK(LIT, ...)`
-  is a test fixture exactly as one named in `then CHECK` is (E0408's
-  exemption, docs/ERRORS.md). A `then` may also name a builtin that only
+  (tested in `idc/tests/cache.sh`). A `then` may also name a builtin that only
   reads memory, `peek8`, `peek16`, `peek32`, `peek64` and their `s`/`u`
-  variants, so a test reads memory with no reader function at all:
-  `given cells ((import cz), 5):() then peek64((import cz)):(5)`.
-  Builtins with effects (`poke*`, `print`, `alloc`) stay refused.
+  variants, and `str_of_mem`, so a test reads memory with no reader function
+  at all: `given cells ((import cz), 5):() then peek64((import cz)):(5)`,
+  `given poke32((import pa), 26984) (1):(3) then str_of_mem((import pa), 2):("hi")`.
+  Each argument is a word. A `given` may name the matching writers, `poke8`,
+  `poke16`, `poke32` and `poke64`. Other builtins stay refused in both:
+  `ticks` and `getkey` (their result is the clock's or the terminal's, so the
+  case could not be cached), a builtin that returns a value in a `given`, one
+  that returns nothing in a `then`, and the rest (`print`, `push`, `alloc`).
+  The refusal names the allowed builtins.
 
 - **`then (import NAME):(VALUE)`**, **`then (import NAME)[i]:(VALUE)`** and
   **`then len((import NAME)):(VALUE)`**
@@ -398,16 +407,18 @@ count() {
   (`dg_case_ref`, `compiler/parse/mid/form/unique/dump/digest/keys/case/tok.id`;
   `idc/tests/tests_feature.sh` tests both).
 
-  **A conf.id constant may name the index or an argument, never a compared value.**
-  `then (import tbl)[(import slot)]:(5)` reads the element of `tbl` that the
-  constant `slot` says. A constant says where to look; the value compared with
-  stays a literal, so the case cannot agree with itself. A constant is also
-  accepted as an argument of a `given` setup and of a `then CHECK(...)` call,
-  where it says what to call with; it is never a case's own argument, a case's
-  expected value or a check's compared value (each is an error), and an
-  exported variable is never an index: its value is what the check is testing.
-  The case's own cache key covers the constant, so changing it re-runs the
-  case.
+  **A conf.id constant or an exported int may name the index; a constant may
+  name an argument; neither is ever a compared value.**
+  `then (import tbl)[(import slot)]:(5)` reads the element of `tbl` that
+  `slot` says, a conf.id constant or an int the program exports (read after
+  the call under test, like `tbl`). The index only says where to look; the
+  value compared with stays a literal, so the case cannot agree with itself.
+  This is how a case reads such an element directly: a one-operation check
+  function that did it for the case is an E0408. A constant is also accepted
+  as an argument of a `given` setup and of a `then CHECK(...)` call, where it
+  says what to call with; it is never a case's own argument, a case's expected
+  value or a check's compared value (each is an error). The case's own cache
+  key covers the constant, so changing it re-runs the case.
 
   **A check may be called with one element of an exported list.**
   `then pick((import cnt)[1]):(6)` calls `pick` with element 1 of `cnt`, read
@@ -472,7 +483,7 @@ the case's line:
 | `given NAME` of a function with parameters | `'given' names 'f', which takes 1 parameter(s), but this 'given' passes 0; a setup is called with one literal per parameter, as in 'given f(1, 2)', and with none as 'given f'` |
 | `given NAME(...)` with the wrong number of literals | `'given' names 'f', which takes 3 parameter(s), but this 'given' passes 2; ...` |
 | a literal of the wrong type among a setup's arguments | `this case gives a string where a int is required` |
-| a function's name among a setup's arguments | `a setup's arguments are literals or (import NAME); 'mk' is a function name, which only a case's own arguments may pass` |
+| a function's name among a setup's arguments, for a parameter that is not a function type | `a setup's arguments are literals or (import NAME); 'mk' is a function name, which a setup may take only for a parameter of a function type, and this parameter is int[]` |
 | `given` naming a function that returns a value | `'given' names 'ret1', which returns int; a setup returns void, since the harness has nothing to compare its result with` |
 | `then` naming no function | `'then' names 'nope', which is not a function in this build` |
 | `then` naming a function with a different number of parameters than literals | `'then' names 'f', which takes 1 parameter(s), but this 'then' passes 0; a check is called with one literal per parameter, as in 'then f(1, 2):(value)', and with none as 'then f:(value)'` |
@@ -481,7 +492,7 @@ the case's line:
 | `then` naming a `void` function | `'then' names 'st', which returns void; a check returns the value it compares` |
 | a check with more or fewer than one value | `a 'then' check compares exactly one value, not 2` |
 | `(import NAME)` as a check's value | `a 'then' check compares a literal; (import g) is not one, so write the value as a literal (for a conf.id constant, the constant's value)` |
-| `(import NAME)` in a case without `given` | `(import g) needs a 'given': an export has no value in a case until a setup has run; a setup's own arguments are read before it runs, so an (import NAME) there needs an earlier 'given' that sets it` |
+| `(import NAME)` in a case without `given` (a `then` check's argument is exempt when the function under test reaches NAME's declarer) | `(import g) needs a 'given': an export has no value in a case until a setup has run; a setup's own arguments are read before it runs, so an (import NAME) there needs an earlier 'given' that sets it` |
 | `(import NAME)` of a name nothing exports | `(import zz): 'zz' is not an exported variable` |
 | `(import NAME)` exported by a function the setup does not reach through the call graph | `(import h): 'h' is exported by 'other', which the setup 'st' does not reach, so nothing sets it before the call` |
 | `(import NAME)` whose type is not exactly the one at that position | `this case gives (import xs), a int[], where a int is required` |
@@ -494,7 +505,6 @@ the case's line:
 | `} return int x export NAME;` | `only a void function can name the export it initializes: '} return int export NAME;' gives a value and a variable at once; drop 'export NAME' from the return clause, or make the function void` |
 | `then (import NAME)` under a function that reads `(import NAME)` and never writes it, when no `given` setup of the case writes it itself (a setup that only calls a writer does not count) | `then (import cnt): the function under test, 'wrap', reads (import cnt) but never writes it, so this check would only repeat its own read; check an export the function changes, give the case a setup that writes (import cnt) itself (a setup that only calls a function that writes it does not count), or write one check function that states the whole expected state and name it in 'then CHECK:(value)'` |
 | `then len((import NAME))` of an export that is not a list or a string | `len((import total)) measures a list or a string, but 'total' is a int; name a list or string export, or compare the value itself with then (import total):(value)` |
-| `then (import NAME)[(import VAR)]` with an exported variable in the index | `(import slot) is an exported variable, and only a conf.id constant may stand in a then check's index: a variable's value is what the check is testing; name a constant, or write the index as a number` |
 | `(import CONST)` of a conf.id constant as a case's own argument or expected value | `(import slot) is a conf.id constant, and a case's own argument or expected value cannot name one: a conf.id constant is accepted as an argument of a given setup, as in given f((import slot)), as an argument of a then check, as in then g((import slot)):(value), and as a then check's index; write its value here as a literal` |
 | `then CHECK((import NAME)[i])` where `i` is neither a literal nor a conf.id constant | `the index of an indexed export in a check is a literal or a conf.id constant, and (import cnt)[0] is neither; write the index as a literal, as in then f((import NAME)[1]):(value), or name a conf.id constant` |
 | an indexed export as a case's own argument or a setup's argument | `an indexed export, (import cnt)[...], is accepted only as an argument of a then check, as in 'then f((import cnt)[1]):(value)'; a case or a given setup takes (import cnt) whole, and to check one element write 'then (import cnt)[i]:(value)'` |
