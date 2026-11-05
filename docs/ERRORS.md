@@ -3674,6 +3674,13 @@ A sibling numbered after another (`chunk.id`, `chunk2.id`) says only that it cam
 second, not what it is for. Name each for what it holds, so that the names say how
 they differ.
 
+A name ending in digits is refused when a sibling is named exactly its base (`chunk`
+beside `chunk2`), or when there is no such sibling but one earlier sibling shares its
+base and both numbers are a single digit (`chunk2` beside `chunk3`, `md4` beside
+`md5`). A number of two or more digits names what the thing is rather than when it
+arrived, so `sha1` beside `sha256`, `sha256` beside `sha512` and `utf8` beside
+`utf16` are accepted.
+
 Incorrect:
 
 ```text
