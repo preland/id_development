@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05T07:20",
+  "updated": "2026-11-05T07:35",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -76,7 +76,7 @@
                 "title": "Close each kind; RSS-slope test over N iterations, resumable, <=60s steps",
                 "status": "active",
                 "owner": "18:34 all-in (user); hand-off state .handoff/p11/STATE-2026-11-02.md; compiler-side steps wait on D-p11b13",
-                "note": "07:20 (11-05) CURRENT: done b1-b6, b9-b13. b7 left: move themecheck (5 files) and videos (11) off fs_save/wav_load, then retire fs_load/fs_save/wav_load (an idstd change, so it needs a gate; all 6 are used); trials/play parked (does not build). b8 left: the tests/wasm_js shout measurement only. Open holes, unscheduled (compiler work, fold into a compiler batch): free/51 shallow-struct literal leak; esc_movable second-constructor hole (lists); esc_deep_ok returned non-deep Pt[]; harness-mode export reassigned in init leaks; free/98 (was 95) export-replacement free in C2b. Everything after this point is history. | 2026-10-23 f6: steps 1-6 done (string/struct/list frees, callee moves, wasm/JS arg frees, freestanding pools, fresh builtin and concat arguments freed); 2b (structs reached by name) undesigned. Step 7 = .handoff/p11/STEP7_DESIGN.md, accepted 2026-10-23 (FSD A); lane L0 running. | 2026-11-02 wave P: lists passed to natives are never freed (environment_get leaked 32 KB/call). Found: idc already supports `borrows` on native parameters (esc_native_mask, E0808, conform free/60-borrows-freed) but NO idstd native uses it. Next: audit which C shims retain pointers, then mark the rest `borrows`, with an RSS repro (scratchpad a1/repro, unbuilt). Drift: SPEC.md lacks the Native contracts section the compiler cites. || 02:11 FOLLOW-UPS found overnight: (a) every bin/idc build runs idparse with --harness, and harness mode never frees an export list reassigned in its init function (esc_xcheck, own/exports/own.id) -> such exports leak in real programs; (b) free/51 copied literal of shallow struct leaks; (c) esc_movable second-constructor hole for lists; (d) ID_FREE_GUARD did not trap the S2 read-out mutation (use-after-free) [DONE idc 33df04a9: id_slen traps on a freed string; no measurable cost (strbuild/knuc interleaved on GMKtec)]; (f) DONE idc 666aa673: int[]/float[] literal moved by name into a constructor now freed (esc_arrbad); stage 0 regen b54a0ee3. 04:00 S3 in Opus lane w10; (e) a cold cache never finishes in <=55 s runs (stdlib precheck case run not resumable).",
+                "note": "07:35 (11-05) D-batches = a (user): the four leak holes (free/51, esc_movable second constructor, esc_deep_ok non-deep Pt[], harness export reassigned in init) ride in compiler batch C2b with free/98; idstd changes (fs_save/wav_load retirement, MP3 tables) may ride in any compiler batch whole-idstd run | 07:20 (11-05) CURRENT: done b1-b6, b9-b13. b7 left: move themecheck (5 files) and videos (11) off fs_save/wav_load, then retire fs_load/fs_save/wav_load (an idstd change, so it needs a gate; all 6 are used); trials/play parked (does not build). b8 left: the tests/wasm_js shout measurement only. Open holes, unscheduled (compiler work, fold into a compiler batch): free/51 shallow-struct literal leak; esc_movable second-constructor hole (lists); esc_deep_ok returned non-deep Pt[]; harness-mode export reassigned in init leaks; free/98 (was 95) export-replacement free in C2b. Everything after this point is history. | 2026-10-23 f6: steps 1-6 done (string/struct/list frees, callee moves, wasm/JS arg frees, freestanding pools, fresh builtin and concat arguments freed); 2b (structs reached by name) undesigned. Step 7 = .handoff/p11/STEP7_DESIGN.md, accepted 2026-10-23 (FSD A); lane L0 running. | 2026-11-02 wave P: lists passed to natives are never freed (environment_get leaked 32 KB/call). Found: idc already supports `borrows` on native parameters (esc_native_mask, E0808, conform free/60-borrows-freed) but NO idstd native uses it. Next: audit which C shims retain pointers, then mark the rest `borrows`, with an RSS repro (scratchpad a1/repro, unbuilt). Drift: SPEC.md lacks the Native contracts section the compiler cites. || 02:11 FOLLOW-UPS found overnight: (a) every bin/idc build runs idparse with --harness, and harness mode never frees an export list reassigned in its init function (esc_xcheck, own/exports/own.id) -> such exports leak in real programs; (b) free/51 copied literal of shallow struct leaks; (c) esc_movable second-constructor hole for lists; (d) ID_FREE_GUARD did not trap the S2 read-out mutation (use-after-free) [DONE idc 33df04a9: id_slen traps on a freed string; no measurable cost (strbuild/knuc interleaved on GMKtec)]; (f) DONE idc 666aa673: int[]/float[] literal moved by name into a constructor now freed (esc_arrbad); stage 0 regen b54a0ee3. 04:00 S3 in Opus lane w10; (e) a cold cache never finishes in <=55 s runs (stdlib precheck case run not resumable).",
                 "children": [
                   {
                     "id": "P1.1b1",
@@ -479,13 +479,18 @@
                 "status": "done",
                 "note": "16:05 DONE idstd 4110b57: host/io/kv (open/get/has/put/delete/put_text/get_text/count/compact), all cases EXIT 0 via tools/idtest.sh on the module, mutation red, names 0. Lane checksum overflowed int (SPEC 2.1 wraps): modulus now 67108859. kv_compact leaves the handle stale (reopen). SQLite binding later. 15:40 half A (format, scan, replay, torn-tail fixtures) written in scratchpad w32 (copy parked at scratchpad/kv_parked), NEVER RUN: whole-idstd build 124s at 180 s under load 9. Half B (open/get/put/delete/compact on disk) not started. 14:55 D-p21c-kv (C) decided: pure-id KV store in idstd now, SQLite binding later (after P1.6 C ABI). Lane KV launched."
               }
+            ],
+            "note": "07:35 (11-05) audit: every child done (JSON/CSV, DEFLATE encoder + gzip/zlib + zip writer + PNG writer, KV store, HTTP client inflates gzip). Not done for the title: HTTP server does not compress responses (no deflate use under host/io/net); kv_compact leaves the handle stale | ",
+            "debt": [
+              "HTTP server does not gzip responses (title lists HTTP for the DEFLATE encoder).",
+              "kv_compact leaves the open handle stale (caller must reopen)."
             ]
           },
           {
             "id": "P2.2",
             "title": "Crypto core",
             "status": "active",
-            "note": "Needs P1.2, P1.3. Shared by TLS and Monero",
+            "note": "07:35 (11-05) audit: hashes, ChaCha20-Poly1305, AES-GCM, X25519, Ed25519, P-256, ct harness done. Gaps: NO RSA (no bigint modexp), so TLS verifies only ECDSA-P256/SHA-256 and Ed25519 certificate chains: most real server chains (RSA roots/intermediates) cannot be verified; AES uses a table S-box (not cache-constant-time) and has no decrypt; hmac_sha256 fixed-vs-random |t| 476 unexplained | Needs P1.2, P1.3. Shared by TLS and Monero",
             "children": [
               {
                 "id": "P2.2a",
@@ -559,6 +564,11 @@
                 ],
                 "note": "18:55 DONE idc d892e71f tools/ct (D-ct-harness a): ct TARGET [SAMPLES], exit 0/1/2; cases on parsing, t threshold (mutation red), report row; real run: early_exit_control |t| 69.6 LEAK rc 1. Next (not done): a statusgen row for the last ct result. 08:47 hmac_sha256 signal explained, no fix: fixed-vs-random key |t| 476, but fixed key A vs fixed key B 3.1 and random vs random 0.6 (20000 samples each): no key-VALUE dependence; the fixed class repeats one key (warm caches/predictors), a known fixed-vs-random artifact. 08:12 harness works (scratch tool, copy in ~/.cache/idt/ct-harness; main has no cases so not in a repo yet - placement is a user call). Stats in idstd e21f76e core/math/stat. Results (|t|>4.5 = leak): early-exit control 210-367 LEAK; aead_difference 1.2-1.5 ok; x25519 1.5-2.2, ed25519_sign 1.1-2.0, p256_multiply_base 1.8-2.0 ok; tls_finished_check 18.7 LEAK -> fixed idstd 8822d23 (1.21-1.64); hmac_sha256 fixed-vs-random key 166-472 LEAK, cause NOT found (no data-dependent branch seen in key/mask; next: fixed-vs-fixed control)."
               }
+            ],
+            "debt": [
+              "No RSA signature verification (RSASSA-PKCS1-v1_5 / PSS) and no general bigint: TLS cannot verify RSA certificate chains.",
+              "AES table S-box is not cache-constant-time (P1.3 ct goal); no AES decrypt.",
+              "statusgen has no ct row; hmac_sha256 fixed-vs-random |t| 476 unexplained."
             ]
           },
           {
