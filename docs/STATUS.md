@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 900 | 2752 | 0 | 0 |
 | `uicheck` | 7 | 19 | 40 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1792 | 4545 | 11713 | 3 | 0 |
+| `idc/compiler` | 1797 | 4559 | 11745 | 3 | 0 |
 | `idc/driver` | 7 | 18 | 36 | 0 | 0 |
 | `idc/runtime` | 82 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 671 | 1643 | 4470 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1466 | 4016 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 11002 | 26037 | 69290 | 368 | 0 |
+| **all** | 11007 | 26051 | 69322 | 368 | 0 |
 | of which idstd | 2285 | 5280 | 15993 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 464 | 320 | 116 |
 | `uicheck` | 0 | 0 | 17 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2832 | 1529 | 181 |
+| `idc/compiler` | 0 | 3 | 2842 | 1533 | 181 |
 | `idc/driver` | 0 | 0 | 18 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1027 | 494 | 119 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 987 | 350 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16864 | 6888 | 1917 |
+| **all** | 363 | 5 | 16874 | 6892 | 1917 |
 | of which idstd | 0 | 2 | 3122 | 1449 | 707 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 150 | 130 | 7 | 647 | 711 |
+| `idc/compiler` | 67 | 14 | 8 | 150 | 130 | 7 | 648 | 711 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
@@ -141,14 +141,14 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 40 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3587 | 3098 | 113 | 3042 | 711 |
+| **all** | 169 | 15 | 3 | 3587 | 3098 | 113 | 3043 | 711 |
 | of which idstd | 0 | 4 | 2 | 0 | 147 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 
 ## Test sections
 
-`idc/tests/run.sh --list` shows the sections and their indices: `core`, `core_parse`, `core_guard`, `core_self`, `core_rest`, `invalid_1of4`, `invalid_2of4`, `invalid_3of4`, `invalid_4of4`, `diagnostics`, `diagnostics_docs` (3 parts), `runtime_invalid`, `self_host_build_demos`, `self_host_build_link`, `self_host_build_project` (3 parts), `self_host_build_stage0`, `self_host_build_boot_cold`, `self_host_build_expr`, `backends_fs`, `backends_fs_list`, `backends_ipc`, `backends_link`, `backends_link_lib`, `backends_link_att`, `backends_link_pkg`, `backends_link_gfx`, `backends_demos`, `backends_display`, `backends_galaxy`, `backends_galaxy_run`, `stdlib_import`, `stdlib_dce`, `stdlib_precheck`, `wasm`, `wasm_js`, `wasm_js_std`, `lib`, `lib_csv`, `opt`, `conform_bytes`, `conform_chan`, `conform_eprint`, `conform_float`, `conform_flow`, `conform_fn`, `conform_free`, `conform_int`, `conform_list_1of2`, `conform_list_2of2`, `conform_order`, `conform_store`, `conform_str`, `conform_struct`, `conform_trap`, `conform_closure`, `conform_const`, `conform_leak`, `conform_cabi`, `tests_feature` (5 parts), `fix`, `idstd_real` (3 parts), `kernel_build`, `kernel_boot`, `kernel_kfree`, `editor`, `mutscore`, `statusgen`, `gui_1of4`, `gui_2of4`, `gui_3of4`, `gui_4of4`, `tmpguard` (22 parts)
+`idc/tests/run.sh --list` shows the sections and their indices: `core`, `core_parse`, `core_guard`, `core_self`, `core_rest`, `invalid_1of4`, `invalid_2of4`, `invalid_3of4`, `invalid_4of4`, `diagnostics`, `diagnostics_docs` (3 parts), `runtime_invalid`, `self_host_build_demos`, `self_host_build_link`, `self_host_build_project` (3 parts), `self_host_build_stage0`, `self_host_build_boot_cold`, `self_host_build_expr`, `backends_fs`, `backends_fs_list`, `backends_ipc`, `backends_link`, `backends_link_lib`, `backends_link_att`, `backends_link_pkg`, `backends_link_gfx`, `backends_demos`, `backends_display`, `backends_galaxy`, `backends_galaxy_run`, `stdlib_import`, `stdlib_dce`, `stdlib_precheck`, `wasm`, `wasm_js`, `wasm_js_std`, `lib`, `lib_csv`, `opt`, `conform_bytes`, `conform_chan`, `conform_eprint`, `conform_float`, `conform_flow`, `conform_fn`, `conform_free_1of4`, `conform_free_2of4`, `conform_free_3of4`, `conform_free_4of4`, `conform_int`, `conform_list_1of2`, `conform_list_2of2`, `conform_order`, `conform_store`, `conform_str`, `conform_struct`, `conform_trap`, `conform_closure`, `conform_const`, `conform_leak`, `conform_cabi`, `tests_feature` (5 parts), `fix`, `idstd_real` (3 parts), `kernel_build`, `kernel_boot`, `kernel_kfree`, `editor`, `mutscore`, `statusgen`, `gui_1of4`, `gui_2of4`, `gui_3of4`, `gui_4of4`, `tmpguard` (22 parts)
 
 ## Benchmarks
 
@@ -330,6 +330,11 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `X.1` Discoverability: diagnostics name the fix; idstd searchable by intent (todo)
     - `X.2` Re-run the 14-row assessment after each phase; update grades (todo)
     - `X.3` Platform pass per row after its Linux A: aarch64 Linux, macOS M4, Windows 11 (todo)
+    - `X.4` Compiler batch in <= 10 min, ideally < 5 (pipeline optimization; P1/P2 paused for it, user 2026-11-05) (active)
+      - `X.4a` Measure each batch part and profile the front end (done)
+      - `X.4b` Fix the front-end, unit-build, sharding and precheck costs (10 commits in idc) (done)
+      - `X.4c` Pool schedule: width x unit jobs ~ cores, longest jobs first; core_self under 170 s in the pool (active)
+      - `X.4d` Next front-end hotspots: find_str linear scans (25%), esc_xscan, case_fidx (todo)
 
 ## Known debt
 
@@ -352,5 +357,12 @@ The `debt` list of each item in `.claude/plan.json`.
 - `P1.7`: The shallow-free mutation of the unwrap was never run.
 - `P1.11h`: statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.
 - `P1.11h`: The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths.
+- `P2.1`: HTTP server does not gzip responses (title lists HTTP for the DEFLATE encoder).
+- `P2.1`: kv_compact leaves the open handle stale (caller must reopen).
+- `P2.2`: No RSA signature verification (RSASSA-PKCS1-v1_5 / PSS) and no general bigint: TLS cannot verify RSA certificate chains.
+- `P2.2`: AES table S-box is not cache-constant-time (P1.3 ct goal); no AES decrypt.
+- `P2.2`: statusgen has no ct row; hmac_sha256 fixed-vs-random |t| 476 unexplained.
 - `P2.2d`: statusgen has no ct row yet.
 - `P2.4a`: WebP mutant next.id grouped(0) -> symbol(0) did not go red at G6: the body.id end-to-end case either cannot tell group 0 from group 1 for pixel 13 or was not run (check with IDC_SHOW_NOT_RUN=1, or build a fixture whose two groups give different green).
+- `X.4`: A stale stage 1 is rebuilt under the caller's --std: a test that passes a fixture stdlib (stdlib.sh) then compiles the compiler against it and fails with E0304 on string_join. Seen after a comment-only compiler edit; rebuild stage 1 first. Pre-existing.
+- `X.4`: The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std.

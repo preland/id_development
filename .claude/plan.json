@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05T07:35",
+  "updated": "2026-11-05T07:49",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -977,6 +977,38 @@
             "title": "Platform pass per row after its Linux A: aarch64 Linux, macOS M4, Windows 11",
             "status": "todo",
             "note": "D5; keep backends behind seams so the pass is additive"
+          },
+          {
+            "id": "X.4",
+            "title": "Compiler batch in <= 10 min, ideally < 5 (pipeline optimization; P1/P2 paused for it, user 2026-11-05)",
+            "status": "active",
+            "note": "07:49 First cold batch on the real tree 345 s (stage 118 + regen --check 55 + 8-way pool 172), before the core_self -O2 and pool-width fixes. idc f0f73f43..9adec1ef: linear given-block expansion and per-case then index (front end on compiler/parse 66.9 -> 15.5 s), stage 0 regenerated (stage rebuild 57 s), unit_split free-helper fix (stdlib harness cc 130 -> 12 s), nproc unit jobs, all-core case shards and 8000-case waves (stdlib case run 104 -> 29 s), library pre-check skips the discarded compile, conform_free in four sections, core_self fixpoint at -O2. Notes and every measurement: .handoff/PIPELINE.md; driver scratchpad/batch/batch.sh.",
+            "children": [
+              {
+                "id": "X.4a",
+                "title": "Measure each batch part and profile the front end",
+                "status": "done"
+              },
+              {
+                "id": "X.4b",
+                "title": "Fix the front-end, unit-build, sharding and precheck costs (10 commits in idc)",
+                "status": "done"
+              },
+              {
+                "id": "X.4c",
+                "title": "Pool schedule: width x unit jobs ~ cores, longest jobs first; core_self under 170 s in the pool",
+                "status": "active"
+              },
+              {
+                "id": "X.4d",
+                "title": "Next front-end hotspots: find_str linear scans (25%), esc_xscan, case_fidx",
+                "status": "todo"
+              }
+            ],
+            "debt": [
+              "A stale stage 1 is rebuilt under the caller's --std: a test that passes a fixture stdlib (stdlib.sh) then compiles the compiler against it and fails with E0304 on string_join. Seen after a comment-only compiler edit; rebuild stage 1 first. Pre-existing.",
+              "The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std."
+            ]
           }
         ]
       }
