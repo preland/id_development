@@ -45,14 +45,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
 | `idstd/core/text` | 94 | 227 | 809 | 0 | 0 |
 | `idstd/host/dev` | 139 | 267 | 573 | 0 | 0 |
-| `idstd/host/io` | 264 | 482 | 1425 | 0 | 0 |
+| `idstd/host/io` | 269 | 492 | 1455 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 123 | 185 | 474 | 0 | 0 |
 | `idstd/kit/app` | 11 | 30 | 76 | 0 | 0 |
-| `idstd/kit/media` | 458 | 1162 | 3298 | 2 | 0 |
+| `idstd/kit/media` | 499 | 1281 | 3544 | 2 | 0 |
 | `idstd/kit/ui` | 383 | 938 | 2906 | 0 | 0 |
-| **all** | 10764 | 25401 | 67689 | 368 | 0 |
-| of which idstd | 2156 | 4931 | 15140 | 2 | 0 |
+| **all** | 10810 | 25530 | 67965 | 368 | 0 |
+| of which idstd | 2202 | 5060 | 15416 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -90,14 +90,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
 | `idstd/core/text` | 0 | 0 | 119 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 243 | 21 | 3 |
-| `idstd/host/io` | 0 | 0 | 277 | 146 | 59 |
+| `idstd/host/io` | 0 | 0 | 284 | 147 | 61 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 118 | 59 | 8 |
 | `idstd/kit/app` | 0 | 0 | 23 | 5 | 2 |
-| `idstd/kit/media` | 0 | 2 | 741 | 301 | 118 |
+| `idstd/kit/media` | 0 | 2 | 858 | 302 | 119 |
 | `idstd/kit/ui` | 0 | 0 | 532 | 278 | 128 |
-| **all** | 363 | 5 | 16414 | 6735 | 1884 |
-| of which idstd | 0 | 2 | 2854 | 1384 | 691 |
+| **all** | 363 | 5 | 16538 | 6737 | 1887 |
+| of which idstd | 0 | 2 | 2978 | 1386 | 694 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -139,10 +139,10 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/host/num` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/host/os` | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `idstd/kit/media` | 0 | 3 | 2 | 0 | 23 | 0 | 94 | 0 |
+| `idstd/kit/media` | 0 | 3 | 2 | 0 | 34 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3579 | 3066 | 113 | 3029 | 711 |
-| of which idstd | 0 | 4 | 2 | 0 | 129 | 20 | 129 | 0 |
+| **all** | 169 | 15 | 3 | 3579 | 3077 | 113 | 3029 | 711 |
+| of which idstd | 0 | 4 | 2 | 0 | 140 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 

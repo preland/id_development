@@ -118,7 +118,7 @@
                     "id": "P1.1b7",
                     "title": "Step 7 L7: bytes twins for fs_load-style APIs, migrate callers, retire word-box API",
                     "status": "active",
-                    "note": "03:25 twins DONE idstd af48806 (stdio_slurp_bytes, wav_info_bytes, wav_load_bytes; store growth 131 MB -> 0 at 8000 loads). 05:55 daw fully migrated (ea3c9b9 gui+tools, 4e4e75d engine; showcase wavs md5-identical). Left before retiring fs_load/fs_save/stdio_slurp/wav_load: callers in c2id rt/ext/stdio (wnew, wsync), idc/tools (jsgen glue, rename io), idtheme put, trials (sqlq, gz, play). RSS (heap) not measured, only store growth."
+                    "note": "23:15 (11-04) idc a166c3ff: jsgen and rename save through fs_save_bytes (built with cases, mutation red). 03:25 twins DONE idstd af48806 (stdio_slurp_bytes, wav_info_bytes, wav_load_bytes; store growth 131 MB -> 0 at 8000 loads). 05:55 daw fully migrated (ea3c9b9 gui+tools, 4e4e75d engine; showcase wavs md5-identical). Left before retiring fs_load/fs_save/stdio_slurp/wav_load: callers in c2id rt/ext/stdio (wnew, wsync), idc/tools (jsgen glue, rename io), idtheme put, trials (sqlq, gz, play). RSS (heap) not measured, only store growth."
                   },
                   {
                     "id": "P1.1b8",
@@ -247,7 +247,7 @@
             "id": "P1.4",
             "title": "SIMD: vector types or guaranteed auto-vectorisation of bounds-hoisted loops",
             "status": "active",
-            "note": "08:35 MERGED idc 0d610835 + regen 8a05c015: list reads in a loop-condition && conjunct are hoisted/unchecked on C+LLVM (list/38, list/39 green c/llvm/wasm; mutation red). Kernel: C 195 ms, LLVM 167 ms. Left: histogram/bound-check cost. Decided 2026-10-23: codegen auto-vectorisation, no vector types (.handoff/p14/). Done: C and LLVM fast loops hoist list headers/len and read string bytes unchecked; -O 2 adds -ftree-vectorize (P14O). Left: && conjunct reads (C done in lane, LLVM parity), histogram/bound-check cost."
+            "note": "22:45 (11-04) lane w57 confirmed at idc 9af85ddb: header/len hoist (C), len hoist (LLVM), -ftree-vectorize at -O2 and list/12,16-21,37-39 all present; only the histogram bound-check cost is left (moved to C6 perf). 08:35 MERGED idc 0d610835 + regen 8a05c015: list reads in a loop-condition && conjunct are hoisted/unchecked on C+LLVM (list/38, list/39 green c/llvm/wasm; mutation red). Kernel: C 195 ms, LLVM 167 ms. Left: histogram/bound-check cost. Decided 2026-10-23: codegen auto-vectorisation, no vector types (.handoff/p14/). Done: C and LLVM fast loops hoist list headers/len and read string bytes unchecked; -O 2 adds -ftree-vectorize (P14O). Left: && conjunct reads (C done in lane, LLVM parity), histogram/bound-check cost."
           },
           {
             "id": "P1.5",
@@ -561,7 +561,7 @@
                 "id": "P2.3b",
                 "title": "HTTP/1.1 complete: keep-alive, chunked, range, redirects, gzip; concurrent server on P1.5",
                 "status": "active",
-                "note": "17:25 MERGED idstd 1dfc7a8. 17:10 w46 DONE (unmerged, in G1): file Range via http_write_range (fs_pread_mem slices <=64 KiB), 206/416 on file replies; whole idstd EXIT 0 in its tree, mutation red. DRIFT: server keep-alive already existed (http_serve_conn, idstd_http_more, Keep-Alive max, idle timeout) although this note listed it as left. Left: client keep-alive (pool + Connection header in client/exchange.id; client still sends Connection: close), concurrent server (P1.5), slices >64 KiB untested. 2026-11-04 15:58 lane w46: server keep-alive + file ranges. 17:05 redirects DONE idstd 29f2406: http_redirect_next (301/302/303 to GET, 307/308 keep, 5 hops, same-URL stop), http_call_follow with credential strip on origin change (http_redirect_headers), url_resolve (no dot-segment removal), gz_decompress_checked (CRC32+ISIZE). Left: keep-alive, file ranges, concurrent server. Gzip not wired into the client: bodies are read as text and refuse NUL (needs the P1.2 bytes read path). 07:39 idstd b5cf870: Range for memory replies (206/416/multi-range whole; 3 str_sub count bugs fixed at merge). Left: file ranges, client redirects, gzip Content-Encoding, client keep-alive. curl is refused by the guard: oracles must be id clients or openssl/node."
+                "note": "23:15 (11-04) G4 MERGED idstd a09a06f (sock_send_all_bytes moved to sock/send_all.id) + 3def0ad (client keep-alive: http_client_open/close/call, reuse by framing, one stale-socket retry); 6 mutations red. PENDING-LIVE: keep-alive against a real server. 17:25 MERGED idstd 1dfc7a8. 17:10 w46 DONE (unmerged, in G1): file Range via http_write_range (fs_pread_mem slices <=64 KiB), 206/416 on file replies; whole idstd EXIT 0 in its tree, mutation red. DRIFT: server keep-alive already existed (http_serve_conn, idstd_http_more, Keep-Alive max, idle timeout) although this note listed it as left. Left: client keep-alive (pool + Connection header in client/exchange.id; client still sends Connection: close), concurrent server (P1.5), slices >64 KiB untested. 2026-11-04 15:58 lane w46: server keep-alive + file ranges. 17:05 redirects DONE idstd 29f2406: http_redirect_next (301/302/303 to GET, 307/308 keep, 5 hops, same-URL stop), http_call_follow with credential strip on origin change (http_redirect_headers), url_resolve (no dot-segment removal), gz_decompress_checked (CRC32+ISIZE). Left: keep-alive, file ranges, concurrent server. Gzip not wired into the client: bodies are read as text and refuse NUL (needs the P1.2 bytes read path). 07:39 idstd b5cf870: Range for memory replies (206/416/multi-range whole; 3 str_sub count bugs fixed at merge). Left: file ranges, client redirects, gzip Content-Encoding, client keep-alive. curl is refused by the guard: oracles must be id clients or openssl/node."
               },
               {
                 "id": "P2.3c",
@@ -581,7 +581,7 @@
                 "id": "P2.4a",
                 "title": "Images: PNG, JPEG (enc/dec), WebP decode, colour management (ICC basics)",
                 "status": "active",
-                "note": "07:08 png_encode in idstd e56d03d (pngcheck + ImageMagick agree; size ~magick on 256x256). 06:27 exists: png_decode, jpeg_decode (kit/media/image, idstd 4aa3cd3, 0caae10). Missing: PNG/JPEG encoders, WebP decode, ICC."
+                "note": "23:15 (11-04) G4 MERGED idstd a2bf2b1 WebP lossless half A (webp_decode; transforms and meta prefix codes refused with -5, so most cwebp output is refused until half B); 3 mutations red, hash case added after a survivor. Next: half B (transforms, meta codes; plan in w55 NOTES.md), then live test vs dwebp. 07:08 png_encode in idstd e56d03d (pngcheck + ImageMagick agree; size ~magick on 256x256). 06:27 exists: png_decode, jpeg_decode (kit/media/image, idstd 4aa3cd3, 0caae10). Missing: PNG/JPEG encoders, WebP decode, ICC."
               },
               {
                 "id": "P2.4b",
