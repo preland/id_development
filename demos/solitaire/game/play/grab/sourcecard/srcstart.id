@@ -7,16 +7,18 @@ set_src_tail() {
 } return void;
 given apply_board_setup(0) {
   ():() then (import ui)[2]:(0)
-  given fd0_one ():() then (import ui)[2]:(1)
+  given integer_list_set((import fd), 0, 1) ():() then (import ui)[2]:(1)
 }
 
-// A second waste card, distinct from apply_board_setup's, for the cases in
-// srcb.id (full) that need to tell the top of the waste from its bottom.
-push_waste_card2() {
-  push((import waste), 8);
+// A waste holding exactly two cards, bottom then top, over an empty stock,
+// for the cases that need to tell the top of the waste from its bottom.
+waste_pair(int wp_a, int wp_b) {
+  make_sw();
+  push((import waste), wp_a);
+  push((import waste), wp_b);
 } return void;
-given apply_board_setup(0) ():() then len((import waste)):(2)
-given make_sw ():() then len((import waste)):(1)
+(0, 8):() then len((import waste)):(2) then (import waste)[1]:(8)
+(5, 3):() then (import waste)[0]:(5) then len((import stock)):(0)
 
 // Test check: the whole stock pile -- how many cards, then each one, bottom
 // card first -- the state a case about drawing from the stock states in full.

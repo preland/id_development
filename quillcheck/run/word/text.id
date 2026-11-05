@@ -12,8 +12,8 @@ quill_lane_text(string quill_binary_path, string root, string source_path, strin
     quill_lane_diff(said, wanted, code);
   }
 } return int verdict;
-given quill_lane_test_script("printf 'A4 portrait, 21 by 29.7 cm, margins 2 cm.\\nUS Letter portrait, 8.5 by 11 in, margins 2 cm.\\nA4 landscape, 29.7 by 21 cm, margins 2 cm.\\n'") ((import wl_script), "../quillcorpus/oracle", "x.odt", "07_pages"):(1) then quill_lane_test_gone:(0)
-given quill_lane_test_script("echo 'A4 portrait, 21 by 29.7 cm, margins 2 cm.'") ((import wl_script), "../quillcorpus/oracle", "x.odt", "07_pages"):(0) then eprints:("quillcheck: quill --text (exit 0) differs from the fodt at paragraph 2: quill printed '', the fodt has 'US Letter portrait, 8.5 by 11 in, margins 2 cm.'; fix the ODT reader (quill/io/odt/read/content), or the fodt walker (quillcheck/oracle/fodt) when the fodt is the one that is wrong\n") then quill_lane_test_gone:(0)
+given quill_lane_test_script("printf 'A4 portrait, 21 by 29.7 cm, margins 2 cm.\\nUS Letter portrait, 8.5 by 11 in, margins 2 cm.\\nA4 landscape, 29.7 by 21 cm, margins 2 cm.\\n'") ((import wl_script), "../quillcorpus/oracle", "x.odt", "07_pages"):(1) then fs_remove((import wl_script)):(0)
+given quill_lane_test_script("echo 'A4 portrait, 21 by 29.7 cm, margins 2 cm.'") ((import wl_script), "../quillcorpus/oracle", "x.odt", "07_pages"):(0) then eprints:("quillcheck: quill --text (exit 0) differs from the fodt at paragraph 2: quill printed '', the fodt has 'US Letter portrait, 8.5 by 11 in, margins 2 cm.'; fix the ODT reader (quill/io/odt/read/content), or the fodt walker (quillcheck/oracle/fodt) when the fodt is the one that is wrong\n") then fs_remove((import wl_script)):(0)
 ("/nonexistent/word", "../quillcorpus/oracle", "x.odt", "07_pages"):(2)
 
 // Runs the quill binary in one mode on one file and answers its exit status (127 for a binary that does not exist); its standard output is appended to sout.
@@ -41,6 +41,6 @@ quill_lane_pages(string quill_binary_path, string source_path, int want, int fix
     eprint("quillcheck: quill --pages (exit " + code + ") printed '" + first + "', soffice's pdf has " + want + " pages, more than " + (import pages_tol) + " apart; fix the layout in quill/core/lay (line height, margins, page breaks), or the page count read by quillcheck/oracle/pdf when the pdf is the one that is wrong");
   }
 } return int verdict;
-given quill_lane_test_script("echo 'pages 20'") ((import wl_script), "x.odt", 20, 8):(1) then quill_lane_test_gone:(0)
-given quill_lane_test_script("echo 'pages 5'") ((import wl_script), "x.odt", 20, 8):(0) then eprints:("quillcheck: quill --pages (exit 0) printed 'pages 5', soffice's pdf has 20 pages, more than 1 apart; fix the layout in quill/core/lay (line height, margins, page breaks), or the page count read by quillcheck/oracle/pdf when the pdf is the one that is wrong\n") then quill_lane_test_gone:(0)
+given quill_lane_test_script("echo 'pages 20'") ((import wl_script), "x.odt", 20, 8):(1) then fs_remove((import wl_script)):(0)
+given quill_lane_test_script("echo 'pages 5'") ((import wl_script), "x.odt", 20, 8):(0) then eprints:("quillcheck: quill --pages (exit 0) printed 'pages 5', soffice's pdf has 20 pages, more than 1 apart; fix the layout in quill/core/lay (line height, margins, page breaks), or the page count read by quillcheck/oracle/pdf when the pdf is the one that is wrong\n") then fs_remove((import wl_script)):(0)
 ("/nonexistent/word", "x.odt", 3, 8):(2)
