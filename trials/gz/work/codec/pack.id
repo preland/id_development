@@ -16,16 +16,16 @@ given gz_t_vec([104, 101, 108, 108, 111]) ((import gz_t_va), 5, (import gz_t_box
 
 // Compresses the file gz_fa into the gzip file gz_fb. Answers the bytes written, -1 when a file will not open, or -2 for a level zlib refuses.
 gz_deflate_file(string gz_fa, string gz_fb, int gz_lv) {
-  word[] gz_sb = [0];
+  bytes gz_in = fs_load_bytes(gz_fa);
   word[] gz_db = [0];
-  int gz_n = fs_load(gz_fa, gz_sb);
+  int gz_n = fs_size(gz_fa);
 } chain (string gz_fa, string gz_fb, int gz_lv) {
   int gz_r = gz_n;
   if (gz_n >= 0) {
-    gz_r = gz_deflate(gz_sb[0], gz_n, gz_db, gz_lv);
+    gz_r = gz_deflate(memory_of_bytes(gz_in), gz_n, gz_db, gz_lv);
   }
   if (gz_r >= 0) {
-    gz_r = fs_save(gz_fb, gz_db[0], gz_r);
+    gz_r = fs_save_bytes(gz_fb, bytes_of_memory(gz_db[0], gz_r));
   }
 } return int gz_r;
 given gz_t_put("hello hello hello") ((import gz_t_src), (import gz_t_dst), 6):(28) then gz_t_cli_dec:(1)
