@@ -59,9 +59,11 @@ tells a heap string from a literal (F2, option d).
   step instead; LLVM passes the descriptor). All three go through
   `id_list_free` and `id_str_free`, so the guard and the counters see every
   block.
-- The **flat store** (`alloc`, `peek`, `poke`) is one byte array that only
-  grows, bump-allocated, addressed by `word`. It is not the list/string pool
-  and this document does not propose to free it (section 3.6).
+- The **flat store** (`alloc`, `peek`, `poke`) is one byte array, bump-allocated
+  and addressed by `word`. It is not the list/string pool. A block held only by
+  a scratch `word` local is freed at that function's exit onto size-class free
+  lists of its own (`id_mem_track`, `id_mem_free`; section 3.6); every other
+  block lives until exit.
 - `id_slen` is one load of the stored count. The eight-entry memo it replaced
   was keyed on the **address** of the string, which is why freeing a string
   once had to clear it; a freed string now has nothing stale to forget.
@@ -75,7 +77,10 @@ A bump pointer cannot give a block back, so lists take their header and cells
 through size-class free lists (`mem/store/arena/more/pool.id`), whose heads sit
 at the front of the arena, after the bump pointer; `list_free`
 (`lang/list/more/drop.id`) is the runtime's `id_list_free`. The flat store
-still only bumps. Strings are pooled too: a string block is a
+has free lists too (`mem/store/free/`): 100 classes after the list and string
+heads, the hosted classes (8-byte steps to 512, then powers of two), and a
+scratch block's size is recorded by `mem_track` in a 24-byte record, since an
+address carries none. Strings are pooled too: a string block is a
 size class of 36 and up, `str_free`, `str_dup`, `concat_f` and
 `list_free_strs` give them back, and `free_walk` frees a struct by type
 through the same free lists. Closures and bytes stay hosted-only.
@@ -268,10 +273,14 @@ which lists are freed:
   `concat_f` (`id_concat_f` in LLVM freestanding, so concat temporaries are
   freed too), `list_free_strs` and `free_walk` on the pool free lists. Closures
   and bytes stay hosted-only. Two limits: a double free of a string is not
-  detected (the cap -1 mark is a list's), and `mem_of_str` aliases the string's
-  block, so a word made from it must not outlive the string. Evidence: the
+  detected (the cap -1 mark is a list's). `mem_of_str` copies, NUL included,
+  as it does hosted (decision F9, 2026-11-05), so a word made from a string
+  outlives it; `tests/fixtures/kfree/word.id` frees the string, reuses its
+  block and still reads the copy (`kstore ... intact=107`). Evidence: the
   `kernel_kfree` arena growth is 560 bytes with the frees and 142864 bytes
-  with `str_free` disabled. It also gives the old cell array back when a list
+  with `str_free` disabled. Scratch store blocks are given back the same way:
+  `kstore flat=1` means a second run of 4000 scratch `alloc(64)` calls grew the
+  arena no more than the first run of 1000 did. It also gives the old cell array back when a list
   grows, as the hosted `id_realloc` does; that is the runtime's own bookkeeping
   and no analysis is involved.
 
@@ -767,8 +776,11 @@ pin the rows above on C, LLVM and wasm, the refusals (`22`, `23`) included.
 
 `word` is an integer. A `word` can hold an address in the flat store, and the
 store can hold anything `poke` puts there. Nothing in the type system says what
-a `word` refers to, so a store block is not freeable by escape analysis and this
-document proposes nothing for it. The `s2w`/`w2s`/`l2w`/`w2l` casts that turn a
+a `word` refers to, so a block is freed only when its `word` is proven scratch:
+a local initialised from `alloc` or `mem_of_str`, replaced only by fresh blocks,
+and used only directly (`esc_scratch`). The compiler wraps each block stored
+into it in `id_mem_track` and calls `id_mem_free` at the function's exit, on
+C, LLVM, wasm and the freestanding runtime alike. The `s2w`/`w2s`/`l2w`/`w2l` casts that turn a
 string or list into a `word` exist only in the freestanding runtime's `asm`
 layer (`docs/KERNEL.md`); any program that used them on a value would have to be
 treated as keeping it. The C runtime does not expose them to id code.

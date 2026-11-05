@@ -956,7 +956,8 @@ address is arithmetic — none of which needs syntax.
   outside it. This is the entire reason the store is a primitive rather than a
   library: the mistake that silently corrupts memory in C is a clean abort
   here.
-- `str_of_mem(addr, n)` and `mem_of_str(s)` bridge bytes and strings;
+- `str_of_mem(addr, n)` and `mem_of_str(s)` bridge bytes and strings; both
+  copy on every target, so neither result shares memory with its argument.
   `str_of_mem` traps if any of the `n` bytes is a NUL (§4).
 - `udiv`, `umod`, `ult`, `ushr` are the unsigned readings of `/ % < >>`. The
   plain operators keep their signed meaning. An `int` argument to `udiv`,
@@ -980,8 +981,9 @@ address is arithmetic — none of which needs syntax.
   themselves keep wrapping.
 
 **Memory is meant to be freed before exit, and only part of it is.** `alloc` is
-a bump pointer whose flat store is dropped only at process exit, and a value the
-compiler cannot prove is unkept also lives until exit — a gap in the
+a bump pointer with size-class free lists: a block held only by a scratch `word`
+local is given back at that function's exit, any other block lives until the
+process exits, and a value the compiler cannot prove is unkept also lives until exit — a gap in the
 implementation, not a property of the language: a program that allocates such
 values in a loop grows until it exits or runs out. The rule (decided
 2026-09-26) is that the compiler frees a list or string it can prove never
