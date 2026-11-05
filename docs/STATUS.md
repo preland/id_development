@@ -370,5 +370,4 @@ The `debt` list of each item in `.claude/plan.json`.
 - `X.4`: tests/cache.sh "a build creates one front-end cache entry (had 0, now 3)" is red and was already red at 1cef29ba; cache.sh is not a run.sh section, so no gate runs it.
 - `X.4`: Outside the batch, wasm_js_std and lib fail "a lib_exports name that is an idstd function is refused": the fixture idstd_daemon_fixture_double (idstd 4d5c002, P2.5c) has the logic of the tests' twice helper, so E0402 fires first. Already red before the pipeline work. idstd fixtures share the uniqueness space with user programs, so any x*2 helper collides.
 - `X.4`: Outside the batch, diagnostics_docs_2 fails the E0808 Correct example: native weigh has no linux implementation, so the example cannot build. Already red before the pipeline work (docs/ERRORS.md, C ABI v2).
-- `X.4`: tools/libgen, jsgen, iddiag and idwhere are still built straight to their cache path; ccrun raced that way (71b514c0), these have not been seen failing.
 - `X.4`: tools/buildrun fixture br_t_ok tests a shell variable named out, so an exported out in the environment turns its failing case green-or-red (found when batch.sh exported out).
