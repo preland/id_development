@@ -202,10 +202,10 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
         - `P1.1b6` Step 7 L6: extend the scratch proof to alias locals where idstd hot paths are refused (str_pad, errtext, tree text) (done)
         - `P1.1b7` Step 7 L7: bytes twins for fs_load-style APIs, migrate callers, retire word-box API (active)
         - `P1.1b8` Step 7 L8: IDW_KEEPS for natives; shout measurement flat in tests/wasm_js (active)
-        - `P1.1b9` Step 7 L9: freestanding store free list; fork F9 (mem_of_str alias vs copy) for the user (todo)
+        - `P1.1b9` Step 7 L9: freestanding store free list; fork F9 (mem_of_str alias vs copy) for the user (active)
         - `P1.1b10` Step 2b: structs reached by name (param/element made fresh by callee): design (done)
         - `P1.1b11` Verify the earlier steps 1-6 with the leak conform area on c/llvm/wasm (allocated == freed per case) (done)
-        - `P1.1b12` Step 2b implementation: structs freed when reached by name (active)
+        - `P1.1b12` Step 2b implementation: structs freed when reached by name (done)
           - `P1.1b12a` S1 moves by name (strings and structs into constructors); cases free/62-67 (done)
           - `P1.1b12b` S2 lists of structs get a deep-free kind (C+LLVM); cases free/68-70 (done)
           - `P1.1b12c` S3 read-only element alias; cases free/71-72 (done)
@@ -224,7 +224,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.5a` Channels between threads that own their state (active)
       - `P1.5b` noalloc proof + real-time actor kind (id code on the audio thread) (todo)
       - `P1.5c` Event-loop runtime (epoll scheduler) usable from id without hand-rolling (todo)
-    - `P1.6` C ABI v2: structs by value/pointer, function-pointer tables, persistent library state, callbacks from C into id (todo)
+    - `P1.6` C ABI v2: structs by value/pointer, function-pointer tables, persistent library state, callbacks from C into id (active)
       - `P1.6a` Struct layout across the boundary (repr C) (todo)
       - `P1.6b` Export vtables / accept host callbacks (closures that survive to C) (todo)
       - `P1.6c` Freestanding shared object (no libc) for kernel/plugin hosts (todo)
@@ -269,7 +269,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.3a` TLS 1.3 client+server (X.509 parsing, cert verification) (active)
       - `P2.3b` HTTP/1.1 complete: keep-alive, chunked, range, redirects, gzip; concurrent server on P1.5 (active)
       - `P2.3c` WebSocket; HTTP/2 later if the rubric asks (done)
-    - `P2.4` Media codecs (todo)
+    - `P2.4` Media codecs (active)
       - `P2.4a` Images: PNG, JPEG (enc/dec), WebP decode, colour management (ICC basics) (active)
       - `P2.4b` Audio: FLAC, Ogg/Vorbis or Opus, MP3 decode; resampler (active)
       - `P2.4c` Video: MP4/MKV demux+mux in id; decode/encode via FFI (VA-API / system libs) (todo)
@@ -337,8 +337,10 @@ The `debt` list of each item in `.claude/plan.json`.
 
 - `P1.1b8`: No case pins a native borrows mark: removing one only changes the idc --scratch report. A conform free case per hot native would catch it.
 - `P1.1b13`: 2026-11-04 measured on the GMKtec: cold stage-1 rebuild after sync is one ~130 s step (frontend 71 s, cases 28 s, link 10 s), not two <=55 s runs; a warm compiler/parse --check is 29 s. Lanes (58 s cap) still cannot rebuild stage 1.
+- `P1.3`: docs/ERRORS.md has no sections for E0821-E0827 (emitted by idc since 0878167a).
 - `P1.5a`: idrun has no channel builtins.
 - `P1.5a`: The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults).
+- `P1.5a`: docs/ERRORS.md has no sections for E0811-E0814 (emitted by idc since 0878167a), so --explain and the executable-docs test cover none of them.
 - `P1.7`: The shallow-free mutation of the unwrap was never run.
 - `P1.11h`: statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.
 - `P1.11h`: The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths.
