@@ -4077,6 +4077,730 @@ main(int argc, string[] argv) {
 } return int 0;
 ```
 
+## E0811 spawn passes the wrong number of arguments
+
+`spawn` starts an actor with exactly one argument for each of the actor's
+parameters, after the actor's name. Fewer or more would leave a parameter without
+a value or hand the actor one it does not read, so the count is checked against the
+actor's declaration.
+
+Incorrect:
+
+```id
+actor work(receiver(int) rx, int n) {
+  int got = chan_wait(rx) + n;
+} return int got;
+
+main(int argc, string[] argv) {
+  receiver(int) rx = chan_new(4);
+  int th = spawn(work, rx);
+} return int 0;
+```
+
+Correct:
+
+```id
+actor work(receiver(int) rx, int n) {
+  int got = chan_wait(rx) + n;
+} return int got;
+
+main(int argc, string[] argv) {
+  receiver(int) rx = chan_new(4);
+  int th = spawn(work, rx, 1);
+} return int 0;
+```
+
+## E0812 an actor takes a parameter spawn cannot pass
+
+The runtime starts an actor with ints only, since a channel end is a handle and a
+handle is an int, so a parameter of any other type would arrive as garbage. An
+actor started by `spawn` may take only `int`, `sender(T)` and `receiver(T)`
+parameters; pass anything else as a message on a channel.
+
+Incorrect:
+
+```id
+actor work(string s) {
+  int got = len(s);
+} return int got;
+
+main(int argc, string[] argv) {
+  int th = spawn(work, "x");
+} return int 0;
+```
+
+Correct:
+
+```id
+actor work(receiver(int) rx) {
+  int got = chan_wait(rx);
+} return int got;
+
+main(int argc, string[] argv) {
+  receiver(int) rx = chan_new(4);
+  int th = spawn(work, rx);
+} return int 0;
+```
+
+## E0813 an actor takes more than four parameters
+
+The runtime starts an actor with at most four arguments, so an actor with more
+parameters cannot be started by `spawn`. Pass the rest as messages on a channel
+the actor takes as a parameter.
+
+Incorrect:
+
+```id
+actor work(int a, int b, int c, int d, int e) {
+  int got = a + b + c + d + e;
+} return int got;
+
+main(int argc, string[] argv) {
+  int th = spawn(work, 1, 2, 3, 4, 5);
+} return int 0;
+```
+
+Correct:
+
+```id
+actor work(receiver(int) rx, int a, int b, int c) {
+  int got = chan_wait(rx) + a + b + c;
+} return int got;
+
+main(int argc, string[] argv) {
+  receiver(int) rx = chan_new(4);
+  int th = spawn(work, rx, 1, 2, 3);
+} return int 0;
+```
+
+## E0814 spawn or actor_join on the wasm target
+
+The wasm target runs one thread, so an actor cannot be started or joined there.
+The error is raised only when the build targets wasm (`--target wasm`), so the
+Incorrect program below is a `text` block: the same program builds for the default
+target, which is the Correct one. Build for c or llvm, or call the actor's function
+directly.
+
+Incorrect (built with `--target wasm`):
+
+```text
+actor work(receiver(int) rx) {
+  int got = chan_wait(rx);
+} return int got;
+
+main(int argc, string[] argv) {
+  receiver(int) rx = chan_new(4);
+  int th = spawn(work, rx);
+} return int 0;
+```
+
+Correct:
+
+```id
+actor work(receiver(int) rx) {
+  int got = chan_wait(rx);
+} return int got;
+
+main(int argc, string[] argv) {
+  receiver(int) rx = chan_new(4);
+  int th = spawn(work, rx);
+} return int 0;
+```
+
+## E0821 a ct function branches on a secret value
+
+In a `ct` (constant-time) function every parameter is secret unless it is marked
+`public`. A branch on a secret makes the running time and the code fetched depend on
+it, and a timing attack measures both; `&&` and `||` branch too, and so do the
+overflow traps of `add_checked`, `sub_checked` and `mul_checked`. Compute both
+results and combine them with arithmetic.
+
+Incorrect:
+
+```id
+ct pick(int k) {
+  int r = 0;
+  if(k > 0) {
+    r = 1;
+  }
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = pick(1);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct pick(int k) {
+  int r = k * 2;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = pick(1);
+} return int 0;
+```
+
+## E0822 a ct function indexes a list with a secret value
+
+The address read or written depends on the secret, and the cache keeps a trace of
+it that a timing attack measures. Index with a `public` value, or read every element
+and keep the one wanted with arithmetic.
+
+Incorrect:
+
+```id
+ct look(public int[] tbl, int k) {
+  int r = tbl[k];
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = look([1, 2], 1);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct look(public int[] tbl, public int k) {
+  int t = tbl[k];
+  int r = t + 1;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = look([1, 2], 1);
+} return int 0;
+```
+
+## E0823 a ct function divides with a secret operand
+
+Division takes a time that depends on its operands on most CPUs, and so do `udiv`
+and `umod`. Replace the division with shifts, masks or a multiplication.
+
+Incorrect:
+
+```id
+ct part(int k, public int n) {
+  int r = k / n;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = part(7, 2);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct part(int k, public int n) {
+  int t = k * n;
+  int r = t + 1;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = part(7, 2);
+} return int 0;
+```
+
+## E0824 a ct function shifts or rotates by a secret count
+
+A shift or rotate by a variable count may take a time that depends on the count,
+and the count's range check is a branch. Shift by a literal or by a `public`
+count.
+
+Incorrect:
+
+```id
+ct mix(public int v, int k) {
+  int r = v << k;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = mix(1, 3);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct mix(public int v, int k) {
+  int r = k << 3;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = mix(1, 3);
+} return int 0;
+```
+
+## E0825 a ct function calls a function that is not ct
+
+Only a function marked `ct` is proved free of branches, addresses and
+variable-latency operations that depend on its secrets, so a `ct` function may call
+nothing else. Mark the callee `ct` too, after it passes the same rules.
+
+Incorrect:
+
+```id
+pure step(int x) {
+  int y = x + 1;
+} return int y;
+
+ct use(int k) {
+  int r = step(k);
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = use(1);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct step(int x) {
+  int y = x + 1;
+} return int y;
+
+ct use(int k) {
+  int t = step(k);
+  int r = t + 1;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = use(1);
+} return int 0;
+```
+
+## E0826 a ct function passes a secret to a public parameter
+
+A `public` parameter may steer branches and addresses in the callee, so a secret
+must not flow into one. Take the parameter as secret in the callee, or pass it a
+value that is public.
+
+Incorrect:
+
+```id
+ct inner(public int n) {
+  int r = n + 1;
+} return int r;
+
+ct outer(int k) {
+  int r = inner(k);
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = outer(1);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct inner(int n) {
+  int r = n + 1;
+} return int r;
+
+ct outer(int k) {
+  int t = inner(k);
+  int r = t + 1;
+} return int r;
+
+main(int argc, string[] argv) {
+  int r = outer(1);
+} return int 0;
+```
+
+## E0827 a ct function in a wasm build
+
+A wasm engine's JIT gives no timing guarantee and `value_barrier` is empty there, so
+the constant-time proof would promise what the binary cannot keep. The error is
+raised only for `--target wasm`, so the Incorrect program is a `text` block; the
+same function builds for the default target.
+
+Incorrect (built with `--target wasm`):
+
+```text
+ct step(int x) {
+  int y = x + 1;
+} return int y;
+
+main(int argc, string[] argv) {
+  int r = step(1);
+} return int 0;
+```
+
+Correct:
+
+```id
+ct step(int x) {
+  int y = x + 1;
+} return int y;
+
+main(int argc, string[] argv) {
+  int r = step(1);
+} return int 0;
+```
+
+## E0831 a pointer C lent is kept
+
+A `ref` parameter of an `extern` entry points at memory C owns, and C may free it
+when the call returns. A return, an export, a list, a struct field or a native
+`keeps` parameter outlives the call, so none may hold it. Read what you need out of
+the `ref` during the call, or keep `copy(p)`, an owned copy.
+
+Incorrect:
+
+```id
+extern struct CxRt {
+  i32 x;
+  i32 y;
+}
+
+extern cxr_get(ref CxRt p) {
+  int k = p.x;
+} return ref CxRt p;
+
+main(int argc, string[] argv) {
+  print(1);
+} return int 0;
+```
+
+Correct:
+
+```text
+// cxrt.id
+extern struct CxRt {
+  i32 x;
+  i32 y;
+}
+
+// main.id
+extern cxr_get(ref CxRt p) {
+  int k = p.x;
+} return int k;
+
+main(int argc, string[] argv) {
+  print(1);
+} return int 0;
+```
+
+## E0832 ref_as views a value that is not opaque
+
+`ref_as(T, v)` reinterprets a pointer C handed over without a type, which is a
+field declared `opaque`, and only as an extern struct. Any other value already has
+a type, and an id struct has no C layout to view it as.
+
+Incorrect:
+
+```id
+extern struct CxHost "cx_host" {
+  u32 version;
+  opaque data;
+}
+
+main(int argc, string[] argv) {
+  int n = 5;
+  ref CxHost h = ref_as(CxHost, n);
+} return int 0;
+```
+
+Correct:
+
+```text
+// cxinner.id
+extern struct CxInner "cx_inner" {
+  i32 x;
+}
+
+// cxhost.id
+extern struct CxHost "cx_host" {
+  u32 version;
+  opaque data;
+}
+
+// main.id
+extern cx_inner_x(ref CxHost h) {
+  ref CxInner i = ref_as(CxInner, h.data);
+  int k = i.x;
+} return int k;
+
+main(int argc, string[] argv) {
+  print(1);
+} return int 0;
+```
+
+## E0833 an extern entry takes or returns a type C cannot pass
+
+C calls an `extern` entry with C's own types. A list, `bytes`, an id struct and an
+id `func` value have no C form, so an entry may take or return only ints, floats,
+`ref` to an extern struct and the C widths.
+
+Incorrect:
+
+```id
+extern cx_count(int[] xs) {
+  int n = len(xs);
+} return int n;
+
+main(int argc, string[] argv) {
+  int t = cx_count([1, 2, 3]);
+} return int 0;
+```
+
+Correct:
+
+```id
+extern cx_count(int n) {
+  int m = n + 1;
+} return int m;
+
+main(int argc, string[] argv) {
+  int t = cx_count(3);
+} return int 0;
+```
+
+## E0834 an owned extern struct is given a ref
+
+A `ref` is a block C or another owner keeps, and an owned extern struct is one id
+frees. Taking the ref as the owned value would free memory id does not own, or free
+it twice. Declare the local `ref` to view the block, or build an owned copy.
+
+Incorrect:
+
+```id
+extern struct CxPair {
+  u32 a;
+  u32 b;
+}
+
+extern struct CxBox {
+  CxPair p;
+  u32 n;
+}
+
+main(int argc, string[] argv) {
+  CxBox b = CxBox(CxPair(1, 2), 3);
+  CxPair q = b.p;
+} return int 0;
+```
+
+Correct:
+
+```text
+// cxpair.id
+extern struct CxPair {
+  u32 a;
+  u32 b;
+}
+
+// cxbox.id
+extern struct CxBox {
+  CxPair p;
+  u32 n;
+}
+
+// main.id
+main(int argc, string[] argv) {
+  CxPair p = CxPair(1, 2);
+  CxBox b = CxBox(p, 3);
+  ref CxPair q = b.p;
+} return int 0;
+```
+
+## E0835 a keeps parameter is given a block that is not export-owned
+
+A `native` parameter marked `keeps` is held by C after the call returns. A local
+block is freed once it is dead, while an export's block lives until its row is
+replaced, so only an export, or an element of one, may be passed. Store the block in
+an export and pass `(import NAME)` or `(import NAME)[i]`, or mark the parameter
+`borrows` if C does not keep it. A native needs C sources, which one file cannot
+carry, so these blocks are `text` and not built.
+
+Incorrect:
+
+```text
+native nat_hold(keeps CxPt p) return int;
+
+cxl_hold(int n) {
+  CxPt p = CxPt(n, n + 1);
+  int r = nat_hold(p);
+} return int r;
+```
+
+Correct:
+
+```text
+native nat_hold(keeps CxPt p) return int;
+
+cxl_hold(int n) {
+  export CxPt cxl_pt = CxPt(n, n + 1);
+  int r = nat_hold((import cxl_pt));
+} return int r;
+```
+
+## E0836 extern forms in a wasm build
+
+An `extern struct` lays data out for a C ABI and an `extern` entry exports a C
+symbol, and a wasm module has neither. The error is raised only for
+`--target wasm`, so the Incorrect program is a `text` block; a program without
+extern forms builds there, and the Correct program builds for any target.
+
+Incorrect (built with `--target wasm`):
+
+```text
+extern struct CxPt {
+  i32 x;
+  i32 y;
+}
+
+main(int argc, string[] argv) {
+  print(1);
+} return int 0;
+```
+
+Correct:
+
+```id
+main(int argc, string[] argv) {
+  print(1);
+} return int 0;
+```
+
+## E0837 a C width outside an extern boundary
+
+A C width (`u8`, `i32`, `u32`, `f32` and the others) says how many bytes C keeps a
+value in, and an id local holds every integer as `int` and every real as `float`.
+A width may only type an extern struct field or an `extern` or `native` parameter;
+use `int`, `word` or `float` everywhere else.
+
+Incorrect:
+
+```id
+main(int argc, string[] argv) {
+  u32 x = 1;
+} return int 0;
+```
+
+Correct:
+
+```id
+main(int argc, string[] argv) {
+  int x = 1;
+  print(x);
+} return int 0;
+```
+
+## E0838 byval outside the C target
+
+A by-value struct argument or result follows each platform's C calling convention,
+which only the C target's compiler implements. On `--target llvm` pass the struct by
+`ref`. The error needs `--target llvm` and a `native` with C sources, so these
+blocks are `text` and not built.
+
+Incorrect (built with `--target llvm`):
+
+```text
+native pt_len(byval CxPt p) return int;
+```
+
+Correct:
+
+```text
+native pt_len(borrows CxPt p) return int;
+```
+
+## E0839 a conf.id constant of a type with no fixed layout
+
+A `conf.id` constant is laid out once before `main`, so it may be an `int`, `word`,
+`float`, `string`, a list of those, or an extern struct. An id struct has no fixed C
+layout. The constant lives in `conf.id`, a second file, so these blocks are `text`
+and not built.
+
+Incorrect:
+
+```text
+Pt origin = Pt(0, 0);
+```
+
+Correct:
+
+```text
+int origin_x = 0;
+```
+
+## E0840 a native takes an extern struct without saying who keeps it
+
+C is handed a pointer to the block of an extern struct, and only the declaration
+can say whether C lets go of it when the call returns. Mark the parameter
+`borrows` if C does not keep it, `keeps` if it does, or `byval` to pass a copy on
+the C target. A native cannot be linked from one file, so the Correct block is
+`text` and not built.
+
+Incorrect:
+
+```id
+extern struct CxPair {
+  u32 a;
+  u32 b;
+}
+
+native cx_put(CxPair p) return int;
+
+main(int argc, string[] argv) {
+} return int 0;
+```
+
+Correct:
+
+```text
+native cx_put(borrows CxPair p) return int;
+```
+
+## E0841 a view with no length is indexed
+
+A view with an empty bracket, such as `f32[]`, points at memory C owns and says
+nothing of how much there is, so an index into it would be checked against
+nothing. Name the length field in the extern struct's bracket, or give the view a
+length with `bound(v, n)`, where `n` is read from C.
+
+Incorrect:
+
+```id
+extern struct CxBuf {
+  f32[] data;
+  u32 n;
+}
+
+first(ref CxBuf b) {
+  f32[] d = b.data;
+  float v = d[0];
+} return float v;
+
+main(int argc, string[] argv) {
+} return int 0;
+```
+
+Correct:
+
+```text
+// cxbuf.id
+extern struct CxBuf {
+  f32[] data;
+  u32 n;
+}
+
+// main.id
+first(ref CxBuf b) {
+  int n = b.n;
+  f32[] d = bound(b.data, n);
+  float v = d[0];
+} return float v;
+
+main(int argc, string[] argv) {
+} return int 0;
+```
+
 ## Retired codes
 
 A retired code is no longer emitted, has no section above, and is never reused for
