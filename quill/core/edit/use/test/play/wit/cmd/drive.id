@@ -8,9 +8,9 @@ editor_fixture_arm(Doc d, Ctl ctl, int k) {
     editor_fixture_prepare_copy(d, ctl, row);
   }
 } return void;
-given editor_fixture_rich ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_selection:("0:1-0:3")
-given editor_fixture_rich ((import fixture_document), (import fixture_control), 10):((import fixture_document), (import fixture_control), 10) then editor_fixture_selection:("0:2-2:1")
-given editor_fixture_rich ((import fixture_document), (import fixture_control), 21):((import fixture_document), (import fixture_control), 21) then editor_fixture_selection:("2:1-2:1")
+given editor_fixture_setup("ab*cd*e|fgh|ij*k*|") ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_selection:("0:1-0:3")
+given editor_fixture_setup("ab*cd*e|fgh|ij*k*|") ((import fixture_document), (import fixture_control), 10):((import fixture_document), (import fixture_control), 10) then editor_fixture_selection:("0:2-2:1")
+given editor_fixture_setup("ab*cd*e|fgh|ij*k*|") ((import fixture_document), (import fixture_control), 21):((import fixture_document), (import fixture_control), 21) then editor_fixture_selection:("2:1-2:1")
 
 // Test fixture: runs row k of the command table on the document, with the selection it arms (see fx_arm).
 editor_fixture_command(Doc d, Ctl ctl, int k) {
@@ -26,12 +26,12 @@ editor_fixture_command(Doc d, Ctl ctl, int k) {
     editor_fixture_command_more(d, ctl, row);
   }
 } return void;
-given editor_fixture_rich given editor_fixture_arm((import fixture_document), (import fixture_control), 2) ((import fixture_document), (import fixture_control), 2):((import fixture_document), (import fixture_control), 2) then editor_fixture_show:("ab|*cd*e|fgh|ij*k*|**")
-given editor_fixture_rich given editor_fixture_arm((import fixture_document), (import fixture_control), 14) ((import fixture_document), (import fixture_control), 14):((import fixture_document), (import fixture_control), 14) then editor_fixture_show:("a[9:b][10:cd]e|fgh|ij*k*|**")
+given editor_fixture_setup("ab*cd*e|fgh|ij*k*|") given editor_fixture_arm((import fixture_document), (import fixture_control), 2) ((import fixture_document), (import fixture_control), 2):((import fixture_document), (import fixture_control), 2) then editor_fixture_show:("ab|*cd*e|fgh|ij*k*|**")
+given editor_fixture_setup("ab*cd*e|fgh|ij*k*|") given editor_fixture_arm((import fixture_document), (import fixture_control), 14) ((import fixture_document), (import fixture_control), 14):((import fixture_document), (import fixture_control), 14) then editor_fixture_show:("a[9:b][10:cd]e|fgh|ij*k*|**")
 
 // Test fixture: the fixture document and selection as one string, which an edit and its undo must leave as they were.
 editor_fixture_dump_selection(Doc d) {
   string text = doc_dump(d) + "#" + editor_fixture_selection();
 } return string text;
-given editor_fixture_rich ((import fixture_document)):("G 11906,16838,0, 1440,1440,1440,1440, 0,0,0,\nP0 97,98,99,100,101, 2:0:-1,2:8:-1,1:0:-1,\nP0 102,103,104, 3:0:-1,\nP0 105,106,107, 2:0:-1,1:8:-1,\nP0  0:8:-1,#0:0-0:0")
+given editor_fixture_setup("ab*cd*e|fgh|ij*k*|") ((import fixture_document)):("G 11906,16838,0, 1440,1440,1440,1440, 0,0,0,\nP0 97,98,99,100,101, 2:0:-1,2:8:-1,1:0:-1,\nP0 102,103,104, 3:0:-1,\nP0 105,106,107, 2:0:-1,1:8:-1,\nP0  0:8:-1,#0:0-0:0")
 given editor_fixture_setup("") ((import fixture_document)):("G 11906,16838,0, 1440,1440,1440,1440, 0,0,0,\nP0  0:0:-1,#0:0-0:0")
