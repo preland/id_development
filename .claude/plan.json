@@ -232,8 +232,8 @@
                   {
                     "id": "P1.1b14",
                     "title": "free/51: a copied literal of a shallow struct leaks (esc_cdup vs esc_deepk disagree); conform 51-struct-literal-shared-refused pins the refusal today",
-                    "status": "active",
-                    "note": "14:52 (11-09) lane h1c: B has no per-node table to hang on (escape tables are pushed lists in flow/sum/arg/seed.id; esc_deep runs at free time, after the constructor is emitted). Implementing B as a pre-emission walk that pushes copy-literal argument nodes into a new seed list (lane h1d) | 14:50 (11-09) D-b14-cdup = B (user): the escape pass records a per-node copy-literal flag; lane h1c | 14:40 (11-09) lane h1: copy confirmed in emitted C (id_str_dup(\"fixed\") freed shallow by id_list_free). Planned esc_cdup_at fix impossible as specified: esc_cdup's 3 callers know only the node. Blocked on decision D-b14-cdup (A emitter global / B per-node flag / C never copy) | 14:35 (11-09) diagnosis (source only): esc_cdup copies the literal when esc_abad ignores a named local, but esc_deepk keeps the struct shallow when esc_mvok fails -> id_str_dup never freed. Fix: esc_cdup_at(fn,nm,...) at named-local call sites; lane verifying. | 14:50 (11-09) made a child item (was only in the P1.1b note since 11-02). Lane h1."
+                    "status": "done",
+                    "note": "15:06 (11-09) done, idc 532df2c1 (lane h1e, D-b14-cdup B): esc_cdall walks fnodes in esc_seed and records copy-literal nodes in esc_cdupn; esc_cdup is a list_find on it. Main tree: free 1-8/8 all 0 failed (2 gaps), leak 42/0; lane: case 51 C has no id_str_dup on the literal, mutation red. Follow-ups in P1.1b27 | 14:52 (11-09) lane h1c: B has no per-node table to hang on (escape tables are pushed lists in flow/sum/arg/seed.id; esc_deep runs at free time, after the constructor is emitted). Implementing B as a pre-emission walk that pushes copy-literal argument nodes into a new seed list (lane h1d) | 14:50 (11-09) D-b14-cdup = B (user): the escape pass records a per-node copy-literal flag; lane h1c | 14:40 (11-09) lane h1: copy confirmed in emitted C (id_str_dup(\"fixed\") freed shallow by id_list_free). Planned esc_cdup_at fix impossible as specified: esc_cdup's 3 callers know only the node. Blocked on decision D-b14-cdup (A emitter global / B per-node flag / C never copy) | 14:35 (11-09) diagnosis (source only): esc_cdup copies the literal when esc_abad ignores a named local, but esc_deepk keeps the struct shallow when esc_mvok fails -> id_str_dup never freed. Fix: esc_cdup_at(fn,nm,...) at named-local call sites; lane verifying. | 14:50 (11-09) made a child item (was only in the P1.1b note since 11-02). Lane h1."
                   },
                   {
                     "id": "P1.1b15",
@@ -306,6 +306,12 @@
                     "status": "todo",
                     "title": "Harness export free: witness that the harness C emits the free; measure esc_xcimported O(nodes) walk on a self-build; mutation reported a puzzling expected value (cimport.id:16)",
                     "note": "14:57 (11-09) from lane h2c"
+                  },
+                  {
+                    "id": "P1.1b27",
+                    "status": "todo",
+                    "title": "P1.1b14 follow-ups: conform 51 still pins the refusal (decide whether it should now compile and free); esc_cdall re-walks fnodes per esc_seed call (cost); esc_cdup parameter sd now unused",
+                    "note": "15:06 (11-09) from lane h1e"
                   }
                 ],
                 "steps": []
