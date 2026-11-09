@@ -3,12 +3,15 @@
 // Plays the file pl_path on pl_backend, then waits pl_linger ms. Answers 0 when every frame was played, 1 otherwise, with the reason on standard error.
 pl_play(string pl_path, string pl_backend, int pl_linger) {
   word[] pl_box = [0];
-  int[] pl_info = wav_load(pl_path, pl_box);
-  int pl_rc = 1;
+  bytes pl_file = fs_load_bytes(pl_path);
+  int[] pl_info = wav_info_bytes(pl_file);
 } chain (string pl_path, string pl_backend, int pl_linger) {
+  pl_box[0] = memory_of_bytes(pl_file);
+  int pl_rc = 1;
   if (pl_info[0] == 0) {
     pl_rc = pl_stream(pl_box, pl_info, pl_backend, pl_linger);
   }
+} chain (string pl_path, string pl_backend, int pl_linger) {
   if (pl_info[0] != 0) {
     eprint("play: " + pl_path + ": " + wav_why(pl_info[0]));
   }
