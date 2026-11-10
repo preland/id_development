@@ -4056,6 +4056,64 @@ main(int argc, string[] argv) {
 } return int r;
 ```
 
+That is the id side only. A `native` is a promise that C with the same
+name, prefixed `id_`, is linked in, and in a project that C lives in a
+directory of its own beside `main.id`. The declaration moves there, next to a
+`backend.id` that names the header and sources:
+
+```text
+main.id
+nat/natives.id
+nat/backend.id
+nat/nat.h
+nat/nat.c
+```
+
+`nat/natives.id`:
+
+```id
+native weigh(borrows int[] xs) return int;
+```
+
+`nat/backend.id`:
+
+```id
+string name = "nat";
+string c_header = "nat.h";
+
+string[] c_linux_sources = ["nat.c"];
+string[] c_linux_cflags = [];
+string[] c_linux_link = [];
+string[] wasm_wasi_sources = ["nat.c"];
+```
+
+`nat/nat.h`:
+
+```c
+#ifndef NAT_H
+#define NAT_H
+typedef struct { int len, cap; long long* data; } IdList;
+extern char* id_str_of_cstr(const char* p);
+int id_weigh(IdList* xs);
+char* id_shout(const char* s);
+#endif
+```
+
+`nat/nat.c`, where `id_weigh` keeps the promise `borrows` made: it reads `xs`
+and keeps no reference to it:
+
+```c
+#include "nat.h"
+
+int id_weigh(IdList* xs) {
+    int w = 0;
+    for (int i = 0; i < xs->len; i++) w += (int)xs->data[i];
+    return w;
+}
+```
+
+`tests/conform/free/60-borrows-freed` is this layout as a working program.
+
 `fresh` is written before the return type of a `native`. It promises that the C
 hands back a new block the caller owns, so the caller may free it. An `int`, a
 `float` or `void` hands back no block, and `fresh` on one is refused with
@@ -4073,6 +4131,21 @@ Correct:
 ```id
 native shout(borrows string s) return fresh string;
 ```
+
+Its C goes in the same `nat/` directory: the declaration in `nat/natives.id`,
+and in `nat/nat.c` a function that keeps the promise `fresh` made by building
+a new string on every call with the runtime's own `id_str_of_cstr`:
+
+```c
+char* id_shout(const char* s) {
+    char buf[64] = {0};
+    int i = 0;
+    for (; s[i] && i < 63; i++) buf[i] = (s[i] >= 97 && s[i] <= 122) ? s[i] - 32 : s[i];
+    return id_str_of_cstr(buf);
+}
+```
+
+`tests/conform/free/109-native-fresh-freed` is the same layout for `fresh`.
 
 ## E0809 a channel end carries a `word`
 
