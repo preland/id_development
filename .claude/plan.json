@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-10T03:44:14Z",
+  "updated": "2026-11-10T03:51:58Z",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -362,9 +362,9 @@
                     "children": [
                       {
                         "id": "P1.1b37a",
-                        "status": "active",
+                        "status": "done",
                         "title": "Constructor path: struct fields holding nested lists or bytes[] freed shallow (freegap 132,139,145,151,159,166,173,180)",
-                        "note": "22:00 (11-09) lane m34: depth-any read-out/borrowed proof, then re-apply m31 esc_named + m32 widenings (shared with P1.1b37c) | 21:30 (11-09) twins free/190-197 landed idc da584808, green on HEAD (all free shards); fix itself still todo, restart after P1.1b37c lands | 21:20 (11-09) lane m31 FAILED safely (not merged): idfs_ on C is already deep; the leak is esc_named (deep/mv/name.id) refusing list-of-list constructor args. Widening it to any list freed held values: the move proof checks only the first level, missing chained reads (cube[1][0]) and held values inside nested literals ([[s]], [[p]]); twins 193/195 went red. Sound narrow step: accept only depth-2 lists of non-heap leaves (int/float/bool[][]) -> 132 green; bytes needs frs_val3 id_bytes_free on C and a bytes code in the LLVM runtime walk (145,151). 139,159,166,173,180 need the held/read-out flags to follow nested literals and chained indexes. HEAD checked safe for local [[s]] with s a param (id_list_free_deep, guard quiet). Twins 190-197 landed in free/"
+                        "note": "20:51 (11-09) done idc e434f5f6 (lane m34, gate rerun by orchestrator on lane tree): esc_elem2 sets bit 4 at any index depth, esc_litin sets bit 8 for borrowed values in nested literals, esc_mvmask 559->2607 refuses static strings (segfault probe now twin free/198); m31 esc_named + m32 esc_nstr widenings applied; gate green, m34s 45/45, mutations red 6/45 each. 16 freegap cases copied to free/ but NOT yet removed from freegap/ (delete guard; user to git rm) [covered: P1.1b37e] | 22:00 (11-09) lane m34: depth-any read-out/borrowed proof, then re-apply m31 esc_named + m32 widenings (shared with P1.1b37c) | 21:30 (11-09) twins free/190-197 landed idc da584808, green on HEAD (all free shards); fix itself still todo, restart after P1.1b37c lands | 21:20 (11-09) lane m31 FAILED safely (not merged): idfs_ on C is already deep; the leak is esc_named (deep/mv/name.id) refusing list-of-list constructor args. Widening it to any list freed held values: the move proof checks only the first level, missing chained reads (cube[1][0]) and held values inside nested literals ([[s]], [[p]]); twins 193/195 went red. Sound narrow step: accept only depth-2 lists of non-heap leaves (int/float/bool[][]) -> 132 green; bytes needs frs_val3 id_bytes_free on C and a bytes code in the LLVM runtime walk (145,151). 139,159,166,173,180 need the held/read-out flags to follow nested literals and chained indexes. HEAD checked safe for local [[s]] with s a param (id_list_free_deep, guard quiet). Twins 190-197 landed in free/"
                       },
                       {
                         "id": "P1.1b37b",
@@ -374,14 +374,20 @@
                       },
                       {
                         "id": "P1.1b37c",
-                        "status": "active",
+                        "status": "done",
                         "title": "Nested-literal containers lose their bottom level on every path: bytes[][], int[][][], string[][][] (freegap 148-150,153,154,162-165,168-172,175; string cube = P1.1b33b)",
-                        "note": "21:55 (11-09) lane m32 FAILED safely, not merged: esc_nstr widened to bytes[][]/int[][][]+ (frs_nb on C, B descriptor node + id_free_walk bytes on LLVM) made 148-150,153,154,162-165,168 green, but kept twin 124 (g[1][1] read out two levels and returned) prints nothing; HEAD prints bk/ij/ok with the guard quiet, so the change frees a read-out value: esc_deepk only sees bits 4/8 at the first index. Needed first: read-out flag through chained indexes (shared with P1.1b37a). Lane tree scratchpad m32 (twins 119-124 in tests/conform/m32k) | 21:05 (11-09) string cube done by P1.1b33b (169-172,175 moved to free; 173 ctor and 174 export belong to a/b); left: bytes[][] and int[][][]"
+                        "note": "20:51 (11-09) done idc e434f5f6 (lane m34, gate rerun by orchestrator on lane tree): esc_elem2 sets bit 4 at any index depth, esc_litin sets bit 8 for borrowed values in nested literals, esc_mvmask 559->2607 refuses static strings (segfault probe now twin free/198); m31 esc_named + m32 esc_nstr widenings applied; gate green, m34s 45/45, mutations red 6/45 each. 16 freegap cases copied to free/ but NOT yet removed from freegap/ (delete guard; user to git rm) [covered: P1.1b37e] | 21:55 (11-09) lane m32 FAILED safely, not merged: esc_nstr widened to bytes[][]/int[][][]+ (frs_nb on C, B descriptor node + id_free_walk bytes on LLVM) made 148-150,153,154,162-165,168 green, but kept twin 124 (g[1][1] read out two levels and returned) prints nothing; HEAD prints bk/ij/ok with the guard quiet, so the change frees a read-out value: esc_deepk only sees bits 4/8 at the first index. Needed first: read-out flag through chained indexes (shared with P1.1b37a). Lane tree scratchpad m32 (twins 119-124 in tests/conform/m32k) | 21:05 (11-09) string cube done by P1.1b33b (169-172,175 moved to free; 173 ctor and 174 export belong to a/b); left: bytes[][] and int[][][]"
                       },
                       {
                         "id": "P1.1b37d",
                         "status": "todo",
                         "title": "A named bytes_new result pushed in a loop is not moved; its buffers leak (freegap 144)"
+                      },
+                      {
+                        "id": "P1.1b37e",
+                        "title": "m34 leftovers: remove the 16 now-freed cases from tests/conform/freegap (132,139,148-150,153,154,159,162-166,168,173,180; blocked by the delete guard, user runs git rm); esc_mvmask 2048 bit has no inline case of its own; esc_litels efd_nest case never seen red alone; twin free/198 lacks a header comment; freegap still red: 144,145,151,152,167,174",
+                        "status": "todo",
+                        "note": "20:51 (11-09) from lane m34"
                       }
                     ]
                   }
@@ -972,7 +978,7 @@
                 "id": "P2.2h",
                 "status": "active",
                 "title": "AES leftovers: key schedule still starts with the unused 256-byte S-box table (dropping it changes schedule lengths 432/464/496 and every key-schedule case); key.id header calls the table the S-box; core/data/ct (ct_mask/select/eq, P1.3a) did not exist to reuse; 3x encrypt slowdown",
-                "note": "20:44 (11-09) lane m38 started on idstd bcc0ce19: migrate ed25519/aead/p256/poly1305 compares and selects to core/data/ct; wasm E0827 check first; gcm branches and the S-box table stay open | 20:43 (11-09) P1.3a landed (idstd bcc0ce19): migrate aead/check idstd_aead_difference, p256 idstd_p256_equal, ed25519 idstd_ed25519_equal (list_equal on secret limbs, not ct), poly1305 idstd_poly1305_select (arg order reversed vs ct_select), hand-written 0-flag masks, gcm_multiply secret branches; ct is E0827 under wasm, so check whether crypt builds for wasm first | 18:39 (11-09) from lane m13"
+                "note": "20:51 (11-09) ct migration landed idstd 471773a5 (lane m38): idstd_aead_difference removed, aead/gcm/tls finished tag checks via ct_list_eq, p256/ed25519 equal via ct_list_eq, poly1305 select via ct_select, 0-flag masks via ct_mask; no wasm build reaches crypt (grep of webdemo/idml/flappy/themeweb); whole idstd EXIT=0 on idc e434f5f6; mutation 16->15 red at aead/check.id:13. Still open: gcm/gf.id secret branches, AES S-box secret-indexed lookups + unused 256-byte table, poly1305_select/p256_equal not ct-marked (len loop), ed25519/mix.id:46 list_equal assumed public (unchecked) | 20:44 (11-09) lane m38 started on idstd bcc0ce19: migrate ed25519/aead/p256/poly1305 compares and selects to core/data/ct; wasm E0827 check first; gcm branches and the S-box table stay open | 20:43 (11-09) P1.3a landed (idstd bcc0ce19): migrate aead/check idstd_aead_difference, p256 idstd_p256_equal, ed25519 idstd_ed25519_equal (list_equal on secret limbs, not ct), poly1305 idstd_poly1305_select (arg order reversed vs ct_select), hand-written 0-flag masks, gcm_multiply secret branches; ct is E0827 under wasm, so check whether crypt builds for wasm first | 18:39 (11-09) from lane m13"
               },
               {
                 "id": "P2.2i",
