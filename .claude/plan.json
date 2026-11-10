@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-10T03:17Z",
+  "updated": "2026-11-10T03:25Z",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -368,14 +368,15 @@
                       },
                       {
                         "id": "P1.1b37b",
-                        "status": "active",
-                        "title": "Export path: an export replaced by its writer frees only int[] (freegap 133,136,140,146,152,155,160,167,174,181)"
+                        "status": "done",
+                        "title": "Export path: an export replaced by its writer frees only int[] (freegap 133,136,140,146,152,155,160,167,174,181)",
+                        "note": "21:55 (11-09) done idc 5cf6063b (lane m30): esc_xfree/esc_xdeep; export replacement frees flat for every list type, deep when every element read is used up (len, call-free number read) and every store fresh; C + IR (lw_drop); freegap 133,136,140,146,155,160,181 -> free; twins 184-189; gate green; mutation (esc_xuse field type) red on 188. Left red: 152 bytes[][], 167 int[][][] (wait on P1.1b37c), 174 string[][][] (esc_xdfn does not yet pick idfll_string_l_l_l). Only 188 seen red under mutation; lane ran 115 calls"
                       },
                       {
                         "id": "P1.1b37c",
                         "status": "todo",
                         "title": "Nested-literal containers lose their bottom level on every path: bytes[][], int[][][], string[][][] (freegap 148-150,153,154,162-165,168-172,175; string cube = P1.1b33b)",
-                        "note": "21:05 (11-09) string cube done by P1.1b33b (169-172,175 moved to free; 173 ctor and 174 export belong to a/b); left: bytes[][] and int[][][]"
+                        "note": "21:55 (11-09) lane m32 FAILED safely, not merged: esc_nstr widened to bytes[][]/int[][][]+ (frs_nb on C, B descriptor node + id_free_walk bytes on LLVM) made 148-150,153,154,162-165,168 green, but kept twin 124 (g[1][1] read out two levels and returned) prints nothing; HEAD prints bk/ij/ok with the guard quiet, so the change frees a read-out value: esc_deepk only sees bits 4/8 at the first index. Needed first: read-out flag through chained indexes (shared with P1.1b37a). Lane tree scratchpad m32 (twins 119-124 in tests/conform/m32k) | 21:05 (11-09) string cube done by P1.1b33b (169-172,175 moved to free; 173 ctor and 174 export belong to a/b); left: bytes[][] and int[][][]"
                       },
                       {
                         "id": "P1.1b37d",
@@ -457,9 +458,9 @@
             "children": [
               {
                 "id": "P1.2a",
-                "status": "todo",
+                "status": "done",
                 "title": "HTTP read path on bytes (word addresses, ~20 functions)",
-                "note": "14:40 (11-09) from P1.2 note"
+                "note": "21:55 (11-09) done idstd 3de29810 (lane m33): http_read_byte/http_read_line read through http_read_part, http_read_memory removed, NAMES.md; whole idstd green; mutation red (ws/pending.id:28). The NUL cases guard regressions only (the old peek8 path passed 0 through). Left: P1.2d"
               },
               {
                 "id": "P1.2b",
@@ -472,6 +473,11 @@
                 "status": "todo",
                 "title": "pl_send, vwa_listen, vsc_t_scan take bytes, so videos/ and trials/play stop copying wav files via memory_of_bytes",
                 "note": "17:25 (11-09) D-small b item 9: videos/ has no git repo; its edits are recorded in this note only | 14:40 (11-09) from P1.1b7 debt"
+              },
+              {
+                "id": "P1.2d",
+                "status": "todo",
+                "title": "After P1.2a: the word line-buffer parameter is unused in idstd_http_head_step, http_read_head, idstd_http_wire_one, http_read_chunked(_bytes), idstd_http_trailers (~20 signatures + cases in serve/ and client/); http_serve_conn keeps it (trials/httpd caller, serve/emit.id writes)"
               }
             ]
           },
