@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-09T17:25",
+  "updated": "2026-11-09T17:50",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -221,7 +221,7 @@
                         "id": "P1.1b13d",
                         "status": "parked",
                         "title": "Cold stage-1 rebuild after sync fits <=60 s chunks on the GMKtec too",
-                        "note": "17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | 14:40 (11-09) from P1.1b13 debt"
+                        "note": "17:50 (11-09) scoping agent: the 71 s frontend figure predates f0f73f43..38099e95 (replay 66.9 -> 9.6 s here); one cold IDC_TIMES=1 rebuild on the 5700U may show it already fits in two <=60 s steps; remaining cost is cases (28 s, see X.4k) | 17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | 14:40 (11-09) from P1.1b13 debt"
                       }
                     ],
                     "debt": [
@@ -433,7 +433,7 @@
                 "id": "P1.5c",
                 "title": "Event-loop runtime (epoll scheduler) usable from id without hand-rolling",
                 "status": "parked",
-                "note": "17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | "
+                "note": "17:50 (11-09) scoping agent: idstd host/io/ev/ev_linux.c:72-276 + epoll.id already wrap epoll/eventfd/timerfd/sendfile/pidfd, unused by HTTP. Split: (a) single-thread loop library in idstd, tagged-record events, no compiler change, ~0.5-1 day, unblocks P1.8 and P2.3b; (b) chan notify eventfd + select only when actors mix | 17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | "
               }
             ]
           },
@@ -453,7 +453,7 @@
                 "id": "P1.6b",
                 "title": "Export vtables / accept host callbacks (closures that survive to C)",
                 "status": "todo",
-                "note": "14:40 (11-09) audit: = C2b callbacks (cabi/03), parked in an older session scratchpad c2b-pending"
+                "note": "17:50 (11-09) scoping agent: parked cabi/03-04 were a scoping deferral, not a failure (static entry tables shipped d4617761); unblocks P1.5b audio-thread trampoline, P1.6c, CLAP hosts; noalloc half of P1.5b is a second table, not a new walker (p15/DESIGN.md:415-418) | 14:40 (11-09) audit: = C2b callbacks (cabi/03), parked in an older session scratchpad c2b-pending"
               },
               {
                 "id": "P1.6c",
@@ -891,7 +891,7 @@
                 "id": "P2.4c",
                 "title": "Video: MP4/MKV demux+mux in id; decode/encode via FFI (VA-API / system libs)",
                 "status": "parked",
-                "note": "17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | D3 decided 2026-10-22: hybrid. Needs P1.6"
+                "note": "17:50 (11-09) scoping agent: the Needs-P1.6 premise looks false; idstd already wraps C libs via backend shims that dlopen (wl_linux.c, aud.c, clap.c); VA-API could follow that with no compiler change. Candidate for re-scoping as a backend-shim lane (not done: parked by D-scope a) | 17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | D3 decided 2026-10-22: hybrid. Needs P1.6"
               },
               {
                 "id": "P2.4d",
@@ -916,7 +916,7 @@
                 "id": "P2.5b",
                 "title": "GPU: Vulkan (or GL compute) binding for image/video/game",
                 "status": "parked",
-                "note": "17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | Needs P1.6"
+                "note": "17:50 (11-09) scoping agent: Vulkan could be a backend shim like wl_linux.c (no compiler change, no callbacks on main path); gl_linux.c is fixed-function glX, no compute | 17:22 (11-09) parked out of the fast P1+P2 push [accepted: user D-scope a, 11-09] | Needs P1.6"
               },
               {
                 "id": "P2.5c",
@@ -1303,6 +1303,48 @@
                 "status": "todo",
                 "title": "Every gate step <=60 s (conform_free ~130 s, conform_trap ~106 s, core_self 251 s, core_parse ~120 s); std precheck reports progress instead of going cold silently",
                 "note": "14:40 (11-09) from P1.6 debt"
+              },
+              {
+                "id": "X.4h",
+                "status": "todo",
+                "title": "conform.sh does not export IDC_NO_SLOTS=1 (run.sh:81 does): gate shards queue on the 3 machine-wide build slots behind lane stage rebuilds (bin/idc:365-397, random slot pick :388)",
+                "note": "17:50 (11-09) scoping agent; measure first: one free shard during a lane build with IDC_PROGRESS=1, count slot-wait lines, compare with IDC_NO_SLOTS=1; expected gate 150 -> 60-80 s"
+              },
+              {
+                "id": "X.4i",
+                "status": "todo",
+                "title": "conform: c/llvm builds keep their emitted C/IR so versioned_agree (conform.sh:208-217) skips 2 extra bin/idc runs on 93 while-cases (~186 of ~1750 runs)",
+                "note": "17:50 (11-09) scoping agent; FE cannot be shared across targets today (FE_KEY includes --target, bin/idc:2038/2108/2365)"
+              },
+              {
+                "id": "X.4j",
+                "status": "todo",
+                "title": "Unit key hashes all of idc.h (bin/idc:4090): any new function/signature/free helper recompiles every stage unit; case units also keyed by case numbering (4040-4049)",
+                "note": "17:50 (11-09) scoping agent; measure UNIT_BUILT vs UNIT_HITS on body-only vs new-function edit before changing"
+              },
+              {
+                "id": "X.4k",
+                "status": "todo",
+                "title": "Case cache keyed on IDLEX/IDPARSE hash (bin/idc:3646-3655): any compiler edit reruns ~14k idstd cases; key each case on its harness C closure instead",
+                "note": "17:50 (11-09) scoping agent; risk: wrong closure = false passes; validate with a mutant going red. Also shrinks P1.1b13d"
+              },
+              {
+                "id": "X.4l",
+                "status": "todo",
+                "title": "Hard-linked .idc-cache: new entries stay per tree (no cross-lane hits); stamp_stale rewrites *.stamp in place (bin/idc:1106) and boot.*.err via 2>, writing through shared inodes",
+                "note": "17:50 (11-09) scoping agent; measure UNIT_HITS on first gate build after a merge, private vs shared cache"
+              },
+              {
+                "id": "X.4m",
+                "status": "todo",
+                "title": "Lane stage rebuild after a compiler edit takes 68 s (prechecks 66 s, m4 17:45) > the 60 s subagent hook cap for bin/idc; lanes hand REBUILD to the orchestrator",
+                "note": "17:50 (11-09) found by lane m4; options: hook pattern for stage rebuilds at 180 s, or X.4k"
+              },
+              {
+                "id": "X.4n",
+                "status": "todo",
+                "title": "tests/conform/ct has cases run.sh never runs (section list tests/run.sh:1219-1221 lacks ct)",
+                "note": "17:50 (11-09) scoping agent; unverified"
               }
             ],
             "debt": [
