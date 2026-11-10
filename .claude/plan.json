@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-10T01:39:23Z",
+  "updated": "2026-11-10T01:45:24Z",
   "root": {
     "id": "A",
     "title": "Grade A on all 14 ecosystem tasks",
@@ -495,7 +495,7 @@
                 "id": "P1.6d",
                 "status": "todo",
                 "title": "Persistent library state across calls from C (title domain no child covered)",
-                "note": "18:16 (11-09) from lane m9: needs two extern entries sharing an export int counter, a C host calling them in turn printing 1 2 3, ideally built with --lib-state (bin/idc:136, unread) and no id main | 14:40 (11-09) from audit"
+                "note": "18:45 (11-09) lane m15: conform cabi/05-lib-state (id main hands table to C host; shared export int[] counter) green c+llvm, red under wrong expected; scratch only, merging. No-main --lib-state library refused by dead-export check (lib_exports never seeds reach): decision D-libroots pending. --lib is C-only (bin/idc:4845), conform builds only executables | 18:16 (11-09) from lane m9: needs two extern entries sharing an export int counter, a C host calling them in turn printing 1 2 3, ideally built with --lib-state (bin/idc:136, unread) and no id main | 14:40 (11-09) from audit"
               },
               {
                 "id": "P1.6e",
@@ -508,6 +508,12 @@
                 "status": "todo",
                 "title": "C2a debt: lw_cx_loc view test + unused idvl_ alloca; lw_cx_vpick int[] case; E0640 for a user function named like a builtin; ERRORS.md E0831/32/34/41 examples unchecked; word into i32 field still E0623",
                 "note": "14:40 (11-09) from P1.6 debt"
+              },
+              {
+                "id": "P1.6g",
+                "status": "todo",
+                "title": "Inline cases in a project with extern structs fail to build: harness.c emits the layout _Static_asserts (ps_tab_t) without including the backend header",
+                "note": "18:45 (11-09) from lane m15; repro scratchpad/m15/repro_harness_state.id + repro_harness.log"
               }
             ],
             "debt": [
@@ -681,9 +687,15 @@
               },
               {
                 "id": "P1.11l",
-                "status": "active",
+                "status": "done",
                 "title": "Never-returning functions: `} never;` ending clause + unconditional `loop { }` (break refused inside); body must end in a loop or a call to a never-function; a never-call must be the last statement and makes the caller never; exempt from the two-case rule; convert kernel hold, sh_loop, sh_hi",
-                "note": "18:12 (11-09) D-loopkw a (user): loop becomes a keyword, rename 6 demos + 2 tests; D-mainnever a (user): main may be `} never;`. Lane m14 running both + kernel conversion + doc drafts | 18:03 (11-09) compiler merged idc 21fb7dcd (gate flow+free1-8+leak+trap+fn green, 176 s). Left: kernel conversion (blocked on D-mainnever: chain reaches kernel main), D-loopkw (loop is contextual, not a keyword: 6 user fns named loop), merge doc drafts scratchpad/m8/docs-draft into SPEC/ERRORS, run full tests/invalid.sh | 19:02 (11-09) lane m8 running (compiler + conform + doc drafts; kernel conversion after merge) | 18:20 (11-09) umbrella 08e4e5c2 committed the idc submodule pointer by accident (git commit -a); 603382aa restores it [covered: no open work, pointer back to its prior state] | 18:15 (11-09) D-never a (user). Two-case exemption is my reading of the D-small item 4 change, stated in the D-never context; the user picked a without commenting on it (unconfirmed) | 17:25 (11-09) D-small b item 4 changed by user: instead of exempting functions typed as never returning from the two-case rule, they must have their own syntax with no return value or implied end. Syntax fork pending in the Decisions pane (D-never)"
+                "note": "18:45 (11-09) done: idc 21fb7dcd, 223712c5 (loop keyword), 89ac0633 (never main); kernel a8a3757; umbrella fc54aeb4 (demos run_frames), 20ec8b48 (SPEC/ERRORS, docs check green). end_lines deleted (E0406 once it only forwarded). Leftovers in P1.11m | 18:12 (11-09) D-loopkw a (user): loop becomes a keyword, rename 6 demos + 2 tests; D-mainnever a (user): main may be `} never;`. Lane m14 running both + kernel conversion + doc drafts | 18:03 (11-09) compiler merged idc 21fb7dcd (gate flow+free1-8+leak+trap+fn green, 176 s). Left: kernel conversion (blocked on D-mainnever: chain reaches kernel main), D-loopkw (loop is contextual, not a keyword: 6 user fns named loop), merge doc drafts scratchpad/m8/docs-draft into SPEC/ERRORS, run full tests/invalid.sh | 19:02 (11-09) lane m8 running (compiler + conform + doc drafts; kernel conversion after merge) | 18:20 (11-09) umbrella 08e4e5c2 committed the idc submodule pointer by accident (git commit -a); 603382aa restores it [covered: no open work, pointer back to its prior state] | 18:15 (11-09) D-never a (user). Two-case exemption is my reading of the D-small item 4 change, stated in the D-never context; the user picked a without commenting on it (unconfirmed) | 17:25 (11-09) D-small b item 4 changed by user: instead of exempting functions typed as never returning from the two-case rule, they must have their own syntax with no return value or implied end. Syntax fork pending in the Decisions pane (D-never)"
+              },
+              {
+                "id": "P1.11m",
+                "status": "todo",
+                "title": "never/loop leftovers: E0312 diagnostic text lists keywords without loop/never; the main-must-be-declared message still says \"and return int\" (~7 case strings); bootstrap/idlex.c not regenerated (lexes loop as a name; harmless for stage 1); kernel hold() no longer called anywhere",
+                "note": "18:45 (11-09) from lane m14"
               }
             ]
           }
@@ -1393,6 +1405,12 @@
                 "status": "todo",
                 "title": "idstd run.sh names red at HEAD before P2.2f (742 lines: kit/ui widget_*/colors_* lack idstd_ prefix or NAMES.md rows); also: an idc build respaced a mutated line (4 - idstd -> 4 -idstd) in m13 scratch, cause unknown",
                 "note": "18:39 (11-09) seen merging m13"
+              },
+              {
+                "id": "X.4q",
+                "status": "todo",
+                "title": "tests/kernel.sh build: --calls exits 1 on build/std_core/core/fmt/json/tree/numbers.id:26 no such function float_parse [E0304] (same on tests/fixtures/kfree)",
+                "note": "18:45 (11-09) from lane m14; pre-existing per m14, not re-verified"
               }
             ],
             "debt": [
