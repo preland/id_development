@@ -601,6 +601,34 @@ idstd's natives were audited against this rule on 2026-11-02 (idstd commits
 path and plugin id, and the out argument of `thread_run_string` and
 `thread_run_list`.
 
+**`fresh` on a return.** By default a native's return is never the caller's to
+free. `fresh`, written before the return type, says otherwise: the C behind the
+native hands back a block it has just made and keeps no other reference to, so
+the caller owns it.
+
+```
+native jsx_shout(borrows string s) return fresh string;
+```
+
+It applies to a heap return: a string, list, `bytes`, struct or `word`. On an
+`int`, a `float` or `void`, which hand back no block, it is refused (`E0808`).
+The escape analysis
+(`idc/compiler/parse/mid/types/check/store/assign/rule/escape/flow/sum/arg/fresh.id`,
+`esc_fresh_bit`) clears bit 30 of the native's summary, so a call to it counts
+as a fresh result and is freed by whoever receives it, like the result of a
+function of the program that returns a block it made. As with `borrows`, the C
+is not read: the promise is believed, not proved, and a wrong one frees a block
+the C still holds. Write it only when the C allocates a new block on every call.
+
+**`keeps` on a parameter.** `keeps`, written before the type of a `native`
+parameter (after `borrows`, if both appear), says the C stores the argument
+past the call and holds it until the C API says it is done with it (for CLAP,
+until `destroy`). What is passed must outlive every local, so only a bare
+export, `nat(..., (import cur))`, may be given to it, and anything else is
+refused (`E0835`); the export rule may still free the old block when the
+export's row is replaced. A native that takes an extern struct must say
+`borrows`, `keeps` or `byval` (`E0840`).
+
 ## 2. Integer arithmetic
 
 ### 2.0 How an integer is written

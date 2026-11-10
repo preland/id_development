@@ -701,6 +701,10 @@ Other things the mechanism does that are worth knowing before the first backend:
 * `c_header` in `backend.id` is optional (`hdr2id` output has none).
 * The cases of a function that calls a native run it for real, so `gz`'s cases call `gzip`, `cmp` and `truncate` through `fs_run` and compare the program against them.
 
+#### A native's return: `fresh`
+
+A string or list a native returns is, by default, never freed by the caller: the compiler cannot read the C, so it assumes the C may still hold the block. Writing `fresh` before the return type, `native jsx_shout(borrows string s) return fresh string;`, promises that the C allocates a new block on every call and keeps no reference to it, so the escape analysis treats the result as the caller's and frees it once nothing keeps it. The promise is believed, not proved; a shim that returns a static or cached buffer must not be marked. `fresh` on an `int`, `float` or `void` return is refused (`E0808`). The full contract, with `borrows` and `keeps`, is [`SPEC.md` §1.4](SPEC.md#14-native-contracts).
+
 ### 2. Two real libraries
 
 Both are in `trials/`, obey every compiler rule, and have two or more cases per function. Neither touches `idstd` except through one addition, `fs_load` and `fs_save` (a whole file into the flat store and back, byte exact), which both programs needed and which therefore live in `host/io/fs/data/`.

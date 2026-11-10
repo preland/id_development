@@ -4022,15 +4022,19 @@ main(int argc, string[] argv) {
 } return int r;
 ```
 
-## E0808 `borrows` is not on a heap parameter of a native
+## E0808 a native contract marker is not on a heap position
+
+`borrows` and `fresh` are promises about the C behind a `native`
+(`docs/SPEC.md` §1.4), and each is about a heap value: a string, list, `bytes`,
+struct or `word`. Written anywhere else it promises nothing and is refused. The
+promise is believed, not proved: nothing checks the C.
 
 `borrows` is written before the type of a `native` parameter. It promises that
 the C behind the native does not store the argument beyond the call, return it,
 or hand it to a thread that outlives the call, so a caller may free a list it
 passed. Without it a native is assumed to keep every argument. An `int` or a
 `float` is not a heap value and a parameter of a function that has a body is
-not a native's, so `borrows` there promises nothing and is refused. The promise
-is believed, not proved: nothing checks the C.
+not a native's, so `borrows` there is refused.
 
 Incorrect:
 
@@ -4050,6 +4054,24 @@ native weigh(borrows int[] xs) return int;
 main(int argc, string[] argv) {
   int r = weigh([1, 2]);
 } return int r;
+```
+
+`fresh` is written before the return type of a `native`. It promises that the C
+hands back a new block the caller owns, so the caller may free it. An `int`, a
+`float` or `void` hands back no block, and `fresh` on one is refused with
+"'fresh' cannot be written on a native return of type int; it marks a string,
+list, bytes, struct or word return".
+
+Incorrect:
+
+```id
+native shout(borrows string s) return fresh int;
+```
+
+Correct:
+
+```id
+native shout(borrows string s) return fresh string;
 ```
 
 ## E0809 a channel end carries a `word`
