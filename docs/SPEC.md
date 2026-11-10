@@ -1186,6 +1186,62 @@ first_even(int[] xs) {
 **Neither costs an action.** They end work rather than doing it, so the action
 limit counts neither; a block may hold three actions and a `break` or `return`.
 
+### Functions that never return
+
+A function that does not come back to its caller ends with `} never;` in place
+of `} return TYPE ...;`:
+
+```id
+hold() {
+  loop {
+    cpu_halt();
+  }
+} never;
+
+sh_hi() {
+  con_line("...");
+  sh_loop();
+} never;
+```
+
+It has no return value and no implied ending, and it is not `void`: its last
+top-level statement must be one control cannot pass -- a `loop`, or a call to
+another never function -- and the compiler checks that once the whole program
+is parsed (E0111). It may not contain a `return` (E0114). A function whose last
+top-level statement is a `loop` or a call to a never function must itself be
+written `} never;` (E0113). A call to a never function must be the last
+statement of its block (E0112).
+
+`main` may be a never function too: `main(int argc, string[] argv) { ... }
+never;` is an entry point that only ends the process itself, through `fail()`,
+a power-off, or a `loop` that runs until the machine stops. It keeps the one
+signature (section 9) and gives back no exit status of its own; the entry
+wrapper each target emits supplies the one the host expects (C calls `id_main`
+and then `return 0;`, which is never reached; LLVM calls it as `void` and ends
+in `unreachable`; wasm goes through the C wrapper).
+
+`never` is a keyword. A never function needs no test cases: no case can observe
+a return that does not happen, so the two-cases rule (docs/TESTS.md) does not
+apply to it. The C target declares it `__attribute__((noreturn))` (the wasm
+target inherits that through C), and the LLVM target gives it the `noreturn`
+attribute.
+
+### loop
+
+`loop { ... }` runs its body forever. It is the statement a never function
+ends in, and it may appear in an ordinary function too. Like a `while` it costs
+one action and is one level of nesting.
+
+A `loop` has no exit. A `break` whose innermost enclosing loop is the `loop` is
+refused (E0110); a `break` inside a `while` nested in the `loop` leaves only
+that `while`. Because control cannot pass a `loop`, it must be the last
+statement of its block (E0112), and one that ends a function makes that
+function a never function (E0113).
+
+`loop` is a keyword, like `while` and `never`: no function, variable or
+parameter may be named `loop` (E0312), so the word always begins the statement.
+It is fine as one piece of a longer name, as in `run_loop` or `loops`.
+
 ### 7.4 `for` is a counted `while`
 
 **`for (INIT; COND; V = V + K) { BODY }` is `INIT; while(COND) { BODY V = V + K; }`.**

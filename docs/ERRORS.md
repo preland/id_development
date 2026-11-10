@@ -276,6 +276,160 @@ main(int argc, string[] argv) {
 } return int i;
 ```
 
+## E0110 a break whose innermost loop is a loop
+
+A `loop` has no exit: it ends only when a never function it calls ends the
+process. A `break` whose innermost enclosing loop is the `loop` would give it
+one, so the parser refuses it at the keyword. A `break` inside a `while` that is
+itself inside the `loop` still leaves that `while`, and is allowed. Write the
+loop as a `while` if it should stop.
+
+Incorrect:
+
+```id
+spin() {
+  loop {
+    print("once");
+    break;
+  }
+} never;
+```
+
+Correct:
+
+```id
+spin(int[] laps) {
+  loop {
+    while(laps[0] < 5) {
+      laps[0] = laps[0] + 1;
+      break;
+    }
+    print("lap " + laps[0]);
+  }
+} never;
+```
+
+## E0111 a never function can reach its end
+
+A function written `} never;` has no return value and no implied ending, so its
+last statement must be one control cannot pass: a `loop`, or a call to another
+never function. End the body with one of those, or write `} return void;` if
+the function should come back.
+
+Incorrect:
+
+```id
+stop() {
+  print("done");
+} never;
+```
+
+Correct:
+
+```id
+stop() {
+  print("done");
+  loop {
+    print("idle");
+  }
+} never;
+```
+
+## E0112 statements after a loop or a never call can never run
+
+A `loop` has no exit and a never function does not come back, so whatever
+follows one in the same block can never run. A `loop`, and a call to a never
+function, must be the last statement of its block. Delete the statements after
+it or move them before it; if they must run, the loop should be a `while` with a
+condition that ends it.
+
+Incorrect:
+
+```id
+main(int argc, string[] argv) {
+  if(argc > 0) {
+    loop {
+      print("tick");
+    }
+    print("after");
+  }
+} return int 0;
+```
+
+Correct:
+
+```id
+main(int argc, string[] argv) {
+  if(argc > 0) {
+    print("after");
+    loop {
+      print("tick");
+    }
+  }
+} return int 0;
+```
+
+## E0113 a function that cannot reach its end is not declared never
+
+A function whose last top-level statement is a `loop` or a call to a never
+function never reaches its return clause, and a caller reading `} return ...;`
+would expect the call to come back. End it with `} never;` in place of the
+return clause. This holds for `main` as well: a `main` that ends in a `loop` or
+a never call is written `} never;`, and the entry wrapper on each target
+supplies the exit status it never returns.
+
+Incorrect:
+
+```id
+hold() {
+  loop {
+    print("idle");
+  }
+} return void;
+```
+
+Correct:
+
+```id
+hold() {
+  loop {
+    print("idle");
+  }
+} never;
+```
+
+## E0114 a never function has a return
+
+A never function never goes back to its caller, so an early `return` in it
+would end a call that is declared never to end. Delete the `return`, or end the
+function with `} return void;` if it should come back.
+
+Incorrect:
+
+```id
+serve(int n) {
+  if(n < 0) {
+    return;
+  }
+  loop {
+    print("tick");
+  }
+} never;
+```
+
+Correct:
+
+```id
+serve(int n) {
+  if(n < 0) {
+    fail("serve needs a non-negative n");
+  }
+  loop {
+    print("tick");
+  }
+} never;
+```
+
 ## E0201 a block performs more than three actions
 
 A block holds at most three actions: each statement, `if`, `else` and `while`
@@ -836,7 +990,7 @@ framebuffer_width(int framebuffer_height) {
 
 A keyword is a whole word that begins a type, a statement or a clause: `int`,
 `float`, `string`, `word`, `void`, `if`, `else`, `while`, `return`, `break`,
-`export`, `import`, `chain`, `pure` and the rest. A local, a parameter or a
+`export`, `import`, `chain`, `pure`, `loop`, `never` and the rest. A local, a parameter or a
 function spelled as one cannot be told from the syntax it shares the word with,
 and before this check it went on to the C backend, where `int int;` is the first
 place anyone found out. The keywords that begin a test case (`given`, `then`,
@@ -845,6 +999,10 @@ their own messages.
 
 A keyword as one `_` piece of a longer name is a different word and stays
 legal: `int_total` and `while_open` are ordinary names.
+
+`loop` became a keyword with the `loop { }` statement, so a function that was
+named `loop` is refused at its declaration and at every call; name it for what
+it repeats, as the demos did when theirs became `run_frames`.
 
 Incorrect:
 
