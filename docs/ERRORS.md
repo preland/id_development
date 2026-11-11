@@ -1162,6 +1162,39 @@ main.id:
   } return int n;
 ```
 
+## E0404 a function with the name of a builtin
+
+Every id function is emitted as `id_<name>`, and the runtime already defines
+one for each builtin and runtime helper, so a function called `len` would
+replace `len` for every caller in the program, the standard library included.
+The build stops at this error rather than reporting what that replacement
+breaks. Rename the function; to use the builtin, call it rather than defining
+it.
+
+Incorrect:
+
+```id
+len(int x) {
+  int r = x * 2 + 1;
+} return int r;
+
+main(int argc, string[] argv) {
+  int a = len(argc);
+} return int a;
+```
+
+Correct:
+
+```id
+odd_above(int x) {
+  int r = x * 2 + 1;
+} return int r;
+
+main(int argc, string[] argv) {
+  int a = odd_above(argc);
+} return int a;
+```
+
 ## E0405 functions that differ only in an imported value
 
 Two functions that differ only in which imported global they read are one
