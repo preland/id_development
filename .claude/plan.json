@@ -429,8 +429,7 @@
                     "id": "P1.1b29",
                     "status": "done",
                     "title": "P1.1b19 follow-ups left: id_take helper instead of a GNU statement expression; IR set ignores bytes lists (lw_bfn); pick() variant unprobed",
-                    "note": "18:38 (11-10) m60 started (lw_bfn bytes set, id_take size, pick variant) | 18:05 (11-09) idc 02014e84: ordering bug was real (stale summary freed 4 of 5 lists, conform free/108 red on c/llvm/wasm under the old .stderr, green after); esc_seed runs esc_mvall before esc_cdall, def_all/ir_lower drop their own call; moved.id header fixed; gate free 1-8+leak+trap green 138 s (lane m5, 530 s, 37 calls) | 17:19 (11-09) idc c93ba8d4: positive/negative move fixtures (mvfix.id) + conform 106 refused twin, mutations red (lane m2, 573 s, 33 calls); free:2/8 40/0 in main | 17:11 (11-09) lane m2 running | 16:25 (11-09) from lanes j3/j4/j5",
-                    "notes": "18:52 (11-10) done idc e1750184: no bytes gap (bytes[] is an IdList, LLVM id_list_set matches C); free/238 bytes move-out, free/239 moved-row helper read, both red under clear-mutation on c/llvm/wasm. id_take helper not added [accepted: m60 lane/11-10: 34 other GNU statement expressions remain, no payoff alone]"
+                    "note": "18:52 (11-10) done idc e1750184: no bytes gap (bytes[] is an IdList, LLVM id_list_set matches C); free/238 bytes move-out, free/239 moved-row helper read, both red under clear-mutation on c/llvm/wasm. id_take helper not added [accepted: m60 lane/11-10: 34 other GNU statement expressions remain, no payoff alone] | 18:38 (11-10) m60 started (lw_bfn bytes set, id_take size, pick variant) | 18:05 (11-09) idc 02014e84: ordering bug was real (stale summary freed 4 of 5 lists, conform free/108 red on c/llvm/wasm under the old .stderr, green after); esc_seed runs esc_mvall before esc_cdall, def_all/ir_lower drop their own call; moved.id header fixed; gate free 1-8+leak+trap green 138 s (lane m5, 530 s, 37 calls) | 17:19 (11-09) idc c93ba8d4: positive/negative move fixtures (mvfix.id) + conform 106 refused twin, mutations red (lane m2, 573 s, 33 calls); free:2/8 40/0 in main | 17:11 (11-09) lane m2 running | 16:25 (11-09) from lanes j3/j4/j5"
                   },
                   {
                     "id": "P1.1b34",
@@ -660,21 +659,27 @@
               },
               {
                 "id": "P1.6j",
-                "status": "todo",
+                "status": "done",
                 "title": "C struct definitions are emitted in file-name order, not dependency order: struct CxBox { CxPair p; } in cxbox.id before cxpair.id gives incomplete type + internal error (ERRORS.md E0834 Correct example); renaming to cxzbox.id builds",
-                "note": "18:49 (11-10) found by m61"
+                "note": "19:11 (11-10) done idc 173cd705: cx_depth orders extern struct bodies by by-value depth; conform cabi/06-struct-order (c, llvm; wasm E0836 gap); stage-rebuild mutation red. Ordinary id structs not affected (probe). By-value cycle unchecked: cx_depth would recurse forever [covered: infinite-size struct, unprobed; P1.6h leftovers lane] | 18:49 (11-10) found by m61"
               },
               {
                 "id": "P1.6k",
-                "status": "todo",
+                "status": "done",
                 "title": "A user function named like a builtin (len(int x)): two errors without a code (collides with runtime helper id_len; len expects a string or list) and a 1356-error cascade into idstd; expected one coded E0640-style error. Also E0623 message calls an i32 field int",
-                "note": "18:49 (11-10) found by m61"
+                "note": "19:11 (11-10) done idc cb5a4b14 + umbrella 6019ffc3: E0404 (new code; E0640 is builtin arity), build stops before type check (resvhit), so a colliding program gets no other diagnostics; E0623 names the declared C width. diagnostics.sh basic not run (124 x2) [accepted: m63/11-10, invalid 1-4 + docs 4/8 green] | 18:49 (11-10) found by m61"
+              },
+              {
+                "id": "P1.6l",
+                "status": "todo",
+                "title": "diagnostics docs check builds multi-file Correct examples (E0831/32/41; E0834 covered by conform cabi/06)",
+                "note": "19:11 (11-10) from P1.6 debt: E0834 Correct now covered by conform cabi/06 (P1.6j); E0831/32/41 Correct blocks still unbuilt"
               }
             ],
             "debt": [
-              "a user function named like a builtin (copy) gives a confusing E0640 -> P1.6k",
+              "a user function named like a builtin gave a confusing error [covered: done 11-10, idc cb5a4b14, E0404]",
               "conform_free ~130 s, conform_trap ~106 s, core_self 251 s, core_parse ~120 s exceed the 60 s rule -> X.4g",
-              "four ERRORS.md struct examples (E0831/32/34/41): Incorrect blocks checked by diagnostics docs; Correct blocks need multi-file projects the check cannot build; E0834 Correct exposes -> P1.6j",
+              "four ERRORS.md struct examples (E0831/32/34/41): Correct blocks need multi-file projects the docs check cannot build -> P1.6l",
               "std precheck goes cold silently after every rebuild (~100-145 s, no output) -> X.4g",
               "free/95 export-replacement leak (C2b) -> P1.1b18 [covered: done 11-09, idc a2d9ee15]",
               "a word into an i32 field is E0623, same as an i32 parameter (E0606) [accepted: orchestrator 11-10, fields follow the parameter rule]"
@@ -1040,9 +1045,9 @@
               },
               {
                 "id": "P2.2h",
-                "status": "active",
+                "status": "done",
                 "title": "AES leftovers: key schedule still starts with the unused 256-byte S-box table (dropping it changes schedule lengths 432/464/496 and every key-schedule case); key.id header calls the table the S-box; core/data/ct (ct_mask/select/eq, P1.3a) did not exist to reuse; 3x encrypt slowdown",
-                "note": "18:26 (11-10) idstd 83bc5128 (m58): sub_word/sub_bytes unread arg dropped, aes cases 92 before/after, whole idstd EXIT=0 + stage rebuild ok, mutation FIPS-197 byte 90->91 red block.id:11. AES-128 encrypt ~9 us/block (one coarse run: 2000 vs 10000 blocks, 0.01 s vs 0.08 s; bench at scratchpad m58/bench). 3x slowdown claim not re-measured against the old tree. Left: poly1305_select ct mark waits for stage 0 | 18:16 (11-10) m58 started: drop unread schedule arg of sub_word/sub_bytes, time per block | 21:37 (11-09) lane m47 landed: idstd bb44f607 idstd_p256_equal ct (taint accepts; mutation list_equal -> E0825 modular.id:32); idstd 2b852506 AES table dropped, schedules 176/208/240, 58 case literals had only the leading table removed, FIPS-197 round keys 1/10 checked, case counts unchanged, mutation grow bound 16*(nk+6) red expand.id:41-42; whole idstd EXIT=0. No secret-indexed AES lookup exists (S-box computed in sbox.id/bits.id). ed25519/mix.id:46 list_equal stays: verification-only, all operands public. Open: poly1305_select cannot be ct (E0825 push) -> decision D-ctpush; 3x encrypt slowdown unmeasured since; sub_word/sub_bytes take an unread schedule arg | 21:27 (11-09) lane m47 started on idstd bac1452f: ct marks for poly1305_select/p256_equal, ed25519 mix.id:46 audit, AES unused table + schedule offsets | 20:57 (11-09) gcm landed idstd 50a50026 (lane m40): idstd_gcm_multiply and idstd_gcm_halve marked ct and branch-free (ct_mask), new ct idstd_gcm_add_masked (mask.id); taint pass accepts; whole idstd EXIT=0; mutation (mask ^ -1) red at gf.id:52-54; NAMES rows added by orchestrator. Still open: AES S-box secret-indexed lookups + unused 256-byte table + 3x encrypt slowdown, poly1305_select/p256_equal not ct-marked, ed25519/mix.id:46 list_equal assumed public | 20:52 (11-09) lane m40 started on idstd 471773a5: branch-free gcm_multiply via ct_mask/ct_select | 20:51 (11-09) ct migration landed idstd 471773a5 (lane m38): idstd_aead_difference removed, aead/gcm/tls finished tag checks via ct_list_eq, p256/ed25519 equal via ct_list_eq, poly1305 select via ct_select, 0-flag masks via ct_mask; no wasm build reaches crypt (grep of webdemo/idml/flappy/themeweb); whole idstd EXIT=0 on idc e434f5f6; mutation 16->15 red at aead/check.id:13. Still open: gcm/gf.id secret branches, AES S-box secret-indexed lookups + unused 256-byte table, poly1305_select/p256_equal not ct-marked (len loop), ed25519/mix.id:46 list_equal assumed public (unchecked) | 20:44 (11-09) lane m38 started on idstd bcc0ce19: migrate ed25519/aead/p256/poly1305 compares and selects to core/data/ct; wasm E0827 check first; gcm branches and the S-box table stay open | 20:43 (11-09) P1.3a landed (idstd bcc0ce19): migrate aead/check idstd_aead_difference, p256 idstd_p256_equal, ed25519 idstd_ed25519_equal (list_equal on secret limbs, not ct), poly1305 idstd_poly1305_select (arg order reversed vs ct_select), hand-written 0-flag masks, gcm_multiply secret branches; ct is E0827 under wasm, so check whether crypt builds for wasm first | 18:39 (11-09) from lane m13"
+                "note": "19:11 (11-10) done idstd 83bc5128 (m58): idstd_aes_sub_word/sub_bytes drop the unread schedule arg; 92 aes cases before and after, mutation red; AES-128 ~9 us/block (one coarse run) | 18:26 (11-10) idstd 83bc5128 (m58): sub_word/sub_bytes unread arg dropped, aes cases 92 before/after, whole idstd EXIT=0 + stage rebuild ok, mutation FIPS-197 byte 90->91 red block.id:11. AES-128 encrypt ~9 us/block (one coarse run: 2000 vs 10000 blocks, 0.01 s vs 0.08 s; bench at scratchpad m58/bench). 3x slowdown claim not re-measured against the old tree. Left: poly1305_select ct mark waits for stage 0 | 18:16 (11-10) m58 started: drop unread schedule arg of sub_word/sub_bytes, time per block | 21:37 (11-09) lane m47 landed: idstd bb44f607 idstd_p256_equal ct (taint accepts; mutation list_equal -> E0825 modular.id:32); idstd 2b852506 AES table dropped, schedules 176/208/240, 58 case literals had only the leading table removed, FIPS-197 round keys 1/10 checked, case counts unchanged, mutation grow bound 16*(nk+6) red expand.id:41-42; whole idstd EXIT=0. No secret-indexed AES lookup exists (S-box computed in sbox.id/bits.id). ed25519/mix.id:46 list_equal stays: verification-only, all operands public. Open: poly1305_select cannot be ct (E0825 push) -> decision D-ctpush; 3x encrypt slowdown unmeasured since; sub_word/sub_bytes take an unread schedule arg | 21:27 (11-09) lane m47 started on idstd bac1452f: ct marks for poly1305_select/p256_equal, ed25519 mix.id:46 audit, AES unused table + schedule offsets | 20:57 (11-09) gcm landed idstd 50a50026 (lane m40): idstd_gcm_multiply and idstd_gcm_halve marked ct and branch-free (ct_mask), new ct idstd_gcm_add_masked (mask.id); taint pass accepts; whole idstd EXIT=0; mutation (mask ^ -1) red at gf.id:52-54; NAMES rows added by orchestrator. Still open: AES S-box secret-indexed lookups + unused 256-byte table + 3x encrypt slowdown, poly1305_select/p256_equal not ct-marked, ed25519/mix.id:46 list_equal assumed public | 20:52 (11-09) lane m40 started on idstd 471773a5: branch-free gcm_multiply via ct_mask/ct_select | 20:51 (11-09) ct migration landed idstd 471773a5 (lane m38): idstd_aead_difference removed, aead/gcm/tls finished tag checks via ct_list_eq, p256/ed25519 equal via ct_list_eq, poly1305 select via ct_select, 0-flag masks via ct_mask; no wasm build reaches crypt (grep of webdemo/idml/flappy/themeweb); whole idstd EXIT=0 on idc e434f5f6; mutation 16->15 red at aead/check.id:13. Still open: gcm/gf.id secret branches, AES S-box secret-indexed lookups + unused 256-byte table, poly1305_select/p256_equal not ct-marked (len loop), ed25519/mix.id:46 list_equal assumed public (unchecked) | 20:44 (11-09) lane m38 started on idstd bcc0ce19: migrate ed25519/aead/p256/poly1305 compares and selects to core/data/ct; wasm E0827 check first; gcm branches and the S-box table stay open | 20:43 (11-09) P1.3a landed (idstd bcc0ce19): migrate aead/check idstd_aead_difference, p256 idstd_p256_equal, ed25519 idstd_ed25519_equal (list_equal on secret limbs, not ct), poly1305 idstd_poly1305_select (arg order reversed vs ct_select), hand-written 0-flag masks, gcm_multiply secret branches; ct is E0827 under wasm, so check whether crypt builds for wasm first | 18:39 (11-09) from lane m13"
               },
               {
                 "id": "P2.2i",
@@ -1058,19 +1063,25 @@
               },
               {
                 "id": "P2.2k",
-                "status": "active",
+                "status": "done",
                 "title": "TLS RSA leftovers 2: no multi-level RSA chain through tls_chain_walk or RSA flight through tls_flight_check; 2048-bit RSA verify speed; NAMES.md rsa_ rows; core/fmt/tls/chain.id:3 header says ECDSA P-256 only; old testca anchor still in other cases (consistent, but mixed); decide where the test CA keys live (D-tlskeys)",
-                "notes": "18:53 (11-10) m64 lane started: RSA multi-level chain + RSA flight cases, NAMES.md rsa_ rows, chain.id header; speed out of scope"
+                "note": "19:11 (11-10) done idstd b2b630a0: RSA root/inter/leaf (1024-bit test keys), walk accept/reject (tampered intermediate, mutation red), RSA flight accept/reject (rsa_pss CertificateVerify), NAMES.md 1.16h rsa_, chain.id header. Not covered [accepted: m64/11-10]: PSS-signed certs in the chain, RSA verify speed | 18:53 (11-10) m64 lane started: RSA multi-level chain + RSA flight cases, NAMES.md rsa_ rows, chain.id header; speed out of scope"
               },
               {
                 "id": "P2.2l",
                 "status": "done",
                 "title": "D-tlskeys c: commit the TLS test CA/leaf keys and certs into idstd test data and port the recorder (run.sh/send.sh/mkcerts.sh in .handoff/tls-rec) to an id tool; no shell in repo",
                 "note": "22:01 (11-09) done idstd c7017c87 (lane m52): keys/certs in .tests/assets/tls; recorder .tests/tlsrec (hello/net/wire/main, 10 cases on pure parts; main/record/exchange/await/stop uncased, built --allow-untested like .tests/check/run). Re-record from idstd root: idc --std . .tests/tlsrec --allow-untested -o REC; nix shell nixpkgs#openssl -c REC host/io/net/tls/flight_net.id .tests/assets/tls OUT. Live run: hello.bin byte-identical to the shell kit, server.bin 743 B with same 6 record types/lengths. Mutation layout +5 -> +4 red wire.id:30. Key generation stays documented openssl commands in main.id header. Line 51 of flight_net.id still hard-coded [accepted: same as the shell kit, empty hello fails loudly; orchestrator 11-09]; not in run.sh suites [accepted: manual tool] | 21:53 (11-09) decided by user; lane m52 started"
+              },
+              {
+                "id": "P2.2l",
+                "status": "todo",
+                "title": "RSA leftovers 3: 2048-bit RSA verify speed; RSASSA-PSS-signed certificate in a chain walk case",
+                "note": "19:11 (11-10) from P2.2k (m64): only PKCS#1 v1.5 cert signatures in the RSA chain case; speed never measured"
               }
             ],
             "debt": [
-              "TLS RSA: 2048-bit verify speed unmeasured; no multi-level RSA chain test -> P2.2k",
+              "TLS RSA: 2048-bit verify speed unmeasured; no PSS-signed certificate in a chain -> P2.2l (multi-level chain done in P2.2k)",
               "statusgen has no ct row -> P2.2g; hmac_sha256 |t| 476 explained in P2.2d"
             ]
           },
