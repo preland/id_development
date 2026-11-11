@@ -5099,6 +5099,45 @@ main(int argc, string[] argv) {
 } return int 0;
 ```
 
+## E0842 a case literal outside its C width's range
+
+A test case may pass an int literal to an `extern` entry's C-width parameter (or
+give one for a width-typed field), and C keeps that value in the width's bits. A
+literal the width cannot hold would reach the function cut down to a different
+value, so it is refused at compile time. `i64` and `isize` hold every int; `u64`
+and `usize` every int that is not negative. Write a value in the width's range, or
+widen the parameter's C type.
+
+Incorrect:
+
+```id tests
+extern cx_low(u8 b) {
+  int r = b + 1;
+} return int r;
+(300):(301)
+(1):(2)
+
+main(int argc, string[] argv) {
+} return int 0;
+(1, ["x"]):(0)
+(2, ["x", "y"]):(0)
+```
+
+Correct:
+
+```id tests
+extern cx_low(u8 b) {
+  int r = b + 1;
+} return int r;
+(255):(256)
+(1):(2)
+
+main(int argc, string[] argv) {
+} return int 0;
+(1, ["x"]):(0)
+(2, ["x", "y"]):(0)
+```
+
 ## Retired codes
 
 A retired code is no longer emitted, has no section above, and is never reused for
