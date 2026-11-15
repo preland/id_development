@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1866 | 4700 | 12248 | 3 | 0 |
+| `idc/compiler` | 1867 | 4701 | 12251 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 701 | 1701 | 4670 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11116 | 26116 | 69821 | 367 | 0 |
+| **all** | 11117 | 26117 | 69824 | 367 | 0 |
 | of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2890 | 1602 | 205 |
+| `idc/compiler` | 0 | 3 | 2891 | 1602 | 205 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1042 | 527 | 129 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16787 | 7003 | 1959 |
+| **all** | 362 | 5 | 16788 | 7003 | 1959 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 91 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 690 | 714 |
+| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 691 | 714 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 24 | 157 | 3 | 15 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3604 | 3104 | 114 | 3072 | 714 |
+| **all** | 169 | 15 | 3 | 3604 | 3104 | 114 | 3073 | 714 |
 | of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -252,8 +252,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.13` Naming question: the compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function (todo)
     - `P2.14` The stage tool's link takes 4.7 s of link-time optimisation for 0.2 s of front-end speed (todo)
     - `P2.15` The memory-cap wrapper (ccrun) adds about 1 ms per 4096-byte input chunk: 7.7 s of the 12.0 s front-end phase on this machine (done)
-    - `P2.16` No test covers a lexer or parser dying against the memory ceiling inside ccrun (todo)
-      - `P2.16.1` Does the front-end cache replay a memory-ceiling failure after the cap is raised? (todo)
+    - `P2.16` No test covers a lexer or parser dying against the memory ceiling inside ccrun (active)
+      - `P2.16.1` Does the front-end cache replay a memory-ceiling failure after the cap is raised? (done)
+      - `P2.16.2` A front end killed under an inherited ulimit -v is cached without the limit in its key (todo)
     - `P2.17` After a compiler edit the next build rebuilds the standard-library index: 4.6 s, of which about 3 s is 38,000 small shell steps (todo)
     - `P2.18` After a compiler edit the next build waits 5.3 s for a library precheck keyed on the lexer and parser binaries (todo)
     - `P2.19` After a one-function compiler edit the nested build still makes whole-harness passes: about 3 s for 89 cases out of 13,994 (todo)
@@ -261,7 +262,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.20.1` Decision D-empty-files: delete the five empty files, make the driver tolerate zero-byte files, or both (todo)
       - `P2.20.2` What the reached-only path does not check that the whole-library path does (prechecks 5.4 s -> 0.37 s unexplained) (done)
       - `P2.20.3` Library fixtures' calls clauses on unreached functions change a program's emitted code (whole-library builds do not free fs_mktemp results) (todo)
+      - `P2.20.4` A leaf function's node range counts unreached neighbours, so `flatten` depends on unrelated loaded code (done)
     - `P2.22` Three tools do not build: ct, qmon, wlgen (todo)
+      - `P2.22.1` Element move fires on a local alias of a global list and nulls the global's slot (miscompile; kills wlgen wg_t_load) (todo)
     - `P2.21` A partial library-index rebuild can miss a duplicate-function error (E0402) (active)
       - `P2.21.1` Land the driver fix and the front-end cache-key hunk for the partial index rebuild (done)
       - `P2.21.2` A regression check in tests/cache_std.sh: partial index rebuild equals a full one, and the E0402 reproduction (done)
