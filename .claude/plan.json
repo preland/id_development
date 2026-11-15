@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-14T23:31:04-07:00",
+  "updated": "2026-11-14T23:33:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -62,9 +62,9 @@
               },
               {
                 "id": "P1.7.2",
-                "title": "Uniqueness check ignores which global a function imports",
+                "title": "trials/kv memory_block_byte_at and idstd_jpeg_fixture_pixel_byte differ only in the imported value they read (E0405; not a compiler defect)",
                 "status": "todo",
-                "note": "23:20 Found while landing umbrella 6ab40fa1: memory_block_byte_at in trials/kv and idstd_jpeg_fixture_pixel_byte are the same function except for the global each imports, and the check calls them equal; by the duplicate rule that is a compiler defect. Not investigated."
+                "note": "23:33 Corrects the 23:20 wording, which called this a compiler defect. The strict duplicate check (E0402) keeps import names; this pair is reported by the separate, deliberate rule E0405 (compiler/parse/mid/form/decomp/checks/impdup, docs/ERRORS.md:1198). Open: trials/kv inlines its accessor per the documented E0405 fix; user decision D-e0405 asks whether E0405 stays."
               },
               {
                 "id": "P1.7.3",
@@ -97,14 +97,26 @@
               {
                 "id": "P1.7.5",
                 "title": "E0408 trivial wrappers still stop the gym, blocks and trials/jsontool builds",
-                "status": "todo",
-                "note": "23:20 After umbrella 6ab40fa1 removed the three library duplicates (E0402) the three trees still fail on E0408 wrappers on gmktec: gym gym_fixture_buttons, gym_live_begin; blocks command_taken_read, editor_test_begin, generator_symbols, model_diagnostic_list, machine_outs; trials/jsontool fixture_temporary_remove, fixture_first_buffer. They were hidden behind the E0402 error before. 23:27 umbrella c8997e1d (blocks) and cb70f439 (gym) landed: blocks builds on gmktec RC 0, 1824 cases, 0 failed (a changed expectation in vm/exec.id:42 on the gmktec copy went red with a test failed line, and green again after restoring); gym is not fully verified: 65 cases not run on gmktec behind the font failures (4 failed, no E0408; the two gym_live_begin cases now sit on gym_begin_session in gym/ui/engine/begin.id and ran). Still open: the font cases under P1.7.5.1, the empty file under P1.7.5.2, and trials/jsontool fixture_temporary_remove and fixture_first_buffer plus gym/TRIAL.md lines 486 and 488 (still name gym_live_begin) under P1.7.5.3.",
+                "status": "active",
+                "note": "23:20 After umbrella 6ab40fa1 removed the three library duplicates (E0402) the three trees still fail on E0408 wrappers on gmktec: gym gym_fixture_buttons, gym_live_begin; blocks command_taken_read, editor_test_begin, generator_symbols, model_diagnostic_list, machine_outs; trials/jsontool fixture_temporary_remove, fixture_first_buffer. They were hidden behind the E0402 error before. 23:27 umbrella c8997e1d (blocks) and cb70f439 (gym) landed: blocks builds on gmktec RC 0, 1824 cases, 0 failed (a changed expectation in vm/exec.id:42 on the gmktec copy went red with a test failed line, and green again after restoring); gym is not fully verified: 65 cases not run on gmktec behind the font failures (4 failed, no E0408; the two gym_live_begin cases now sit on gym_begin_session in gym/ui/engine/begin.id and ran). 23:33 trials/jsontool wrappers landed (umbrella 2a9e1f4c, P1.7.5.3). Still open: the font cases under P1.7.5.1, the empty file under P1.7.5.2, gym/TRIAL.md under P1.7.5.4, fs_drop_exit in jsontool under P1.7.5.5.",
                 "children": [
                   {
                     "id": "P1.7.5.3",
-                    "title": "trials/jsontool wrappers fixture_temporary_remove and fixture_first_buffer; gym/TRIAL.md still names gym_live_begin",
-                    "status": "todo",
+                    "title": "trials/jsontool wrappers fixture_temporary_remove and fixture_first_buffer",
+                    "status": "done",
                     "note": "23:31 umbrella 2a9e1f4c: fixture_temporary_remove and fixture_first_buffer removed (49 case lines lose the remove clause, 27 call sites name scratch_buffer_text((import w_s0))); ../trials/jsontool on gmktec RC 0 in 21 s, 1026 cases, 0 errors. The gym and blocks wrappers are done (umbrella cb70f439, c8997e1d). gym/TRIAL.md lines 486 and 488 still name gym_live_begin."
+                  },
+                  {
+                    "id": "P1.7.5.4",
+                    "title": "gym/TRIAL.md lines 486 and 488 still name the removed gym_live_begin",
+                    "status": "todo",
+                    "note": "23:33 Split out of P1.7.5.3; the function went in umbrella cb70f439 and the text was not updated."
+                  },
+                  {
+                    "id": "P1.7.5.5",
+                    "title": "jsontool fixture_temporary_file still calls fs_drop_exit, which docs/TESTS.md lines 104-118 say a case must not use",
+                    "status": "todo",
+                    "note": "23:33 trials/jsontool/cli/report/rig/load/tmp/make.id:4 calls fs_drop_exit(temporary_path); the compiler does not report it, so only reading the rule finds it (the harness already removes the case's directory)."
                   },
                   {
                     "id": "P1.7.5.1",
@@ -132,7 +144,15 @@
             "id": "P1.8",
             "title": "A budget below the front end's run time converges instead of restarting the front end every run",
             "status": "todo",
-            "note": "19:21 Integrator proof on a fresh cache: IDC_BUDGET=4 on demos/hello gave 80 runs, all exit 75, every one paused at 3.9 s with '0 of 139 harness units were started'; the front end restarts each run instead of the rerun attaching to it. IDC_BUDGET=10 converges (twelve pauses, then 0, 131 s). Also seen: tests/run.sh core_self ran only two parity cases in 38 s."
+            "note": "19:21 Integrator proof on a fresh cache: IDC_BUDGET=4 on demos/hello gave 80 runs, all exit 75, every one paused at 3.9 s with '0 of 139 harness units were started'; the front end restarts each run instead of the rerun attaching to it. IDC_BUDGET=10 converges (twelve pauses, then 0, 131 s). Also seen: tests/run.sh core_self ran only two parity cases in 38 s.",
+            "children": [
+              {
+                "id": "P1.8.1",
+                "title": "A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec",
+                "status": "todo",
+                "note": "23:33 Seven reruns at a 50 s limit all restarted from 0 already passed; cause being diagnosed. Measured on gmktec with no limit: a complete run of ../quill took 93 s (RC 1, 3981 total, 0 already passed, 3981 to run), the next run took 8 s (3923 already passed, 58 to run), so passes are kept after a run that completes; whole-run time is over the 50 s the killed runs allowed, so they never finished a wave."
+              }
+            ]
           }
         ]
       },
