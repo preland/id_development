@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T01:17:42-07:00",
+  "updated": "2026-11-15T01:24:50-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -51,7 +51,7 @@
             "id": "P1.7",
             "title": "The full gate is green at HEAD, so a red section means the change under test broke it",
             "status": "active",
-            "note": "23:08 idc 3e5fbb07 (tools/qmon bool strings): tmpguard_7 and kernel_boot (13 of 13) now green, kernel_build still has 1 red (--calls lists asm functions lidt_load, cpu_halt as fn rows; not investigated). 23:00 idc 5c5f8fb0 and dfb378ba (tests only):core_parse (7 passed), core_rest (32), stdlib_dce (16), self_host_build_demos (30) and self_host_build_link (2) now green; tests/cache_reach.sh is not in run.sh (since idc 80d05f63 it passes 25/0 on gmktec, P3.1.6). 22:46 idc 6165ce87regenerated compiler/parse/MAP.md (group D; the integrator's run for the rest of group D is still going and its section results are not in yet, open under P1.7). 2026-11-14 full batch (FULL=1 .handoff/tools/batch.sh, 367 s) had 24 red sections with the budget work in the tree; no baseline of idc cb5a4b14 exists, so which are older is unproven. Seen: parser test expecting bare = equality, float_parse/proc_spawn/inf_inflate missing (E0304), idstd_x25519_add duplicate (E0402), wasm ct function (E0827), stale docs/STATUS.md and MAP.md, stage 0 stale per regen_bootstrap.sh --check, kernel pointer a8a3757 against recorded 2e1e806b. Grouped by the second integrator run: (A) test fixtures now rejected by E0408 (core_rest roundtrip and name-reuse, stdlib_dce, self_host_build_demos); (B) duplicates rejected by E0402 between idstd and applications (gui_2of4, tmpguard_16, tmpguard_17, gui_1of4); (C) idstd functions missing or retyped (float_parse, proc_spawn, inf_inflate E0304; csv_write_row and csv_parse E0606); (D) stale generated files (compiler/parse/MAP.md via tools/mapgen.sh, bootstrap/*.c via tools/regen_bootstrap.sh, reserved-name list short 8 runtime names, STATUS.md); (E) stale expectations (id_gfx_open pattern, bare = in parser and bitwise cases); (F) kernel_build --calls rows and kernel_boot 13 of 13, identical at a clean export of HEAD. The six unread sections were then read (read-only lane, nothing run), all still open under P1.7: backends_ipc and editor_zip call renamed idstd functions (proc_spawn is process_spawn, proc_kill is process_kill, inf_inflate is inflate_stream taking bytes); editor_doc reads odt_stys, now odt_styles; tmpguard_10 names the tree word, renamed quill in f7ef023b; tmpguard_7 (tools/qmon) expects a comparison concatenated as 1 where it now prints true; float_parse exists as a host/num native but core/fmt/json/tree/numbers.id calls it from builds that attach only fs and core (layering, unconfirmed); wasm_js_std trips E0827 because the implicit std pulls the ct function idstd_gcm_halve into a wasm build that never calls it; backends_display gl_read_pixels 0 0 means no GL context (environment, probable); csv_write_row and csv_parse still exist, so lib_csv is a caller mismatch, unread. At idc 3762b7a0 editor_zip and editor_doc (the editor section) are green and tmpguard_11 is green; backends_ipc is down to the two float_parse failures (sock demo, export-name test); tmpguard_10 now builds the quill tree and fails on a quill source error (E0408 VOID-CALL in quill/core/edit/use/test/play/step.id:2, editor_fixture_undo), still open. Group D: the core_rest MAP.md check is green at idc 6165ce87 and the stage 0 check (self_host_build_stage0, plus self_host_build_boot_cold and a cold-cache demos/hello build) is green at idc 1a10a5f7, and docs/STATUS.md is regenerated (the statusgen section's STATUS check passes); the reserved-name list is fixed at idc 05e128aa (21 names appended, init_resv_names cases now 214, bootstrap regenerated, regen_bootstrap.sh --check clean, stdlib_dce reserved-name check green; stdlib_dce still has 2 E0408 failures: a project with no main keeps every function, and a failing case reported as the program's); and core_rest still has the group A and E failures, statusgen still has the kernel short-of-cases failure.",
+            "note": "01:45 Full gate at umbrella 6456cbae, idc cc90226c, idstd 93e16d47, run locally on the NixOS machine, width 2, logs in /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/gate (times.txt, one <section>.log each). Library check (idstd ./run.sh whole, cold, alone): 1 passed 0 failed, rc 0, 210 s. Jobs: 107 run.sh sections plus tests/cache.sh, cache_files.sh, cache_reach.sh, cache_std.sh plus idstd ./run.sh names = 112, 1194 s wall. Green 100 of 112, including cache.sh 43/0 (39 s), cache_files.sh 14/0 (9 s), cache_reach.sh (93 s), core_*, conform_*, invalid_*, diagnostics*, tests_feature_0-4, tmpguard 0-16 and 18-21, self_host_build_*, idstd_real_*, kernel_boot, gui_*. Red 12: cache_std.sh 6/1 (P1.7.19); statusgen (stale docs/STATUS.md; kernel 10 short, P1.7.6); backends_display 7/1 gl_read_pixels got '0 0' (P1.7.20); lib_csv trials/csvlib build (P1.7.20); backends_ipc 6/2, backends_link 5/1, backends_link_lib 1/2, backends_link_gfx 3/2, all float_parse E0304 at idstd core/fmt/json/tree/numbers.id:26 (P1.7.17); wasm_js_std 0/1 E0827 idstd_gcm_halve (P1.7.18); kernel_build 5/1 --calls lists asm functions (P1.7.6); tmpguard_17 trials/kv E0405 (P1.7.2); idstd names 821 problems (P1.7.13). Apps built with idc --std idstd, no idc: cases line printed: quill rc 0, gym rc 0, blocks rc 0, trials/jsontool rc 0, trials/csvq rc 0, trials/kv rc 1 E0405, trials/csvlib rc 1 E0401 (csv_cell, csv_rows). The quill move.id:44 and gym font reds are not reproduced here because those builds printed no cases line, so whether their cases ran is not established. | prior: 23:08 idc 3e5fbb07 (tools/qmon bool strings): tmpguard_7 and kernel_boot (13 of 13) now green, kernel_build still has 1 red (--calls lists asm functions lidt_load, cpu_halt as fn rows; not investigated). 23:00 idc 5c5f8fb0 and dfb378ba (tests only):core_parse (7 passed), core_rest (32), stdlib_dce (16), self_host_build_demos (30) and self_host_build_link (2) now green; tests/cache_reach.sh is not in run.sh (since idc 80d05f63 it passes 25/0 on gmktec, P3.1.6). 22:46 idc 6165ce87regenerated compiler/parse/MAP.md (group D; the integrator's run for the rest of group D is still going and its section results are not in yet, open under P1.7). 2026-11-14 full batch (FULL=1 .handoff/tools/batch.sh, 367 s) had 24 red sections with the budget work in the tree; no baseline of idc cb5a4b14 exists, so which are older is unproven. Seen: parser test expecting bare = equality, float_parse/proc_spawn/inf_inflate missing (E0304), idstd_x25519_add duplicate (E0402), wasm ct function (E0827), stale docs/STATUS.md and MAP.md, stage 0 stale per regen_bootstrap.sh --check, kernel pointer a8a3757 against recorded 2e1e806b. Grouped by the second integrator run: (A) test fixtures now rejected by E0408 (core_rest roundtrip and name-reuse, stdlib_dce, self_host_build_demos); (B) duplicates rejected by E0402 between idstd and applications (gui_2of4, tmpguard_16, tmpguard_17, gui_1of4); (C) idstd functions missing or retyped (float_parse, proc_spawn, inf_inflate E0304; csv_write_row and csv_parse E0606); (D) stale generated files (compiler/parse/MAP.md via tools/mapgen.sh, bootstrap/*.c via tools/regen_bootstrap.sh, reserved-name list short 8 runtime names, STATUS.md); (E) stale expectations (id_gfx_open pattern, bare = in parser and bitwise cases); (F) kernel_build --calls rows and kernel_boot 13 of 13, identical at a clean export of HEAD. The six unread sections were then read (read-only lane, nothing run), all still open under P1.7: backends_ipc and editor_zip call renamed idstd functions (proc_spawn is process_spawn, proc_kill is process_kill, inf_inflate is inflate_stream taking bytes); editor_doc reads odt_stys, now odt_styles; tmpguard_10 names the tree word, renamed quill in f7ef023b; tmpguard_7 (tools/qmon) expects a comparison concatenated as 1 where it now prints true; float_parse exists as a host/num native but core/fmt/json/tree/numbers.id calls it from builds that attach only fs and core (layering, unconfirmed); wasm_js_std trips E0827 because the implicit std pulls the ct function idstd_gcm_halve into a wasm build that never calls it; backends_display gl_read_pixels 0 0 means no GL context (environment, probable); csv_write_row and csv_parse still exist, so lib_csv is a caller mismatch, unread. At idc 3762b7a0 editor_zip and editor_doc (the editor section) are green and tmpguard_11 is green; backends_ipc is down to the two float_parse failures (sock demo, export-name test); tmpguard_10 now builds the quill tree and fails on a quill source error (E0408 VOID-CALL in quill/core/edit/use/test/play/step.id:2, editor_fixture_undo), still open. Group D: the core_rest MAP.md check is green at idc 6165ce87 and the stage 0 check (self_host_build_stage0, plus self_host_build_boot_cold and a cold-cache demos/hello build) is green at idc 1a10a5f7, and docs/STATUS.md is regenerated (the statusgen section's STATUS check passes); the reserved-name list is fixed at idc 05e128aa (21 names appended, init_resv_names cases now 214, bootstrap regenerated, regen_bootstrap.sh --check clean, stdlib_dce reserved-name check green; stdlib_dce still has 2 E0408 failures: a project with no main keeps every function, and a failing case reported as the program's); and core_rest still has the group A and E failures, statusgen still has the kernel short-of-cases failure.",
             "children": [
               {
                 "id": "P1.7.1",
@@ -80,20 +80,20 @@
               {
                 "id": "P1.7.10",
                 "title": "tests/cache.sh and tests/cache_files.sh: fixtures repaired, one check each still red on gmktec",
-                "status": "active",
-                "note": "00:48 idc 80d05f63: fixtures pass E0408; the cache_fail fixture failed on E0408 instead of a failed case, now fixed (build prints 'test failed: cache_fail(1) = 4, expected 999'). On gmktec: cache_reach.sh 25 passed / 0 failed; cache_files.sh 13 passed / 1 failed; cache.sh 42 passed / 1 failed. Both reds come from the isolated IDC_CACHE_DIR: a stage-tool rebuild runs inside it before the fixture. Open: P1.7.11, P1.7.12.",
+                "status": "done",
+                "note": "01:25 idc cc90226c turned both checks green: cache.sh 43 of 43 and cache_files.sh 14 of 14, run end to end on the NixOS machine. 00:48 idc 80d05f63: fixtures pass E0408; the cache_fail fixture failed on E0408 instead of a failed case, now fixed (build prints 'test failed: cache_fail(1) = 4, expected 999'). On gmktec: cache_reach.sh 25 passed / 0 failed; cache_files.sh 13 passed / 1 failed; cache.sh 42 passed / 1 failed. Both reds come from the isolated IDC_CACHE_DIR: a stage-tool rebuild runs inside it before the fixture (P1.7.11, P1.7.12).",
                 "children": [
                   {
                     "id": "P1.7.11",
                     "title": "tests/cache.sh 'a build creates one front-end cache entry' (had 0, now 4) on gmktec",
-                    "status": "active",
-                    "note": "01:17 A lane is diagnosing and fixing it now (scratchpad g25), together with P1.7.12. Earlier: not a timing check; reproduced 3 of 3 runs."
+                    "status": "done",
+                    "note": "01:24 idc cc90226c: the script's seed of the isolated cache lacked the stage tools' .stamp files and idreach, so the first measured build rebuilt them and added their front-end entries; the seed now copies both, assertions unchanged. tests/cache.sh run end to end on the NixOS machine: 43 passed, 0 failed."
                   },
                   {
                     "id": "P1.7.12",
                     "title": "tests/cache_files.sh 'a cold build runs every case' reads the first idc: cases line, which is a stage rebuild's, not the fixture's",
-                    "status": "active",
-                    "note": "01:17 A lane is diagnosing and fixing it now (scratchpad g25), together with P1.7.11. Earlier: cf_build reads the first `idc: cases` line, which belongs to a stage-tool rebuild under the isolated IDC_CACHE_DIR, not the fixture."
+                    "status": "done",
+                    "note": "01:24 idc cc90226c: same cause as P1.7.11 (seed without .stamp files and idreach), so the first `idc: cases` line is now the fixture's own. tests/cache_files.sh run end to end on the NixOS machine: 14 passed, 0 failed."
                   }
                 ]
               },
@@ -198,6 +198,30 @@
                 "title": "Library lanes land code without running ./run.sh names, and no gate runs it",
                 "status": "todo",
                 "note": "01:17 This is how the 821 entries of NAMES.md drift in P1.7.13 accumulated; wire the names check into a gate or into the lane landing checklist."
+              },
+              {
+                "id": "P1.7.17",
+                "title": "backends_ipc, backends_link, backends_link_lib, backends_link_gfx fail: no such function float_parse [E0304] at idstd core/fmt/json/tree/numbers.id:26",
+                "status": "todo",
+                "note": "01:45 Seen in the full gate at idc cc90226c; four sections, nine checks; not investigated."
+              },
+              {
+                "id": "P1.7.18",
+                "title": "wasm_js_std: idstd_gcm_halve is ct but the build targets wasm [E0827]",
+                "status": "todo",
+                "note": "01:45 Seen in the full gate; known, not investigated."
+              },
+              {
+                "id": "P1.7.19",
+                "title": "cache_std.sh: a program that reaches two of the library three functions loads those two fails",
+                "status": "todo",
+                "note": "01:45 Seen in the full gate (6 passed, 1 failed), message stdlib: 2 of 3 functions loaded; not investigated; cache_std.sh is not a run.sh section."
+              },
+              {
+                "id": "P1.7.20",
+                "title": "backends_display gl_read_pixels returns 0 0, and lib_csv fails to build trials/csvlib",
+                "status": "todo",
+                "note": "01:45 Seen in the full gate; gl_read_pixels may need a display; the csvlib failure may be P1.7.3.1; not investigated."
               }
             ]
           },
@@ -217,7 +241,7 @@
                 "id": "P1.8.2",
                 "title": "Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s",
                 "status": "todo",
-                "note": "00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
+                "note": "01:33 Measured on gmktec (lane, scratchpad g27): the scaling-claim guess is ruled out (226 claim groups, none holds the heavy cases). About 90 P-256 and TLS cases cost 0.7 to 2.9 s each (host/io/net/tls/handshake_a.id:20 2.87 s, handshake_b.id:51 2.84 s, core/fmt/tls/verify.id:26 1.43 s) against about 10 ms for the rest, roughly 60% of case CPU; round-robin deals them unevenly and each wave waits for its slowest shard (slowest shards sum 33.5 s over waves 0 to 6, mean shards 10 s). One wave: shards 17.0 to 38.5 s, mean 26 s. Harness compile and link 4.6 s; -O1 changes nothing. A hash spread of shard_masks gave 38.5 -> 35.8 s (noise), so it is not adopted. Sixteen shards at once run 1.4 times slower than serial with sys 271 s against user 227 s, cause not looked at. The fix is a design choice: decision D-shards. 00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
               },
               {
                 "id": "P1.8.3",
