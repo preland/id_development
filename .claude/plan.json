@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T02:05:00-07:00",
+  "updated": "2026-11-15T03:16:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -270,14 +270,14 @@
               {
                 "id": "P1.8.3",
                 "title": "A killed case run leaves idcase_* fixture directories behind in TMPDIR",
-                "status": "todo",
-                "note": "00:05 Seen on gmktec after killed quill runs: /tmp/rt held 5 idcase_* directories before a killed run and 6 after it. case_flush kills the harnesses with KILL, so they cannot remove their own."
+                "status": "done",
+                "note": "03:15 idc ca7c7ad7: the harness writes its scratch path to IDTC_SCRATCH_FILE after mkdtemp and truncates it after removing the directory; the driver exports IDTC_BUILD=$WORK and a per-shard IDTC_SCRATCH_FILE=$WORK/scratch.N and, after killing a case run, case_orphans_kill kills marked orphans and removes exactly the named idcase_?????? directories. Attempts 1 (harness TMPDIR under the work dir: 29 cases never regained cache entries) and 2 (a /proc environ marker set after fork is not visible) failed; attempt 3 landed. Killed-run check: 5/5/5 in the lane; in the real tree (short TMPDIR) 0 idcase_* before, 0 after and 0 three seconds after a 25 s kill (rc 124), then a plain run rc 0. Gates: idstd whole rc 0 in 41 s then 0 to run in 4 s, cache.sh 43/0, cache_files.sh 14/0, cache_std.sh 7/0. The detached budget job and the unmarked case-job path: see P1.8.7. | prior: 00:05 Seen on gmktec after killed quill runs: /tmp/rt held 5 idcase_* directories before a killed run and 6 after it. case_flush kills the harnesses with KILL, so they cannot remove their own."
               },
               {
                 "id": "P1.8.4",
                 "title": "case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it",
                 "status": "todo",
-                "note": "00:05 A 20 s timeout ended the build 23.7, 24.2 and 26.8 s after start. A caller that follows timeout with a short KILL grace loses the flush."
+                "note": "03:15 With idc ca7c7ad7 the limit-to-exit time after a kill measured 1.0 to 1.1 s in the lane (25 s and 35 s limits). | prior: 00:05 A 20 s timeout ended the build 23.7, 24.2 and 26.8 s after start. A caller that follows timeout with a short KILL grace loses the flush."
               },
               {
                 "id": "P1.8.5",
@@ -290,6 +290,12 @@
                 "title": "About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case",
                 "status": "todo",
                 "note": "02:39 The header-keeping free-guard change is applied in a private gmktec tree to both runtime copies and the whole library passes with it (16033 cases, 0 failed, 86 s cold; 40 s on a later cold rerun); LLVM reuses the C target's hoisting predicates; waits on Decisions-pane entry D-free-guard. | prior: 02:27 Cause found: the test harness turns the runtime free guard on, under which freed lists are poisoned but never returned to the pool; one P-256 case holds 1.35 GB, 16 runners 17.5 GB. Measured variants (keep header and release data: sys 62 -> 16 s, memory 17.5 -> 2 GB) wait on Decisions-pane entry D-free-guard, open under P1.8.6. A source reading reports the fast-loop stale-write case impossible for the C target. | prior: 01:58 Corrected findings: the mmap and munmap calls themselves cost nothing (thresholds alone: summed sys 60.1 -> 59.5 s on 16 runners). The time is page faults on memory one case holds (case 8308, host/io/net/tls/handshake_a.id:20, 1.35 GB, 346,000 faults). 76% of its pool chunks (4,087 of 5,396) are requested under p256_widen <- p256_montgomery, whose loop builds and frees a 63-cell list (list_filled(63, 0)) per iteration; why the freed lists are not reused is being measured by a lane (scratchpad g32). Pre-sizing list_slice gave about 1% and is dropped. A glibc malloc-environment workaround in the driver (scratchpad g29/driver_malloc_env.diff: summed sys 60 -> 28 to 35 s) was measured and deliberately not landed because it hides the memory growth. 01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
+              },
+              {
+                "id": "P1.8.7",
+                "title": "Unix-socket paths over 107 bytes fail with a bare ENAMETOOLONG",
+                "status": "todo",
+                "note": "03:15 wl_sockaddr (idstd host/dev/win/wl/wl_linux.c:101) and sock_unaddr (host/io/net/sock/sock_more_linux.c:35) fail with a bare ENAMETOOLONG; fixture cases fail when the build TMPDIR is 74 to 77 characters or longer (59 to 62 with an extra tmp.XXXXXXXXXX level). Candidate fixes: an error that names the limit, shorter harness scratch names, a fixed short socket directory, relative bind. Also open here: the detached budget job is not marked with IDTC_BUILD, so a job killed from outside still leaks its idcase_* directory (the lane did not test it)."
               }
             ]
           }
@@ -299,7 +305,7 @@
         "id": "P2",
         "title": "Front end on the compiler's own source in 5 s or less",
         "status": "active",
-        "note": "19:13 Stage rebuild front end goes through stage 0 and takes about 21 s (2 to 3 commands); this is now the largest fixed cost of a compiler edit.",
+        "note": "03:15 Measured: a stage rebuild is about 27 s warm, 23.5 s of it the single-threaded front end on compiler/parse; phases emit_tests 43%, check_scopes 36%, check_bodies 11%. Sampled hot spots: esc_xcimported full node scan per export about 8 s (a lane is on it now), vx_scan/vx_hit with 251 buckets for 44,672 rows about 3 s, check_dup_cases quadratic over 29,968 cases about 1.6 s, find_str linear scans about 1 s. The driver never reads IDC_STAGE_REBUILD: a stage rebuilds only when its stamp is stale (bin/idc near line 1226). | prior: 19:13 Stage rebuild front end goes through stage 0 and takes about 21 s (2 to 3 commands); this is now the largest fixed cost of a compiler edit.",
         "children": [
           {
             "id": "P2.1",
