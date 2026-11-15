@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T05:27:00-07:00",
+  "updated": "2026-11-15T05:38:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -264,6 +264,12 @@
                 "title": "The landing checklist does not run tools/mapgen.sh --check, so compiler/parse/MAP.md drifts",
                 "status": "todo",
                 "note": "05:20 MAP.md drifted across four landings (7a78e981, 65795e94, 68d3ba05, 2aa21ba0) with 23 changed lines because no landing step ran `tools/mapgen.sh --check`; tests/run.sh runs it only in the full gate (line 1017). Regenerated in idc c3118e8e. Open: add `tools/mapgen.sh --check` (rewrite with `tools/mapgen.sh`) to the integrator's landing checklist for any change that adds, moves or removes a function."
+              },
+              {
+                "id": "P1.7.28",
+                "title": "tests/cache.sh has a wall-clock upper bound that fails under load",
+                "status": "todo",
+                "note": "05:38 tests/cache.sh's case \"changing a setup's argument reruns that case and only that one\" has a 3000 ms wall-clock upper bound; it failed at 3279 ms with two other builds running (landing of idc 1fd6f6c5) and passed on rerun. A wall-clock bound in a gate fails under load."
               }
             ]
           },
@@ -374,8 +380,8 @@
           {
             "id": "P2.8",
             "title": "Pairwise scans of the same quadratic shape: ul_find/ul_probe over cfpl and imd_probe over 10,731 entries",
-            "status": "todo",
-            "note": "05:27 idc 1fd6f6c5: the imd_probe half is done. imd_find now walks only a hash bucket of functions with the same text (imdb, built by imd_index/imd_bin in impdup/scan/index.id) instead of every earlier function; front end 7.11-7.17 s to 6.60-6.95 s user in three rounds on the second machine (the planned five were not completed), emitted C of statusgen and dupscan and the E0405 diagnostics of a three-pair two-file fixture byte-identical. Still to do under P2.8: ul_find/ul_probe over cfpl (a lane is on it now), so P2.8 stays open. | prior: 05:14 Open under P2.8: still to do: imd_probe (5%) and the ul_probe compare over cfpl (3.4%); is_rec_target on rectarget. | prior: 04:47 Measured now: the ul_probe compare on cfpl is about 3.4% of samples and imd_probe about 5%. Still open under P2.8. | prior: 04:12 ul_find/ul_probe in mid/form/unique/scan/pass/lit.id is the same quadratic shape over cfpl (the lane's reading of the code, not profiled separately). imd_probe is a pairwise scan over 10,731 entries (mid/form/decomp/checks/impdup/scan/more/probe.id:8), 3% of samples."
+            "status": "done",
+            "note": "05:38 idc 90c55fe1: the ul_find/ul_probe half is done, so both halves of P2.8 are done. ul_find (mid/form/unique/scan/pass/lit.id) now walks only a hash bucket (cfplb, filled in uq_fill, check.id) of functions with equal literal lists instead of every earlier function; imd_bin became the shared bucket_by(int[][], string[], int step) used by both indexes. Lane measurement on the second machine: front end 6.67 s to 6.29 s user (medians of five interleaved rounds), tool output byte-identical. Here: emitted C of tools/statusgen (9abb1266) and tools/dupscan (3f46adb2) identical before and after; a three-pair two-file fixture printed the same three E0407 diagnostics and the E0405 fixture the same output before and after; the oracle bk_k + 1 in bucket_by went red in index.id, lit.id and walk.id cases and was undone; whole idstd, tests/cache.sh 43/0, cache_files.sh 14/0, cache_std.sh 7/0 and tests_feature.sh 4 (83 passed) green. | prior: 05:27 idc 1fd6f6c5: the imd_probe half is done. imd_find now walks only a hash bucket of functions with the same text (imdb, built by imd_index/imd_bin in impdup/scan/index.id) instead of every earlier function; front end 7.11-7.17 s to 6.60-6.95 s user in three rounds on the second machine (the planned five were not completed), emitted C of statusgen and dupscan and the E0405 diagnostics of a three-pair two-file fixture byte-identical. Still to do under P2.8: ul_find/ul_probe over cfpl (a lane is on it now), so P2.8 stays open. | prior: 05:14 Open under P2.8: still to do: imd_probe (5%) and the ul_probe compare over cfpl (3.4%); is_rec_target on rectarget. | prior: 04:47 Measured now: the ul_probe compare on cfpl is about 3.4% of samples and imd_probe about 5%. Still open under P2.8. | prior: 04:12 ul_find/ul_probe in mid/form/unique/scan/pass/lit.id is the same quadratic shape over cfpl (the lane's reading of the code, not profiled separately). imd_probe is a pairwise scan over 10,731 entries (mid/form/decomp/checks/impdup/scan/more/probe.id:8), 3% of samples."
           },
           {
             "id": "P2.9",
@@ -405,7 +411,7 @@
             "id": "P2.13",
             "title": "Naming question: the compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function",
             "status": "todo",
-            "note": "05:27 The compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function: the duplicate rule (E0402) correctly kept the library's function, but its name and place say fonts; the generic 'append n empty int lists' loop wants a general name in the library's core. Naming question for the user; no rule change."
+            "note": "05:38 The compiler now calls idstd_ttf_outline_fill at three sites (cfpb, imdb, cfplb), so a general name matters more. | prior: 05:27 The compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function: the duplicate rule (E0402) correctly kept the library's function, but its name and place say fonts; the generic 'append n empty int lists' loop wants a general name in the library's core. Naming question for the user; no rule change."
           }
         ]
       },
@@ -478,8 +484,14 @@
               {
                 "id": "P3.1.10",
                 "title": "Suspected cache-soundness gap: idreach names attribute-prefixed definitions `__attribute__`, so callers have no edge to them",
+                "status": "done",
+                "note": "05:38 idc d822eba4: demonstrated and fixed. 15 definitions in the compiler's harness that start with __attribute__((flatten)) (for example id_dec_val) were all named __attribute__, so callers had no edge to them. On a captured harness, mutating the C body of id_dec_val changed 0 case hashes with the old tool and 865 with the fix (control: id_dec_step 867). Source edits were never affected, because the front-end key covers the source. Fix: ir_name_at (tools/idreach/scan/name.id) skips leading attribute groups through the new ir_attr_end and ir_group_end. Here: idreach's own 214 cases pass; the first stage build after the change ran 7080 of 13981 compiler cases once, the next 0 to run; a blank line and two blank lines added to calls/edges/scan.id each ran 0 to run (file restored, git diff --quiet); whole idstd reran 745 of 16033 once, then 0 to run; cache.sh 43/0, cache_files.sh 14/0, cache_std.sh 7/0. What is not shown is open item P3.1.11. | prior: 05:20 SUSPECTED, deduced from the code and not yet demonstrated: 15 definitions that start with `__attribute__((flatten))` (for example id_asm_in_ops, id_cx_nulls, id_dec_val) are all given that one name by ir_name_at, and ir_index keeps the last, so callers have no edge to them and a body change to one may not rerun the cases that depend on it (a stale cached pass). A lane is demonstrating and fixing it now (notes in the session scratch g62/notes.md)."
+              },
+              {
+                "id": "P3.1.11",
+                "title": "idreach attribute fix: what the P3.1.10 demonstration left untested",
                 "status": "todo",
-                "note": "05:20 SUSPECTED, deduced from the code and not yet demonstrated: 15 definitions that start with `__attribute__((flatten))` (for example id_asm_in_ops, id_cx_nulls, id_dec_val) are all given that one name by ir_name_at, and ir_index keeps the last, so callers have no edge to them and a body change to one may not rerun the cases that depend on it (a stale cached pass). A lane is demonstrating and fixing it now (notes in the session scratch g62/notes.md)."
+                "note": "05:38 Untested after idc d822eba4: (1) a real-build demonstration of an emitted-C change to an attribute-prefixed function is not possible in one step, because a stage build's harness comes from the older stage's emitter, so the compiler cannot show it in one step; (2) other header shapes (__asm__, macros) were not scanned across the whole harness; (3) definitions that return a function pointer still get an empty name."
               }
             ]
           },
