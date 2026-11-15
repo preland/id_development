@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T07:21:52-07:00",
+  "updated": "2026-11-15T07:30:10-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -448,6 +448,12 @@
             "title": "After a compiler edit the next build waits 5.3 s for a library precheck keyed on the lexer and parser binaries",
             "status": "todo",
             "note": "07:15 Same measurement (scratchpad g85/phases.md): start_prechecks (bin/idc about line 2937) runs a recursive build of the library code the program reaches; lib_precheck_key (about line 2602) hashes the two tool binaries, so every compiler change misses; the inner build spends 4.3 to 4.4 s of front end, 1.7 s of case planning and 0.7 s of its own prechecks and reports 16033 total, 16033 already passed, 0 to run. A read-only design lane is listing what the precheck guarantees and options with soundness arguments; narrowing the key is a soundness question and goes to the Decisions pane if it is a fork."
+          },
+          {
+            "id": "P2.19",
+            "title": "After a one-function compiler edit the nested build still makes whole-harness passes: about 3 s for 89 cases out of 13,994",
+            "status": "todo",
+            "note": "07:30 Second machine, traced loop (scratchpad g88/phases2.md, g90/passes.md): prechecks 1.27 s (idreach over all 30,027 case slots 0.35 s, awk split of the parser output 0.34 s, awk key rewrite 0.24 s), case_plan 0.75 s (0.23 s loading the pass list of 163,228 lines, one line per code version of a case that passed, capped at 200,000 and deliberately kept as the undo memory; the rest scanning the harness), split_harness 1.30 s (one awk pass, about 1.0 s of it rule dispatch), collection 0.66 s of bash loops over 4,332 files. idc b9bb71ea moves the skip rule first and stops the IDTC_N read early: split awk 1.25 s -> 1.03 s, case_plan 0.75 s -> 0.71 s. Left under this item: the split and the keyed harness emitted by idreach or the parser instead of two awk passes and a copy (about 0.5 s, a guess), the plan looking up keys instead of scanning the harness (about 0.4 s, a guess), the rest of the split dispatch."
           }
         ]
       },

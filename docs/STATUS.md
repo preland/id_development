@@ -255,6 +255,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.16` No test covers a lexer or parser dying against the memory ceiling inside ccrun (todo)
     - `P2.17` After a compiler edit the next build rebuilds the standard-library index: 4.6 s, of which about 3 s is 38,000 small shell steps (todo)
     - `P2.18` After a compiler edit the next build waits 5.3 s for a library precheck keyed on the lexer and parser binaries (todo)
+    - `P2.19` After a one-function compiler edit the nested build still makes whole-harness passes: about 3 s for 89 cases out of 13,994 (todo)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
