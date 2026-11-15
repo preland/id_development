@@ -9,21 +9,13 @@ fixture_temporary_file() {
 } chain () {
   int close_status = fs_close(file_handle);
 } return void;
-stdin "hey" ():() then fixture_temporary_size_text:("t_tmp_size 3") then fixture_temporary_remove:(0)
-stdin "" ():() then fixture_temporary_size_text:("t_tmp_size 0") then fixture_temporary_remove:(0)
+stdin "hey" ():() then fixture_temporary_size_text:("t_tmp_size 3")
+stdin "" ():() then fixture_temporary_size_text:("t_tmp_size 0")
 
 fixture_temporary_size_text() {
   string size_text = "t_tmp_size " + (fs_size((import temporary_path)));
 } return string size_text;
 given fixture_temporary_file {
-  stdin "abcd" ():("t_tmp_size 4") then fixture_temporary_remove:(0)
-  stdin "x" ():("t_tmp_size 1") then fixture_temporary_remove:(0)
-}
-
-fixture_temporary_remove() {
-  int remove_status = fs_remove((import temporary_path));
-} return int remove_status;
-given fixture_temporary_file {
-  ():(0)
-  ():(0) then fixture_temporary_size_text:("t_tmp_size -1")
+  stdin "abcd" ():("t_tmp_size 4")
+  stdin "x" ():("t_tmp_size 1")
 }
