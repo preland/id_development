@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T06:59:45-07:00",
+  "updated": "2026-11-15T07:16:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -423,7 +423,7 @@
             "id": "P2.14",
             "title": "The stage tool's link takes 4.7 s of link-time optimisation for 0.2 s of front-end speed",
             "status": "todo",
-            "note": "06:23 Lane on the second machine (notes in scratchpad g74/link.md): the rebuilt stage tool is 93 units compiled -flto as slim objects and linked with -flto=16: link 4.74 s wall (46 s cpu), front end 5.31 s user; without link-time optimisation link 0.07 s, front end 5.53 s user, output byte-identical; one unit recompiles in 0.4 to 1.3 s instead of 0.1 s, all 93 in 10.4 s wall instead of 1.6 s; binary 3.93 MB against 1.79 MB. For a one-function compiler edit that is about 4.9 s -> 0.5 to 1.4 s. mold and lld not installed, gold no faster. Whether stage rebuilds drop link-time optimisation is decision D-lto."
+            "note": "07:15 Option a of decision D-lto is prepared and held unlanded (scratchpad g84/nolto.diff: IDC_STAGE_NO_LTO, set only by boot_stage1). On this machine the stage link is 2.8 s (0.2 s without), one unit recompiles in 0.46 s (0.92 to 0.97 s without), the nested stage build after a one-function edit 14.1 s -> 11.9 to 12.3 s, the front end run by the rebuilt tool 2.2 s -> 2.5 s on tools/dupscan, all 93 units cold 7.1 s; whole-loop totals too noisy to call (27.0 s against 26.4 s). Emitted C of tools/dupscan identical with either driver. Open under P2.14: the decision. | prior: 06:23 Lane on the second machine (notes in scratchpad g74/link.md): the rebuilt stage tool is 93 units compiled -flto as slim objects and linked with -flto=16: link 4.74 s wall (46 s cpu), front end 5.31 s user; without link-time optimisation link 0.07 s, front end 5.53 s user, output byte-identical; one unit recompiles in 0.4 to 1.3 s instead of 0.1 s, all 93 in 10.4 s wall instead of 1.6 s; binary 3.93 MB against 1.79 MB. For a one-function compiler edit that is about 4.9 s -> 0.5 to 1.4 s. mold and lld not installed, gold no faster. Whether stage rebuilds drop link-time optimisation is decision D-lto."
           },
           {
             "id": "P2.15",
@@ -436,6 +436,18 @@
             "title": "No test covers a lexer or parser dying against the memory ceiling inside ccrun",
             "status": "todo",
             "note": "06:59 Checked by hand after idc 18a07788 (lane, scratchpad g83/overcap.md): with a warm cache IDC_MEM_LIMIT=50 and 20 kill idparse and 10 kills idlex within about a second, exit 1, with the one-line ceiling message naming the stage; the old wrapper swapped in gives the same message and exit code (7 s instead of 1 s at 50 MB); three direct over-the-cap children (sort, read-then-allocate, allocate while input is fed) give the same exit codes and stderr with old and new. tests/self_host_build.sh expr runs alone in 5 s, 6 passed, 0 failed, but its ceiling case dies in cc, not in the wrapped stages. The second machine was re-run with the default cap (scratchpad g82/loop3.md): compiler edit 9.7 to 10.1 s wall with the cap and 9.7 to 9.8 s without, front end 6.2 to 6.4 s against 6.1 to 6.3 s; one-function edit with the cap 18.6 to 19.0 s, of which the program link 4.9 to 5.2 s (P2.14). Also seen: with a stale stage the nested rebuild inherits a small cap and the output gains a misleading 'failed to bootstrap idparse (needs idstd -- see --std)' line, still exit 1. Not run: a child killed by a signal. Open under P2.16: a test that makes the wrapped parser die under the cap; the misleading bootstrap line. | prior: 06:55 Opened from P2.15. Not run after idc 18a07788: tests/self_host_build.sh group expr (its IDC_MEM_LIMIT sections, about a build each) as a whole, a build dying against the cap inside the ccrun-wrapped lexer or parser (only the cc-stage message was checked by hand: exit 1, names the 100 MB ceiling), and the edit loop on the second machine with the default cap."
+          },
+          {
+            "id": "P2.17",
+            "title": "After a compiler edit the next build rebuilds the standard-library index: 4.6 s, of which about 3 s is 38,000 small shell steps",
+            "status": "todo",
+            "note": "07:15 Lane on this machine (scratchpad g85/phases.md), one-function compiler edit then tools/dupscan, default cap, three samples 26.8 to 27.1 s wall: nested stage build 14.1 s (front end 4.3 s, link 3.1 s, split_harness 1.6 s, case_plan 1.0 s), outer build 12.7 s. Before its collected stamp the outer build spends 4.6 s rebuilding the library index: idparse --index 1.54 s, then 2286 mv -f of shard files, 3644 read iterations and 2290 SRC_FILES+= in bin/idc; the index directory is named after the tool, so it repeats on every compiler edit and on an undo (8.8 s against 1.6 s for a no-change build). A lane is batching the shell steps in a scratch copy."
+          },
+          {
+            "id": "P2.18",
+            "title": "After a compiler edit the next build waits 5.3 s for a library precheck keyed on the lexer and parser binaries",
+            "status": "todo",
+            "note": "07:15 Same measurement (scratchpad g85/phases.md): start_prechecks (bin/idc about line 2937) runs a recursive build of the library code the program reaches; lib_precheck_key (about line 2602) hashes the two tool binaries, so every compiler change misses; the inner build spends 4.3 to 4.4 s of front end, 1.7 s of case planning and 0.7 s of its own prechecks and reports 16033 total, 16033 already passed, 0 to run. A read-only design lane is listing what the precheck guarantees and options with soundness arguments; narrowing the key is a soundness question and goes to the Decisions pane if it is a fork."
           }
         ]
       },

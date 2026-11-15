@@ -253,6 +253,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.14` The stage tool's link takes 4.7 s of link-time optimisation for 0.2 s of front-end speed (todo)
     - `P2.15` The memory-cap wrapper (ccrun) adds about 1 ms per 4096-byte input chunk: 7.7 s of the 12.0 s front-end phase on this machine (done)
     - `P2.16` No test covers a lexer or parser dying against the memory ceiling inside ccrun (todo)
+    - `P2.17` After a compiler edit the next build rebuilds the standard-library index: 4.6 s, of which about 3 s is 38,000 small shell steps (todo)
+    - `P2.18` After a compiler edit the next build waits 5.3 s for a library precheck keyed on the lexer and parser binaries (todo)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
