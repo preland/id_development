@@ -184,8 +184,14 @@
               {
                 "id": "P1.7.14",
                 "title": "One changed case expectation re-ran all ~16,000 library cases, and the case cache differs by how the directory is spelled",
+                "status": "done",
+                "note": "01:13 idc 72969ae6: case_backend_key hashed every file of each backend directory with the path as given, so a .id edit under host/dev/win/wl or host/os/proc renamed the pass list and the spelling of the directory made two lists. It now cds into each directory, hashes relative paths, and leaves out .id files except backend.id (.id sources reach a case through its reach key, run-time reads through the read sets). Measured on gmktec (idstd, load 7 to 8): run.sh whole rc 0 (54 s first run); then `--std . .`: 16033 total, 16007 already passed, 26 to run (53 s, front end); one changed expectation in wl/event/arm.id: test failed for that case, 16006 already passed, 27 to run; a behaviour-preserving body edit in host/os/proc/cnt.id: 16004 already passed, 29 to run; one comment line appended to wl_linux.c: 0 already passed, 16033 to run, then restored: 16007 already passed, 7 s; `--std $HOME/idws/real/idstd` twice-spelled: 16007 already passed, 8 s. cache_reach 25/0, cache_files 13/1 and cache 42/1 as before (same two failures: a cold build runs every case; a build creates one front-end cache entry). quill: only the known app_page_scroll failure; trials/jsontool rc 0. Open work: P1.7.15."
+              },
+              {
+                "id": "P1.7.15",
+                "title": "case_backend_key: no case where a non-.id file under a backend dir changes only the cases that read it, and a missing backend dir is silently skipped",
                 "status": "todo",
-                "note": "00:48 Seen: `--std $PWD $PWD` and `--std . .` use different case-cache entries. Diagnosis running; no fix yet."
+                "note": "01:13 Not tested after idc 72969ae6: a native .c edit invalidates all 16033 cases (by design, the key is per backend, not per file); a missing or unreadable backend directory now hashes nothing for that directory instead of an error. Untested: the first run.sh whole after the change was not confirmed to re-run every case (it took 54 s, the case stats of that run were not captured)."
               }
             ]
           },
