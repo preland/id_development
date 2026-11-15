@@ -275,7 +275,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.21.2` A regression check in tests/cache_std.sh: partial index rebuild equals a full one, and the E0402 reproduction (done)
       - `P2.21.3` Recover the incremental saving: classify a bare function name the same way without the whole library in the run (compiler-side, needs a stage rebuild) (todo)
     - `P2.23` A build where nothing changed spends its time in list handling and case planning in the driver (active)
-      - `P2.23.1` The case-plan awk loads the pass list with a sub() per line (index/substr rewrite) (todo)
+      - `P2.23.1` The case-plan awk loads the pass list with a sub() per line (index/substr rewrite) (done)
       - `P2.23.2` The same process-substitution mapfile pattern remains elsewhere in the driver (todo)
       - `P2.23.3` The prechecks wait (0.31 s) in a build where nothing changed is untraced (todo)
   - `P3` A compiler edit invalidates only what it changes (active)
