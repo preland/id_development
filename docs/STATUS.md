@@ -240,7 +240,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P3.1.4` idreach constants: llvm and wasm targets and static const cabi lines untested (todo)
       - `P3.1.5` idreach constants: a case that never reads a constant no longer re-runs when that constant's initialiser would abort (todo)
       - `P3.1.6` tests/cache_reach.sh clock checks failed on gmktec (done)
-      - `P3.1.2` 26 file-reading font cases under idstd/kit/media/font/find/ rerun every build (todo)
+      - `P3.1.2` 26 file-reading font cases under idstd/kit/media/font/find/ rerun every build (done)
     - `P3.2` Unit object key stops hashing all of idc.h (was X.4j) (todo)
     - `P3.3` conform keeps emitted C and IR so an unchanged program skips its build (was X.4i) (todo)
   - `P4` Every gate is a queue of steps: one invocation runs steps until the budget and prints what remains (parked)
