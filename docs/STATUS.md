@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1859 | 4687 | 12193 | 3 | 0 |
+| `idc/compiler` | 1861 | 4691 | 12208 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 699 | 1694 | 4633 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11107 | 26096 | 69729 | 367 | 0 |
+| **all** | 11109 | 26100 | 69744 | 367 | 0 |
 | of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2890 | 1592 | 202 |
+| `idc/compiler` | 0 | 3 | 2891 | 1594 | 203 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1042 | 524 | 125 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16787 | 6990 | 1952 |
+| **all** | 362 | 5 | 16788 | 6992 | 1953 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 91 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 682 | 714 |
+| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 686 | 714 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 24 | 156 | 3 | 15 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3604 | 3103 | 114 | 3064 | 714 |
+| **all** | 169 | 15 | 3 | 3604 | 3103 | 114 | 3068 | 714 |
 | of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -222,7 +222,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.22` docs/STATUS.md was stale in the statusgen gate section (it was not what statusgen prints) (done)
       - `P1.7.23` docs/STATUS.md goes stale with every plan.json edit, so the statusgen gate section is red after any plan commit not followed by statusgen --write (todo)
       - `P1.7.24` E0408-shaped fixtures masked by an earlier error turn red the day the earlier error stops firing (open)
-      - `P1.7.25` Stage-0 bootstrap C is stale: STALE bootstrap/idparse.c is not what compiler/parse emits (todo)
+      - `P1.7.25` Stage-0 bootstrap C is stale: STALE bootstrap/idparse.c is not what compiler/parse emits (done)
       - `P1.7.26` idlayout aborts with 'str span out of bounds' when -o points inside the project directory of a one-file program (todo)
     - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
       - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
