@@ -1461,7 +1461,11 @@ Naming these keeps them from being discovered as bugs later:
 - The address `alloc` returns, beyond "nonzero, 8-aligned, and distinct from
   every other live allocation".
 - The order in which unrelated top-level definitions are emitted.
-- Timing: `ticks()` is monotonic milliseconds from an unspecified origin.
+- Timing: `ticks()` is monotonic milliseconds from an unspecified origin. It
+  is a signed 32-bit count: negative after about 24.8 days of uptime, wrapping
+  at about 49.7 days. Compare two readings by their wrapped difference, never
+  with `<` on the raw values or by multiplying a reading; the library function
+  `ticks_reached(int now, int deadline)` does that comparison.
 - Nothing about the order operands are evaluated in: §7 chooses it.
 - Anything reached through a native backend, which is by definition
   platform-specific — but see the `native` declarations in idstd's

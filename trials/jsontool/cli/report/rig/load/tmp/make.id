@@ -1,12 +1,10 @@
 fixture_temporary_file() {
   state_start();
   export string temporary_path = fs_mktemp("jsontool_", 0);
-  fs_drop_exit(temporary_path);
-} chain () {
   string file_content = read_all();
+} chain () {
   int file_handle = fs_open((import temporary_path), "w");
   int write_result = fs_write_mem(file_handle, mem_of_str(file_content), len(file_content));
-} chain () {
   int close_status = fs_close(file_handle);
 } return void;
 stdin "hey" ():() then fixture_temporary_size_text:("t_tmp_size 3")

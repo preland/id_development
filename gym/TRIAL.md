@@ -483,9 +483,9 @@ are in `ui/` history (the stand-in lane's trial); these are the new ones.
    pack path, so the engine cases use `fs_mktemp` and an absolute log path and leave the directory alone. Nested
    exports work (`gym_world_open` called inside a setup is read by the next function's `(import gym_setting)`),
    which was not documented and is what makes the fixtures short.
-9. **A setup that plans a session writes a log**: `gym_live_begin` over a relative `x.log` would have created
+9. **A setup that plans a session writes a log**: `gym_begin_session` over a relative `x.log` would have created
    `gym/x.log` in the working directory of every build. The bare state (`gym_live_open`) and the engine's session
-   (`gym_live_begin`) are two functions for that reason; every case that only needs the clock or a click opens
+   (`gym_begin_session`) are two functions for that reason; every case that only needs the clock or a click opens
    the first.
 10. **Goldens as cases and as files**: a case cannot name a file, so each golden script and dump is in
     `ui/golden/` and, in full, in `golden/replay.id`; the README gives the `diff` that checks the two agree.
