@@ -253,6 +253,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.14` The stage tool's link takes 4.7 s of link-time optimisation for 0.2 s of front-end speed (todo)
     - `P2.15` The memory-cap wrapper (ccrun) adds about 1 ms per 4096-byte input chunk: 7.7 s of the 12.0 s front-end phase on this machine (done)
     - `P2.16` No test covers a lexer or parser dying against the memory ceiling inside ccrun (todo)
+      - `P2.16.1` Does the front-end cache replay a memory-ceiling failure after the cap is raised? (todo)
     - `P2.17` After a compiler edit the next build rebuilds the standard-library index: 4.6 s, of which about 3 s is 38,000 small shell steps (todo)
     - `P2.18` After a compiler edit the next build waits 5.3 s for a library precheck keyed on the lexer and parser binaries (todo)
     - `P2.19` After a one-function compiler edit the nested build still makes whole-harness passes: about 3 s for 89 cases out of 13,994 (todo)
