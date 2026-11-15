@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1862 | 4694 | 12218 | 3 | 0 |
+| `idc/compiler` | 1863 | 4695 | 12228 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 700 | 1695 | 4647 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11111 | 26104 | 69768 | 367 | 0 |
+| **all** | 11112 | 26105 | 69778 | 367 | 0 |
 | of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2892 | 1596 | 203 |
+| `idc/compiler` | 0 | 3 | 2888 | 1601 | 203 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1041 | 524 | 127 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16788 | 6994 | 1955 |
+| **all** | 362 | 5 | 16784 | 6999 | 1955 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 91 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 689 | 714 |
+| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 688 | 714 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 24 | 156 | 3 | 15 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3604 | 3103 | 114 | 3071 | 714 |
+| **all** | 169 | 15 | 3 | 3604 | 3103 | 114 | 3070 | 714 |
 | of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -244,7 +244,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.8` Pairwise scans of the same quadratic shape: ul_find/ul_probe over cfpl and imd_probe over 10,731 entries (todo)
     - `P2.9` Stage rebuild runs the front end with the stage-0 tool (todo)
     - `P2.10` Duplicate-name check: first_fn scans one name bucket (done)
-    - `P2.11` check_rest: 8% of samples, 26 of 27 inside strcmp, inlined callee not identified (todo)
+    - `P2.11` check_rest: 8% of samples, 26 of 27 inside strcmp, inlined callee not identified (done)
+    - `P2.12` emit_test_body: 6% of front-end samples in its own loop (todo)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)

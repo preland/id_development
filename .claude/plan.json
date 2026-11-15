@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T05:09:00-07:00",
+  "updated": "2026-11-15T05:14:30-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -369,7 +369,7 @@
             "id": "P2.8",
             "title": "Pairwise scans of the same quadratic shape: ul_find/ul_probe over cfpl and imd_probe over 10,731 entries",
             "status": "todo",
-            "note": "04:47 Measured now: the ul_probe compare on cfpl is about 3.4% of samples and imd_probe about 5%. Still open under P2.8. | prior: 04:12 ul_find/ul_probe in mid/form/unique/scan/pass/lit.id is the same quadratic shape over cfpl (the lane's reading of the code, not profiled separately). imd_probe is a pairwise scan over 10,731 entries (mid/form/decomp/checks/impdup/scan/more/probe.id:8), 3% of samples."
+            "note": "05:14 Open under P2.8: still to do: imd_probe (5%) and the ul_probe compare over cfpl (3.4%); is_rec_target on rectarget. | prior: 04:47 Measured now: the ul_probe compare on cfpl is about 3.4% of samples and imd_probe about 5%. Still open under P2.8. | prior: 04:12 ul_find/ul_probe in mid/form/unique/scan/pass/lit.id is the same quadratic shape over cfpl (the lane's reading of the code, not profiled separately). imd_probe is a pairwise scan over 10,731 entries (mid/form/decomp/checks/impdup/scan/more/probe.id:8), 3% of samples."
           },
           {
             "id": "P2.9",
@@ -386,8 +386,14 @@
           {
             "id": "P2.11",
             "title": "check_rest: 8% of samples, 26 of 27 inside strcmp, inlined callee not identified",
+            "status": "done",
+            "note": "05:14 idc 2aa21ba0: the loop was check_files (E0203, too many functions in this file; mid/names/limits/report/file_count.id), which scanned the whole file list twice for every entry (about 1.7e8 string compares on the compiler's own source). It now makes one pass: runs of equal names are tallied (file_tally, tally_run, run_end, tally_add) and reported in first-appearance order (flag_files); check_file_at, count_file, file_hit and first_of_file are removed. Lane measurement on the second machine: byte-identical compiler output on the fixed input, front end 7.87 s to 7.10 s user (medians of five interleaved rounds); a 5-function fixture gave the identical E0203 diagnostic before and after. Here: emitted C of tools/statusgen (9abb1266) and tools/dupscan (3f46adb2) identical before and after; three negative project fixtures (one file with 5 functions; two files over the limit with 4 and 6; files with 3 and 4) gave byte-identical output and rc 1 before and after, the two-file one reporting the 4-function file first; stage rebuild plus tiny build rc 0, compiler cases 13974 total, all to run, 31 s wall (other agent building); oracle `+ 1` for `+ fc_n` in tally_add went red on the tally_add case at file_runs.id:31 (rc 1), restored by cmp and rebuilt rc 0; whole library 16033 already passed, 0 to run, twice, rc 0; cache.sh 43/0, cache_files.sh 14/0, cache_std.sh 7/0. No test in tests/*.sh mentions E0203, so no feature chunk was run. compiler/parse/MAP.md was not regenerated: mapgen output differs in 23 lines, mostly rows for the earlier index changes (uq_buckets, dfb_*, eidx_*, find_export), so the file was already stale before this change. Observation for the user: the lane's first run_end was refused by the import-duplicate rule (E0405) as a look-alike of gblk_line_end (the same loop over a different list), and the lane got past it by starting its loop one index earlier, not by sharing one function that takes the list; this is the kind of contortion the project treats as a signal about the rule or about a missing shared helper. Open: emit_test_body is tracked under P2.12."
+          },
+          {
+            "id": "P2.12",
+            "title": "emit_test_body: 6% of front-end samples in its own loop",
             "status": "todo",
-            "note": "04:47 Found in the 325-sample profile taken after the export index (P2.7): check_rest is 8% of samples and 26 of its 27 are inside strcmp, so a string comparison loop inlined into it; the callee is not identified yet. emit_test_body is 6% of samples in its own loop."
+            "note": "05:14 Found in the 325-sample profile taken after the export index (P2.7), listed in P2.11's first note: emit_test_body is 6% of samples in its own loop. Not yet examined."
           }
         ]
       },
