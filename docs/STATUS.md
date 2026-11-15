@@ -251,6 +251,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.12` emit_test_body: 6% of front-end samples in its own loop (done)
     - `P2.13` Naming question: the compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function (todo)
     - `P2.14` The stage tool's link takes 4.7 s of link-time optimisation for 0.2 s of front-end speed (todo)
+    - `P2.15` The memory-cap wrapper (ccrun) adds about 1 ms per 4096-byte input chunk: 7.7 s of the 12.0 s front-end phase on this machine (active)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
