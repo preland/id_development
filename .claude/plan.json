@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T15:58:00-07:00",
+  "updated": "2026-11-15T16:38:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -497,6 +497,24 @@
                 "title": "Decision D-empty-files: delete the five empty files, make the driver tolerate zero-byte files, or both",
                 "status": "todo",
                 "note": "08:19 Opened from P2.20. The driver change is prepared in scratch (g108) and held for this decision; it must not land before P2.21.1."
+              },
+              {
+                "id": "P2.20.6",
+                "title": "Delete the five empty host/io/fs/stat field_*.id files (D-empty-files option e)",
+                "status": "done",
+                "note": "16:37 The names section red predates this change: 82d59550 deleted only five 0-byte files, which NAMES.md does not mention; tracked in P2.20.8. | prior: 16:29 Landed as idstd 82d59550: git rm of field_block, field_node, field_then, field_when and field_who (all 0 bytes, referenced by nothing in the library or the compiler, no NAMES.md rows). Library run.sh whole: ok (the whole library builds as one project and every case passes); run.sh whole names took 91 s in total and the names section is red for variables colors_* and buffer_source_code missing from NAMES.md section 2, none naming these files [covered: not caused by this change and not investigated here; named in the integrator's report to the orchestrator]. The driver half is P2.20.3. After it, IDC_TIMES=1 bin/idc tools/dupscan prints stdlib: 26 of 5644 functions loaded, where before the line was absent. Not tested: the other run.sh sections."
+              },
+              {
+                "id": "P2.20.7",
+                "title": "Driver prints a notice when a build falls back to the whole library (follow-up of the five-file deletion)",
+                "status": "done",
+                "note": "16:37 Landed as idc 5ca4db48 (bin/idc only): std_index_why and std_index_notice print one stderr line per top-level build naming the two identical files, silent in nested builds. Gates after the change: cache 47/0, cache_files 14/0, cache_std 9/0, cache_reach 33/0 (same as before), tests_feature chunks 0-4 36, 85, 11, 50, 83 passed and 0 failed. Private library with two identical files: notice names both; that build exits 1 with and without IDC_STD_FULL=1, because the private library copy fails its own jpeg and png cases, so the notice changes no exit code. Sweep of 24 programs under idc/tools: 23 exit 0 (1 to 5 s each, warm), qmon exits 1 with E0501 (drive.id run has 0 cases) identically with IDC_STD_FULL=1. Edit-loop (a one-line edit in cur_line.id, tools/dupscan): 16.5 s on the first edit (front end 4.4 s, prechecks 0.8 s, link 3.0 s), 6.3 s on the second, which restored content already in the cache and so is not a fresh edit, 11.5 s on a fresh third edit (front end 4.3 s, prechecks 0.7 s). Not tested: other platforms, the notice with a library whose index fails to build for a reason other than identical files [covered: no such failure was found]. The library names red is P2.20.8. | prior: 16:29 Applied to idc bin/idc, not yet committed."
+              },
+              {
+                "id": "P2.20.8",
+                "title": "The library's run.sh names section is red: variables colors_* and buffer_source_code are missing from NAMES.md section 2",
+                "status": "todo",
+                "note": "16:37 Opened by the integrator; found red while landing P2.20.6, not fixed. Pre-existing: the deletion commit 82d59550 touched only five empty files that NAMES.md does not mention. Not investigated further."
               },
               {
                 "id": "P2.20.2",

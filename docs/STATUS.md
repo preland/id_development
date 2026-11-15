@@ -45,14 +45,14 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/core/math` | 24 | 58 | 166 | 0 | 0 |
 | `idstd/core/text` | 94 | 226 | 807 | 0 | 0 |
 | `idstd/host/dev` | 147 | 280 | 615 | 0 | 0 |
-| `idstd/host/io` | 275 | 483 | 1468 | 0 | 0 |
+| `idstd/host/io` | 270 | 483 | 1468 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 124 | 174 | 451 | 0 | 0 |
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11127 | 26134 | 69880 | 367 | 0 |
-| of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
+| **all** | 11122 | 26134 | 69880 | 367 | 0 |
+| of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -263,6 +263,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.19` After a one-function compiler edit the nested build still makes whole-harness passes: about 3 s for 89 cases out of 13,994 (todo)
     - `P2.20` The library index is refused in every tree: five empty files share a hash, so every build parses the whole library (active)
       - `P2.20.1` Decision D-empty-files: delete the five empty files, make the driver tolerate zero-byte files, or both (todo)
+      - `P2.20.6` Delete the five empty host/io/fs/stat field_*.id files (D-empty-files option e) (done)
+      - `P2.20.7` Driver prints a notice when a build falls back to the whole library (follow-up of the five-file deletion) (done)
+      - `P2.20.8` The library's run.sh names section is red: variables colors_* and buffer_source_code are missing from NAMES.md section 2 (todo)
       - `P2.20.2` What the reached-only path does not check that the whole-library path does (prechecks 5.4 s -> 0.37 s unexplained) (done)
       - `P2.20.3` Library fixtures' calls clauses on unreached functions change a program's emitted code (whole-library builds do not free fs_mktemp results) (todo)
       - `P2.20.4` A leaf function's node range counts unreached neighbours, so `flatten` depends on unrelated loaded code (done)
