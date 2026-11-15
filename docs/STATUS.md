@@ -219,6 +219,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.19` cache_std.sh: a program that reaches two of the library three functions loads those two fails (done)
       - `P1.7.20` backends_display gl_read_pixels returns 0 0, and lib_csv fails to build trials/csvlib (todo)
       - `P1.7.21` cache_std.sh fixture ct_twice (s + s) is a one-operation function that E0408 rejects; no check reaches it today (todo)
+      - `P1.7.22` docs/STATUS.md was stale in the statusgen gate section (it was not what statusgen prints) (done)
+      - `P1.7.23` docs/STATUS.md goes stale with every plan.json edit, so the statusgen gate section is red after any plan commit not followed by statusgen --write (todo)
     - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
       - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
       - `P1.8.2` Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s (active)
