@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1859 | 4686 | 12190 | 3 | 0 |
+| `idc/compiler` | 1859 | 4687 | 12193 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 698 | 1691 | 4624 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11106 | 26092 | 69717 | 367 | 0 |
+| **all** | 11106 | 26093 | 69720 | 367 | 0 |
 | of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2890 | 1591 | 202 |
+| `idc/compiler` | 0 | 3 | 2890 | 1592 | 202 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1041 | 522 | 125 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16786 | 6987 | 1952 |
+| **all** | 362 | 5 | 16786 | 6988 | 1952 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -223,6 +223,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.23` docs/STATUS.md goes stale with every plan.json edit, so the statusgen gate section is red after any plan commit not followed by statusgen --write (todo)
       - `P1.7.24` E0408-shaped fixtures masked by an earlier error turn red the day the earlier error stops firing (open)
       - `P1.7.25` Stage-0 bootstrap C is stale: STALE bootstrap/idparse.c is not what compiler/parse emits (todo)
+      - `P1.7.26` idlayout aborts with 'str span out of bounds' when -o points inside the project directory of a one-file program (todo)
     - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
       - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
       - `P1.8.2` Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s (active)
@@ -238,6 +239,10 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.3` Emission cost: profile the 40 MB harness output path (todo)
     - `P2.4` esc_xcimported scanned the whole node table once per export (about 1,017,248 nodes x 3,725 exports) (done)
     - `P2.5` check_dup_cases is quadratic over 29,968 cases (about 1.6 s of the front end) (done)
+    - `P2.6` find_dup compared each function fingerprint with every earlier one (10,731 fingerprints on the compiler's own source) (done)
+    - `P2.7` find_str linear scans: 29% of the 11.9 s front end (todo)
+    - `P2.8` Pairwise scans of the same quadratic shape: ul_find/ul_probe over cfpl and imd_probe over 10,731 entries (todo)
+    - `P2.9` Stage rebuild runs the front end with the stage-0 tool (todo)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
@@ -246,6 +251,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P3.1.5` idreach constants: a case that never reads a constant no longer re-runs when that constant's initialiser would abort (todo)
       - `P3.1.6` tests/cache_reach.sh clock checks failed on gmktec (done)
       - `P3.1.2` 26 file-reading font cases under idstd/kit/media/font/find/ rerun every build (done)
+      - `P3.1.7` A line shift in one compiler file reruns 1,519 of 13,936 cached compiler cases (todo)
     - `P3.2` Unit object key stops hashing all of idc.h (was X.4j) (todo)
     - `P3.3` conform keeps emitted C and IR so an unchanged program skips its build (was X.4i) (todo)
   - `P4` Every gate is a queue of steps: one invocation runs steps until the budget and prints what remains (parked)
