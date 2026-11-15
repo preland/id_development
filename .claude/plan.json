@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T06:14:00-07:00",
+  "updated": "2026-11-15T06:23:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -393,7 +393,7 @@
             "id": "P2.9",
             "title": "Stage rebuild runs the front end with the stage-0 tool",
             "status": "todo",
-            "note": "04:38 After regenerating the bootstrap (idc 2b9a5b2e, P1.7.25) the same one-blank-line edit of back/drive/run/check/dce/emit/calls/edges/scan.id, tiny build dupscan with IDC_CASE_STATS=1, took 17.9 s wall (16.5 s user) with the stale stage 0 and 12.6 s wall (11.1 s user) with the new one; rough, another agent was building on this machine, one run each; cases line 13954 already passed, 0 to run both times. Open under P2.9: the driver still rebuilds stage 1 with stage 0 (boot_stage1 pins IDC_STAGE_PARSE to stage 0), so the bootstrap goes stale again with the next front-end change and the gain is lost until it is regenerated; the policy is decision D-bootstrap. | prior: 04:12 Step breakdown on gmktec for a one-line edit: 43 s wall, 29 s of it the single-threaded front end on compiler/parse run by stage 0 (bin/idc 1260-1269; boot_stage1 pins IDC_STAGE_PARSE to stage 0; stage 1 is built once), so front-end fixes do not reach the rebuild until the bootstrap C is regenerated (P1.7.25; Decisions pane D-bootstrap); about 8 s is C compile, only when the emitted C changes. Here the stage rebuild after the P2.6 patch took 42 s wall (user 2m03s)."
+            "note": "06:23 Bootstrap regenerated again (idc e111db4a, tree at bc813f16): the same one-blank-line edit of back/drive/run/check/dce/emit/calls/edges/scan.id, build of tools/dupscan with IDC_TIMES=1 and IDC_CASE_STATS=1, one run each, took 29.9 s wall (14.5 s user, front end phase 16.7 s) with the stale stage 0 and 17.5 s wall (8.9 s user, front end phase 13.2 s) with the regenerated one; rough, another lane was building on this machine. The lane on the second machine measured stage 0 at 10.7 s user against 5.3 s for the current tool on the same token stream, byte-identical output. Gates after: tests/cache.sh 43 passed 0 failed, tests/cache_files.sh 14 passed 0 failed, whole idstd build exit 0 (16033 cases, all already passed). Open work stays P2.9: the driver still rebuilds stage 1 with stage 0 (decision D-bootstrap). | prior: 04:38 After regenerating the bootstrap (idc 2b9a5b2e,P1.7.25) the same one-blank-line edit of back/drive/run/check/dce/emit/calls/edges/scan.id, tiny build dupscan with IDC_CASE_STATS=1, took 17.9 s wall (16.5 s user) with the stale stage 0 and 12.6 s wall (11.1 s user) with the new one; rough, another agent was building on this machine, one run each; cases line 13954 already passed, 0 to run both times. Open under P2.9: the driver still rebuilds stage 1 with stage 0 (boot_stage1 pins IDC_STAGE_PARSE to stage 0), so the bootstrap goes stale again with the next front-end change and the gain is lost until it is regenerated; the policy is decision D-bootstrap. | prior: 04:12 Step breakdown on gmktec for a one-line edit: 43 s wall, 29 s of it the single-threaded front end on compiler/parse run by stage 0 (bin/idc 1260-1269; boot_stage1 pins IDC_STAGE_PARSE to stage 0; stage 1 is built once), so front-end fixes do not reach the rebuild until the bootstrap C is regenerated (P1.7.25; Decisions pane D-bootstrap); about 8 s is C compile, only when the emitted C changes. Here the stage rebuild after the P2.6 patch took 42 s wall (user 2m03s)."
           },
           {
             "id": "P2.10",
@@ -418,6 +418,12 @@
             "title": "Naming question: the compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function",
             "status": "todo",
             "note": "05:38 The compiler now calls idstd_ttf_outline_fill at three sites (cfpb, imdb, cfplb), so a general name matters more. | prior: 05:27 The compiler makes hash buckets by calling idstd_ttf_outline_fill, a font-outline function: the duplicate rule (E0402) correctly kept the library's function, but its name and place say fonts; the generic 'append n empty int lists' loop wants a general name in the library's core. Naming question for the user; no rule change."
+          },
+          {
+            "id": "P2.14",
+            "title": "The stage tool's link takes 4.7 s of link-time optimisation for 0.2 s of front-end speed",
+            "status": "todo",
+            "note": "06:23 Lane on the second machine (notes in scratchpad g74/link.md): the rebuilt stage tool is 93 units compiled -flto as slim objects and linked with -flto=16: link 4.74 s wall (46 s cpu), front end 5.31 s user; without link-time optimisation link 0.07 s, front end 5.53 s user, output byte-identical; one unit recompiles in 0.4 to 1.3 s instead of 0.1 s, all 93 in 10.4 s wall instead of 1.6 s; binary 3.93 MB against 1.79 MB. For a one-function compiler edit that is about 4.9 s -> 0.5 to 1.4 s. mold and lld not installed, gold no faster. Whether stage rebuilds drop link-time optimisation is decision D-lto."
           }
         ]
       },
