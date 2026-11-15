@@ -221,13 +221,13 @@
                 "id": "P1.7.20",
                 "title": "backends_display gl_read_pixels returns 0 0, and lib_csv fails to build trials/csvlib",
                 "status": "todo",
-                "note": "01:45 Seen in the full gate; gl_read_pixels may need a display; the csvlib failure may be P1.7.3.1; not investigated."
+                "note": "02:27 gl_read_pixels cause is the environment: the system Mesa GLX library needs glibc 2.44 and cannot load into the build environment's glibc 2.42, so glwin_open returns 0 and the test ignores it. Open under P1.7.20: waits on Decisions-pane entry D-gl-env. | prior: 01:45 Seen in the full gate; gl_read_pixels may need a display; the csvlib failure may be P1.7.3.1; not investigated."
               },
               {
                 "id": "P1.7.21",
                 "title": "cache_std.sh fixture ct_twice (s + s) is a one-operation function that E0408 rejects; no check reaches it today",
-                "status": "todo",
-                "note": "01:58 Found while fixing P1.7.19 (idc a3a0fbaf); give it two operations before a check starts to build it."
+                "status": "done",
+                "note": "02:27 Fixed in idc 4b85853b: ct_twice now has two operations (t = s + s, then u = t + \"!\"), cases (\"ab\"):(\"abab!\") and (\"c\"):(\"cc!\"). A sweep compiled all 603 function blocks in tests/*.sh; ct_twice was the only fixture the compiler rejects as one-operation that is not a deliberate refusal test. cache_std.sh: 7 passed, 0 failed. | prior: 01:58 Found while fixing P1.7.19 (idc a3a0fbaf)."
               },
               {
                 "id": "P1.7.22",
@@ -240,6 +240,12 @@
                 "title": "docs/STATUS.md goes stale with every plan.json edit, so the statusgen gate section is red after any plan commit not followed by statusgen --write",
                 "status": "todo",
                 "note": "02:05 Measured: after the P1.7.22 plan edit, statusgen --check exited 1 until statusgen --write ran again; plan rows are rendered into STATUS.md. Decide whether a hook or the plan-editing step regenerates it, or the check excludes the plan section."
+              },
+              {
+                "id": "P1.7.24",
+                "title": "E0408-shaped fixtures masked by an earlier error turn red the day the earlier error stops firing",
+                "status": "open",
+                "note": "02:27 The P1.7.21 sweep listed fixtures shaped like E0408 (one-operation functions) that an earlier error currently masks, among them tests_feature.sh function shout near line 2399; they turn red the day the earlier error stops firing. The expected error of shout was not confirmed. Open under P1.7.24: list the sweep's fixtures and confirm each one's expected error."
               }
             ]
           },
@@ -283,7 +289,7 @@
                 "id": "P1.8.6",
                 "title": "About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case",
                 "status": "todo",
-                "note": "01:58 Corrected findings: the mmap and munmap calls themselves cost nothing (thresholds alone: summed sys 60.1 -> 59.5 s on 16 runners). The time is page faults on memory one case holds (case 8308, host/io/net/tls/handshake_a.id:20, 1.35 GB, 346,000 faults). 76% of its pool chunks (4,087 of 5,396) are requested under p256_widen <- p256_montgomery, whose loop builds and frees a 63-cell list (list_filled(63, 0)) per iteration; why the freed lists are not reused is being measured by a lane (scratchpad g32). Pre-sizing list_slice gave about 1% and is dropped. A glibc malloc-environment workaround in the driver (scratchpad g29/driver_malloc_env.diff: summed sys 60 -> 28 to 35 s) was measured and deliberately not landed because it hides the memory growth. 01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
+                "note": "02:27 Cause found: the test harness turns the runtime free guard on, under which freed lists are poisoned but never returned to the pool; one P-256 case holds 1.35 GB, 16 runners 17.5 GB. Measured variants (keep header and release data: sys 62 -> 16 s, memory 17.5 -> 2 GB) wait on Decisions-pane entry D-free-guard, open under P1.8.6. A source reading reports the fast-loop stale-write case impossible for the C target. | prior: 01:58 Corrected findings: the mmap and munmap calls themselves cost nothing (thresholds alone: summed sys 60.1 -> 59.5 s on 16 runners). The time is page faults on memory one case holds (case 8308, host/io/net/tls/handshake_a.id:20, 1.35 GB, 346,000 faults). 76% of its pool chunks (4,087 of 5,396) are requested under p256_widen <- p256_montgomery, whose loop builds and frees a 63-cell list (list_filled(63, 0)) per iteration; why the freed lists are not reused is being measured by a lane (scratchpad g32). Pre-sizing list_slice gave about 1% and is dropped. A glibc malloc-environment workaround in the driver (scratchpad g29/driver_malloc_env.diff: summed sys 60 -> 28 to 35 s) was measured and deliberately not landed because it hides the memory growth. 01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
               }
             ]
           }
@@ -358,7 +364,7 @@
                 "id": "P3.1.2",
                 "title": "26 file-reading font cases under idstd/kit/media/font/find/ rerun every build",
                 "status": "todo",
-                "note": "23:21 They never get a read-set entry, so the case cache never keeps them."
+                "note": "02:27 A lane ended without a finding because its cold library builds overlapped; the root is warming a scratch copy as one job before a fresh lane starts (P3.1.2 stays open). | prior: 23:21 They never get a read-set entry, so the case cache never keeps them."
               }
             ]
           },
