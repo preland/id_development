@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T05:03:00-07:00",
+  "updated": "2026-11-15T05:09:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -450,13 +450,28 @@
                 "title": "idreach counts identifiers inside string literals as edges, so idtc_setup is reached by about 1,519 compiler cases",
                 "status": "done",
                 "note": "04:58 idc d7cfe0ae: ir_token (tools/idreach/edges/count.id) now skips string and character literals through the new ir_quote_end (tools/idreach/edges/quote.id), so the emitter's string \"static void idtc_setup(void) {\" no longer makes about 1,519 compiler cases reach idtc_setup. Real tree, tiny program, one case row in keyword.id changed: before the fix 13964 total, 12444 already passed, 1520 to run (while to while2) and 1520 to run again (while2 to while3); the first build after the fix reran 2475 once because their emitted-code hashes changed; after it, while4 ran 13964 total, 13963 already passed, 1 to run, the restore to while ran 0 to run, then 0 to run. Soundness oracles: keyword_reported \"timeout\" to \"timeoutx\" ran 697 to run with 1 failed and 435 not run (rc 1); the emitter string changed to \"static void idtc_setup(void){\" ran 31 to run with 2 failed (rc 1); both undone, build rc 0 then 0 to run; a blank line added to calls/edges/scan.id ran 0 to run; whole idstd 16033 total, 16033 already passed, 0 to run twice (rc 0); tests/cache.sh 43 passed 0 failed, cache_files.sh 14 passed 0 failed, cache_std.sh 7 passed 0 failed. Soundness: in the generated harness idtc_setup appears outside strings only at its declaration, its call in main and its definition, and no dispatch goes through a name in a string (no dlsym, no name-to-function tables), and cases that run the compiler over text they build depend on files already in their read set. Limitation of the skipping: an unterminated quote or a character literal longer than four characters is not skipped and is scanned as before, which can only add edges. | prior: 04:21 Consequence standing after P3.1.7 (idc 0efdfd7b): changing, adding or removing any case's call row anywhere reruns all of those cases (the lane saw it: one case's own row changed and the E of cases 57, 58, 65-72 and others moved). Fix shapes: skip string literals when scanning for edges (tools/idreach/edges/count.id:8-20, scan/defs.id), or hash idtc_setup per row only; either needs a check that no real edge is expressed only through a string."
+              },
+              {
+                "id": "P3.1.9",
+                "title": "Function prototypes are in the reach tool's global hash, so adding, removing or re-signaturing any function reruns every case",
+                "status": "todo",
+                "note": "05:07 tools/idreach/report/global.id hashes every line outside a function definition into every case (only `// idtc key` and `/* idc unit:` lines are skipped, scan/keep.id:20); adding one function to a tiny program reran all of its cases. This matches today's landings: every compiler change that added a function reran all 13,964 compiler cases, and body-only changes reran about 1,300. A lane is working on moving each prototype into its function's item."
               }
             ]
           },
           {
             "id": "P3.2",
             "title": "Unit object key stops hashing all of idc.h (was X.4j)",
-            "status": "todo"
+            "status": "todo",
+            "note": "05:07 Measured by a lane in a scratch copy at idc d7cfe0ae (notes and diff in the scratchpad g60: notes.md, unitkey.diff). idc.h is not a checked-in file: unit_split (bin/idc:4189-4262) writes it for each build with the prelude, every prototype, the externs and the static inline helpers; a unit object's key is sha256 of the unit text plus a context hashing the bytes of idc.h, the compiler, flags and kind (bin/idc:4309-4327). Whole library: one comment line in the header rebuilds all 277 unit objects and reruns 16,033 of 16,033 cases (two 60 s slices); changing the body of one inline helper used by 4 units still rebuilds all 274 units and reruns 436 cases; warm with no change is 3.4 s. A small step is implemented but not landed (g60/unitkey.diff): hash `cc -E -P idc.h` once per build (0.04 s) in place of the file bytes; a comment edit then rebuilds 0 units (277 hits) but the cases still rerun. Held because it is a shell change with a narrow benefit (generated-header comment edits are rare) and the real fix is per-unit reach, P3.2.1.",
+            "children": [
+              {
+                "id": "P3.2.1",
+                "title": "Per-unit reach for the header: a unit's key includes only the header declarations it uses",
+                "status": "todo",
+                "note": "05:07 The only route to a header change costing in proportion to its users, and to cheap function additions on the object side. A large id tool; the soundness risk is macro and attribute edges; needs a design decision before work starts."
+              }
+            ]
           },
           {
             "id": "P3.3",
