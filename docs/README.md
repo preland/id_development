@@ -25,6 +25,7 @@ come from the command a document names.
 | [`ERRORS.md`](ERRORS.md) | every error code the compiler emits, with the example each is tested against |
 | [`DIAGNOSTICS.md`](DIAGNOSTICS.md) | the diagnostic record and its output formats |
 | [`HACKING.md`](HACKING.md) | changing the language: where each feature lives in the compiler, the bootstrap rule, the loop |
+| [`BUDGET.md`](BUDGET.md) | `IDC_BUDGET`: a build that pauses at a time budget (exit 75) and continues when run again |
 
 ## Tests
 
