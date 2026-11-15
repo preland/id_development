@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T01:50:00-07:00",
+  "updated": "2026-11-15T01:58:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -214,14 +214,20 @@
               {
                 "id": "P1.7.19",
                 "title": "cache_std.sh: a program that reaches two of the library three functions loads those two fails",
-                "status": "todo",
-                "note": "01:45 Seen in the full gate (6 passed, 1 failed), message stdlib: 2 of 3 functions loaded; not investigated; cache_std.sh is not a run.sh section."
+                "status": "done",
+                "note": "01:58 idc a3a0fbaf: cause was the fixture cz_inc (a + 1), a one-operation function the compiler rejects with E0408, so the build exited non-zero although the expected stdlib: 2 of 3 functions loaded line was printed. cz_inc now has two operations in both versions with their cases updated ((1):(3), (5):(7) and (1):(4), (5):(8)); the isolated-cache seed also copies idreach and each tool .stamp as cache.sh does. No assertion changed. Measured locally: cache_std.sh 7 passed, 0 failed in 6.4 s (gate 85 s). The fixture ct_twice (s + s) in the same script is also a one-operation function: P1.7.21. cache_std.sh is not a run.sh section."
               },
               {
                 "id": "P1.7.20",
                 "title": "backends_display gl_read_pixels returns 0 0, and lib_csv fails to build trials/csvlib",
                 "status": "todo",
                 "note": "01:45 Seen in the full gate; gl_read_pixels may need a display; the csvlib failure may be P1.7.3.1; not investigated."
+              },
+              {
+                "id": "P1.7.21",
+                "title": "cache_std.sh fixture ct_twice (s + s) is a one-operation function that E0408 rejects; no check reaches it today",
+                "status": "todo",
+                "note": "01:58 Found while fixing P1.7.19 (idc a3a0fbaf); give it two operations before a check starts to build it."
               }
             ]
           },
@@ -265,7 +271,7 @@
                 "id": "P1.8.6",
                 "title": "About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case",
                 "status": "todo",
-                "note": "01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
+                "note": "01:58 Corrected findings: the mmap and munmap calls themselves cost nothing (thresholds alone: summed sys 60.1 -> 59.5 s on 16 runners). The time is page faults on memory one case holds (case 8308, host/io/net/tls/handshake_a.id:20, 1.35 GB, 346,000 faults). 76% of its pool chunks (4,087 of 5,396) are requested under p256_widen <- p256_montgomery, whose loop builds and frees a 63-cell list (list_filled(63, 0)) per iteration; why the freed lists are not reused is being measured by a lane (scratchpad g32). Pre-sizing list_slice gave about 1% and is dropped. A glibc malloc-environment workaround in the driver (scratchpad g29/driver_malloc_env.diff: summed sys 60 -> 28 to 35 s) was measured and deliberately not landed because it hides the memory growth. 01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
               }
             ]
           }
