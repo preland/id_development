@@ -9,7 +9,7 @@ csv_rows(string csv_text, int csv_delimiter) {
   int[] csv_line_numbers = [];
   string[] csv_problems = [];
 } chain (string csv_text, int csv_delimiter) {
-  csv_parse(mem_of_str(csv_text), csv_delimiter, csv_table, csv_line_numbers, csv_problems);
+  csvq_parse(mem_of_str(csv_text), csv_delimiter, csv_table, csv_line_numbers, csv_problems);
 } return string[][] csv_table;
 ("a,b\n1,\"x,y\"\n", 44):([["a", "b"], ["1", "x,y"]])
 ("p;q", 59):([["p", "q"]])
@@ -20,14 +20,14 @@ csv_errors(string csv_text, int csv_delimiter) {
   int[] csv_line_numbers = [];
   string[] csv_problems = [];
 } chain (string csv_text, int csv_delimiter) {
-  csv_parse(mem_of_str(csv_text), csv_delimiter, csv_table, csv_line_numbers, csv_problems);
+  csvq_parse(mem_of_str(csv_text), csv_delimiter, csv_table, csv_line_numbers, csv_problems);
 } return string[] csv_problems;
 ("a,b\n", 44):([])
 ("a,b\n\"never", 44):(["line 2: quoted field is never closed (missing closing quote)"])
 
 // One CSV line from fields, newline-terminated: quoted where the text needs it, joined by `delim`.
 csv_line(string[] csv_fields, int csv_delimiter) {
-  string csv_text = csv_write_row(csv_fields, csv_delimiter) + "\n";
+  string csv_text = csvq_write_row(csv_fields, csv_delimiter) + "\n";
 } return string csv_text;
 (["a", "b,c", "say \"hi\""], 44):("a,\"b,c\",\"say \"\"hi\"\"\"\n")
 (["x", "y"], 124):("x|y\n")
