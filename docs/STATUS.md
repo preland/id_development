@@ -27,32 +27,32 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idem` | 1101 | 2524 | 5314 | 0 | 0 |
 | `idmcp` | 62 | 140 | 550 | 0 | 0 |
 | `idtheme` | 17 | 43 | 105 | 0 | 0 |
-| `kernel` | 107 | 234 | 495 | 11 | 0 |
+| `kernel` | 107 | 233 | 495 | 10 | 0 |
 | `launcher` | 83 | 185 | 622 | 0 | 0 |
 | `quill` | 612 | 1439 | 3985 | 0 | 0 |
 | `quillcheck` | 74 | 184 | 548 | 0 | 0 |
-| `themecheck` | 22 | 58 | 147 | 0 | 0 |
+| `themecheck` | 22 | 57 | 145 | 0 | 0 |
 | `trials` | 383 | 897 | 2746 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1808 | 4561 | 11769 | 3 | 0 |
+| `idc/compiler` | 1859 | 4686 | 12189 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
-| `idc/tools` | 671 | 1628 | 4440 | 3 | 0 |
-| `idstd/core/data` | 176 | 449 | 1350 | 0 | 0 |
-| `idstd/core/fmt` | 457 | 1094 | 3826 | 0 | 0 |
+| `idc/tools` | 691 | 1676 | 4570 | 3 | 0 |
+| `idstd/core/data` | 193 | 480 | 1430 | 0 | 0 |
+| `idstd/core/fmt` | 459 | 1099 | 3854 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
 | `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
 | `idstd/core/text` | 94 | 226 | 807 | 0 | 0 |
 | `idstd/host/dev` | 147 | 279 | 609 | 0 | 0 |
-| `idstd/host/io` | 271 | 478 | 1435 | 0 | 0 |
+| `idstd/host/io` | 275 | 483 | 1468 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 124 | 174 | 451 | 0 | 0 |
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
-| `idstd/kit/media` | 566 | 1459 | 4004 | 2 | 0 |
+| `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11004 | 25880 | 68993 | 368 | 0 |
-| of which idstd | 2283 | 5211 | 15853 | 2 | 0 |
+| **all** | 11098 | 26090 | 69678 | 367 | 0 |
+| of which idstd | 2306 | 5250 | 15990 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -72,32 +72,32 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idem` | 0 | 0 | 2387 | 112 | 25 |
 | `idmcp` | 0 | 0 | 43 | 60 | 37 |
 | `idtheme` | 0 | 0 | 34 | 6 | 3 |
-| `kernel` | 11 | 0 | 193 | 25 | 5 |
+| `kernel` | 10 | 0 | 193 | 25 | 5 |
 | `launcher` | 0 | 0 | 83 | 62 | 40 |
 | `quill` | 0 | 0 | 861 | 467 | 111 |
 | `quillcheck` | 0 | 0 | 76 | 92 | 16 |
-| `themecheck` | 0 | 0 | 42 | 12 | 4 |
+| `themecheck` | 0 | 0 | 41 | 12 | 4 |
 | `trials` | 0 | 0 | 461 | 320 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2835 | 1541 | 182 |
+| `idc/compiler` | 0 | 3 | 2891 | 1590 | 202 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
-| `idc/tools` | 3 | 0 | 1012 | 494 | 119 |
-| `idstd/core/data` | 0 | 0 | 249 | 143 | 57 |
-| `idstd/core/fmt` | 0 | 0 | 515 | 364 | 215 |
+| `idc/tools` | 3 | 0 | 1038 | 513 | 122 |
+| `idstd/core/data` | 0 | 0 | 268 | 154 | 58 |
+| `idstd/core/fmt` | 0 | 0 | 515 | 368 | 216 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
 | `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
 | `idstd/core/text` | 0 | 0 | 118 | 38 | 70 |
 | `idstd/host/dev` | 0 | 0 | 245 | 31 | 3 |
-| `idstd/host/io` | 0 | 0 | 268 | 147 | 63 |
+| `idstd/host/io` | 0 | 0 | 268 | 148 | 67 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 108 | 58 | 8 |
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
-| `idstd/kit/media` | 0 | 2 | 979 | 351 | 127 |
+| `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 363 | 5 | 16699 | 6895 | 1918 |
-| of which idstd | 0 | 2 | 3056 | 1446 | 707 |
+| **all** | 362 | 5 | 16797 | 6979 | 1947 |
+| of which idstd | 0 | 2 | 3073 | 1462 | 713 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -125,12 +125,12 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 153 | 130 | 7 | 667 | 708 |
+| `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 682 | 714 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
-| `idc/tools` | 22 | 7 | 4 | 20 | 151 | 3 | 15 | 0 |
-| `idstd/core/data` | 0 | 2 | 2 | 0 | 37 | 0 | 0 | 0 |
-| `idstd/core/fmt` | 0 | 3 | 1 | 0 | 47 | 20 | 6 | 0 |
+| `idc/tools` | 22 | 7 | 4 | 24 | 156 | 3 | 15 | 0 |
+| `idstd/core/data` | 0 | 2 | 2 | 0 | 42 | 0 | 0 | 0 |
+| `idstd/core/fmt` | 0 | 3 | 1 | 0 | 48 | 20 | 6 | 0 |
 | `idstd/core/learn` | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | `idstd/core/math` | 0 | 1 | 1 | 0 | 3 | 0 | 0 | 0 |
 | `idstd/core/text` | 0 | 2 | 1 | 0 | 5 | 0 | 3 | 0 |
@@ -141,8 +141,8 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3589 | 3090 | 114 | 3049 | 708 |
-| of which idstd | 0 | 4 | 2 | 0 | 142 | 20 | 129 | 0 |
+| **all** | 169 | 15 | 3 | 3604 | 3102 | 114 | 3064 | 714 |
+| of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
 
@@ -182,191 +182,33 @@ No mutscore results. Run `mutscore run ROOT --out bench/results/mutscore` until 
 
 From `.claude/plan.json`: the id, title and status of each item and step, nested by phase, item and step. Notes are left out, so the page moves only when a status or the shape of the plan does.
 
-- `A` Grade A on all 14 ecosystem tasks (active)
-  - `P0` Clear the decks and define done (done)
-    - `P0.1` Finish open hand-off items (init_units ruling, bootstrap regen, core-case lanes) (done)
-    - `P0.2` Write an A-grade rubric per row: flagship program, perf bar vs C, blind-agent build trial, soak/limits test (done)
-    - `P0.1b` Mutation-adequacy pass on the compiler (mutscore-driven), after the regen (done)
-    - `P0.3` Fix doc drift: MEMORY.md vs QUILL.md on freeing; idstd README module table; JSON bench FAIL cause recorded (done)
-    - `P0.4` Make idem engine/editor pass --check again (done)
-    - `P0.5` Decide platform scope for an A (Linux only, or Linux+macOS+Windows) (done)
-  - `P1` Language and runtime foundations (active)
-    - `P1.1` Memory: everything freed (finish escape analysis + ownership for strings, structs, flat store) (active)
-      - `P1.1a` Inventory what is still freed only at exit (per allocation kind) (done)
-      - `P1.1b` Close each kind; RSS-slope test over N iterations, resumable, <=60s steps (active)
-        - `P1.1b1` Lists passed to natives are freed: audit C shims, mark non-retaining parameters `borrows` (step 7 L2) (done)
-        - `P1.1b2` SPEC.md: Native contracts / borrows section the compiler cites (done)
-        - `P1.1b3` Step 7 L3: word parameters get keeps bits in the escape summary (analysis only) (done)
-        - `P1.1b4` Step 7 L4: scratch proof for alloc/mem_of_str-rooted word locals (analysis only; report accepted fraction of production sites) (done)
-        - `P1.1b5` Step 7 L5: store free lists + emitted frees (hosted C, LLVM twin); L0 slope flat on c/llvm/wasm (done)
-        - `P1.1b6` Step 7 L6: extend the scratch proof to alias locals where idstd hot paths are refused (str_pad, errtext, tree text) (done)
-        - `P1.1b7` Step 7 L7: bytes twins for fs_load-style APIs, migrate callers, retire word-box API (active)
-        - `P1.1b8` Step 7 L8: IDW_KEEPS for natives; shout measurement flat in tests/wasm_js (active)
-        - `P1.1b9` Step 7 L9: freestanding store free list; fork F9 (mem_of_str alias vs copy) for the user (done)
-        - `P1.1b10` Step 2b: structs reached by name (param/element made fresh by callee): design (done)
-        - `P1.1b11` Verify the earlier steps 1-6 with the leak conform area on c/llvm/wasm (allocated == freed per case) (done)
-        - `P1.1b12` Step 2b implementation: structs freed when reached by name (done)
-          - `P1.1b12a` S1 moves by name (strings and structs into constructors); cases free/62-67 (done)
-          - `P1.1b12b` S2 lists of structs get a deep-free kind (C+LLVM); cases free/68-70 (done)
-          - `P1.1b12c` S3 read-only element alias; cases free/71-72 (done)
-          - `P1.1b12d` S4 replaced-field free + literal field store; cases free/73-74 (done)
-          - `P1.1b12e` S5 summary tweak for callee-pushed structs; cases free/75-76 (done)
-          - `P1.1b12f` S6 docs drift: MEMORY.md 3.5b/idfr_NAME, README closures row (done)
-        - `P1.1b13` idc: compiler self-rebuild resumable in ≤60 s chunks (progress persists across killed runs) (done)
-          - `P1.1b13a` Measure: lex vs parse/check time of the stage-1 frontend over compiler/parse (<=60 s probes) (done)
-          - `P1.1b13b` Design: resumable rebuild (options + recommendation) for the user (done)
-          - `P1.1b13c` Implement the chosen design; a compiler edit verifies in <=60 s chunks (done)
-      - `P1.1c` wasm: growable heap instead of the 1 MiB cap (done)
-    - `P1.2` bytes type (NUL-safe binary) end to end: builtins, idstd fs/sock/http, C and wasm boundaries (active)
-    - `P1.3` Integer model: unsigned 32/64, wide multiply (u64xu64->u128), checked vs wrapping ops, constant-time primitives (active)
-    - `P1.4` SIMD: vector types or guaranteed auto-vectorisation of bounds-hoisted loops (active)
-    - `P1.5` Concurrency: share-nothing channels/actors + pure noalloc real-time tier (active)
-      - `P1.5a` Channels between threads that own their state (active)
-      - `P1.5b` noalloc proof + real-time actor kind (id code on the audio thread) (todo)
-      - `P1.5c` Event-loop runtime (epoll scheduler) usable from id without hand-rolling (todo)
-    - `P1.6` C ABI v2: structs by value/pointer, function-pointer tables, persistent library state, callbacks from C into id (active)
-      - `P1.6a` Struct layout across the boundary (repr C) (todo)
-      - `P1.6b` Export vtables / accept host callbacks (closures that survive to C) (todo)
-      - `P1.6c` Freestanding shared object (no libc) for kernel/plugin hosts (todo)
-    - `P1.7` Perf parity: get every bench within the rubric bar (knuc, csv, strbuild, btrees, json) (active)
-    - `P1.8` I/O path performance to the same 1.25x bar: buffered/zero-copy IO, sendfile/splice, batched syscalls, parsing without copies (todo)
-    - `P1.9` Test diagnostics print floats round-trippably (done)
-    - `P1.10` Bug: int variable inside a float[] list literal stores garbage (done)
-    - `P1.11` Remove idc --allow-untested (user, 2026-11-02): every project builds with two cases per function (active)
-      - `P1.11a` Inventory every tree that builds with --allow-untested (done)
-      - `P1.11b` idstd_md5_block second case (the one row every idc tool and demo lacked) (done)
-      - `P1.11c` ccrun input-pump cases pin the real main.id size (done)
-      - `P1.11d` daw/mcp builds without the flag (done)
-      - `P1.11e` daw/engine builds without the flag (done)
-      - `P1.11f` daw/gui builds without the flag (done)
-      - `P1.11g` idc compiler/parse: fix_xreset4 second case (done)
-      - `P1.11h` Umbrella projects built with the flag reach zero untested rows (c2id, idem, others per P1.11a) (active)
-      - `P1.11i` idc's own uses of the flag removed (tool builds ccrun/idlayout/iddiag/idwhere, lib precheck, --keeps) and tools/scripts (idtest.sh, regen_bootstrap.sh, casework.sh, mutscore, tmpguard, buildrun, kbuild, idrun) (active)
-      - `P1.11j` Delete the --allow-untested flag from bin/idc, docs and tests (todo)
-  - `P2` idstd libraries, in dependency order (active)
-    - `P2.1` Data and compression (active)
-      - `P2.1a` Full JSON (tree, \u escapes, errors) and CSV in idstd (done)
-      - `P2.1b` DEFLATE encoder (zip writer, gzip, PNG, HTTP) (done)
-        - `P2.1b1` Stored + fixed-Huffman blocks with LZ77 hash-chain matcher (done)
-        - `P2.1b2` gzip and zlib framing (crc32, new adler32) (done)
-        - `P2.1b3` External proof: gzip -t and gzip -dc | cmp on 3 files; size vs gzip -6 (done)
-        - `P2.1b4` NAMES.md registration (done)
-        - `P2.1b5` Dynamic-Huffman blocks (code lengths limited to 15) (done)
-      - `P2.1c` Embedded KV/database (or SQLite via FFI) for web backends and daemons (done)
-    - `P2.2` Crypto core (active)
-      - `P2.2a` Hashes: SHA-2 family, SHA-3/Keccak, BLAKE2b, HMAC, HKDF (done)
-        - `P2.2a1` SHA-512 and SHA-384 (done)
-        - `P2.2a2` idstd names checker (.tests/tool) builds again (= vs == comparisons) (done)
-        - `P2.2a3` HMAC-SHA256 and HMAC-SHA512 (RFC 4231 vectors) (done)
-        - `P2.2a4` HKDF-SHA256 (RFC 5869 case 1) (done)
-        - `P2.2a5` SHA-3/Keccak (done)
-        - `P2.2a6` BLAKE2b (done)
-        - `P2.2a7` E0705 false positive: sha512 directory rejected as a numbered copy of sha256 (done)
-      - `P2.2b` Symmetric: ChaCha20-Poly1305, AES-GCM (done)
-      - `P2.2c` Field/bigint arithmetic, X25519, Ed25519, P-256 (done)
-      - `P2.2d` Constant-time test harness (timing variance checks on secret-dependent code) (done)
-    - `P2.3` Networking (active)
-      - `P2.3a` TLS 1.3 client+server (X.509 parsing, cert verification) (active)
-      - `P2.3b` HTTP/1.1 complete: keep-alive, chunked, range, redirects, gzip; concurrent server on P1.5 (active)
-      - `P2.3c` WebSocket; HTTP/2 later if the rubric asks (done)
-    - `P2.4` Media codecs (active)
-      - `P2.4a` Images: PNG, JPEG (enc/dec), WebP decode, colour management (ICC basics) (active)
-      - `P2.4b` Audio: FLAC, Ogg/Vorbis or Opus, MP3 decode; resampler (active)
-      - `P2.4c` Video: MP4/MKV demux+mux in id; decode/encode via FFI (VA-API / system libs) (todo)
-      - `P2.4d` Pure-id video codec (one modern codec) replacing the FFI path (parked)
-    - `P2.5` Devices and OS (todo)
-      - `P2.5a` Audio: ALSA + JACK backends, device choice/hot-plug, MIDI in/out (todo)
-      - `P2.5b` GPU: Vulkan (or GL compute) binding for image/video/game (todo)
-      - `P2.5c` Daemon kit: daemonize, pidfile, sd_notify, log rotation, reload on SIGHUP (active)
-  - `P3` Shared UI and app framework (build once, used by rows 7-11, 14) (todo)
-    - `P3.1` Native idml renderer complete; external idml files parse; one tiler instead of three (todo)
-    - `P3.2` Wayland: clipboard, IME, touch, GL/Vulkan surfaces, HiDPI (todo)
-    - `P3.3` Text: shaping (complex scripts, bidi), CFF/variable fonts, .ttc (todo)
-    - `P3.4` App kit: document model, undo/redo, autosave, file dialogs, plugin loading, accessibility (todo)
-    - `P3.5` Canvas/compositor: layered tiled surfaces with GPU path (shared by image, video, DAW, game) (todo)
-  - `P4` Flagships (one per row, cheapest first) (todo)
-    - `R1` Simple CLI: reference CLI + arg parser + blind-agent trial (todo)
-    - `R2` Sorting: idstd sort at parity with C qsort/pdqsort, perf-bounded cases (todo)
-    - `R4` Daemon: long-running service with flat RSS soak (todo)
-    - `R3` Website: HTTPS static + API backend serving real traffic (todo)
-    - `R6` Web app: id_webdemo grown to a real app, verified in a real browser (todo)
-    - `R7` Desktop app: a polished native utility on the app kit (todo)
-    - `R11` Game engine: idem shipping a game with threaded frame loop (todo)
-    - `R8` Word processor: quill to daily-driver (.odt/.docx round-trip) (todo)
-    - `R5` Kernel module: loadable Linux module written in id (todo)
-    - `R9` Image editor: layers, brushes, filters, PNG/JPEG, large canvases (todo)
-    - `R12` Crypto: Monero block/tx verifier that syncs testnet (todo)
-    - `R13` VST/CLAP plugin running in a real host (todo)
-    - `R14` DAW: tracks, mixing, plugin hosting, MIDI (active)
-      - `R14.1` DSP primitives (osc, SVF, biquad, env, LFO, delay lines) (done)
-      - `R14.2` Instruments: poly/supersaw, fm, drums, sampler (done)
-      - `R14.3` Effects: eq, comp+sidechain, limiter, gate, reverb, delay, chorus, phaser, flanger, distortion, bitcrusher, autofilter, utility (done)
-      - `R14.4` MIDI I/O: rawmidi discovery, non-blocking I/O, parser/encoder (done)
-      - `R14.5` APC mini mk2 native control surface (Ableton-style session ring, modes, LEDs) (done)
-      - `R14.6` Project model: .iddaw line format, edits, undo/redo (done)
-      - `R14.7` Engine: transport, clip launch, arrangement, automation, mixer/sends, meters, recording, offline render (done)
-      - `R14.8` Control protocol over unix socket (done)
-      - `R14.9` MCP server daw-mcp (typed tools, resources, headless engine) (done)
-      - `R14.10` GUI: session, arrangement, mixer, devices, piano roll, browser (active)
-      - `R14.11` Integration: dispatcher, APC in engine, GUI+MCP live, demo projects (active)
-      - `R14.12` Plugin hosting (CLAP/VST) (active)
-      - `R14.13` Human verification pass (done)
-      - `R14.14` Time-signature and tempo map (changes mid-song, odd meters, tempo ramps) (done)
-      - `R14.15` Automation curve shapes (per-point curve, mixer volume/pan/send automation) (done)
-      - `R14.16` APC faders apply on first move (no pickup dead zone) (done)
-      - `R14.17` Showcase track that pushes the application (odd/changing meters, curved automation, resampling, many devices) (active)
-      - `R14.18` Stand-out features (user 2026-11-02: 'complex features that would allow this to stand out') (active)
-        - `R14.18a` Granular instrument (grain size/density/position/spray/pitch, freeze) on samples (done)
-        - `R14.18b` Modulation system: LFO / envelope follower / random sources routable to any device or mixer parameter, depth per route (Bitwig-style) (done)
-        - `R14.18c` Spectral effects: FFT freeze/blur, spectral delay, vocoder (done)
-        - `R14.18d` Multiband upward/downward compression (OTT-style) (done)
-        - `R14.18e` Generative clips: per-note probability, ratchets, Euclidean patterns, follow actions (done)
-        - `R14.18f` Microtonal tuning (Scala .scl) per instrument (done)
-        - `R14.18g` Physical modeling instrument (Karplus-Strong strings, modal percussion) (done)
-        - `R14.18h` Resampling: bounce-in-place to an audio clip, reverse, stretch (done)
-      - `R14.19` Test debt: remove --allow-untested from the DAW builds (active)
-    - `R10` Video editor: timeline, decode/encode, GPU effects (todo)
-  - `X` Cross-cutting, every phase (todo)
-    - `X.1` Discoverability: diagnostics name the fix; idstd searchable by intent (todo)
-    - `X.2` Re-run the 14-row assessment after each phase; update grades (todo)
-    - `X.3` Platform pass per row after its Linux A: aarch64 Linux, macOS M4, Windows 11 (todo)
-    - `X.4` Compiler batch in <= 10 min, ideally < 5 (pipeline optimization; P1/P2 paused for it, user 2026-11-05) (active)
-      - `X.4a` Measure each batch part and profile the front end (done)
-      - `X.4b` Fix the front-end, unit-build, sharding and precheck costs (10 commits in idc) (done)
-      - `X.4c` Pool schedule: 6 wide x 2 unit jobs, core_self first and un-niced, its steps parallel (alone 105 -> 65 s) (done)
-      - `X.4d` Next front-end hotspots: done fn_index (4 callers), const_add memo, esc_xscan index; rejected per-function case index (2%) and (name, unit) variable index (0%); left: count_file/check_file_at, reg_report3 (active)
-      - `X.4e` Cut conform CPU: done cached LLVM runtime object (-12% conform job-s); left: bin/idc per-build overhead (~0.1 s), wasm steps (todo)
+- `A` Iteration speed: every shell command finishes in 15 s and no finished work is lost (active)
+  - `P1` Resumable driver: a build stops cleanly at its budget and the same command continues it (active)
+    - `P1.1` IDC_BUDGET: no new phase starts after the budget; exit 75 names what is done and what is next (done)
+    - `P1.2` Front end survives the budget: keyed single-flight job, a rerun attaches instead of restarting (done)
+    - `P1.3` Stage-0 cc, unit cc and links survive the budget the same way (done)
+    - `P1.4` Case waves sized to the budget; finished cases recorded before the pause (done)
+    - `P1.5` Rule in docs and hooks: 15 s is the target for the edit loop, not a cap on every command (done)
+    - `P1.6` Land the 11-12 budget work: gates run against it, then committed in idc and the umbrella (done)
+    - `P1.7` The full gate is green at HEAD, so a red section means the change under test broke it (todo)
+    - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (todo)
+  - `P2` Front end on the compiler's own source in 5 s or less (active)
+    - `P2.1` Indexed name lookup instead of linear string scans (language or runtime level, decision D-index) (todo)
+    - `P2.2` Type-check key cache used by stage builds, so an edit rechecks only the functions it touches (todo)
+    - `P2.3` Emission cost: profile the 40 MB harness output path (todo)
+  - `P3` A compiler edit invalidates only what it changes (active)
+    - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
+    - `P3.2` Unit object key stops hashing all of idc.h (was X.4j) (todo)
+    - `P3.3` conform keeps emitted C and IR so an unchanged program skips its build (was X.4i) (todo)
+  - `P4` Every gate is a queue of steps: one invocation runs steps until the budget and prints what remains (parked)
+    - `P4.1` conform areas (todo)
+    - `P4.2` tests/run.sh sections (core_self, tests_feature, diagnostics, invalid, kernel) (todo)
+    - `P4.3` Stage-0 regeneration (tools/regen_bootstrap.sh emit is 17.8 s) (todo)
+    - `P4.4` Whole-idstd build and its 14k cases (todo)
+    - `P4.5` statusgen and mutscore (todo)
 
 ## Known debt
 
 The `debt` list of each item in `.claude/plan.json`.
 
-- `P1.1b7`: idc compiler/parse/conf.id lines 126-127: NUL-byte trap advice still names stdio_slurp (retired); say stdio_slurp_bytes at the next compiler batch.
-- `P1.1b7`: trials/play does not build: show.id and fix/a.id call aud_sine_s16, which is not in idstd e315a15 (pre-existing); w72 pl_open cases unchecked because of it.
-- `P1.1b7`: No gate builds a c2id-translated program against current idstd: idstd b668715 broke every translation (E0402 fd_k vs idstd_csv_error) for 2 days unnoticed. Add one c2id case build to the idstd gate.
-- `P1.1b13`: 2026-11-04 measured on the GMKtec: cold stage-1 rebuild after sync is one ~130 s step (frontend 71 s, cases 28 s, link 10 s), not two <=55 s runs; a warm compiler/parse --check is 29 s. Lanes (58 s cap) still cannot rebuild stage 1.
-- `P1.5a`: idrun has no channel builtins.
-- `P1.5a`: The exit close epilogue needs an owned kind for end types in the escape pass (esc_dkind, esc_free_base, esc_c_ty fall through to list defaults).
-- `P1.6`: lw_cx_loc (back/ir/build/.../set.id) still tests cx_kind "view" and adds an unused idvl_ alloca per list local
-- `P1.6`: lw_cx_vpick has no unit case for int[]
-- `P1.6`: a user function named like a builtin (copy) gives a confusing E0640
-- `P1.6`: conform_free ~130 s, conform_trap ~106 s, core_self 251 s, core_parse ~120 s exceed the 60 s rule
-- `P1.6`: four ERRORS.md struct examples (E0831/32/34/41) are unchecked text blocks
-- `P1.6`: std precheck goes cold silently after every rebuild (~100-145 s, no output)
-- `P1.6`: free/95 export-replacement leak (C2b)
-- `P1.6`: a word into an i32 field is still E0623
-- `P1.7`: The shallow-free mutation of the unwrap was never run.
-- `P1.11h`: statusgen exits 2 with no message when its 55 s mutscore build (cli/build.id sg_mutbuild) is killed by a cold library precheck: it prints the empty output. Warm with `idc/bin/idc idc/tools/mutscore` at 180 s first. The error should name the build and the limit.
-- `P1.11h`: The path-free precheck key (idc d03d3371) is not yet shown to hit across two workspace paths.
-- `P2.1`: HTTP server does not gzip responses (title lists HTTP for the DEFLATE encoder).
-- `P2.1`: kv_compact leaves the open handle stale (caller must reopen).
-- `P2.2`: No RSA signature verification (RSASSA-PKCS1-v1_5 / PSS) and no general bigint: TLS cannot verify RSA certificate chains.
-- `P2.2`: AES table S-box is not cache-constant-time (P1.3 ct goal); no AES decrypt.
-- `P2.2`: statusgen has no ct row; hmac_sha256 fixed-vs-random |t| 476 unexplained.
-- `P2.2d`: statusgen has no ct row yet.
-- `P2.4a`: WebP mutant next.id grouped(0) -> symbol(0) did not go red at G6: the body.id end-to-end case either cannot tell group 0 from group 1 for pixel 13 or was not run (check with IDC_SHOW_NOT_RUN=1, or build a fixture whose two groups give different green).
-- `X.4`: The std pre-check and the whole-idstd run keep separate pass lists, so a batch runs the 16000 stdlib cases twice unless the program build is --no-std.
-- `X.4`: statusgen fails with "mutscore lint printed no summary for the tree c2id" under batch load only (r10); alone it is green. Not investigated.
-- `X.4`: tests/cache.sh "a build creates one front-end cache entry (had 0, now 3)" is red and was already red at 1cef29ba; cache.sh is not a run.sh section, so no gate runs it.
-- `X.4`: Outside the batch, diagnostics_docs_2 fails the E0808 Correct example: native weigh has no linux implementation, so the example cannot build. Already red before the pipeline work (docs/ERRORS.md, C ABI v2).
-- `X.4`: tools/buildrun fixture br_t_ok tests a shell variable named out, so an exported out in the environment turns its failing case green-or-red (found when batch.sh exported out).
+None recorded.
