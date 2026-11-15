@@ -16,43 +16,43 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | tree | files | functions | cases | short of two | exempt |
 |---|---:|---:|---:|---:|---:|
 | `bench` | 97 | 214 | 444 | 0 | 0 |
-| `blocks` | 269 | 622 | 1836 | 0 | 0 |
+| `blocks` | 269 | 616 | 1824 | 0 | 0 |
 | `c2id` | 1106 | 2699 | 5712 | 297 | 0 |
 | `callgraph` | 50 | 103 | 235 | 0 | 0 |
 | `daw` | 1105 | 2655 | 7399 | 52 | 0 |
 | `demos` | 329 | 699 | 1597 | 0 | 0 |
 | `editor` | 152 | 379 | 863 | 0 | 0 |
-| `gym` | 299 | 616 | 2385 | 0 | 0 |
+| `gym` | 299 | 613 | 2380 | 0 | 0 |
 | `iconcheck` | 5 | 10 | 25 | 0 | 0 |
 | `idem` | 1101 | 2524 | 5314 | 0 | 0 |
 | `idmcp` | 62 | 140 | 550 | 0 | 0 |
 | `idtheme` | 17 | 43 | 105 | 0 | 0 |
 | `kernel` | 107 | 233 | 495 | 10 | 0 |
 | `launcher` | 83 | 185 | 622 | 0 | 0 |
-| `quill` | 612 | 1439 | 3985 | 0 | 0 |
+| `quill` | 612 | 1437 | 3981 | 0 | 0 |
 | `quillcheck` | 74 | 184 | 548 | 0 | 0 |
 | `themecheck` | 22 | 57 | 145 | 0 | 0 |
-| `trials` | 383 | 897 | 2746 | 0 | 0 |
+| `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
 | `idc/compiler` | 1859 | 4686 | 12189 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
-| `idc/tools` | 691 | 1676 | 4570 | 3 | 0 |
+| `idc/tools` | 698 | 1691 | 4624 | 3 | 0 |
 | `idstd/core/data` | 193 | 480 | 1430 | 0 | 0 |
 | `idstd/core/fmt` | 459 | 1099 | 3854 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
-| `idstd/core/math` | 23 | 57 | 155 | 0 | 0 |
+| `idstd/core/math` | 24 | 58 | 166 | 0 | 0 |
 | `idstd/core/text` | 94 | 226 | 807 | 0 | 0 |
-| `idstd/host/dev` | 147 | 279 | 609 | 0 | 0 |
+| `idstd/host/dev` | 147 | 280 | 615 | 0 | 0 |
 | `idstd/host/io` | 275 | 483 | 1468 | 0 | 0 |
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 124 | 174 | 451 | 0 | 0 |
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11098 | 26090 | 69678 | 367 | 0 |
-| of which idstd | 2306 | 5250 | 15990 | 2 | 0 |
+| **all** | 11106 | 26092 | 69716 | 367 | 0 |
+| of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -61,43 +61,43 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | tree | 0 cases | 1 | 2 | 3-4 | 5+ |
 |---|---:|---:|---:|---:|---:|
 | `bench` | 0 | 0 | 201 | 13 | 0 |
-| `blocks` | 0 | 0 | 336 | 219 | 67 |
+| `blocks` | 0 | 0 | 330 | 219 | 67 |
 | `c2id` | 297 | 0 | 1851 | 493 | 58 |
 | `callgraph` | 0 | 0 | 88 | 11 | 4 |
 | `daw` | 52 | 0 | 1489 | 893 | 221 |
 | `demos` | 0 | 0 | 571 | 119 | 9 |
 | `editor` | 0 | 0 | 308 | 67 | 4 |
-| `gym` | 0 | 0 | 203 | 254 | 159 |
+| `gym` | 0 | 0 | 201 | 252 | 160 |
 | `iconcheck` | 0 | 0 | 6 | 4 | 0 |
 | `idem` | 0 | 0 | 2387 | 112 | 25 |
 | `idmcp` | 0 | 0 | 43 | 60 | 37 |
 | `idtheme` | 0 | 0 | 34 | 6 | 3 |
 | `kernel` | 10 | 0 | 193 | 25 | 5 |
 | `launcher` | 0 | 0 | 83 | 62 | 40 |
-| `quill` | 0 | 0 | 861 | 467 | 111 |
+| `quill` | 0 | 0 | 859 | 467 | 111 |
 | `quillcheck` | 0 | 0 | 76 | 92 | 16 |
 | `themecheck` | 0 | 0 | 41 | 12 | 4 |
-| `trials` | 0 | 0 | 461 | 320 | 116 |
+| `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
 | `idc/compiler` | 0 | 3 | 2891 | 1590 | 202 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
-| `idc/tools` | 3 | 0 | 1038 | 513 | 122 |
+| `idc/tools` | 3 | 0 | 1041 | 522 | 125 |
 | `idstd/core/data` | 0 | 0 | 268 | 154 | 58 |
 | `idstd/core/fmt` | 0 | 0 | 515 | 368 | 216 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
-| `idstd/core/math` | 0 | 0 | 33 | 19 | 5 |
+| `idstd/core/math` | 0 | 0 | 33 | 19 | 6 |
 | `idstd/core/text` | 0 | 0 | 118 | 38 | 70 |
-| `idstd/host/dev` | 0 | 0 | 245 | 31 | 3 |
+| `idstd/host/dev` | 0 | 0 | 244 | 33 | 3 |
 | `idstd/host/io` | 0 | 0 | 268 | 148 | 67 |
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 108 | 58 | 8 |
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16797 | 6979 | 1947 |
-| of which idstd | 0 | 2 | 3073 | 1462 | 713 |
+| **all** | 362 | 5 | 16787 | 6986 | 1952 |
+| of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -122,7 +122,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `quill` | 16 | 11 | 6 | 1 | 76 | 0 | 3 | 0 |
 | `quillcheck` | 4 | 9 | 5 | 1 | 27 | 0 | 0 | 0 |
 | `themecheck` | 1 | 4 | 3 | 0 | 6 | 0 | 2 | 0 |
-| `trials` | 3 | 8 | 5 | 3 | 90 | 0 | 3 | 0 |
+| `trials` | 3 | 8 | 5 | 3 | 91 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
 | `idc/compiler` | 67 | 14 | 8 | 164 | 131 | 7 | 682 | 714 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3604 | 3102 | 114 | 3064 | 714 |
+| **all** | 169 | 15 | 3 | 3604 | 3103 | 114 | 3064 | 714 |
 | of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -190,14 +190,54 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P1.4` Case waves sized to the budget; finished cases recorded before the pause (done)
     - `P1.5` Rule in docs and hooks: 15 s is the target for the edit loop, not a cap on every command (done)
     - `P1.6` Land the 11-12 budget work: gates run against it, then committed in idc and the umbrella (done)
-    - `P1.7` The full gate is green at HEAD, so a red section means the change under test broke it (todo)
-    - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (todo)
+    - `P1.7` The full gate is green at HEAD, so a red section means the change under test broke it (active)
+      - `P1.7.1` Production key-repeat code is fragile at the ticks() wrap (done)
+      - `P1.7.7` host/os/proc/poll.id and capture_run.id compared raw ticks() values and broke across the wrap (done)
+      - `P1.7.8` docs/SPEC.md:1464 calls ticks() monotonic milliseconds from an unspecified origin without the signed 32-bit wrap (done)
+      - `P1.7.9` A red case can hide behind the library build's time cap (todo)
+      - `P1.7.10` tests/cache.sh and tests/cache_files.sh: fixtures repaired, one check each still red on gmktec (done)
+        - `P1.7.11` tests/cache.sh 'a build creates one front-end cache entry' (had 0, now 4) on gmktec (done)
+        - `P1.7.12` tests/cache_files.sh 'a cold build runs every case' reads the first idc: cases line, which is a stage rebuild's, not the fixture's (done)
+      - `P1.7.2` trials/kv memory_block_byte_at and idstd_jpeg_fixture_pixel_byte differ only in the imported value they read (E0405; not a compiler defect) (todo)
+      - `P1.7.3` trials/csvq defines its own csv_parse and csv_write_row, colliding with the library's names (lib_csv, tmpguard_14 red) (active)
+        - `P1.7.3.1` trials/csvlib exports csv_rows and csv_cell, colliding with the library's names (decision D-csvlib-names) (todo)
+      - `P1.7.4` quill layout_page_test_paginate wrapper (tmpguard_10), the last E0408 left in the quill build (active)
+        - `P1.7.4.1` quill case app_page_scroll at ui/app/core/run/loop/event/page/move.id:44 fails on gmktec (selection 16:0-16:0, expected 18:0-18:0); 55 more cases not run behind it (todo)
+      - `P1.7.5` E0408 trivial wrappers still stop the gym, blocks and trials/jsontool builds (active)
+        - `P1.7.5.3` trials/jsontool wrappers fixture_temporary_remove and fixture_first_buffer (done)
+        - `P1.7.5.4` gym/TRIAL.md lines 486 and 488 still name the removed gym_live_begin (done)
+        - `P1.7.5.5` jsontool fixture_temporary_file still calls fs_drop_exit, which docs/TESTS.md lines 104-118 say a case must not use (done)
+        - `P1.7.5.1` gym font-metric cases depend on the system font (probe_font.id:7,8 and paint/text.id:53,54; decision D-font-cases) (todo)
+        - `P1.7.5.2` blocks/model/readback.id is an empty file awaiting deletion approval (todo)
+      - `P1.7.6` kernel_build: --calls lists asm functions; statusgen reports 10 kernel functions short of cases (todo)
+      - `P1.7.13` run.sh names exits 1: NAMES.md does not match the library (todo)
+      - `P1.7.14` One changed case expectation re-ran all ~16,000 library cases, and the case cache differs by how the directory is spelled (done)
+      - `P1.7.15` case_backend_key: no case where a non-.id file under a backend dir changes only the cases that read it, and a missing backend dir is silently skipped (todo)
+      - `P1.7.16` Library lanes land code without running ./run.sh names, and no gate runs it (todo)
+      - `P1.7.17` backends_ipc, backends_link, backends_link_lib, backends_link_gfx fail: no such function float_parse [E0304] at idstd core/fmt/json/tree/numbers.id:26 (todo)
+      - `P1.7.18` wasm_js_std: idstd_gcm_halve is ct but the build targets wasm [E0827] (todo)
+      - `P1.7.19` cache_std.sh: a program that reaches two of the library three functions loads those two fails (done)
+      - `P1.7.20` backends_display gl_read_pixels returns 0 0, and lib_csv fails to build trials/csvlib (todo)
+      - `P1.7.21` cache_std.sh fixture ct_twice (s + s) is a one-operation function that E0408 rejects; no check reaches it today (todo)
+    - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
+      - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
+      - `P1.8.2` Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s (active)
+      - `P1.8.3` A killed case run leaves idcase_* fixture directories behind in TMPDIR (todo)
+      - `P1.8.4` case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it (todo)
+      - `P1.8.5` The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec (todo)
+      - `P1.8.6` About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case (todo)
   - `P2` Front end on the compiler's own source in 5 s or less (active)
     - `P2.1` Indexed name lookup instead of linear string scans (language or runtime level, decision D-index) (todo)
     - `P2.2` Type-check key cache used by stage builds, so an edit rechecks only the functions it touches (todo)
     - `P2.3` Emission cost: profile the 40 MB harness output path (todo)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
+      - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
+      - `P3.1.3` idreach constants: string, bytes and float constants untested (todo)
+      - `P3.1.4` idreach constants: llvm and wasm targets and static const cabi lines untested (todo)
+      - `P3.1.5` idreach constants: a case that never reads a constant no longer re-runs when that constant's initialiser would abort (todo)
+      - `P3.1.6` tests/cache_reach.sh clock checks failed on gmktec (done)
+      - `P3.1.2` 26 file-reading font cases under idstd/kit/media/font/find/ rerun every build (todo)
     - `P3.2` Unit object key stops hashing all of idc.h (was X.4j) (todo)
     - `P3.3` conform keeps emitted C and IR so an unchanged program skips its build (was X.4i) (todo)
   - `P4` Every gate is a queue of steps: one invocation runs steps until the budget and prints what remains (parked)
