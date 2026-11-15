@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T00:05:14-07:00",
+  "updated": "2026-11-15T00:49:12-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -51,14 +51,51 @@
             "id": "P1.7",
             "title": "The full gate is green at HEAD, so a red section means the change under test broke it",
             "status": "active",
-            "note": "23:08 idc 3e5fbb07 (tools/qmon bool strings): tmpguard_7 and kernel_boot (13 of 13) now green, kernel_build still has 1 red (--calls lists asm functions lidt_load, cpu_halt as fn rows; not investigated). 23:00 idc 5c5f8fb0 and dfb378ba (tests only):core_parse (7 passed), core_rest (32), stdlib_dce (16), self_host_build_demos (30) and self_host_build_link (2) now green; tests/cache_reach.sh is not in run.sh and still has 3 red checks (open under P3.1). 22:46 idc 6165ce87regenerated compiler/parse/MAP.md (group D; the integrator's run for the rest of group D is still going and its section results are not in yet, open under P1.7). 2026-11-14 full batch (FULL=1 .handoff/tools/batch.sh, 367 s) had 24 red sections with the budget work in the tree; no baseline of idc cb5a4b14 exists, so which are older is unproven. Seen: parser test expecting bare = equality, float_parse/proc_spawn/inf_inflate missing (E0304), idstd_x25519_add duplicate (E0402), wasm ct function (E0827), stale docs/STATUS.md and MAP.md, stage 0 stale per regen_bootstrap.sh --check, kernel pointer a8a3757 against recorded 2e1e806b. Grouped by the second integrator run: (A) test fixtures now rejected by E0408 (core_rest roundtrip and name-reuse, stdlib_dce, self_host_build_demos); (B) duplicates rejected by E0402 between idstd and applications (gui_2of4, tmpguard_16, tmpguard_17, gui_1of4); (C) idstd functions missing or retyped (float_parse, proc_spawn, inf_inflate E0304; csv_write_row and csv_parse E0606); (D) stale generated files (compiler/parse/MAP.md via tools/mapgen.sh, bootstrap/*.c via tools/regen_bootstrap.sh, reserved-name list short 8 runtime names, STATUS.md); (E) stale expectations (id_gfx_open pattern, bare = in parser and bitwise cases); (F) kernel_build --calls rows and kernel_boot 13 of 13, identical at a clean export of HEAD. The six unread sections were then read (read-only lane, nothing run), all still open under P1.7: backends_ipc and editor_zip call renamed idstd functions (proc_spawn is process_spawn, proc_kill is process_kill, inf_inflate is inflate_stream taking bytes); editor_doc reads odt_stys, now odt_styles; tmpguard_10 names the tree word, renamed quill in f7ef023b; tmpguard_7 (tools/qmon) expects a comparison concatenated as 1 where it now prints true; float_parse exists as a host/num native but core/fmt/json/tree/numbers.id calls it from builds that attach only fs and core (layering, unconfirmed); wasm_js_std trips E0827 because the implicit std pulls the ct function idstd_gcm_halve into a wasm build that never calls it; backends_display gl_read_pixels 0 0 means no GL context (environment, probable); csv_write_row and csv_parse still exist, so lib_csv is a caller mismatch, unread. At idc 3762b7a0 editor_zip and editor_doc (the editor section) are green and tmpguard_11 is green; backends_ipc is down to the two float_parse failures (sock demo, export-name test); tmpguard_10 now builds the quill tree and fails on a quill source error (E0408 VOID-CALL in quill/core/edit/use/test/play/step.id:2, editor_fixture_undo), still open. Group D: the core_rest MAP.md check is green at idc 6165ce87 and the stage 0 check (self_host_build_stage0, plus self_host_build_boot_cold and a cold-cache demos/hello build) is green at idc 1a10a5f7, and docs/STATUS.md is regenerated (the statusgen section's STATUS check passes); the reserved-name list is fixed at idc 05e128aa (21 names appended, init_resv_names cases now 214, bootstrap regenerated, regen_bootstrap.sh --check clean, stdlib_dce reserved-name check green; stdlib_dce still has 2 E0408 failures: a project with no main keeps every function, and a failing case reported as the program's); and core_rest still has the group A and E failures, statusgen still has the kernel short-of-cases failure."
-,
+            "note": "23:08 idc 3e5fbb07 (tools/qmon bool strings): tmpguard_7 and kernel_boot (13 of 13) now green, kernel_build still has 1 red (--calls lists asm functions lidt_load, cpu_halt as fn rows; not investigated). 23:00 idc 5c5f8fb0 and dfb378ba (tests only):core_parse (7 passed), core_rest (32), stdlib_dce (16), self_host_build_demos (30) and self_host_build_link (2) now green; tests/cache_reach.sh is not in run.sh (since idc 80d05f63 it passes 25/0 on gmktec, P3.1.6). 22:46 idc 6165ce87regenerated compiler/parse/MAP.md (group D; the integrator's run for the rest of group D is still going and its section results are not in yet, open under P1.7). 2026-11-14 full batch (FULL=1 .handoff/tools/batch.sh, 367 s) had 24 red sections with the budget work in the tree; no baseline of idc cb5a4b14 exists, so which are older is unproven. Seen: parser test expecting bare = equality, float_parse/proc_spawn/inf_inflate missing (E0304), idstd_x25519_add duplicate (E0402), wasm ct function (E0827), stale docs/STATUS.md and MAP.md, stage 0 stale per regen_bootstrap.sh --check, kernel pointer a8a3757 against recorded 2e1e806b. Grouped by the second integrator run: (A) test fixtures now rejected by E0408 (core_rest roundtrip and name-reuse, stdlib_dce, self_host_build_demos); (B) duplicates rejected by E0402 between idstd and applications (gui_2of4, tmpguard_16, tmpguard_17, gui_1of4); (C) idstd functions missing or retyped (float_parse, proc_spawn, inf_inflate E0304; csv_write_row and csv_parse E0606); (D) stale generated files (compiler/parse/MAP.md via tools/mapgen.sh, bootstrap/*.c via tools/regen_bootstrap.sh, reserved-name list short 8 runtime names, STATUS.md); (E) stale expectations (id_gfx_open pattern, bare = in parser and bitwise cases); (F) kernel_build --calls rows and kernel_boot 13 of 13, identical at a clean export of HEAD. The six unread sections were then read (read-only lane, nothing run), all still open under P1.7: backends_ipc and editor_zip call renamed idstd functions (proc_spawn is process_spawn, proc_kill is process_kill, inf_inflate is inflate_stream taking bytes); editor_doc reads odt_stys, now odt_styles; tmpguard_10 names the tree word, renamed quill in f7ef023b; tmpguard_7 (tools/qmon) expects a comparison concatenated as 1 where it now prints true; float_parse exists as a host/num native but core/fmt/json/tree/numbers.id calls it from builds that attach only fs and core (layering, unconfirmed); wasm_js_std trips E0827 because the implicit std pulls the ct function idstd_gcm_halve into a wasm build that never calls it; backends_display gl_read_pixels 0 0 means no GL context (environment, probable); csv_write_row and csv_parse still exist, so lib_csv is a caller mismatch, unread. At idc 3762b7a0 editor_zip and editor_doc (the editor section) are green and tmpguard_11 is green; backends_ipc is down to the two float_parse failures (sock demo, export-name test); tmpguard_10 now builds the quill tree and fails on a quill source error (E0408 VOID-CALL in quill/core/edit/use/test/play/step.id:2, editor_fixture_undo), still open. Group D: the core_rest MAP.md check is green at idc 6165ce87 and the stage 0 check (self_host_build_stage0, plus self_host_build_boot_cold and a cold-cache demos/hello build) is green at idc 1a10a5f7, and docs/STATUS.md is regenerated (the statusgen section's STATUS check passes); the reserved-name list is fixed at idc 05e128aa (21 names appended, init_resv_names cases now 214, bootstrap regenerated, regen_bootstrap.sh --check clean, stdlib_dce reserved-name check green; stdlib_dce still has 2 E0408 failures: a project with no main keeps every function, and a failing case reported as the program's); and core_rest still has the group A and E failures, statusgen still has the kernel short-of-cases failure.",
             "children": [
               {
                 "id": "P1.7.1",
                 "title": "Production key-repeat code is fragile at the ticks() wrap",
+                "status": "done",
+                "note": "00:48 idstd 8123d325: wl key-repeat timing compares by wrapped difference (idstd_wl_due; idstd_wl_tick and idstd_wl_rearm take the time as an argument); run.sh whole on gmktec RC 0; jsontool RC 0; quill only its known failure (P1.7.4.1); run.sh names RC 1 (P1.7.13). 23:16 idstd ac0db537 made the two wl fixtures relative to ticks(), which is negative on a machine up 24.8 to 49.7 days. The raw ticks() compares in host/os/proc are P1.7.7, the SPEC wording is P1.7.8."
+              },
+              {
+                "id": "P1.7.7",
+                "title": "host/os/proc/poll.id:17-19 and host/os/proc/capture_run.id:36-41 compare raw ticks() values and break across the wrap",
                 "status": "todo",
-                "note": "23:16 idstd ac0db537 made the two wl fixtures (idstd_wl_fixture_held, new idstd_wl_fixture_pending) relative to ticks(), which is negative on a machine up 24.8 to 49.7 days (gmktec, up 29 days, failed two cases with literal 0 and 2000000000); whole-library build on gmktec RC 0, 16018 cases, 0 failed. Open: the production code still uses plain comparisons and additions on ticks() (rep_event.id:22, due.id:4, arm.id:21, rep_event.id:34 under idstd host/dev/win/wl/event/), so a held key's repeat misfires at the wrap; docs/SPEC.md:1464 does not mention the 32-bit signed wrap."
+                "note": "00:48 Both compute ticks() + ms and then test ticks() < end; fix is one shared helper ticks_reached(now, deadline) in core/math/wrap/reached.id (wrapped difference), also used by wl; being landed in idstd."
+              },
+              {
+                "id": "P1.7.8",
+                "title": "docs/SPEC.md:1464 calls ticks() monotonic milliseconds from an unspecified origin without the signed 32-bit wrap",
+                "status": "todo",
+                "note": "00:47 It is a signed 32-bit count: negative after 24.8 days, wraps at 49.7; times must be compared by wrapped difference."
+              },
+              {
+                "id": "P1.7.9",
+                "title": "A red case can hide behind the library build's time cap",
+                "status": "todo",
+                "note": "00:48 Diagnosed: on a failed wave the driver discards the wave's passes and reruns all remaining cases in one process before printing anything, so the failure shows only after the time cap. A 4-line fix was tested on an older driver copy (scratchpad g19/stall.diff); not landed. Earlier: 50 s library builds stalled silently at 11,727 passed with a failing case in place; the failure printed only on a 165 s run."
+              },
+              {
+                "id": "P1.7.10",
+                "title": "tests/cache.sh and tests/cache_files.sh: fixtures repaired, one check each still red on gmktec",
+                "status": "active",
+                "note": "00:48 idc 80d05f63: fixtures pass E0408; the cache_fail fixture failed on E0408 instead of a failed case, now fixed (build prints 'test failed: cache_fail(1) = 4, expected 999'). On gmktec: cache_reach.sh 25 passed / 0 failed; cache_files.sh 13 passed / 1 failed; cache.sh 42 passed / 1 failed. Both reds come from the isolated IDC_CACHE_DIR: a stage-tool rebuild runs inside it before the fixture. Open: P1.7.11, P1.7.12.",
+                "children": [
+                  {
+                    "id": "P1.7.11",
+                    "title": "tests/cache.sh 'a build creates one front-end cache entry' (had 0, now 4) on gmktec",
+                    "status": "todo",
+                    "note": "00:47 Not a timing check; reproduced 3 of 3 runs. Seeding copies binaries but a copy with stamps also rebuilt (not resolved)."
+                  },
+                  {
+                    "id": "P1.7.12",
+                    "title": "tests/cache_files.sh 'a cold build runs every case' reads the first idc: cases line, which is a stage rebuild's, not the fixture's",
+                    "status": "todo",
+                    "note": "00:48 Reproduced 2 of 2: stats '183 0 183 / 13935 0 13935 / 22 0 22'; cf_build reads the first `idc: cases` line, which belongs to a stage-tool rebuild under the script's isolated IDC_CACHE_DIR, not the fixture. Same cause as P1.7.11."
+                  }
+                ]
               },
               {
                 "id": "P1.7.2",
@@ -137,6 +174,18 @@
                 "title": "kernel_build: --calls lists asm functions; statusgen reports 10 kernel functions short of cases",
                 "status": "todo",
                 "note": "23:20 Both old and known: the kernel_build red is --calls listing the asm functions lidt_load and cpu_halt as fn rows; statusgen says 10 kernel functions are short of cases. Neither investigated."
+              },
+              {
+                "id": "P1.7.13",
+                "title": "run.sh names exits 1: NAMES.md does not match the library",
+                "status": "todo",
+                "note": "00:48 Seen after idstd 8123d325 on gmktec: names buffer_source_code, colors_anchor_height, colors_anchor_width, colors_answer_bits, colors_grid; nothing wl-related. Whether it predates 8123d325 is unconfirmed."
+              },
+              {
+                "id": "P1.7.14",
+                "title": "One changed case expectation re-ran all ~16,000 library cases, and the case cache differs by how the directory is spelled",
+                "status": "todo",
+                "note": "00:48 Seen: `--std $PWD $PWD` and `--std . .` use different case-cache entries. Diagnosis running; no fix yet."
               }
             ]
           },
@@ -153,29 +202,29 @@
                 "note": "00:05 idc cd782c07: a build killed by TERM or INT while its cases run flushes the passes of the wave in flight (case_flush, CASE_RC=1 like the budget path). Measured on gmktec with ../quill, cases cache emptied, 20 s limit per run: 0, then 2546, then 3479 already passed over three killed runs (each exit 124, 24 to 27 s wall), then 3830 and 3923 on the next two (exit 1, the known app_page_scroll failure, 58 cases not run behind it). A case edited in a jsontool copy between a killed run and a full run was reported failed, not already passed. No new work directories under TMPDIR and no harness left after a kill. Open work: P1.8.2 to P1.8.5."
               },
               {
-                    "id": "P1.8.2",
-                    "title": "Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s",
-                    "status": "todo",
-                    "note": "00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
-                  },
-                  {
-                    "id": "P1.8.3",
-                    "title": "A killed case run leaves idcase_* fixture directories behind in TMPDIR",
-                    "status": "todo",
-                    "note": "00:05 Seen on gmktec after killed quill runs: /tmp/rt held 5 idcase_* directories before a killed run and 6 after it. case_flush kills the harnesses with KILL, so they cannot remove their own."
-                  },
-                  {
-                    "id": "P1.8.4",
-                    "title": "case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it",
-                    "status": "todo",
-                    "note": "00:05 A 20 s timeout ended the build 23.7, 24.2 and 26.8 s after start. A caller that follows timeout with a short KILL grace loses the flush."
-                  },
-                  {
-                    "id": "P1.8.5",
-                    "title": "The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec",
-                    "status": "todo",
-                    "note": "00:05 Only TERM from timeout on the default C target was run. tests/cache.sh (19 pass, 24 fail) and tests/cache_files.sh (0 pass, 14 fail) die on E0408 wrapper errors in their own fixtures (slow_leaf, pause, work, plain) before any case runs; tests/cache_reach.sh gives 11 pass, 14 fail with the old and the new bin/idc alike (the clock cases, ticks overflow at 29 days uptime on gmktec). No test exercises IDC_BUDGET."
-                  }
+                "id": "P1.8.2",
+                "title": "Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s",
+                "status": "todo",
+                "note": "00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
+              },
+              {
+                "id": "P1.8.3",
+                "title": "A killed case run leaves idcase_* fixture directories behind in TMPDIR",
+                "status": "todo",
+                "note": "00:05 Seen on gmktec after killed quill runs: /tmp/rt held 5 idcase_* directories before a killed run and 6 after it. case_flush kills the harnesses with KILL, so they cannot remove their own."
+              },
+              {
+                "id": "P1.8.4",
+                "title": "case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it",
+                "status": "todo",
+                "note": "00:05 A 20 s timeout ended the build 23.7, 24.2 and 26.8 s after start. A caller that follows timeout with a short KILL grace loses the flush."
+              },
+              {
+                "id": "P1.8.5",
+                "title": "The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec",
+                "status": "todo",
+                "note": "00:48 Only TERM from timeout on the default C target was run. After idc 80d05f63 the fixtures no longer die on E0408: cache_reach.sh 25/0, cache_files.sh 13/1 and cache.sh 42/1 on gmktec (the two reds are P1.7.11 and P1.7.12). No test exercises IDC_BUDGET."
+              }
             ]
           }
         ]
@@ -213,8 +262,7 @@
             "id": "P3.1",
             "title": "Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k)",
             "status": "active",
-            "note": "00:31 idc b6c3623b: P3.1.1 done (constant edits re-run only the cases that reach them); open: P3.1.2, P3.1.3, P3.1.4, P3.1.5, P3.1.6. 23:00 idc 5c5f8fb0: tests/cache_reach.sh now runs (fixtures given real bodies, stats read from the last 'cases:' line) with 22 passing and new checks that an idreach exiting 0 or 1 warns 'every case will run' and that 0 cases rerun once the real idreach is back (each proved able to fail); still red and open under P3.1.1: editing a constant a case reads (ub, ua) reruns all 18 cases instead of 2 and 4, and the folded-constant edit reruns 4 of 4 instead of 2, so constant edits are keyed globally; the script takes about 80 s, over the 60 s rule. 22:46 idc 25bdbb0e:idreach row scan stays inside its line; whole-idstd unchanged rebuild 11.2 s to 4.8 s (4.4 s with IDC_CASE_REACH=0), case keys unchanged; the integrator's cold-bootstrap timing for it is not in yet (open under P3.1). Design returned (read-only, costs estimated not measured): keep the source key from idparse and append an emitted-code key computed by a new id tool, tools/idreach, over the harness C (per-function text hash, callee hashes folded by strongly connected component, per-case body hash, one global hash for runtime, flags, teardown and C-interface headers); drop the idlex/idparse binary hashes from case_cache_global in bin/idc. Check: a cache test that mutates one emitted function and expects exactly the cases reaching it to re-run. Three worker-sized steps: the tool, the bin/idc wiring, the test plus an audit knob that re-runs 1 in N cache hits. Then tools/idreach written in a scratch workspace (scratchpad p31a, not in the tree): builds with its cases green; on a real 42 MB harness prints 16,016 distinct 128-bit case keys in 6.9 s (one run). Six mutation experiments on the real harness matched independently counted expectations: one library function body (5 cases), one case body (1), one case row (1), a typedef (all 16,016), another case's source key line (0), a file:line datum and a unit marker (0). Known limits: prototypes and global initialisers are in the shared hash, so adding or removing a library function re-runs every case; the natives table after the end-of-harness marker is not hashed; two expected values are copied snapshots. Wiring lane p31d returned (scratch only, diff of bin/idc 134 lines): ensure_idreach, key lines rewritten to KEY.E, idlex/idparse hashes dropped from case_cache_global (pass list v5), harness cc flags, teardown source and C-interface header contents added, IDC_CASE_REACH=0 opt-out, fall back to run-all when idreach fails. Lane's proofs: 18-case fixture, compiler binary changed with identical output, 0 cases run (18 with the opt-out); one emitted function changed, exactly its 4 cases run; whole idstd after a binary-only change, 26 of 16,016 run in 23 s against 16,016 in 42 s with the opt-out (the 26 run on every rebuild, cause unread). The 'reported 0 cases for 29951' fallback on compiler/parse had two causes, both fixed in scratch by a follow-up lane: idreach cut the harness at the marker text wherever it occurred, and the compiler prints that text in a string literal (scan/keep.id now matches it only as a whole line); the driver counted std-keyed lines, which have no case function. After the fix a second compiler/parse build printed '13935 total, 13935 already passed, 0 to run'; both fallback warnings were seen with a fake idreach. Landed in idc 4beb220f (the precheck copy-loop fix ensures idreach before the tool copy; idreach's own 128 cases pass; cold demos/hello exit 0). Measured 22:00: warm whole-idstd rebuild 26 of 16,016 to run in 11.2 s (opt-out, same warm: 26 in 4.3 s); then a real output-neutral compiler edit (an E0650 diagnostic wording in compiler/parse, idparse hash changed c035eea3 to a481e44f, stage rebuild 1,538 of 13,935 cases to run): whole-idstd with reach 26 to run, 17.7 s; with IDC_CASE_REACH=0 16,016 to run, 41.4 s. Cold bootstrap section self_host_build_boot_cold alone, uncapped: 115.2 s with reach (rc 0), 66.7 s with IDC_CASE_REACH=0 (rc 0); before the change it was 156.2 s under the gate's load. Per-row cap for it in .handoff/tools/batch.sh (gitignored) raised 170 to 380 s, an estimate from the 1.7x ratio under load, not measured loaded. Open in P3.1: the 26 always-rerun cases unidentified; tests/cache_reach.sh fixture rejected by E0408 and lacks the new checks; audit knob (re-run 1 in N hits) not written; prototypes and global initialisers in the shared hash; the full gate with the new cap not re-run. Measured 22:46 at idc 25bdbb0e: unchanged whole-idstd rebuild 4.8 s (4.4 s with IDC_CASE_REACH=0), self_host_build_boot_cold alone 121.9 s with another idc build running elsewhere on the machine (rc 0, 2 passed), so the 66.7 s figure is not reproduced."
-,
+            "note": "00:31 idc b6c3623b: P3.1.1 done (constant edits re-run only the cases that reach them); open: P3.1.2, P3.1.3, P3.1.4, P3.1.5, P3.1.6. 23:00 idc 5c5f8fb0: tests/cache_reach.sh now runs (fixtures given real bodies, stats read from the last 'cases:' line) with 22 passing and new checks that an idreach exiting 0 or 1 warns 'every case will run' and that 0 cases rerun once the real idreach is back (each proved able to fail); still red and open under P3.1.1: editing a constant a case reads (ub, ua) reruns all 18 cases instead of 2 and 4, and the folded-constant edit reruns 4 of 4 instead of 2, so constant edits are keyed globally; the script takes about 80 s, over the 60 s rule. 22:46 idc 25bdbb0e:idreach row scan stays inside its line; whole-idstd unchanged rebuild 11.2 s to 4.8 s (4.4 s with IDC_CASE_REACH=0), case keys unchanged; the integrator's cold-bootstrap timing for it is not in yet (open under P3.1). Design returned (read-only, costs estimated not measured): keep the source key from idparse and append an emitted-code key computed by a new id tool, tools/idreach, over the harness C (per-function text hash, callee hashes folded by strongly connected component, per-case body hash, one global hash for runtime, flags, teardown and C-interface headers); drop the idlex/idparse binary hashes from case_cache_global in bin/idc. Check: a cache test that mutates one emitted function and expects exactly the cases reaching it to re-run. Three worker-sized steps: the tool, the bin/idc wiring, the test plus an audit knob that re-runs 1 in N cache hits. Then tools/idreach written in a scratch workspace (scratchpad p31a, not in the tree): builds with its cases green; on a real 42 MB harness prints 16,016 distinct 128-bit case keys in 6.9 s (one run). Six mutation experiments on the real harness matched independently counted expectations: one library function body (5 cases), one case body (1), one case row (1), a typedef (all 16,016), another case's source key line (0), a file:line datum and a unit marker (0). Known limits: prototypes and global initialisers are in the shared hash, so adding or removing a library function re-runs every case; the natives table after the end-of-harness marker is not hashed; two expected values are copied snapshots. Wiring lane p31d returned (scratch only, diff of bin/idc 134 lines): ensure_idreach, key lines rewritten to KEY.E, idlex/idparse hashes dropped from case_cache_global (pass list v5), harness cc flags, teardown source and C-interface header contents added, IDC_CASE_REACH=0 opt-out, fall back to run-all when idreach fails. Lane's proofs: 18-case fixture, compiler binary changed with identical output, 0 cases run (18 with the opt-out); one emitted function changed, exactly its 4 cases run; whole idstd after a binary-only change, 26 of 16,016 run in 23 s against 16,016 in 42 s with the opt-out (the 26 run on every rebuild, cause unread). The 'reported 0 cases for 29951' fallback on compiler/parse had two causes, both fixed in scratch by a follow-up lane: idreach cut the harness at the marker text wherever it occurred, and the compiler prints that text in a string literal (scan/keep.id now matches it only as a whole line); the driver counted std-keyed lines, which have no case function. After the fix a second compiler/parse build printed '13935 total, 13935 already passed, 0 to run'; both fallback warnings were seen with a fake idreach. Landed in idc 4beb220f (the precheck copy-loop fix ensures idreach before the tool copy; idreach's own 128 cases pass; cold demos/hello exit 0). Measured 22:00: warm whole-idstd rebuild 26 of 16,016 to run in 11.2 s (opt-out, same warm: 26 in 4.3 s); then a real output-neutral compiler edit (an E0650 diagnostic wording in compiler/parse, idparse hash changed c035eea3 to a481e44f, stage rebuild 1,538 of 13,935 cases to run): whole-idstd with reach 26 to run, 17.7 s; with IDC_CASE_REACH=0 16,016 to run, 41.4 s. Cold bootstrap section self_host_build_boot_cold alone, uncapped: 115.2 s with reach (rc 0), 66.7 s with IDC_CASE_REACH=0 (rc 0); before the change it was 156.2 s under the gate's load. Per-row cap for it in .handoff/tools/batch.sh (gitignored) raised 170 to 380 s, an estimate from the 1.7x ratio under load, not measured loaded. Open in P3.1: the 26 always-rerun cases unidentified; tests/cache_reach.sh fixture rejected by E0408 and lacks the new checks; audit knob (re-run 1 in N hits) not written; prototypes and global initialisers in the shared hash; the full gate with the new cap not re-run. Measured 22:46 at idc 25bdbb0e: unchanged whole-idstd rebuild 4.8 s (4.4 s with IDC_CASE_REACH=0), self_host_build_boot_cold alone 121.9 s with another idc build running elsewhere on the machine (rc 0, 2 passed), so the 66.7 s figure is not reproduced.",
             "children": [
               {
                 "id": "P3.1.1",
@@ -242,9 +290,9 @@
               },
               {
                 "id": "P3.1.6",
-                "title": "tests/cache_reach.sh shows 11 non-constant failures on gmktec",
-                "status": "todo",
-                "note": "00:30 Same 11 failures before and after b6c3623b (the claim, clock and IDC_FRESH_CASES checks; the claim fixture prints 'stamped(1) = -1, expected 1'). Diagnosis running separately."
+                "title": "tests/cache_reach.sh clock checks failed on gmktec",
+                "status": "done",
+                "note": "00:48 Cause: the fixture's `stamped` decided on the sign of ticks(), which is negative on gmktec after 29 days uptime. Fixed in idc 80d05f63; cache_reach.sh 25 passed, 0 failed on gmktec."
               },
               {
                 "id": "P3.1.2",
