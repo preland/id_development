@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1867 | 4701 | 12251 | 3 | 0 |
+| `idc/compiler` | 1868 | 4702 | 12257 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 701 | 1701 | 4670 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11117 | 26117 | 69824 | 367 | 0 |
+| **all** | 11118 | 26118 | 69830 | 367 | 0 |
 | of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2891 | 1602 | 205 |
+| `idc/compiler` | 0 | 3 | 2891 | 1601 | 207 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1042 | 527 | 129 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16788 | 7003 | 1959 |
+| **all** | 362 | 5 | 16788 | 7002 | 1961 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -227,6 +227,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.27` The landing checklist does not run tools/mapgen.sh --check, so compiler/parse/MAP.md drifts (todo)
       - `P1.7.28` tests/cache.sh has a wall-clock upper bound that fails under load (todo)
       - `P1.7.29` tests/cache_reach.sh takes over 60 s and cannot run in part (todo)
+      - `P1.7.30` bootstrap/idparse.c is stale again after the 2026-11-15 compiler fixes (todo)
     - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
       - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
       - `P1.8.2` Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s (active)
@@ -263,8 +264,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.20.2` What the reached-only path does not check that the whole-library path does (prechecks 5.4 s -> 0.37 s unexplained) (done)
       - `P2.20.3` Library fixtures' calls clauses on unreached functions change a program's emitted code (whole-library builds do not free fs_mktemp results) (todo)
       - `P2.20.4` A leaf function's node range counts unreached neighbours, so `flatten` depends on unrelated loaded code (done)
-    - `P2.22` Three tools do not build: ct, qmon, wlgen (todo)
-      - `P2.22.1` Element move fires on a local alias of a global list and nulls the global's slot (miscompile; kills wlgen wg_t_load) (todo)
+    - `P2.22` Three tools do not build: ct, qmon, wlgen (active)
+      - `P2.22.1` Element move fires on a local alias of a global list and nulls the global's slot (miscompile; kills wlgen wg_t_load) (done)
+      - `P2.22.2` Element move: a store into the list inside a nested block is not seen, and two other proofs use the same bare declaration test (todo)
     - `P2.21` A partial library-index rebuild can miss a duplicate-function error (E0402) (active)
       - `P2.21.1` Land the driver fix and the front-end cache-key hunk for the partial index rebuild (done)
       - `P2.21.2` A regression check in tests/cache_std.sh: partial index rebuild equals a full one, and the E0402 reproduction (done)
