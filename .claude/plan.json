@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T00:58:05-07:00",
+  "updated": "2026-11-15T01:17:42-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -75,7 +75,7 @@
                 "id": "P1.7.9",
                 "title": "A red case can hide behind the library build's time cap",
                 "status": "todo",
-                "note": "00:48 Diagnosed: on a failed wave the driver discards the wave's passes and reruns all remaining cases in one process before printing anything, so the failure shows only after the time cap. A 4-line fix was tested on an older driver copy (scratchpad g19/stall.diff); not landed. Earlier: 50 s library builds stalled silently at 11,727 passed with a failing case in place; the failure printed only on a 165 s run."
+                "note": "01:17 Measured on the current driver (idc 72969ae6): the kill-keeps-passes change cd782c07 already makes capped runs progress; cold library with one wrong expectation, 50 s caps, passes kept 0 -> 13,680 -> 15,580, failure printed in the third run at 49 s. Three variants exist in scratch (/tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad), none landed: a (g21/stall-head.diff, 4 lines: report at once, no ordered report; turns the tests_feature.sh check `! grep 'test failed: (top|mid)'` red), b (g22b/stall-b.diff: raw early text then the ordered report; same check red), b2 (g23/stall-b2.diff: one early line `idc: a case failed (first seen at FILE:LINE); the report in order follows`, wave passes parked in $WORK/pending and committed by case_record or the TERM trap; uncapped report identical to today plus that line; measured 0 -> 9,268 -> 15,987 with the notice in the first run at 46 s; wart: the location can be a caller case). Waits on the user decision D-stall-report (recommended b2)."
               },
               {
                 "id": "P1.7.10",
@@ -86,14 +86,14 @@
                   {
                     "id": "P1.7.11",
                     "title": "tests/cache.sh 'a build creates one front-end cache entry' (had 0, now 4) on gmktec",
-                    "status": "todo",
-                    "note": "00:47 Not a timing check; reproduced 3 of 3 runs. Seeding copies binaries but a copy with stamps also rebuilt (not resolved)."
+                    "status": "active",
+                    "note": "01:17 A lane is diagnosing and fixing it now (scratchpad g25), together with P1.7.12. Earlier: not a timing check; reproduced 3 of 3 runs."
                   },
                   {
                     "id": "P1.7.12",
                     "title": "tests/cache_files.sh 'a cold build runs every case' reads the first idc: cases line, which is a stage rebuild's, not the fixture's",
-                    "status": "todo",
-                    "note": "00:48 Reproduced 2 of 2: stats '183 0 183 / 13935 0 13935 / 22 0 22'; cf_build reads the first `idc: cases` line, which belongs to a stage-tool rebuild under the script's isolated IDC_CACHE_DIR, not the fixture. Same cause as P1.7.11."
+                    "status": "active",
+                    "note": "01:17 A lane is diagnosing and fixing it now (scratchpad g25), together with P1.7.11. Earlier: cf_build reads the first `idc: cases` line, which belongs to a stage-tool rebuild under the isolated IDC_CACHE_DIR, not the fixture."
                   }
                 ]
               },
@@ -179,7 +179,7 @@
                 "id": "P1.7.13",
                 "title": "run.sh names exits 1: NAMES.md does not match the library",
                 "status": "todo",
-                "note": "00:48 Seen after idstd 8123d325 on gmktec: names buffer_source_code, colors_anchor_height, colors_anchor_width, colors_answer_bits, colors_grid; nothing wl-related. Whether it predates 8123d325 is unconfirmed."
+                "note": "01:17 Measured on gmktec 2026-11-15: ./run.sh names reports 821 problems: 794 locals/parameters with no row in NAMES.md section 2 (colors_grid in kit/ui/wid/colors/make.id, buffer_source_code in kit/ui/wid/textedit/ops/clean.id, popup_*, textbox_*, widget_*, idstd_ticks_now/deadline/arrived), 19 functions with no row in section 1 (idstd_character_case_class, idstd_string_snake_cut, 17 idstd_rsa_*), 8 stale rows (idstd_p256_equal, ct_mask, ct_select, ct_eq, ct_list_eq, idstd_gcm_halve, idstd_gcm_multiply, idstd_gcm_add_masked). .tests/tool/names has no mode that emits rows, and the check is not part of the whole-library build (see P1.7.16). The row for ticks_reached is accepted. Waits on the user decision D-names-drift."
               },
               {
                 "id": "P1.7.14",
@@ -192,6 +192,12 @@
                 "title": "case_backend_key: no case where a non-.id file under a backend dir changes only the cases that read it, and a missing backend dir is silently skipped",
                 "status": "todo",
                 "note": "01:13 Not tested after idc 72969ae6: a native .c edit invalidates all 16033 cases (by design, the key is per backend, not per file); a missing or unreadable backend directory now hashes nothing for that directory instead of an error. Untested: the first run.sh whole after the change was not confirmed to re-run every case (it took 54 s, the case stats of that run were not captured)."
+              },
+              {
+                "id": "P1.7.16",
+                "title": "Library lanes land code without running ./run.sh names, and no gate runs it",
+                "status": "todo",
+                "note": "01:17 This is how the 821 entries of NAMES.md drift in P1.7.13 accumulated; wire the names check into a gate or into the lane landing checklist."
               }
             ]
           },
