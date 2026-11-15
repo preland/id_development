@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T03:48:00-07:00",
+  "updated": "2026-11-15T03:52:23-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -245,7 +245,7 @@
                 "id": "P1.7.24",
                 "title": "E0408-shaped fixtures masked by an earlier error turn red the day the earlier error stops firing",
                 "status": "open",
-                "note": "03:47 idc 188dd253 fixed twelve tests_feature.sh fixtures whose helper was one operation (lines per masked.md); tests_feature.sh chunks 0-4 passed 36, 85, 11, 50, 83 with 0 failed both before and after, and 112 self_refuse calls unchanged. The compiler prints every error of the first failing phase and E0408 belongs to a later phase, so it never prints beside a case or parse error; all 114 self_refuse calls assert a message substring (none asserts bare failure). Open under P1.7.24: about 25 fixtures in tests_feature.sh are not classified (line ranges 1245-1314, 2093-2174, 2968-3235, 3266, 3311, 3472, and line 1338 needing judgement), the if ../bin/idc ...; then bad forms (959-1226, 2093, 3027, 3459, 3634) are not read, and the other tests/*.sh scripts (lib.sh has 33 refuse calls) are not examined.\\n02:27 The P1.7.21 sweep listed fixtures shaped like E0408 (one-operation functions) that an earlier error currently masks, among them tests_feature.sh function shout near line 2399; they turn red the day the earlier error stops firing. The expected error of shout was not confirmed. Open under P1.7.24: list the sweep's fixtures and confirm each one's expected error."
+                "note": "03:47 idc 188dd253 fixed twelve tests_feature.sh fixtures whose helper was one operation (lines per masked.md); tests_feature.sh chunks 0-4 passed 36, 85, 11, 50, 83 with 0 failed both before and after, and 112 self_refuse calls unchanged. The compiler prints every error of the first failing phase and E0408 belongs to a later phase, so it never prints beside a case or parse error; all 114 self_refuse calls assert a message substring (none asserts bare failure). Open under P1.7.24: about 25 fixtures in tests_feature.sh are not classified (line ranges 1245-1314, 2093-2174, 2968-3235, 3266, 3311, 3472, and line 1338 needing judgement), the if ../bin/idc ...; then bad forms (959-1226, 2093, 3027, 3459, 3634) are not read, and the other tests/*.sh scripts (lib.sh has 33 refuse calls) are not examined. | prior: 02:27 The P1.7.21 sweep listed fixtures shaped like E0408 (one-operation functions) that an earlier error currently masks, among them tests_feature.sh function shout near line 2399; they turn red the day the earlier error stops firing. The expected error of shout was not confirmed. Open under P1.7.24: list the sweep's fixtures and confirm each one's expected error."
               },
               {
                 "id": "P1.7.25",
@@ -317,13 +317,13 @@
         "id": "P2",
         "title": "Front end on the compiler's own source in 5 s or less",
         "status": "active",
-        "note": "03:24 idc bcf22440 (P2.4): esc_xcimported scan removed. Lanes are now measuring the duplicate-case scan (P2.5) and the name-index bucket count (P2.1). | prior: 03:15 Measured: a stage rebuild is about 27 s warm, 23.5 s of it the single-threaded front end on compiler/parse; phases emit_tests 43%, check_scopes 36%, check_bodies 11%. Sampled hot spots: esc_xcimported full node scan per export about 8 s (a lane is on it now), vx_scan/vx_hit with 251 buckets for 44,672 rows about 3 s, check_dup_cases quadratic over 29,968 cases about 1.6 s, find_str linear scans about 1 s. The driver never reads IDC_STAGE_REBUILD: a stage rebuilds only when its stamp is stale (bin/idc near line 1226). | prior: 19:13 Stage rebuild front end goes through stage 0 and takes about 21 s (2 to 3 commands); this is now the largest fixed cost of a compiler edit.",
+        "note": "03:52 Two lanes are now taking a fresh sampled profile of the 12 s front end and a step-by-step breakdown of the stage rebuild (42.6 s wall, 123 s cpu on this machine at bcf22440). idc 26cec5ff (P2.1) took the front end from 15.06 s to 11.93 s user; P2.5 closed as measured and dropped. | prior: 03:24 idc bcf22440 (P2.4): esc_xcimported scan removed. Lanes are now measuring the duplicate-case scan (P2.5) and the name-index bucket count (P2.1). | prior: 03:15 Measured: a stage rebuild is about 27 s warm, 23.5 s of it the single-threaded front end on compiler/parse; phases emit_tests 43%, check_scopes 36%, check_bodies 11%. Sampled hot spots: esc_xcimported full node scan per export about 8 s (a lane is on it now), vx_scan/vx_hit with 251 buckets for 44,672 rows about 3 s, check_dup_cases quadratic over 29,968 cases about 1.6 s, find_str linear scans about 1 s. The driver never reads IDC_STAGE_REBUILD: a stage rebuilds only when its stamp is stale (bin/idc near line 1226). | prior: 19:13 Stage rebuild front end goes through stage 0 and takes about 21 s (2 to 3 commands); this is now the largest fixed cost of a compiler edit.",
         "children": [
           {
             "id": "P2.1",
             "title": "Indexed name lookup instead of linear string scans (language or runtime level, decision D-index)",
             "status": "todo",
-            "note": "03:24 A lane is measuring the vx_scan/vx_hit name-index bucket count (251 buckets for 44,672 rows, about 3 s) under P2.1."
+            "note": "03:52 idc 26cec5ff: idx_n 251 -> 4093 in compiler/parse/conf.id, plus five cases that pin the bucket count or a bucket number (four len(...):(251) -> (4093), one (import fidx)[39] -> [447]). Lane measurement on gmktec, alone on the machine, user cpu, five interleaved rounds: front end on compiler/parse 15.06 s -> 11.93 s median (21%, spread 0.2 s), output md5 identical in all runs, the self-compiled tool byte-identical to the first-generation one; larger primes 16381 and 65521 measured no further gain. Here: emitted C of tools/statusgen and of idstd host/io/kv identical (md5) before and after; small programs not slower (tiny one-file program, seven warm builds, median wall 0.167 s -> 0.166 s, user 0.124 s -> 0.098 s; tools/statusgen three warm builds, median wall 1.650 s -> 1.648 s); stage rebuild plus tiny build 31 s wall rc 0; whole library 16033 already passed, 0 to run, rc 0; cache.sh 43/0, cache_files.sh 14/0, cache_std.sh 7/0. The item stays todo because its scope is indexed lookup in general, not only the bucket count. | prior: 03:24 A lane is measuring the vx_scan/vx_hit name-index bucket count (251 buckets for 44,672 rows, about 3 s) under P2.1."
           },
           {
             "id": "P2.2",
@@ -344,8 +344,8 @@
           {
             "id": "P2.5",
             "title": "check_dup_cases is quadratic over 29,968 cases (about 1.6 s of the front end)",
-            "status": "active",
-            "note": "03:24 A lane is measuring the scan; no change landed. The 1.6 s figure is the 03:15 sampled estimate."
+            "status": "done",
+            "note": "03:52 Measured, dropped: on a quiet machine the duplicate-case scan costs 0.2 s of the 15.06 s front end, inside the 0.2 s spread; the change (a new function dup_run_start and file) was not landed. The earlier sampled estimate of 1.6 s was wrong. | prior: 03:24 A lane is measuring the scan; no change landed. The 1.6 s figure is the 03:15 sampled estimate."
           }
         ]
       },

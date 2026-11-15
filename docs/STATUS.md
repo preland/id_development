@@ -237,7 +237,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
     - `P2.2` Type-check key cache used by stage builds, so an edit rechecks only the functions it touches (todo)
     - `P2.3` Emission cost: profile the 40 MB harness output path (todo)
     - `P2.4` esc_xcimported scanned the whole node table once per export (about 1,017,248 nodes x 3,725 exports) (done)
-    - `P2.5` check_dup_cases is quadratic over 29,968 cases (about 1.6 s of the front end) (active)
+    - `P2.5` check_dup_cases is quadratic over 29,968 cases (about 1.6 s of the front end) (done)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
