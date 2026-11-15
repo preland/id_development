@@ -22,16 +22,3 @@ given log_fixture_parse("1\tattempt\ta\tx\t90\tincorrect\t0\t5\tno\t\n2\thint_sh
 given log_fixture_parse("1\tattempt\ta\tx\t90\tcorrect\t0\t5\tno\t\n2\tsession_next\ta\n") ((import log_fixture_events), 0):(0)
 given log_fixture_parse("1\tattempt\ta\tx\t90\tincorrect\t0\t5\tno\t\n2\thint_shown\ta\t1\n3\tattempt\ta\tx\t90\tcorrect\t0\t5\tno\t\n4\thint_shown\ta\t1\n") ((import log_fixture_events), 2):(1)
 
-// Hints plus hints shown after the attempt, attempt by attempt: the hints column independence is measured on
-// (retention keeps reading the attempt's own hints, since a hint after the answer does not make the answer aided).
-score_helped(int[] score_hints, int[] score_after_hints) {
-  int[] score_summed = [];
-  int score_at = 0;
-  while (score_at < len(score_hints)) {
-    push(score_summed, score_hints[score_at] + score_after_hints[score_at]);
-    score_at = score_at + 1;
-  }
-} return int[] score_summed;
-([0, 4, 1, 0], [2, 0, 1, 0]):([2, 4, 2, 0])[time:O(n), mem:O(n)]
-([0, 0, 1, 2, 0, 3, 0, 0], [1, 1, 0, 0, 2, 0, 0, 1]):([1, 1, 1, 2, 2, 3, 0, 1])[time:O(n), mem:O(n)]
-([], []):([])
