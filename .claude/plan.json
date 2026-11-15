@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T07:16:00-07:00",
+  "updated": "2026-11-15T07:21:52-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -441,7 +441,7 @@
             "id": "P2.17",
             "title": "After a compiler edit the next build rebuilds the standard-library index: 4.6 s, of which about 3 s is 38,000 small shell steps",
             "status": "todo",
-            "note": "07:15 Lane on this machine (scratchpad g85/phases.md), one-function compiler edit then tools/dupscan, default cap, three samples 26.8 to 27.1 s wall: nested stage build 14.1 s (front end 4.3 s, link 3.1 s, split_harness 1.6 s, case_plan 1.0 s), outer build 12.7 s. Before its collected stamp the outer build spends 4.6 s rebuilding the library index: idparse --index 1.54 s, then 2286 mv -f of shard files, 3644 read iterations and 2290 SRC_FILES+= in bin/idc; the index directory is named after the tool, so it repeats on every compiler edit and on an undo (8.8 s against 1.6 s for a no-change build). A lane is batching the shell steps in a scratch copy."
+            "note": "07:21 idc 5df263a5 lands the batching: collected stamp after an index rebuild with an empty index directory 2.39 s and 2.32 s (lane saw 2.55 to 2.58 s against 4.48 s with the old driver), warm index directory 0.42 s, emitted C of statusgen and dupscan unchanged by md5; gates tests/cache_std.sh 7/0, cache_files.sh 14/0, cache.sh 43/0, tests_feature.sh 1 85/0, tests_feature.sh 4 83/0, idstd build exit 0 (16033 cases already passed, 0 run: a cache replay); failure probe (IDC_MEM_LIMIT=10, fresh index directory) failed in idlex before the shard step, so it did not reach the new staging directory: no shards.tmp.* or partial shards left, and the same directory then built with exit 0 and 2286 shards. Left under P2.17: idparse --index itself (1.54 s) and the index directory being named after the tool, so every compiler edit still rebuilds it; `mv -t` is a GNU option, which matters when macOS is supported. | prior: 07:15 Lane on this machine (scratchpad g85/phases.md), one-function compiler edit then tools/dupscan, default cap, three samples 26.8 to 27.1 s wall: nested stage build 14.1 s (front end 4.3 s, link 3.1 s, split_harness 1.6 s, case_plan 1.0 s), outer build 12.7 s. Before its collected stamp the outer build spends 4.6 s rebuilding the library index: idparse --index 1.54 s, then 2286 mv -f of shard files, 3644 read iterations and 2290 SRC_FILES+= in bin/idc; the index directory is named after the tool, so it repeats on every compiler edit and on an undo (8.8 s against 1.6 s for a no-change build). A lane is batching the shell steps in a scratch copy."
           },
           {
             "id": "P2.18",
