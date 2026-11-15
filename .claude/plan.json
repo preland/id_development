@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T01:24:50-07:00",
+  "updated": "2026-11-15T01:50:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -68,8 +68,8 @@
               {
                 "id": "P1.7.8",
                 "title": "docs/SPEC.md:1464 calls ticks() monotonic milliseconds from an unspecified origin without the signed 32-bit wrap",
-                "status": "todo",
-                "note": "00:47 It is a signed 32-bit count: negative after 24.8 days, wraps at 49.7; times must be compared by wrapped difference."
+                "status": "done",
+                "note": "01:48 umbrella 00c3b2c7: the ticks() bullet in docs/SPEC.md now states the signed 32-bit wrap and names ticks_reached (text only). 00:47 It is a signed 32-bit count: negative after 24.8 days, wraps at 49.7; times must be compared by wrapped difference."
               },
               {
                 "id": "P1.7.9",
@@ -146,14 +146,14 @@
                   {
                     "id": "P1.7.5.4",
                     "title": "gym/TRIAL.md lines 486 and 488 still name the removed gym_live_begin",
-                    "status": "todo",
-                    "note": "23:33 Split out of P1.7.5.3; the function went in umbrella cb70f439 and the text was not updated."
+                    "status": "done",
+                    "note": "01:48 umbrella 00c3b2c7: both lines now name gym_begin_session, the replacement per cb70f439. 23:33 Split out of P1.7.5.3; the function went in umbrella cb70f439 and the text was not updated."
                   },
                   {
                     "id": "P1.7.5.5",
                     "title": "jsontool fixture_temporary_file still calls fs_drop_exit, which docs/TESTS.md lines 104-118 say a case must not use",
-                    "status": "todo",
-                    "note": "23:33 trials/jsontool/cli/report/rig/load/tmp/make.id:4 calls fs_drop_exit(temporary_path); the compiler does not report it, so only reading the rule finds it (the harness already removes the case's directory)."
+                    "status": "done",
+                    "note": "01:50 umbrella 00c3b2c7: the call is gone and the function's statements were regrouped to keep the chain layout legal. Local build of trials/jsontool with --allow-untested, TMPDIR in scratchpad: rc 0 in 16 s, idc: cases 1026 total, 0 already passed, 1026 to run; no jsontool_* entries in that TMPDIR or in /tmp before or after, so the harness removes the case directory. 23:33 trials/jsontool/cli/report/rig/load/tmp/make.id:4 calls fs_drop_exit(temporary_path); the compiler does not report it, so only reading the rule finds it (the harness already removes the case's directory)."
                   },
                   {
                     "id": "P1.7.5.1",
@@ -240,8 +240,8 @@
               {
                 "id": "P1.8.2",
                 "title": "Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s",
-                "status": "todo",
-                "note": "01:33 Measured on gmktec (lane, scratchpad g27): the scaling-claim guess is ruled out (226 claim groups, none holds the heavy cases). About 90 P-256 and TLS cases cost 0.7 to 2.9 s each (host/io/net/tls/handshake_a.id:20 2.87 s, handshake_b.id:51 2.84 s, core/fmt/tls/verify.id:26 1.43 s) against about 10 ms for the rest, roughly 60% of case CPU; round-robin deals them unevenly and each wave waits for its slowest shard (slowest shards sum 33.5 s over waves 0 to 6, mean shards 10 s). One wave: shards 17.0 to 38.5 s, mean 26 s. Harness compile and link 4.6 s; -O1 changes nothing. A hash spread of shard_masks gave 38.5 -> 35.8 s (noise), so it is not adopted. Sixteen shards at once run 1.4 times slower than serial with sys 271 s against user 227 s, cause not looked at. The fix is a design choice: decision D-shards. 00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
+                "status": "active",
+                "note": "01:50 idc a39ccfd0 (idtc_teardown.c idtc_pull): the ppoll timeout is reset inside the loop, because Linux ppoll overwrites it with the time left, so after the first 50 ms the parent spun while a case ran. Local, 12 threads: cd idstd && ./run.sh whole went 210 s (gate) to 55.5 s wall (rc 0, user 75.6 s, sys 28.4 s); cache.sh 43/0 in 40 s (gate 39), cache_files.sh 14/0 in 11 s (gate 9), cache_reach.sh 25/0 in 80 s (gate 93), tests_feature_0 to 4 all rc 0 in 30, 45, 11, 18, 41 s (gate 27, 57, 10, 17, 48). The runner imbalance below is still open: decision D-shards. 01:33 Measured on gmktec (lane, scratchpad g27): the scaling-claim guess is ruled out (226 claim groups, none holds the heavy cases). About 90 P-256 and TLS cases cost 0.7 to 2.9 s each (host/io/net/tls/handshake_a.id:20 2.87 s, handshake_b.id:51 2.84 s, core/fmt/tls/verify.id:26 1.43 s) against about 10 ms for the rest, roughly 60% of case CPU; round-robin deals them unevenly and each wave waits for its slowest shard (slowest shards sum 33.5 s over waves 0 to 6, mean shards 10 s). One wave: shards 17.0 to 38.5 s, mean 26 s. Harness compile and link 4.6 s; -O1 changes nothing. A hash spread of shard_masks gave 38.5 -> 35.8 s (noise), so it is not adopted. Sixteen shards at once run 1.4 times slower than serial with sys 271 s against user 227 s, cause not looked at. The fix is a design choice: decision D-shards. 00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
               },
               {
                 "id": "P1.8.3",
@@ -260,6 +260,12 @@
                 "title": "The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec",
                 "status": "todo",
                 "note": "00:48 Only TERM from timeout on the default C target was run. After idc 80d05f63 the fixtures no longer die on E0408: cache_reach.sh 25/0, cache_files.sh 13/1 and cache.sh 42/1 on gmktec (the two reds are P1.7.11 and P1.7.12). No test exercises IDC_BUDGET."
+              },
+              {
+                "id": "P1.8.6",
+                "title": "About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case",
+                "status": "todo",
+                "note": "01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
               }
             ]
           }
