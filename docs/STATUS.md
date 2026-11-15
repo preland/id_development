@@ -297,6 +297,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.19` A case's cache key contains the case's own index, so adding or removing one case re-runs every case numbered after it (active)
       - `P2.23.20` Case planning reads 40 MB of generated test program; it needs only three line kinds (done)
       - `P2.23.21` unit_split tests a case-setup line without a regex that has .* in the middle (done)
+      - `P2.23.22` collected and split_program phases profiled: nothing kept (done)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
