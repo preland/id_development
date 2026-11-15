@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-14T23:33:00-07:00",
+  "updated": "2026-11-15T00:05:14-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -143,15 +143,39 @@
           {
             "id": "P1.8",
             "title": "A budget below the front end's run time converges instead of restarting the front end every run",
-            "status": "todo",
+            "status": "active",
             "note": "19:21 Integrator proof on a fresh cache: IDC_BUDGET=4 on demos/hello gave 80 runs, all exit 75, every one paused at 3.9 s with '0 of 139 harness units were started'; the front end restarts each run instead of the rerun attaching to it. IDC_BUDGET=10 converges (twelve pauses, then 0, 131 s). Also seen: tests/run.sh core_self ran only two parity cases in 38 s.",
             "children": [
               {
                 "id": "P1.8.1",
                 "title": "A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec",
-                "status": "todo",
-                "note": "23:33 Seven reruns at a 50 s limit all restarted from 0 already passed; cause being diagnosed. Measured on gmktec with no limit: a complete run of ../quill took 93 s (RC 1, 3981 total, 0 already passed, 3981 to run), the next run took 8 s (3923 already passed, 58 to run), so passes are kept after a run that completes; whole-run time is over the 50 s the killed runs allowed, so they never finished a wave."
-              }
+                "status": "done",
+                "note": "00:05 idc cd782c07: a build killed by TERM or INT while its cases run flushes the passes of the wave in flight (case_flush, CASE_RC=1 like the budget path). Measured on gmktec with ../quill, cases cache emptied, 20 s limit per run: 0, then 2546, then 3479 already passed over three killed runs (each exit 124, 24 to 27 s wall), then 3830 and 3923 on the next two (exit 1, the known app_page_scroll failure, 58 cases not run behind it). A case edited in a jsontool copy between a killed run and a full run was reported failed, not already passed. No new work directories under TMPDIR and no harness left after a kill. Open work: P1.8.2 to P1.8.5."
+              },
+              {
+                    "id": "P1.8.2",
+                    "title": "Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s",
+                    "status": "todo",
+                    "note": "00:05 Suspected, not confirmed: one heavy shard holds all the scaling-claim cases (a claim's cases stay in one wave and one shard). Found while landing P1.8.1."
+                  },
+                  {
+                    "id": "P1.8.3",
+                    "title": "A killed case run leaves idcase_* fixture directories behind in TMPDIR",
+                    "status": "todo",
+                    "note": "00:05 Seen on gmktec after killed quill runs: /tmp/rt held 5 idcase_* directories before a killed run and 6 after it. case_flush kills the harnesses with KILL, so they cannot remove their own."
+                  },
+                  {
+                    "id": "P1.8.4",
+                    "title": "case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it",
+                    "status": "todo",
+                    "note": "00:05 A 20 s timeout ended the build 23.7, 24.2 and 26.8 s after start. A caller that follows timeout with a short KILL grace loses the flush."
+                  },
+                  {
+                    "id": "P1.8.5",
+                    "title": "The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec",
+                    "status": "todo",
+                    "note": "00:05 Only TERM from timeout on the default C target was run. tests/cache.sh (19 pass, 24 fail) and tests/cache_files.sh (0 pass, 14 fail) die on E0408 wrapper errors in their own fixtures (slow_leaf, pause, work, plain) before any case runs; tests/cache_reach.sh gives 11 pass, 14 fail with the old and the new bin/idc alike (the clock cases, ticks overflow at 29 days uptime on gmktec). No test exercises IDC_BUDGET."
+                  }
             ]
           }
         ]

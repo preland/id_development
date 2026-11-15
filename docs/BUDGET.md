@@ -58,3 +58,7 @@ next run, keeping the passes it had, and the run after that starts what is left.
 
 Before the budget existed the second row could not finish in 15-second
 commands at all: each attempt was killed with nothing kept.
+
+A build killed by SIGTERM or SIGINT (a `timeout`) while its cases run keeps the
+cases that had already passed in the wave in flight; the next run skips them.
+SIGKILL keeps nothing of that wave.
