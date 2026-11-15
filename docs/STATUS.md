@@ -38,7 +38,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idc/compiler` | 1877 | 4718 | 12306 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
-| `idc/tools` | 701 | 1701 | 4670 | 3 | 0 |
+| `idc/tools` | 701 | 1701 | 4671 | 3 | 0 |
 | `idstd/core/data` | 193 | 480 | 1430 | 0 | 0 |
 | `idstd/core/fmt` | 459 | 1099 | 3854 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11127 | 26134 | 69879 | 367 | 0 |
+| **all** | 11127 | 26134 | 69880 | 367 | 0 |
 | of which idstd | 2307 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -83,7 +83,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idc/compiler` | 0 | 3 | 2899 | 1608 | 208 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
-| `idc/tools` | 3 | 0 | 1042 | 527 | 129 |
+| `idc/tools` | 3 | 0 | 1041 | 528 | 129 |
 | `idstd/core/data` | 0 | 0 | 268 | 154 | 58 |
 | `idstd/core/fmt` | 0 | 0 | 515 | 368 | 216 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16796 | 7009 | 1962 |
+| **all** | 362 | 5 | 16795 | 7010 | 1962 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -229,7 +229,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.29` tests/cache_reach.sh takes over 60 s and cannot run in part (done)
       - `P1.7.30` bootstrap/idparse.c is stale again after the 2026-11-15 compiler fixes (done)
       - `P1.7.31` Other caches may record a failure caused by a memory limit: library precheck bad/ markers (bin/idc about 1888-1919), the case cache, unit objects (done)
-      - `P1.7.32` tests/cache.sh fails `a build creates one front-end cache entry (had 0, now 2)` after edit builds leave stale helper binaries in the shared cache; one plain build clears it (todo)
+      - `P1.7.32` tests/cache.sh fails `a build creates one front-end cache entry (had 0, now 2)` after edit builds leave stale helper binaries in the shared cache; one plain build clears it (done)
     - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
       - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
       - `P1.8.2` Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s (active)
@@ -298,6 +298,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.20` Case planning reads 40 MB of generated test program; it needs only three line kinds (done)
       - `P2.23.21` unit_split tests a case-setup line without a regex that has .* in the middle (done)
       - `P2.23.22` collected and split_program phases profiled: nothing kept (done)
+      - `P2.23.23` Reach tool's own build ran every case unkeyed and could not resume under a budget (active)
+      - `P2.23.24` Stale key tool rebuilt by main build and pre-check into one temporary name (done)
+      - `P2.23.25` Library pre-check once re-ran all 16,033 library cases after a compiler edit (open)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
       - `P3.1.1` cache_reach.sh: constant edits are keyed globally (3 checks red) (done)
