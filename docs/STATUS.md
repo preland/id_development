@@ -32,7 +32,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `quill` | 612 | 1437 | 3981 | 0 | 0 |
 | `quillcheck` | 74 | 184 | 548 | 0 | 0 |
 | `themecheck` | 22 | 57 | 145 | 0 | 0 |
-| `trials` | 383 | 893 | 2734 | 0 | 0 |
+| `trials` | 381 | 891 | 2728 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
 | `idc/compiler` | 1868 | 4730 | 12349 | 3 | 0 |
@@ -49,10 +49,10 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/host/num` | 20 | 16 | 91 | 0 | 0 |
 | `idstd/host/os` | 123 | 174 | 451 | 0 | 0 |
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
-| `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
+| `idstd/kit/media` | 567 | 1459 | 4004 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11111 | 26151 | 69943 | 367 | 0 |
-| of which idstd | 2300 | 5252 | 16007 | 2 | 0 |
+| **all** | 11110 | 26151 | 69941 | 367 | 0 |
+| of which idstd | 2301 | 5254 | 16011 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
 
@@ -77,7 +77,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `quill` | 0 | 0 | 859 | 467 | 111 |
 | `quillcheck` | 0 | 0 | 76 | 92 | 16 |
 | `themecheck` | 0 | 0 | 41 | 12 | 4 |
-| `trials` | 0 | 0 | 459 | 318 | 116 |
+| `trials` | 0 | 0 | 458 | 317 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
 | `idc/compiler` | 0 | 3 | 2905 | 1611 | 211 |
@@ -94,10 +94,10 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/host/num` | 0 | 0 | 1 | 4 | 11 |
 | `idstd/host/os` | 0 | 0 | 108 | 58 | 8 |
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
-| `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
+| `idstd/kit/media` | 0 | 2 | 979 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16803 | 7015 | 1966 |
-| of which idstd | 0 | 2 | 3072 | 1464 | 714 |
+| **all** | 362 | 5 | 16804 | 7014 | 1966 |
+| of which idstd | 0 | 2 | 3074 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
 
@@ -198,8 +198,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.10` tests/cache.sh and tests/cache_files.sh: fixtures repaired, one check each still red on gmktec (done)
         - `P1.7.11` tests/cache.sh 'a build creates one front-end cache entry' (had 0, now 4) on gmktec (done)
         - `P1.7.12` tests/cache_files.sh 'a cold build runs every case' reads the first idc: cases line, which is a stage rebuild's, not the fixture's (done)
-      - `P1.7.2` trials/kv memory_block_byte_at and idstd_jpeg_fixture_pixel_byte differ only in the imported value they read (E0405; not a compiler defect) (todo)
-        - `P1.7.2.1` D-byte-reader waiting: trials/kv red on word vs int address; lane diff unlanded (scratch g146/w/e0405.diff) (todo)
+      - `P1.7.2` trials/kv memory_block_byte_at and idstd_jpeg_fixture_pixel_byte differ only in the imported value they read (E0405; not a compiler defect) (done)
+        - `P1.7.2.1` D-byte-reader waiting: trials/kv red on word vs int address; lane diff unlanded (scratch g146/w/e0405.diff) (done)
       - `P1.7.3` trials/csvq defines its own csv_parse and csv_write_row, colliding with the library's names (lib_csv, tmpguard_14 red) (active)
         - `P1.7.3.1` trials/csvlib exports csv_rows and csv_cell, colliding with the library's names (decision D-csvlib-names) (todo)
       - `P1.7.4` quill layout_page_test_paginate wrapper (tmpguard_10), the last E0408 left in the quill build (active)
