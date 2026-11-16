@@ -623,9 +623,45 @@
                 "title": "Refused take-over shapes leak instead of freeing (conflicts with the memory-must-be-freed decision)",
                 "status": "todo",
                 "note": "10:21 Opened from P2.22.2. The probe at idc b1276d42 (scratchpad g127/w12) found most refused take-over shapes free fewer blocks than they allocate (e.g. programs c6 and c7)."
+              },
+              {
+                "id": "P2.22.4",
+                "title": "qmon happy connect path against a real QEMU is not tested",
+                "status": "todo",
+                "note": "21:50 Opened from D-qmon-cases a. The cases use socat listeners and a stand-in program, never a real QEMU."
+              },
+              {
+                "id": "P2.22.5",
+                "title": "Removing greet from setup stays green; it needs a live-peer case",
+                "status": "todo",
+                "note": "21:50 Opened from D-qmon-cases a."
+              },
+              {
+                "id": "P2.22.6",
+                "title": "Socket names stay /tmp/qmon.<ticks> because fs_mktemp paths can exceed the 107-byte socket limit",
+                "status": "todo",
+                "note": "21:50 Opened from D-qmon-cases a. Conflicts with the randomized-tmp-names rule; needs a decision."
+              },
+              {
+                "id": "P2.22.7",
+                "title": "qmon has no usage message: a no-argument run crashes with index out of bounds at arg/init.id argv[1]",
+                "status": "todo",
+                "note": "21:50 Opened from D-qmon-cases a."
+              },
+              {
+                "id": "P2.22.8",
+                "title": "About 430 stale /tmp/qmon.* files from earlier failed runs wait for the user's say to delete",
+                "status": "todo",
+                "note": "21:50 439 counted with ls -d /tmp/qmon.* | wc -l before and after the landing; nothing deleted."
+              },
+              {
+                "id": "P2.22.9",
+                "title": "A cold qmon build is about 50 s, of which the cases are 12 s",
+                "status": "todo",
+                "note": "21:50 Opened from D-qmon-cases a."
               }
             ],
-            "note": "15:20 ct builds again (idc eadaf765): the cause was the library's removal of idstd_aead_difference in favour of ct_list_eq (idstd 471773a5); the tool now times ct_list_eq over 16 bytes, its result is a mask (-1 equal, 0 not), the cases follow and one unequal case was added (red-proof 5 failed as wanted, restored build rc 0); the target's user-visible name aead_difference was left unchanged (open question, not decided). qmon remains: its three uncased functions (setup, run, drive) cannot be given honest cases as written (each case waits out two 10 s connect timeouts; six cases about 120 s); held for the owner's decision D-qmon-cases. | prior: 09:16 wlgen now builds; ct (E0304 idstd_aead_difference) and qmon (E0501, three uncased functions) remain. | prior: 08:59 wlgen cause located: a compiler miscompile, not the library. The element-move optimisation (last read of x[i] from a local list moves the element out and writes 0 into the slot) accepts any earlier declaration of the name without looking at its initialiser (esc_mvstmt in .../escape/deep/elem/moved.id, esc_declat in .../escape/deep/mv/arg.id), so a local alias of a global list (`string[] x = (import g); push(dst, x[i]);`) nulls the global's slot and a later reader crashes on len of NULL (sanitizer SEGV in id_slen; no double free). Direct `(import g)[i]` is not affected. Upper bound of exposure: 103 declarations of the alias form in 57 files across compiler, library and tools; how many have the triggering shape is unmeasured. Whether the IR backend reads the same move list is unchecked. Open under P2.22.1: the fix. | prior: 08:53 Diagnosed in a scratch copy, not confirmed in the real tree. ct: E0304, tools/ct/call.id:24 calls idstd_aead_difference, which the library no longer has; a one-line replacement with ct_list_eq(..., 16) + 1 builds with 59 cases in scratch (g118/ct.diff), held because it changes which function the constant-time tool measures. qmon: E0501 on run and drive (go/a/session/drive.id) and setup (go/a/setup/boot.id), deliberately uncased because each case would wait out two 10 s socket timeouts; a fix needs a design choice, and tests/kernel.sh builds qmon so the kernel boot test may be broken (not checked). wlgen: its case wg_t_load() is killed by signal 11, and on a reduced fixture a string-list slot holds NULL where an empty string is expected; cause not found, a lane is reducing it; idstd/run.sh's wlgen section depends on it. | prior: 08:41 Found by the tools/ sweep (P2.20.3): exit 1 in both modes with the scratch driver. ct: idstd_aead_difference ... nothing by this name is any of them. qmon: E0501, run in go/a/session/drive.id has 0 test cases. wlgen: error text not read. Not checked in the real tree."
+            "note": "21:50 qmon builds (idc 481ce93c, D-qmon-cases a): connect timeout and spawned program are settings, setup/run/drive have cases, close_sockets removes its socket files. Ran: bin/idc tools/qmon exit 0 (cases run, 2 s warm after the 16-file build proven earlier at about 50 s); the two unlinked.id cases now end with then qa_check_nc1 (0 after close_sockets because the socket is gone and the probe fails, 1 without it because the listener is still up; both tear the socat listeners down); tests/run.sh tmpguard_7 exit 0, PASS tools/qmon 0 new entries, 65 s. Not run: the full gate. Follow-ups: P2.22.4, P2.22.5, P2.22.6, P2.22.7, P2.22.8, P2.22.9 [covered: each is its own child]. | prior: 15:20 ct builds again (idc eadaf765): the cause was the library's removal of idstd_aead_difference in favour of ct_list_eq (idstd 471773a5); the tool now times ct_list_eq over 16 bytes, its result is a mask (-1 equal, 0 not), the cases follow and one unequal case was added (red-proof 5 failed as wanted, restored build rc 0); the target's user-visible name aead_difference was left unchanged (open question, not decided). qmon remains: its three uncased functions (setup, run, drive) cannot be given honest cases as written (each case waits out two 10 s connect timeouts; six cases about 120 s); held for the owner's decision D-qmon-cases. | prior: 09:16 wlgen now builds; ct (E0304 idstd_aead_difference) and qmon (E0501, three uncased functions) remain. | prior: 08:59 wlgen cause located: a compiler miscompile, not the library. The element-move optimisation (last read of x[i] from a local list moves the element out and writes 0 into the slot) accepts any earlier declaration of the name without looking at its initialiser (esc_mvstmt in .../escape/deep/elem/moved.id, esc_declat in .../escape/deep/mv/arg.id), so a local alias of a global list (`string[] x = (import g); push(dst, x[i]);`) nulls the global's slot and a later reader crashes on len of NULL (sanitizer SEGV in id_slen; no double free). Direct `(import g)[i]` is not affected. Upper bound of exposure: 103 declarations of the alias form in 57 files across compiler, library and tools; how many have the triggering shape is unmeasured. Whether the IR backend reads the same move list is unchecked. Open under P2.22.1: the fix. | prior: 08:53 Diagnosed in a scratch copy, not confirmed in the real tree. ct: E0304, tools/ct/call.id:24 calls idstd_aead_difference, which the library no longer has; a one-line replacement with ct_list_eq(..., 16) + 1 builds with 59 cases in scratch (g118/ct.diff), held because it changes which function the constant-time tool measures. qmon: E0501 on run and drive (go/a/session/drive.id) and setup (go/a/setup/boot.id), deliberately uncased because each case would wait out two 10 s socket timeouts; a fix needs a design choice, and tests/kernel.sh builds qmon so the kernel boot test may be broken (not checked). wlgen: its case wg_t_load() is killed by signal 11, and on a reduced fixture a string-list slot holds NULL where an empty string is expected; cause not found, a lane is reducing it; idstd/run.sh's wlgen section depends on it. | prior: 08:41 Found by the tools/ sweep (P2.20.3): exit 1 in both modes with the scratch driver. ct: idstd_aead_difference ... nothing by this name is any of them. qmon: E0501, run in go/a/session/drive.id has 0 test cases. wlgen: error text not read. Not checked in the real tree."
           },
           {
             "id": "P2.21",
