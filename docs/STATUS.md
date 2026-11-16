@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1870 | 4722 | 12321 | 3 | 0 |
+| `idc/compiler` | 1872 | 4728 | 12339 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 701 | 1705 | 4684 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11115 | 26142 | 69908 | 367 | 0 |
+| **all** | 11117 | 26148 | 69926 | 367 | 0 |
 | of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2900 | 1610 | 209 |
+| `idc/compiler` | 0 | 3 | 2903 | 1612 | 210 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1043 | 530 | 129 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16798 | 7014 | 1963 |
+| **all** | 362 | 5 | 16801 | 7016 | 1964 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -125,7 +125,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `trials` | 3 | 8 | 5 | 3 | 91 | 0 | 3 | 0 |
 | `uicheck` | 0 | 2 | 1 | 3 | 1 | 0 | 0 | 0 |
 | `videos` | 0 | 2 | 1 | 0 | 75 | 0 | 0 | 0 |
-| `idc/compiler` | 67 | 14 | 8 | 164 | 137 | 7 | 692 | 717 |
+| `idc/compiler` | 67 | 14 | 8 | 164 | 141 | 7 | 695 | 717 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
 | `idc/tools` | 22 | 7 | 4 | 24 | 159 | 3 | 15 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3604 | 3112 | 114 | 3074 | 717 |
+| **all** | 169 | 15 | 3 | 3604 | 3116 | 114 | 3077 | 717 |
 | of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -295,8 +295,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.9` ty_row_kind, ty_num and ty_fits scan the type-name list linearly for every literal (todo)
         - `P2.23.9.1` The width list is still a second literal (todo)
       - `P2.23.10` Does the type-check skip cache (tkskip) skip anything on an edit build? (done)
-      - `P2.23.11` Skipping literal fitting and C emit for cases that will not re-run changes what is checked and emitted (todo)
-        - `P2.23.11.1` case-skip change proven in scratch (g144/w/caseskip.diff): signature, import, failing-case and freestanding proofs pass; waits for landing (todo)
+      - `P2.23.11` Skipping literal fitting and C emit for cases that will not re-run changes what is checked and emitted (done)
+        - `P2.23.11.1` case-skip change proven in scratch (g144/w/caseskip.diff): signature, import, failing-case and freestanding proofs pass; waits for landing (done)
       - `P2.23.12` The claim-emitting step costs 145 ms and the cause is unidentified (done)
       - `P2.23.13` Setup rows cost 126 ms in the parse run: where-text 49 ms and call-text 51 ms (done)
       - `P2.23.14` The occasional 20 s first edit build is the harness phase unit compile (6.85 s against about 1.3-1.5 s) (done)
@@ -306,6 +306,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.18` Fresh phase table of a one-line edit build of compiler/parse (done)
       - `P2.23.19` A case's cache key contains the case's own index, so adding or removing one case re-runs every case numbered after it (active)
         - `P2.23.19.9` core_self and core_fix red before the case-key change as well (todo)
+        - `P2.23.19.10` diagnostics_docs_0 red on the E0842 Correct example (C error -Wdeclaration-missing-parameter-type in harness.c) (todo)
         - `P2.23.19.1` bootstrap/*.c is stale against compiler/ (self_host_build.sh stage0 check red) (done)
         - `P2.23.19.2` Is the absolute-path file order (sort_by_abs_path) needed once the stage rebuild is lazy, and how many seconds does the fix save (todo)
       - `P2.23.20` Case planning reads 40 MB of generated test program; it needs only three line kinds (done)
