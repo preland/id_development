@@ -35,10 +35,10 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1877 | 4721 | 12318 | 3 | 0 |
+| `idc/compiler` | 1870 | 4721 | 12318 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
-| `idc/tools` | 703 | 1705 | 4684 | 3 | 0 |
+| `idc/tools` | 701 | 1705 | 4684 | 3 | 0 |
 | `idstd/core/data` | 193 | 480 | 1430 | 0 | 0 |
 | `idstd/core/fmt` | 459 | 1099 | 3854 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11124 | 26141 | 69905 | 367 | 0 |
+| **all** | 11115 | 26141 | 69905 | 367 | 0 |
 | of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -231,6 +231,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.30` bootstrap/idparse.c is stale again after the 2026-11-15 compiler fixes (done)
       - `P1.7.31` Other caches may record a failure caused by a memory limit: library precheck bad/ markers (bin/idc about 1888-1919), the case cache, unit objects (done)
       - `P1.7.32` tests/cache.sh fails `a build creates one front-end cache entry (had 0, now 2)` after edit builds leave stale helper binaries in the shared cache; one plain build clears it (done)
+      - `P1.7.33` layout checker aborts on any file name shorter than 3 characters (`str span out of bounds: i=0 n=-1`) (todo)
     - `P1.8` A budget below the front end's run time converges instead of restarting the front end every run (active)
       - `P1.8.1` A build killed mid-run keeps no passed cases for quill (3,981 cases) on gmktec (done)
       - `P1.8.2` Inside a build the 16 case shards take over 48 s where a manual 16-way replay of the same cases took 11.7 s (active)
@@ -272,6 +273,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.20.3` Library fixtures' calls clauses on unreached functions change a program's emitted code (whole-library builds do not free fs_mktemp results) (todo)
       - `P2.20.4` A leaf function's node range counts unreached neighbours, so `flatten` depends on unrelated loaded code (done)
       - `P2.20.5` Leaf size counts test-case nodes, so a loop is versioned or not depending on how many cases a callee's neighbour has (done)
+      - `P2.20.10` Delete nine blank .id files in the compiler tree (decision D-empty-rules a) (done)
+      - `P2.20.9` Blank-file, empty-directory and comment-only rules (E0708, E0709, E0710) written and proven in scratch; landing waits on D-comment-files (todo)
     - `P2.22` Three tools do not build: ct, qmon, wlgen (active)
       - `P2.22.1` Element move fires on a local alias of a global list and nulls the global's slot (miscompile; kills wlgen wg_t_load) (done)
       - `P2.22.2` Element move: a store into the list inside a nested block is not seen, and two other proofs use the same bare declaration test (todo)
