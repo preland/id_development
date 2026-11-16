@@ -1049,7 +1049,7 @@
                 "id": "P2.24.19",
                 "title": "Shorten flight_check.id:15 to fit the default limit",
                 "status": "todo",
-                "note": "03:30 flight_check.id:15 takes about 1.9 s (several P-256 checks in one case): shorten the case or share verified fixtures so it fits the default limit."
+                "note": "04:37 Profile: the time is two P-256 verifies of about 70 ms each optimised (idstd_p256_combine 53 ms); at -O0 about 280 ms each; flight_check.id:19 is the ECDSA flight with one byte changed, not RSA; the accepted RSA flight is line 23 at 9 ms. One small waste seen, untested: idstd_p256_row's carry loop always runs to limb 65. Depends on the new child above (P2.24.28). Keep todo. | prior: 03:30 flight_check.id:15 takes about 1.9 s (several P-256 checks in one case): shorten the case or share verified fixtures so it fits the default limit."
               },
               {
                 "id": "P2.24.20",
@@ -1097,7 +1097,13 @@
                 "id": "P2.24.27",
                 "title": "Shorten eight idem/engine mesh-loader cases that took over half the 2-second limit",
                 "status": "todo",
-                "note": "04:02 idem/engine: eight mesh-loader cases (game/load/asset/fmt/mesh/.../place/object.id and data.id) took 1.1 to 1.3 s in the landing gate of idem 383c24d3 (0.55 s in an idle scratch run): over half the 2-second limit; find where the time goes and shorten them."
+                "note": "04:37 Cause found, no engine change: every slow case's given chain runs blender_scene_test_setup, which reads test_assets/cube.blend (487,562 bytes, zstd) and decompresses and walks it per case, 0.8 to 1.0 s each; engine loops are linear; no smaller scene asset exists. Options: the test-build optimisation in the new child above (P2.24.28), a faster zstd_decompress in idstd, or one shared setup. Keep todo. | prior: 04:02 idem/engine: eight mesh-loader cases (game/load/asset/fmt/mesh/.../place/object.id and data.id) took 1.1 to 1.3 s in the landing gate of idem 383c24d3 (0.55 s in an idle scratch run): over half the 2-second limit; find where the time goes and shorten them."
+              },
+              {
+                "id": "P2.24.28",
+                "title": "Test-build optimisation: measure a one-function edit loop with function units at -O1 and case tables at -O0, then land or drop per decision D-harness-opt",
+                "status": "todo",
+                "note": "04:37 Profile: one TLS flight check takes 0.14 s optimised, 0.57 s at -O0 and 1 to 2 s in the harness. Library forced runs in a scratch copy: all -O0 slowest case 1037 ms, final run 53.7 s; all -O1 slowest 504 ms but the 11 MB case-table unit ut.c takes 54 s to compile; function units -O1 with ut*.c at -O0 slowest 504 ms, final run 49.2 s, function units 0.15 to 0.37 s typical and 0.29 to 0.81 s largest; no case behaved differently. Driver diff held at scratchpad g178/w/mixedopt.diff (56 lines, not landed). Not measured: the edit loop, the compiler project, repeat runs. Waiting on decision D-harness-opt; work continues with the harness at -O0."
               }
             ]
           }
