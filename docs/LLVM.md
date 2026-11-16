@@ -126,6 +126,13 @@ prints as its literal wherever it is used, which is what LLVM IR wants and
 what makes constant folding a rewrite of one operand rather than a rewrite of
 the instruction stream.
 
+Every pass and the printer read an instruction through the accessors under
+`back/ir/core/read/insn/` rather than indexing the columns, so a column can
+move without a sweep of the tree. A pass rewrites an instruction's fields in
+place through `back/ir/core/store/edit/`: folding `1 + 2` turns the `add` into
+a `const` rather than building a new instruction and replacing every use of the
+old one, so the value id stays the same and every use is already correct.
+
 ### Lowering is deliberately dumb
 
 `back/ir/build/` produces **alloca form**: every local is a stack slot in the
