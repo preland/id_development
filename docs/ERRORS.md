@@ -3958,6 +3958,61 @@ Correct:
 p/conf.id  p/sub/limits.id
 ```
 
+## E0708 a blank file
+
+A blank source file holds no code and says nothing about why it exists, so a
+forgotten leftover cannot be told from a deliberate one. Delete the file, or put
+the code it was made for in it.
+
+Incorrect:
+
+```text
+p/main.id  p/blank.id (no bytes, or only whitespace)
+```
+
+Correct:
+
+```text
+p/main.id
+```
+
+## E0709 an empty directory
+
+An empty directory holds nothing and git does not keep one, so it exists in one
+checkout and not in another. Delete the directory, or put the files it was made
+for in it.
+
+Incorrect:
+
+```text
+p/main.id  p/gap/
+```
+
+Correct:
+
+```text
+p/main.id
+```
+
+## E0710 a file with only comments
+
+A source file with nothing but comments compiles to nothing, so it only looks like
+code and hides where the real code went. Delete the file, or write the code its
+comment describes; if the comment is documentation, move it to a doc file or to
+the file that holds the code.
+
+Incorrect:
+
+```text
+p/main.id  p/note.id (only `//` comments)
+```
+
+Correct:
+
+```text
+p/main.id
+```
+
 ## E0801 a pure function writes an export
 
 A function marked `pure` promises that its result depends on its arguments alone
