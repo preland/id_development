@@ -26,10 +26,15 @@ what you commit is what the project is: be exact, and stop when something does n
    second one while it runs. Read the log's end and its exit status when it finishes. Remember
    that some tools here exit 0 on failure and print counts that are not results: confirm the check
    actually ran the cases it claims.
-3. Green: commit locally, one commit per fix, in the repository's existing message style, with no
+3. A landing in `/home/preland/git/idstd` that adds or changes any `.id` file under `core/`, `host/`
+   or `kit/` also runs `./run.sh names` there (about 15 seconds, with `TMPDIR=/tmp` and `ID_DEV`
+   pointing at the compiler) whether or not the brief names it. It must exit 0. If it reports names
+   missing from `NAMES.md`, do not commit: report the lines, so the lane that wrote the code adds
+   the rows (the tool prints them: see the header of `run.sh`).
+4. Green: commit locally, one commit per fix, in the repository's existing message style, with no
    attribution lines of any kind. Red: do not commit. Leave the tree as the brief found it if you
    can do so without deleting anything; otherwise leave it and say exactly what state it is in.
-4. If the brief says so, update `.claude/plan.json` in the same pass (field `note`, status of the
+5. If the brief says so, update `.claude/plan.json` in the same pass (field `note`, status of the
    item and of its parent) and commit that in the umbrella.
 
 # Never
