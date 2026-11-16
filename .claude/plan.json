@@ -286,6 +286,18 @@
                 "note": "10:05 idc b1276d42: tests/cache_reach.sh runs by group (consts folded age claim kinds), `--list` names the groups, and the reach tool (idreach) and .stamp are seeded once; the whole script, 33 passed 0 failed in 15 s here, so it is under the 60 s limit. | prior: 06:14 tests/cache_reach.sh now takes about 81 s (idc bc813f16 added string and float constant checks), over the 60 s a lane may spend per command, so a lane cannot run it whole; it has no way to select a subset."
               },
               {
+                "id": "P1.7.31",
+                "title": "sg_check in tools/statusgen/cli/emit.id has no case",
+                "status": "todo",
+                "note": "19:45 Reverting its changed comparison left all 342 tool cases green (found at 165b3356); only the live --check proof catches it."
+              },
+              {
+                "id": "P1.7.32",
+                "title": "A section that is red masks regressions behind it",
+                "status": "todo",
+                "note": "19:45 conform_cabi was red for weeks and hid 46051dbf's break (P2.23.9.2); the baseline of known reds should be driven to zero, or each red should name what it masks."
+              },
+              {
                 "id": "P1.7.30",
                 "title": "bootstrap/idparse.c is stale again after the 2026-11-15 compiler fixes",
                 "status": "done",
@@ -353,12 +365,18 @@
                   {
                     "id": "P1.8.6.1",
                     "title": "conform_free_2of4 red: free/94 and free/98 fail on mv: cannot stat cabi_inc.PID.c in cabi_include (bin/idc near line 4952); predates be40d519; undiagnosed",
+                    "status": "done",
+                    "note": "19:45 Two causes, both fixed. (1) bin/idc cabi_include used $BASHPID in the redirect target and in the following mv; they expand in different processes, so mv never found the file: the name is computed once into cabi_tmp, a failed awk prints 'idc: could not insert the C-header includes into ...' and returns 1, and both callers exit 1 (idc 69306445). (2) c_scalar overwrote the extern-struct spelling with an empty slot of the padded tyc column (regression from 46051dbf): guarded by a non-empty check (idc 58b9be27); bootstrap regenerated in 00964ef2, MAP.md in 5f0acb9a. Proofs: free/93, 94 and 98 build and match their .expected; mutation of the guard (!= \"\" to != \"zz\") failed c_scalar(\"Ab\") = \"\", expected \"ab_t*\" and the Cd case, undone. Gates, IDC_UNIT_JOBS=2: conform_cabi 12 passed, 0 failed, 6 gaps (wasm E0836), first green; conform_free_1of4..4of4 155/157/150/145 passed, 0 failed (2of4 first green); conform_struct, conform_chan, core_self, core_fix, core_rest (after MAP.md), self_host_build_stage0 (after regen), self_host_build_demos, tests_feature_0, cache.sh, cache_std.sh green. | prior: 18:46 Seen again in the full pool at the case-index landing (also conform_cabi cabi/01..03 with the same mv message). Not looked at."
+                  },
+                  {
+                    "id": "P1.8.6.2",
+                    "title": "Measure sys time and memory after the free-guard landing",
                     "status": "todo",
-                    "note": "18:46 Seen again in the full pool at the case-index landing (also conform_cabi cabi/01..03 with the same mv message). Not looked at."
+                    "note": "19:45 Still unmeasured: sys 62 -> 16 s and 17.5 -> 2 GB were predicted for D-free-guard a (idc be40d519) and not measured after it landed; the item above stays open for that."
                   }
                 ],
                 "title": "About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case",
-                "status": "todo",
+                "status": "active",
                 "note": "18:19 Landed as D-free-guard a: idc be40d519 (both runtime copies in compiler/parse/conf.id, the same two six-line hunks as the private gmktec tree g37, applied by one Edit with replace_all because the two copies are identical), bootstrap C regenerated in ec0efcb5. After the stage rebuild: whole library 16033 total, rc 0, 78 s for the run that executed them (the count of cases run was not printed that time; the rerun printed 16033 already passed, 0 to run); cache.sh, cache_files.sh, cache_std.sh, tests_feature_0-4, self_host_build_* (stage0 after the regen), conform_free_1of4/3of4/4of4, conform_list_*, conform_leak, conform_trap green. Red, not from this change: conform_free_2of4 cases free/94-cabi-borrows-freed and free/98-cabi-keeps-export-freed fail with 'mv: cannot stat .../cabi_inc.PID.c' in bin/idc cabi_include (reproduces on a pristine git archive of idc e88f120f, so it predates this change). System time and memory were not measured after the landing, so the item stays todo until a measured run confirms sys 62 -> 16 s and 17.5 -> 2 GB. | prior: 03:24 After a stage rebuild the first whole-library run printed 13935 to run, not 16033 (seen by a lane and at an earlier landing); cause not looked at: P1.8.8. | prior: 02:39The header-keeping free-guard change is applied in a private gmktec tree to both runtime copies and the whole library passes with it (16033 cases, 0 failed, 86 s cold; 40 s on a later cold rerun); LLVM reuses the C target's hoisting predicates; waits on Decisions-pane entry D-free-guard. | prior: 02:27 Cause found: the test harness turns the runtime free guard on, under which freed lists are poisoned but never returned to the pool; one P-256 case holds 1.35 GB, 16 runners 17.5 GB. Measured variants (keep header and release data: sys 62 -> 16 s, memory 17.5 -> 2 GB) wait on Decisions-pane entry D-free-guard, open under P1.8.6. A source reading reports the fast-loop stale-write case impossible for the C target. | prior: 01:58 Corrected findings: the mmap and munmap calls themselves cost nothing (thresholds alone: summed sys 60.1 -> 59.5 s on 16 runners). The time is page faults on memory one case holds (case 8308, host/io/net/tls/handshake_a.id:20, 1.35 GB, 346,000 faults). 76% of its pool chunks (4,087 of 5,396) are requested under p256_widen <- p256_montgomery, whose loop builds and frees a 63-cell list (list_filled(63, 0)) per iteration; why the freed lists are not reused is being measured by a lane (scratchpad g32). Pre-sizing list_slice gave about 1% and is dropped. A glibc malloc-environment workaround in the driver (scratchpad g29/driver_malloc_env.diff: summed sys 60 -> 28 to 35 s) was measured and deliberately not landed because it hides the memory growth. 01:50 Measured by a lane on gmktec with 16 runners: slowest runner 34.7 to 23.0 s and summed sys 263 to 61 s after idc a39ccfd0; a lane is measuring the rest (scratchpad g29). The cause of the remaining sys time is not known."
               },
               {
@@ -685,13 +703,19 @@
               {
                 "id": "P2.23.9",
                 "title": "ty_row_kind, ty_num and ty_fits scan the type-name list linearly for every literal",
-                "status": "todo",
+                "status": "active",
                 "children": [
                   {
                     "id": "P2.23.9.1",
                     "title": "The width list is still a second literal",
                     "status": "todo",
                     "note": "19:10 width list still a second literal (cw_widths in mid/types/registry/derived/cstruct/rows.id vs sk_names in kind/scalar.id): sharing it makes cx_sk a one-call function (E0408); waits on D-width-list"
+                  },
+                  {
+                    "id": "P2.23.9.2",
+                    "title": "regression: extern struct spelling emptied by the padded tyc column",
+                    "status": "done",
+                    "note": "19:45 Fixed in idc 58b9be27 (c_scalar skips an empty tyc slot; cases c_scalar(\"Ab\") and (\"Cd\") plus the cx_emfix_col fixture). Not caught because conform_cabi was already red from the cabi_include bug (P1.8.6.1) and the cx_emfix fixture sized tyc before struct rows existed."
                   }
                 ],
                 "note": "19:05 D-type-lists b (C spelling keyed by type name) landed as idc 46051dbf (bootstrap cc16ec9c, MAP.md 16946ab7): tyc_row(name, spelling) places each spelling at ty_row_of(name); an unknown name is E0850 (new, documented in docs/ERRORS.md); tyc_gap counts empty spellings. The width-list half is not landed. Red proofs, each undone: tyc_row float renamed flot failed 78 cases (tyc_gap 1, chkfail 1); removing tyc_row bool failed 5 (tyc_gap() = 1, expected 0). Emitted C unchanged: conform float/01 and free/30 build and match their expected output. Gates: core_rest 0, self_host_build_stage0 0 (after regen), tests_feature_0..4 0, conform_float/bytes/struct 0, diagnostics 0, diagnostics_docs_1 and 2 0; reds not from this change: backends_link (float_parse E0304 in idstd), diagnostics_docs_0 (E0842 Correct example, C -Wdeclaration-missing-parameter-type; not compared against a baseline). | prior: 17:48 Single type lookup landed as idc 8f465961 (bootstrap regenerated in e88f120f): ty_row_of is the only 'which registry row is this type name' lookup and ty_row_kind, ty_width and c_scalar call it; the last row wins for a duplicate name and two cases in rows.id pin it; tyc_gap (registry length minus C-spelling column length, cases expect 0) and the tyreg_skew fixture catch drift. Red proofs shown, each undone: swapping the two pushes double and char* in init_tyc_rows2 failed three cases (type_column.id:39, convert.id:41 and 42); changing the expected value of the rows.id last-row-wins case to the first-row answer failed rows.id:37. Gates: cache 47/0, cache_files 14/0, cache_reach 33/0, tests_feature 36, 85, 11, 50, 83 passed with 0 failed, self_host_build 73/1 (only the stale bootstrap) then 74/0 after regeneration; cache_std failed once (indexes 2, expected 1) before a plain build and passed 9/0 after it, a stale-helper effect. The hash index is NOT landed; further work (the index, and the other type lists) waits on owner decision D-type-lists and D-type-index. | prior: 11:59 A hash index over tyname is prototyped and held for the owner's decision D-type-index: measured gain about 0.25 s of the parse run; the diff is scratchpad g126/w27/tyindex.diff, not landed. | prior: 11:33 Opened from P2.23.7. Literal fitting (469 ms of the parse run) looks a type up by scanning the type-name list for each literal; an index keyed by the type string would avoid it. A design choice, not started."

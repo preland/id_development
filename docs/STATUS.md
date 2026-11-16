@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1873 | 4730 | 12347 | 3 | 0 |
+| `idc/compiler` | 1873 | 4731 | 12351 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 702 | 1706 | 4691 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11119 | 26151 | 69941 | 367 | 0 |
+| **all** | 11119 | 26152 | 69945 | 367 | 0 |
 | of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2904 | 1612 | 211 |
+| `idc/compiler` | 0 | 3 | 2905 | 1612 | 211 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1043 | 530 | 130 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16802 | 7016 | 1966 |
+| **all** | 362 | 5 | 16803 | 7016 | 1966 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -228,6 +228,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.27` The landing checklist does not run tools/mapgen.sh --check, so compiler/parse/MAP.md drifts (todo)
       - `P1.7.28` tests/cache.sh has a wall-clock upper bound that fails under load (done)
       - `P1.7.29` tests/cache_reach.sh takes over 60 s and cannot run in part (done)
+      - `P1.7.31` sg_check in tools/statusgen/cli/emit.id has no case (todo)
+      - `P1.7.32` A section that is red masks regressions behind it (todo)
       - `P1.7.30` bootstrap/idparse.c is stale again after the 2026-11-15 compiler fixes (done)
       - `P1.7.31` Other caches may record a failure caused by a memory limit: library precheck bad/ markers (bin/idc about 1888-1919), the case cache, unit objects (done)
       - `P1.7.32` tests/cache.sh fails `a build creates one front-end cache entry (had 0, now 2)` after edit builds leave stale helper binaries in the shared cache; one plain build clears it (done)
@@ -238,8 +240,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.8.3` A killed case run leaves idcase_* fixture directories behind in TMPDIR (done)
       - `P1.8.4` case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it (todo)
       - `P1.8.5` The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec (todo)
-      - `P1.8.6` About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case (todo)
-        - `P1.8.6.1` conform_free_2of4 red: free/94 and free/98 fail on mv: cannot stat cabi_inc.PID.c in cabi_include (bin/idc near line 4952); predates be40d519; undiagnosed (todo)
+      - `P1.8.6` About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case (active)
+        - `P1.8.6.1` conform_free_2of4 red: free/94 and free/98 fail on mv: cannot stat cabi_inc.PID.c in cabi_include (bin/idc near line 4952); predates be40d519; undiagnosed (done)
+        - `P1.8.6.2` Measure sys time and memory after the free-guard landing (todo)
       - `P1.8.8` The first whole-library run after a stage rebuild reports 13935 cases to run instead of 16033 (todo)
       - `P1.8.7` Unix-socket paths over 107 bytes fail with a bare ENAMETOOLONG (todo)
   - `P2` Front end on the compiler's own source in 5 s or less (active)
@@ -292,8 +295,9 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.6` Front end after a one-function compiler edit: 4.1 s in one single-threaded run of the parse binary (active)
       - `P2.23.7` Per-pass timing of the parse binary (todo)
       - `P2.23.8` Linear name lookup find_str: 15 million lookups at 28.6 slots each (todo)
-      - `P2.23.9` ty_row_kind, ty_num and ty_fits scan the type-name list linearly for every literal (todo)
+      - `P2.23.9` ty_row_kind, ty_num and ty_fits scan the type-name list linearly for every literal (active)
         - `P2.23.9.1` The width list is still a second literal (todo)
+        - `P2.23.9.2` regression: extern struct spelling emptied by the padded tyc column (done)
       - `P2.23.10` Does the type-check skip cache (tkskip) skip anything on an edit build? (done)
       - `P2.23.11` Skipping literal fitting and C emit for cases that will not re-run changes what is checked and emitted (done)
         - `P2.23.11.1` case-skip change proven in scratch (g144/w/caseskip.diff): signature, import, failing-case and freestanding proofs pass; waits for landing (done)
