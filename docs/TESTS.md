@@ -820,9 +820,12 @@ given fx stdin "a\n" timeout 90 (1):(2) then prints:("x")
 ```
 
 N is a positive integer literal. Only that case's wall-time limit changes,
-from the default 30 seconds to N; a case without the clause keeps 30, and the
+from the default 2 seconds to N; a case without the clause keeps 2, and the
 report for a case that overruns names its own limit (`did not finish within
-90 seconds`). At most one per case, and it comes after every `given` and
+90 seconds`). Every case is timed: one that passes in more than half its
+limit prints `warning: test case took` with its time, and with
+`IDC_CASE_STATS=1` the build also lists its five slowest cases of 100 ms or
+more (`idc: slow case:`). At most one per case, and it comes after every `given` and
 `stdin`. Each misuse is an error naming the fix: a second one (`a case may
 have at most one 'timeout' clause`), a value that is not a positive integer
 literal (`timeout's value must be a positive integer literal`), `timeout`
@@ -951,7 +954,7 @@ the file back, and reads the answer:
 | `killed` | a case failed, trapped or timed out (`: test failed` in the build's output) |
 | `survived` | the build passed: no case notices the change |
 | `invalid` | the mutant does not compile (a deleted line that something still reads, a segment that no longer fills its actions before a `chain`, two functions that became one) |
-| `hang` | the build was still running after 57 seconds with a run to itself. Either a case of the mutant never ends (a bound that no longer stops a loop; each case waits out its 30 s) or the machine was too slow; mutscore cannot tell which |
+| `hang` | the build was still running after 57 seconds with a run to itself. Either a case of the mutant never ends (a bound that no longer stops a loop; each case waits out its 2 s) or the machine was too slow; mutscore cannot tell which |
 | `error` | the build failed with neither a case failure nor a diagnostic |
 
 Invalid, hang and error mutants do not count: the score is
@@ -1200,7 +1203,7 @@ bury itself under its callers' failures. A case that was not run never
 counts as passed, and the build still fails. A function named only by
 `given` or `then` is not a dependency.
 
-A case has 30 seconds of wall time -- or the N of its own `timeout N` clause
+A case has 2 seconds of wall time -- or the N of its own `timeout N` clause
 -- and 4 GiB of address space; a case that runs out of either fails the same
 way. Scaling claims are judged once every
 case has passed, since a count from a case that failed measures nothing.
