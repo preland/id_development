@@ -38,7 +38,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idc/compiler` | 1873 | 4730 | 12347 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
-| `idc/tools` | 701 | 1705 | 4684 | 3 | 0 |
+| `idc/tools` | 702 | 1706 | 4691 | 3 | 0 |
 | `idstd/core/data` | 193 | 480 | 1430 | 0 | 0 |
 | `idstd/core/fmt` | 459 | 1099 | 3854 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11118 | 26150 | 69934 | 367 | 0 |
+| **all** | 11119 | 26151 | 69941 | 367 | 0 |
 | of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -83,7 +83,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idc/compiler` | 0 | 3 | 2904 | 1612 | 211 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
-| `idc/tools` | 3 | 0 | 1043 | 530 | 129 |
+| `idc/tools` | 3 | 0 | 1043 | 530 | 130 |
 | `idstd/core/data` | 0 | 0 | 268 | 154 | 58 |
 | `idstd/core/fmt` | 0 | 0 | 515 | 368 | 216 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16802 | 7016 | 1965 |
+| **all** | 362 | 5 | 16802 | 7016 | 1966 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -221,7 +221,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.7.20` backends_display gl_read_pixels returns 0 0, and lib_csv fails to build trials/csvlib (todo)
       - `P1.7.21` cache_std.sh fixture ct_twice (s + s) is a one-operation function that E0408 rejects; no check reaches it today (done)
       - `P1.7.22` docs/STATUS.md was stale in the statusgen gate section (it was not what statusgen prints) (done)
-      - `P1.7.23` docs/STATUS.md goes stale with every plan.json edit, so the statusgen gate section is red after any plan commit not followed by statusgen --write (todo)
+      - `P1.7.23` docs/STATUS.md goes stale with every plan.json edit, so the statusgen gate section is red after any plan commit not followed by statusgen --write (done)
       - `P1.7.24` E0408-shaped fixtures masked by an earlier error turn red the day the earlier error stops firing (open)
       - `P1.7.25` Stage-0 bootstrap C is stale: STALE bootstrap/idparse.c is not what compiler/parse emits (done)
       - `P1.7.26` idlayout aborts with 'str span out of bounds' when -o points inside the project directory of a one-file program (todo)
