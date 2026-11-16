@@ -746,7 +746,7 @@
                 "id": "P2.23.8",
                 "title": "Linear name lookup find_str: 15 million lookups at 28.6 slots each",
                 "status": "todo",
-                "note": "11:18 Opened from P2.23.6. find_str/match_idx scan a name list linearly: 15.07 million lookups, 28.6 slots examined per lookup on average (gprof build); no change made, share of the run not yet measured without instrumentation."
+                "note": "09:15 Partly done by P2.24.37 (idc 889bb62a): the untyped-node scans are gone, front end on the library 3.42 s to 2.80 s. Left: ty_row_of (3.3 million calls over the type-name list) needs a type-name index; a lane put its saving under 0.1 s without measuring. | prior: 11:18 Opened from P2.23.6. find_str/match_idx scan a name list linearly: 15.07 million lookups, 28.6 slots examined per lookup on average (gprof build); no change made, share of the run not yet measured without instrumentation."
               },
               {
                 "id": "P2.23.9",
@@ -1169,7 +1169,7 @@
                 "id": "P2.24.39",
                 "title": "Cold library build fails 20 socket cases when TMPDIR is a long path",
                 "status": "todo",
-                "note": "08:36 Seen once in a scratch lane with TMPDIR under a long scratchpad path; passes under the default TMPDIR. Probably the unix socket path-length limit (a guess, not confirmed). Fixtures should not depend on TMPDIR length."
+                "note": "09:15 Reproduced in scratch with a 174-character TMPDIR: 20 cases failed, 188 not run (sock/local.id, sock/tmpdir.id, sock/udfix.id, sock/unixfix.id and the Wayland fixtures under dev/win/wl/wire). Cause confirmed: a Unix socket path is at most 107 bytes; fs_mktemp_mem refuses a TMPDIR path that does not fit, so the fixtures get no directory; wl/wire/link.id used the 255-byte fs_mktemp. Nothing is truncated silently. A one-line fallback to /tmp in host/io/fs/fs_posix.c makes all cases pass (scratch g207) but changes a public function's behaviour: waiting on D-tmp-fallback. Related: P2.22.6. | prior: 08:36 Seen once in a scratch lane with TMPDIR under a long scratchpad path; passes under the default TMPDIR. Probably the unix socket path-length limit (a guess, not confirmed). Fixtures should not depend on TMPDIR length."
               }
             ]
           }
