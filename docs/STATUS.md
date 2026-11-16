@@ -38,7 +38,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idc/compiler` | 1877 | 4721 | 12318 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
-| `idc/tools` | 701 | 1701 | 4671 | 3 | 0 |
+| `idc/tools` | 703 | 1705 | 4684 | 3 | 0 |
 | `idstd/core/data` | 193 | 480 | 1430 | 0 | 0 |
 | `idstd/core/fmt` | 459 | 1099 | 3854 | 0 | 0 |
 | `idstd/core/learn` | 12 | 27 | 175 | 0 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11122 | 26137 | 69892 | 367 | 0 |
+| **all** | 11124 | 26141 | 69905 | 367 | 0 |
 | of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -83,7 +83,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idc/compiler` | 0 | 3 | 2900 | 1609 | 209 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
-| `idc/tools` | 3 | 0 | 1041 | 528 | 129 |
+| `idc/tools` | 3 | 0 | 1043 | 530 | 129 |
 | `idstd/core/data` | 0 | 0 | 268 | 154 | 58 |
 | `idstd/core/fmt` | 0 | 0 | 515 | 368 | 216 |
 | `idstd/core/learn` | 0 | 0 | 1 | 8 | 18 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16796 | 7011 | 1963 |
+| **all** | 362 | 5 | 16798 | 7013 | 1963 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -128,7 +128,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idc/compiler` | 67 | 14 | 8 | 164 | 137 | 7 | 692 | 717 |
 | `idc/driver` | 1 | 2 | 1 | 11 | 0 | 0 | 0 | 0 |
 | `idc/runtime` | 5 | 5 | 3 | 3 | 4 | 1 | 0 | 0 |
-| `idc/tools` | 22 | 7 | 4 | 24 | 157 | 3 | 15 | 0 |
+| `idc/tools` | 22 | 7 | 4 | 24 | 159 | 3 | 15 | 0 |
 | `idstd/core/data` | 0 | 2 | 2 | 0 | 42 | 0 | 0 | 0 |
 | `idstd/core/fmt` | 0 | 3 | 1 | 0 | 48 | 20 | 6 | 0 |
 | `idstd/core/learn` | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
@@ -141,7 +141,7 @@ A distribution, not a mean: a mean of two is met by one function with many cases
 | `idstd/kit/app` | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `idstd/kit/media` | 0 | 3 | 2 | 0 | 38 | 0 | 94 | 0 |
 | `idstd/kit/ui` | 0 | 3 | 2 | 0 | 3 | 0 | 22 | 0 |
-| **all** | 169 | 15 | 3 | 3604 | 3110 | 114 | 3074 | 717 |
+| **all** | 169 | 15 | 3 | 3604 | 3112 | 114 | 3074 | 717 |
 | of which idstd | 0 | 4 | 2 | 0 | 148 | 20 | 129 | 0 |
 
 *filler dirs* are directories named more, rest, tail, cont or partN. *depth* is the number of directories between a tree's root and a source file; *median* is the lower median. *silent*, *echo*, *bare*, *count* (a case whose only assertions are call counts) and *constant* (a case whose only assertions call a function that returns a literal) are the cases `mutscore lint` finds that prove nothing (docs/TESTS.md, "Mutation score").
@@ -199,6 +199,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
         - `P1.7.11` tests/cache.sh 'a build creates one front-end cache entry' (had 0, now 4) on gmktec (done)
         - `P1.7.12` tests/cache_files.sh 'a cold build runs every case' reads the first idc: cases line, which is a stage rebuild's, not the fixture's (done)
       - `P1.7.2` trials/kv memory_block_byte_at and idstd_jpeg_fixture_pixel_byte differ only in the imported value they read (E0405; not a compiler defect) (todo)
+        - `P1.7.2.1` D-byte-reader waiting: trials/kv red on word vs int address; lane diff unlanded (scratch g146/w/e0405.diff) (todo)
       - `P1.7.3` trials/csvq defines its own csv_parse and csv_write_row, colliding with the library's names (lib_csv, tmpguard_14 red) (active)
         - `P1.7.3.1` trials/csvlib exports csv_rows and csv_cell, colliding with the library's names (decision D-csvlib-names) (todo)
       - `P1.7.4` quill layout_page_test_paginate wrapper (tmpguard_10), the last E0408 left in the quill build (active)
@@ -237,6 +238,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P1.8.4` case_flush takes 3 to 6 s after the kill on quill (case_record over the whole pass list), so a hard limit close to the kill can still lose it (todo)
       - `P1.8.5` The flush is untested for INT, the IDC_DEADLINE/CASE_JOB path, and the llvm and wasm targets; the cache and budget test sections cannot run on gmktec (todo)
       - `P1.8.6` About 61 s of summed system time is left after the busy-wait fix; about 5,400 mmap/munmap pairs were seen in one slow case (todo)
+        - `P1.8.6.1` conform_free_2of4 red: free/94 and free/98 fail on mv: cannot stat cabi_inc.PID.c in cabi_include (bin/idc near line 4952); predates be40d519; undiagnosed (todo)
       - `P1.8.8` The first whole-library run after a stage rebuild reports 13935 cases to run instead of 16033 (todo)
       - `P1.8.7` Unix-socket paths over 107 bytes fail with a bare ENAMETOOLONG (todo)
   - `P2` Front end on the compiler's own source in 5 s or less (active)
@@ -290,6 +292,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.9` ty_row_kind, ty_num and ty_fits scan the type-name list linearly for every literal (todo)
       - `P2.23.10` Does the type-check skip cache (tkskip) skip anything on an edit build? (done)
       - `P2.23.11` Skipping literal fitting and C emit for cases that will not re-run changes what is checked and emitted (todo)
+        - `P2.23.11.1` case-skip change proven in scratch (g144/w/caseskip.diff): signature, import, failing-case and freestanding proofs pass; waits for landing (todo)
       - `P2.23.12` The claim-emitting step costs 145 ms and the cause is unidentified (done)
       - `P2.23.13` Setup rows cost 126 ms in the parse run: where-text 49 ms and call-text 51 ms (done)
       - `P2.23.14` The occasional 20 s first edit build is the harness phase unit compile (6.85 s against about 1.3-1.5 s) (done)
