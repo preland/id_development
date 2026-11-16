@@ -4,7 +4,7 @@
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
     "status": "active",
-    "note": "19:20 User 2026-11-12: the only goal. The 14-row ecosystem plan was cleared; its last state is umbrella commit cfd7561a (.claude/plan.json).",
+    "note": "12:48 Speed target set by the user (decision D-speed-target, option a: 'We will go for a for now, leaving room for pursuing b in the future if it is necessary'). Library edit loop, now -> target: nothing changed 2.3 s -> 1.5 s; leaf edit 7.7 s -> 5.0 s; wide edit (4,846 cases) 11.4 s -> 8.0 s; cold whole-library build about 60 s -> 45 s; landing gate (feature, cache and invalid suites) 220 s -> 120 s. Every speed landing reports these five numbers. When all five are met the speed thread stops and the long-red gate sections come next. Target b (1 / 3 / 6 / 30 / 60 s, needs an incremental front end) is deferred. | prior: 19:20 User 2026-11-12: the only goal. The 14-row ecosystem plan was cleared; its last state is umbrella commit cfd7561a (.claude/plan.json).",
     "children": [
       {
         "id": "P1",
@@ -553,8 +553,8 @@
               {
                 "id": "P2.20.8",
                 "title": "The library's prefix check is red: 966 names lack the idstd_ prefix since the kit rename",
-                "status": "todo",
-                "note": "10:56 Correction to the 10:54 note: the registry half (names check, 823 problems) is P1.7.13 and was already decided by the owner (D-names-drift a, answered 2026-11-15 17:44 local); only the prefix half is new and waits on D-names-prefix (put the prefix back, or accept module words). The held registry edit for 46 names stays in scratch g213/w2/changed/NAMES.md until the tool prints rows (P1.7.13). | prior: 10:54 Run for real in a scratch copy of library head e9233376 (needs ID_DEV pointing at the compiler and TMPDIR=/tmp): names EXIT 1 with 823 registry problems (the old note saw only the 20 lines printed by default), prefix EXIT 1 with 966 parameters, locals and internal functions lacking idstd_ (gui_ 412, widget_ 198, popup_ 150, textbox_ 92, dialog_ 88, colors_ 82, combo_ 81, buffer_ 76, pick_ 58), layer EXIT 0 with 1 passed (no float_parse failure seen). The prefix was dropped by the kit rename 5aa5fe74 (idstd_wc_cells became widget_cells). A registry edit for the 46 colors_* and buffer_source_code names (823 to 777) is held in scratch g213/w2/changed/NAMES.md. Waiting on D-names-drift (put the prefix back, change the rule, or generate the registry). Not checked: whether a user program collides today. | prior: 16:37 Opened by the integrator; found red while landing P2.20.6, not fixed. Pre-existing: the deletion commit 82d59550 touched only five empty files that NAMES.md does not mention. Not investigated further."
+                "status": "active",
+                "note": "12:48 Decision D-names-prefix answered b by the user: put the idstd_ prefix back keeping the words (idstd_widget_cells). A lane is starting in a private copy with the rename tool; lands after names, layer and whole are green. | prior: 10:56 Correction to the 10:54 note: the registry half (names check, 823 problems) is P1.7.13 and was already decided by the owner (D-names-drift a, answered 2026-11-15 17:44 local); only the prefix half is new and waits on D-names-prefix (put the prefix back, or accept module words). The held registry edit for 46 names stays in scratch g213/w2/changed/NAMES.md until the tool prints rows (P1.7.13). | prior: 10:54 Run for real in a scratch copy of library head e9233376 (needs ID_DEV pointing at the compiler and TMPDIR=/tmp): names EXIT 1 with 823 registry problems (the old note saw only the 20 lines printed by default), prefix EXIT 1 with 966 parameters, locals and internal functions lacking idstd_ (gui_ 412, widget_ 198, popup_ 150, textbox_ 92, dialog_ 88, colors_ 82, combo_ 81, buffer_ 76, pick_ 58), layer EXIT 0 with 1 passed (no float_parse failure seen). The prefix was dropped by the kit rename 5aa5fe74 (idstd_wc_cells became widget_cells). A registry edit for the 46 colors_* and buffer_source_code names (823 to 777) is held in scratch g213/w2/changed/NAMES.md. Waiting on D-names-drift (put the prefix back, change the rule, or generate the registry). Not checked: whether a user program collides today. | prior: 16:37 Opened by the integrator; found red while landing P2.20.6, not fixed. Pre-existing: the deletion commit 82d59550 touched only five empty files that NAMES.md does not mention. Not investigated further."
               },
               {
                 "id": "P2.20.2",
@@ -1139,7 +1139,31 @@
                 "id": "P2.24.43",
                 "title": "Harness build takes 3.1 to 4.4 s after any library edit, and the large case unit sometimes rebuilds for a two-case change",
                 "status": "active",
-                "note": "12:46 Landed idc be2d5c6f: backend.id lists split without a grep per line (no-change 2.50 to 2.33 s, leaf 8.31 to 7.72 s in scratch). Re-measured at idc 5b88f510 on a loaded machine: no change 2.5 s, leaf 8.3 s, blank-line edit 5.3 s (no cases rerun), wide 11.4 s; the front end at about 3.0 s is the largest phase of a leaf edit. Per-build passes not yet reused when their inputs are unchanged: idreach plus its awk 0.5 s, reads_probe 0.29 s, tc_record 0.25 s, split_harness awk 0.23 s. | prior: 12:30 Landed idc 5b88f510: program compile overlaps the case run for no-main builds (leaf library edit 9.49 to about 8.1 s in scratch; no-change 2.48 s). Not landed: reusing the teardown object, since its compile is 0.04 s. Remaining in this item: uw.c holds absolute paths; the run mask still changes the case table (waiting decision D-harness-whole). | prior: 12:23 Landed idc cf174b22: where-strings split into uw.c (blank-line edit harness build 4.36 to 1.87 s in scratch). Traced before it (scratch, under strace so about 30 percent slow): a leaf edit runs a serial chain: teardown object 0.22 s, harness unit 0.42, harness link of 134 objects 0.56, program syntax check 0.42, program unit at -O2 0.77, unit link 0.51. ut.c (10.5 MB, 3.15 s) rebuilt for two reasons: a file:line string per case (fixed by this landing) and the run mask changing its extern list and numbering (the waiting decision D-harness-whole). Still open here: uw.c holds absolute paths so it recompiles when the tree moves; a lane is running the independent compile steps together and reusing the teardown object. | prior: 12:05 Opened from the P2.24.42 re-measurement; a lane is finding what is recompiled and why the cache misses."
+                "note": "12:48 Landed idc be2d5c6f (backend.id lists). Decision D-harness-opt answered a by the user: test builds stay unoptimised; the scratch mix change is dropped. The backends suite was 62 passed, 10 failed at be2d5c6f; an older driver copy in scratch failed 26 of the same 72, so no failure is shown to be new, but the ten are not individually matched to plan items yet [accepted: long-red backends sections are tracked under P1.7.17 and P1.7.20]. | prior: 12:46 Landed idc be2d5c6f: backend.id lists split without a grep per line (no-change 2.50 to 2.33 s, leaf 8.31 to 7.72 s in scratch). Re-measured at idc 5b88f510 on a loaded machine: no change 2.5 s, leaf 8.3 s, blank-line edit 5.3 s (no cases rerun), wide 11.4 s; the front end at about 3.0 s is the largest phase of a leaf edit. Per-build passes not yet reused when their inputs are unchanged: idreach plus its awk 0.5 s, reads_probe 0.29 s, tc_record 0.25 s, split_harness awk 0.23 s. | prior: 12:30 Landed idc 5b88f510: program compile overlaps the case run for no-main builds (leaf library edit 9.49 to about 8.1 s in scratch; no-change 2.48 s). Not landed: reusing the teardown object, since its compile is 0.04 s. Remaining in this item: uw.c holds absolute paths; the run mask still changes the case table (waiting decision D-harness-whole). | prior: 12:23 Landed idc cf174b22: where-strings split into uw.c (blank-line edit harness build 4.36 to 1.87 s in scratch). Traced before it (scratch, under strace so about 30 percent slow): a leaf edit runs a serial chain: teardown object 0.22 s, harness unit 0.42, harness link of 134 objects 0.56, program syntax check 0.42, program unit at -O2 0.77, unit link 0.51. ut.c (10.5 MB, 3.15 s) rebuilt for two reasons: a file:line string per case (fixed by this landing) and the run mask changing its extern list and numbering (the waiting decision D-harness-whole). Still open here: uw.c holds absolute paths so it recompiles when the tree moves; a lane is running the independent compile steps together and reusing the teardown object. | prior: 12:05 Opened from the P2.24.42 re-measurement; a lane is finding what is recompiled and why the cache misses."
+              },
+              {
+                "id": "P2.24.44",
+                "title": "Mixed case tables: link the full tables when already compiled, cut otherwise (decision D-harness-whole, option c)",
+                "status": "active",
+                "note": "12:48 Approved by the user. The 67-line scratch change predates four driver landings (cf174b22, 5b88f510, be2d5c6f and the wave fix); a lane is re-fitting and re-measuring it at idc be2d5c6f."
+              },
+              {
+                "id": "P2.24.45",
+                "title": "The test driver refuses a temporary directory too long for socket paths, with a message naming the fix (decision D-tmp-fallback, option c)",
+                "status": "active",
+                "note": "12:48 Approved by the user: the library stays strict. Not built; a lane is starting. The scratch fallback change is dropped."
+              },
+              {
+                "id": "P2.24.46",
+                "title": "Break-the-function check: one break per changed function at commit, plus a resumable full sweep in the background (decision D-mutation-gate, option e)",
+                "status": "todo",
+                "note": "12:48 Approved by the user. Measured earlier: about 20 s per changed function for one break. Queued behind the speed target."
+              },
+              {
+                "id": "P2.24.47",
+                "title": "The five target numbers measured for the compiler's own source",
+                "status": "active",
+                "note": "12:48 A lane is measuring them at idc be2d5c6f."
               },
               {
                 "id": "P2.24.41",
