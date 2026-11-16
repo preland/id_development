@@ -5171,6 +5171,34 @@ main(int argc, string[] argv) {
 (2, ["x", "y"]):(0)
 ```
 
+## E0850 a C spelling names a type the registry lacks
+
+The C target stores each scalar type's C spelling at that type's row in the type
+registry, keyed by the type's name through `tyc_row`. A name the registry does not
+hold has no row to take the spelling, so the call is refused instead of dropping
+the spelling and leaving some other type spelled "". Only the compiler's own
+`init_tyc` tables call `tyc_row`, so this is a compiler-source error, not one a
+program written in id can reach. Register the type with `ty_row` first, or correct
+the name in the `tyc_row` call.
+
+Incorrect:
+
+```text
+init_tyc_rows3() {
+  tyc_row("void", "void");
+  tyc_row("byts", "IdBytes*");
+} return void;
+```
+
+Correct:
+
+```text
+init_tyc_rows3() {
+  tyc_row("void", "void");
+  tyc_row("bytes", "IdBytes*");
+} return void;
+```
+
 ## Retired codes
 
 A retired code is no longer emitted, has no section above, and is never reused for

@@ -35,7 +35,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 383 | 893 | 2734 | 0 | 0 |
 | `uicheck` | 7 | 18 | 38 | 0 | 0 |
 | `videos` | 272 | 571 | 1475 | 0 | 0 |
-| `idc/compiler` | 1870 | 4721 | 12318 | 3 | 0 |
+| `idc/compiler` | 1870 | 4722 | 12321 | 3 | 0 |
 | `idc/driver` | 7 | 17 | 34 | 0 | 0 |
 | `idc/runtime` | 83 | 173 | 376 | 0 | 0 |
 | `idc/tools` | 701 | 1705 | 4684 | 3 | 0 |
@@ -51,7 +51,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 11 | 29 | 74 | 0 | 0 |
 | `idstd/kit/media` | 566 | 1457 | 4000 | 2 | 0 |
 | `idstd/kit/ui` | 382 | 923 | 2876 | 0 | 0 |
-| **all** | 11115 | 26141 | 69905 | 367 | 0 |
+| **all** | 11115 | 26142 | 69908 | 367 | 0 |
 | of which idstd | 2302 | 5252 | 16007 | 2 | 0 |
 
 *short of two* counts the functions with fewer than two test cases that the compiler does not exempt: only a native, or in `idc/runtime` a function named after a runtime helper, is exempt (a freestanding function that reaches an `asm` body is short like any other until the asm function has a host overload), and `kernel` and `idc/runtime` are asked of the compiler with the flags `idc/tools/kbuild` builds them with. Functions are found by their headers (`idc/tools/lib/fnhead`) and their cases by `mutscore lint`, not by the compiler's own parse. `idc/tests` is not counted: it holds the inputs of the compiler's own tests, some of which break the rules on purpose. `statusgen --untested [TREE]` lists the functions that are short.
@@ -80,7 +80,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `trials` | 0 | 0 | 459 | 318 | 116 |
 | `uicheck` | 0 | 0 | 16 | 2 | 0 |
 | `videos` | 0 | 0 | 377 | 165 | 29 |
-| `idc/compiler` | 0 | 3 | 2900 | 1609 | 209 |
+| `idc/compiler` | 0 | 3 | 2900 | 1610 | 209 |
 | `idc/driver` | 0 | 0 | 17 | 0 | 0 |
 | `idc/runtime` | 0 | 0 | 153 | 18 | 2 |
 | `idc/tools` | 3 | 0 | 1043 | 530 | 129 |
@@ -96,7 +96,7 @@ idc/bin/idc idc/tools/statusgen -o statusgen
 | `idstd/kit/app` | 0 | 0 | 22 | 5 | 2 |
 | `idstd/kit/media` | 0 | 2 | 977 | 351 | 127 |
 | `idstd/kit/ui` | 0 | 0 | 517 | 278 | 128 |
-| **all** | 362 | 5 | 16798 | 7013 | 1963 |
+| **all** | 362 | 5 | 16798 | 7014 | 1963 |
 | of which idstd | 0 | 2 | 3072 | 1464 | 714 |
 
 A distribution, not a mean: a mean of two is met by one function with many cases beside others with none.
@@ -293,6 +293,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.7` Per-pass timing of the parse binary (todo)
       - `P2.23.8` Linear name lookup find_str: 15 million lookups at 28.6 slots each (todo)
       - `P2.23.9` ty_row_kind, ty_num and ty_fits scan the type-name list linearly for every literal (todo)
+        - `P2.23.9.1` The width list is still a second literal (todo)
       - `P2.23.10` Does the type-check skip cache (tkskip) skip anything on an edit build? (done)
       - `P2.23.11` Skipping literal fitting and C emit for cases that will not re-run changes what is checked and emitted (todo)
         - `P2.23.11.1` case-skip change proven in scratch (g144/w/caseskip.diff): signature, import, failing-case and freestanding proofs pass; waits for landing (todo)
@@ -304,6 +305,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.17` Untested and unmeasured after the case_record change (P2.23.4): CASE_TRACK=1, failing-build path, case_record_reads re-read, cache_prune per wave (todo)
       - `P2.23.18` Fresh phase table of a one-line edit build of compiler/parse (done)
       - `P2.23.19` A case's cache key contains the case's own index, so adding or removing one case re-runs every case numbered after it (active)
+        - `P2.23.19.9` core_self and core_fix red before the case-key change as well (todo)
         - `P2.23.19.1` bootstrap/*.c is stale against compiler/ (self_host_build.sh stage0 check red) (done)
         - `P2.23.19.2` Is the absolute-path file order (sort_by_abs_path) needed once the stage rebuild is lazy, and how many seconds does the fix save (todo)
       - `P2.23.20` Case planning reads 40 MB of generated test program; it needs only three line kinds (done)
