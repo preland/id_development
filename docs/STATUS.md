@@ -280,7 +280,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.20.9` Blank-file, empty-directory and comment-only rules (E0708, E0709, E0710) written and proven in scratch; landing waits on D-comment-files (todo)
     - `P2.22` Three tools do not build: ct, qmon, wlgen (active)
       - `P2.22.1` Element move fires on a local alias of a global list and nulls the global's slot (miscompile; kills wlgen wg_t_load) (done)
-      - `P2.22.2` Element move: a store into the list inside a nested block is not seen, and two other proofs use the same bare declaration test (todo)
+      - `P2.22.2` Element move: a store into the list inside a nested block is not seen, and two other proofs use the same bare declaration test (done)
       - `P2.22.3` Refused take-over shapes leak instead of freeing (conflicts with the memory-must-be-freed decision) (todo)
     - `P2.21` A partial library-index rebuild can miss a duplicate-function error (E0402) (active)
       - `P2.21.1` Land the driver fix and the front-end cache-key hunk for the partial index rebuild (done)
