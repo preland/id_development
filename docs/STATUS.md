@@ -298,7 +298,7 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.17` Untested and unmeasured after the case_record change (P2.23.4): CASE_TRACK=1, failing-build path, case_record_reads re-read, cache_prune per wave (todo)
       - `P2.23.18` Fresh phase table of a one-line edit build of compiler/parse (done)
       - `P2.23.19` A case's cache key contains the case's own index, so adding or removing one case re-runs every case numbered after it (active)
-        - `P2.23.19.1` bootstrap/*.c is stale against compiler/ (self_host_build.sh stage0 check red) (todo)
+        - `P2.23.19.1` bootstrap/*.c is stale against compiler/ (self_host_build.sh stage0 check red) (done)
         - `P2.23.19.2` Is the absolute-path file order (sort_by_abs_path) needed once the stage rebuild is lazy, and how many seconds does the fix save (todo)
       - `P2.23.20` Case planning reads 40 MB of generated test program; it needs only three line kinds (done)
       - `P2.23.21` unit_split tests a case-setup line without a regex that has .* in the middle (done)
