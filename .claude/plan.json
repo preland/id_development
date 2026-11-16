@@ -771,6 +771,18 @@
                 "note": "17:17 D-link-overlap landed as idc 2f4898ea (bin/idc only, on by default, off switch IDC_LINK_OVERLAP=0); this gap remains open: SIGKILL cannot run the exit trap, so a background compile started by the overlap outlives the driver; the trap handles INT, TERM and normal exit only. Proven at 2f4898ea in the real tree: failing case rc 1 with an older binary at -o byte-identical (cmp) and no file created when none existed; passing build byte-identical to an IDC_LINK_OVERLAP=0 build; SIGINT at 1.1 s of a still-running build of a copy of tools/dupscan left no compiler or linker from it and no file at -o. Gates: tests_feature chunks 0-4 36/85/11/50/83 0 fail, cache_files 14/0, cache_std 9/0, cache_reach 33/0, cache.sh 47/0 (43.6 s; an earlier run 46/1 on the timing check 'identical rebuild of a check with arguments', 2239 ms against 1500 ms, with other builds running; not reproduced). Timing of a small program (copy of tools/dupscan, one-character edit each sample, load average 5 to 8 from another lane): default 1490, 1518, 5985 ms against IDC_LINK_OVERLAP=0 1424, 1361, 5809 ms, so no saving was measurable there (its cases are short); the saving belongs to programs with long case waves and was not measured. Not tested: llvm/wasm targets, native-backend programs (not overlapped by design), compiler edit-loop saving. | prior: 17:06 Opened with D-link-overlap: SIGKILL cannot run the exit trap, so a background compile started by the overlap outlives the driver; the trap handles INT, TERM and normal exit only."
               },
               {
+                "id": "P2.23.28",
+                "title": "Test cases run in waves sized by time from the last full run's measured rate",
+                "status": "done",
+                "note": "17:37 D-wave-size c landed as idc 5f9836da (bin/idc only): case_waves = stored cases per second (.idc-cache/cases/rate.<hash of project path>) times IDC_CASE_WAVE_SECONDS (default 5), at least 100 cases, 40000 when the rate is missing, empty, 0 or not a number; IDC_CASE_WAVE=N overrides; IDC_CASE_STATS=1 prints waves=N rate=R. Gates: cache 47/0, cache_files 14/0, cache_std 9/0, cache_reach 33/0, self_host_build 74/0. compiler/parse forced rerun of 14055 cases: 1 wave, 9 s, rate=none before and 8355 stored after; IDC_CASE_WAVE_SECONDS=0.2: 9 waves, exit 0, stored rate fell to 4008 (see P2.23.29), then 0 to run. Compiler-edit trigger (noop_help string plus its case expectation in noop/report.id, restored): 33 to run, 1 wave, exit 0 (an edit to the string alone failed its own expectation case, exit 1, 102 to run: failure path leaves the stored rate alone). Open: P2.23.29."
+              },
+              {
+                "id": "P2.23.29",
+                "title": "Rate file for case waves: concurrent writers not tested, and waves of 0.2 s halved the stored rate",
+                "status": "todo",
+                "note": "17:37 Not tested: two builds of one project saving the rate at once (the write is a rename of a per-process temp file, so a reader should never see half a number; not exercised). Seen: a run in 9 waves of 0.2 s stored 4008 cases/s where the 1-wave run stored 8355, because per-wave overhead counts in the measured time; small wave sizes feed back into a lower rate and so smaller waves. Decide whether to measure only harness time or keep the rate from the first one-wave run. Found with the landing of P2.23.28."
+              },
+              {
                 "id": "P2.23.25",
                 "title": "Library pre-check once re-ran all 16,033 library cases after a compiler edit",
                 "status": "open",

@@ -307,6 +307,8 @@ From `.claude/plan.json`: the id, title and status of each item and step, nested
       - `P2.23.24` Stale key tool rebuilt by main build and pre-check into one temporary name (done)
       - `P2.23.26` Move the unit-key computation (unit_decls: 34 lines of shell around one awk program, plus about 6 lines in unit_build) from shell into an id tool (todo)
       - `P2.23.27` A kill -9 of the driver leaves orphaned compilers from the overlapped program link; llvm and wasm targets and programs with native backends are not overlapped (todo)
+      - `P2.23.28` Test cases run in waves sized by time from the last full run's measured rate (done)
+      - `P2.23.29` Rate file for case waves: concurrent writers not tested, and waves of 0.2 s halved the stored rate (todo)
       - `P2.23.25` Library pre-check once re-ran all 16,033 library cases after a compiler edit (open)
   - `P3` A compiler edit invalidates only what it changes (active)
     - `P3.1` Case cache keyed on the emitted code a case reaches, not on the compiler binary (was X.4k) (active)
