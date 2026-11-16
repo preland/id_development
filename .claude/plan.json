@@ -727,8 +727,8 @@
               {
                 "id": "P2.23.5",
                 "title": "Reuse within one build: the backend directory list and the library file hashes are computed twice",
-                "status": "todo",
-                "note": "10:57 Opened from P2.23.3. The backend-directory loop (about 82 ms) and the library hash for the precheck key (44-51 ms) are each computed twice in a build; not implemented."
+                "status": "done",
+                "note": "11:20 Probed at compiler head bf5959e3 in scratch (counting probes and strace over one warm build of a small program that imports the library): the backend directory list is one find of about 6 ms, lib_precheck_key runs once with one sha256sum, std_index_ensure runs once (stat signature, about 11 ms); no library file is hashed twice. Nothing to fix, no driver change. Not tested: the cold path was only partly probed (the strace run hit the 60 s cap) [accepted: measurement only]. | prior: 10:57 Opened from P2.23.3. The backend-directory loop (about 82 ms) and the library hash for the precheck key (44-51 ms) are each computed twice in a build; not implemented."
               },
               {
                 "id": "P2.23.6",
@@ -1120,8 +1120,20 @@
               {
                 "id": "P2.24.31",
                 "title": "Library edit loop after the idreach fix: measure a one-function edit and name the next largest phase (target 15 s)",
-                "status": "todo",
-                "note": "05:53 Harness case-table cost split out as the new child; the frontend pass (3.2 s) remains the other large fixed cost. | prior: 05:41 After the numbering fix a one-token library edit took 14.5 s in scratch with 65 cases rerun; the largest remaining fixed costs are the frontend pass (3.2 s) and the harness (3.9 s compiling the case-table units ut, ut2, ut4 because the skip mask is compiled into them, 1.76 s linking). Keep todo. | prior: 05:14 Measured in scratch with the idreach fix: no-change library build 2.6 s; one-function edits 14.4 s (leaf function, 130 cases rerun), 21.6 s (list helper, 1,964 cases), 23.5 s (P-256 literal, 83 cases). Per edit: frontend 3.7 s, prechecks 0.8 s, case_plan 0.6 s, harness stretch 6.6 s (about 4 s compiling harness units, 1.76 s link), cases 0.8 to 7.5 s, program compile and link 1.5 s (8.1 s when the P-256 unit changed). Next: a lane is tracing which harness units recompile on a small edit and why. | prior: 05:10 Before the fix a one-function library edit took 50 to 59 s, about 34 s of it idreach; harness compile about 4 s, link 1.8 s, cases 9 to 15 s, frontend 4 s."
+                "status": "done",
+                "note": "11:20 Measured at library head afeca305 with compiler bf5959e3 in scratch (the compiler command run.sh whole runs, IDC_TIMES=1): no change 2.55 s; one-function edit of a leaf (idstd_string_leading_sign, second edit) 10.12 s, first edit 12.18 s; edit of integer_list_set, which 285 files mention, 22.14 s. Fixed cost about 2.5 s (collected 0.32, fe_key 0.08, prechecks 0.77, case_plan 0.78, linked 0.30). Leaf edit: frontend 3.50 s (0.27 unchanged), linked 0.87, case_be 0.78, split_harness 0.78. Wide edit: wave_1 4.58, wave_0 4.39, harness 3.91, frontend 3.20. The leaf edit meets the 15 s target; the wide edit does not. Follow-ups are P2.24.40 and P2.24.41. | prior: 05:53 Harness case-table cost split out as the new child; the frontend pass (3.2 s) remains the other large fixed cost. | prior: 05:41 After the numbering fix a one-token library edit took 14.5 s in scratch with 65 cases rerun; the largest remaining fixed costs are the frontend pass (3.2 s) and the harness (3.9 s compiling the case-table units ut, ut2, ut4 because the skip mask is compiled into them, 1.76 s linking). Keep todo. | prior: 05:14 Measured in scratch with the idreach fix: no-change library build 2.6 s; one-function edits 14.4 s (leaf function, 130 cases rerun), 21.6 s (list helper, 1,964 cases), 23.5 s (P-256 literal, 83 cases). Per edit: frontend 3.7 s, prechecks 0.8 s, case_plan 0.6 s, harness stretch 6.6 s (about 4 s compiling harness units, 1.76 s link), cases 0.8 to 7.5 s, program compile and link 1.5 s (8.1 s when the P-256 unit changed). Next: a lane is tracing which harness units recompile on a small edit and why. | prior: 05:10 Before the fix a one-function library edit took 50 to 59 s, about 34 s of it idreach; harness compile about 4 s, link 1.8 s, cases 9 to 15 s, frontend 4 s."
+              },
+              {
+                "id": "P2.24.40",
+                "title": "Wide library edit takes 22 s: two case waves of about 4.5 s each and a 3.9 s harness build",
+                "status": "active",
+                "note": "11:20 Opened from the P2.24.31 measurement; a lane is finding how many cases rerun, how they are spread over threads and what the harness rebuild compiles."
+              },
+              {
+                "id": "P2.24.41",
+                "title": "Front end takes 3.5 s after a one-function library edit against 0.27 s unchanged",
+                "status": "active",
+                "note": "11:20 Opened from the P2.24.31 measurement; a lane is splitting the 3.5 s by pass (see also P2.23.7)."
               },
               {
                 "id": "P2.24.32",
