@@ -1139,7 +1139,13 @@
                 "id": "P2.24.34",
                 "title": "Compiler-project edit loop measured: stage rebuild and second pass are the fixed costs",
                 "status": "todo",
-                "note": "06:07 Scratch copy at idc head 6ea1f1df, one run each. Cold 37.6 s (driver clock; 14,233 cases). No change 1.9 s. Leaf edit (ee6 in emit/op/unary.id) 15.17 s, 559 cases rerun: stage pass 8.65 s, harness 4.75 s, second-pass final about 3.3 s. Widely used helper (find_str) 17.41 s, 9,030 cases: harness 5.91 s, second-pass final about 5.7 s. Edit that changes emitted C (a pinned comment string) 54.89 s, all 14,233 cases rerun: harness compile 24.6 s, final program compile 13.1 s, stage rebuild about 11 s. Target is 15 s for the worst edit. A tracing lane is splitting the leaf edit's 15 s by phase (why two passes, what is compiled twice); nothing changed in the driver."
+                "note": "06:48 A prototype that copies the stage binary when the second pass's emitted C matches (74-line driver diff, scratch) is held; after the grouping fix the second pass's remaining cost is its frontend and prechecks. Keep todo. | prior: 06:07 Scratch copy at idc head 6ea1f1df, one run each. Cold 37.6 s (driver clock; 14,233 cases). No change 1.9 s. Leaf edit (ee6 in emit/op/unary.id) 15.17 s, 559 cases rerun: stage pass 8.65 s, harness 4.75 s, second-pass final about 3.3 s. Widely used helper (find_str) 17.41 s, 9,030 cases: harness 5.91 s, second-pass final about 5.7 s. Edit that changes emitted C (a pinned comment string) 54.89 s, all 14,233 cases rerun: harness compile 24.6 s, final program compile 13.1 s, stage rebuild about 11 s. Target is 15 s for the worst edit. A tracing lane is splitting the leaf edit's 15 s by phase (why two passes, what is compiled twice); nothing changed in the driver."
+              },
+              {
+                "id": "P2.24.35",
+                "title": "Unit grouping depended on how the project path was spelled",
+                "status": "done",
+                "note": "06:48 Landed (idc dcfe58b2): compiler leaf edit, three runs each in a private copy: before 17.4/13.1/15.0 s, after 12.2/10.1/11.9 s; stage and project passes now make the same units. Fresh-cache gates green; all spellings give identical output on a fresh cache. Caches warmed before this commit can still return a program built under the old grouping (the program cache key does not include the grouping) until those entries are replaced; a first landing attempt failed its identity check for that reason. A path outside the project root keeps its own spelling in the hash."
               }
             ]
           }
