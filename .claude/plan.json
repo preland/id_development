@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15T17:27:00-07:00",
+  "updated": "2026-11-15T19:15:00-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
@@ -766,8 +766,14 @@
                   {
                     "id": "P2.23.19.9",
                     "title": "core_self and core_fix red before the case-key change as well",
+                    "status": "done",
+                    "note": "19:15 Landed as idc 35f8a033 (bootstrap 7bbeaa3b, MAP 57f3a1a2). Cause: calls_eprint scanned every call node, including those of functions dead-code elimination removed, so with the whole library parsed the C emitter printed a static id_eprint nothing calls. Fix: the reach sweep records a live eprint call (eprint_live) and calls_eprint reads it when the program has a main; emit_test_kept saves and restores it. Proofs: mutation of calls_eprint back to the whole-node scan fails the build with 'calls_eprint() = 1, expected 0'; core_self 2 passed 0 failed (22 s) and core_fix 1 passed 0 failed (30 s) before and after the bootstrap regeneration; self_host_build_stage0, core_rest, tests_feature_0..4, conform_eprint, conform_fn, diagnostics, tests/cache.sh, tests/cache_std.sh green. The keep.id check of eprint_live after emit_test_kept stayed green with the restore line removed, so it was dropped: the save and restore in emit_test_kept is witnessed only by core_self. | prior: 19:10 core_self and core_fix red before the case-key change as well (measured on ec0efcb5 and 40017aa6 copies): the piped stage output carries a 4-line id_eprint helper block (IDTC_EPRINT_TO) that bin/idc --emit-c output lacks; first bad commit not found"
+                  },
+                  {
+                    "id": "P2.23.19.11",
+                    "title": "A case argument `true` where an int is required is accepted with no type error",
                     "status": "todo",
-                    "note": "19:10 core_self and core_fix red before the case-key change as well (measured on ec0efcb5 and 40017aa6 copies): the piped stage output carries a 4-line id_eprint helper block (IDTC_EPRINT_TO) that bin/idc --emit-c output lacks; first bad commit not found"
+                    "note": "19:15 Seen while proving case-skip at 01869581; not checked whether intended (bool is spelled int in C) or a checker gap."
                   },
                   {
                     "id": "P2.23.19.10",
