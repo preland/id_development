@@ -994,8 +994,8 @@
               {
                 "id": "P2.24.10",
                 "title": "Recorder row fields freed (unverified) and crashed cases leaking",
-                "status": "todo",
-                "note": "03:25 Not verified that the recorder's row fields are freed, nor that a crashed case does not leak its recorded copies."
+                "status": "done",
+                "note": "04:59 Checked in scratch, no change needed: row array, seq array and every copied list, string, bytes and struct argument are freed by idtc_rcf_N through rec_free_field; each case runs in a forked child (c_tc_one), so a crashed or timed-out case's copies end with the child. valgrind on a probe with then calls cases: 0 bytes lost in recorder frames. Not done: breaking the free on purpose to see the check go red; cp_val and idtc_rec_grow not read. [covered: optional extra checks of a finished verification, no defect found, not tracked as work]"
               },
               {
                 "id": "P2.24.11",
@@ -1054,8 +1054,8 @@
               {
                 "id": "P2.24.20",
                 "title": "tk_fit_case and emit_then_reader: a two-case fixture",
-                "status": "todo",
-                "note": "03:35 tk_fit_case and emit_then_reader: replacing the index with a constant 0 still passes because the only usable fixture has index 0; emit_then_reader with index 1 traps on a one-element list; needs a two-case fixture."
+                "status": "done",
+                "note": "04:59 Landed (idc 89c049fe): reader_pair.id adds a second then node and pushes it on thennode so clause index 1 is valid; three cases at clause index 1 for emit_then_reader (two then calls, one then prints) and two for tk_fit_case. Shown red in scratch for each break: ti to 0 in the idtc_t name, in the idtc_chk name and in the emit_then_judge call; fit_case(i) and fit_given(i) to 0."
               },
               {
                 "id": "P2.24.21",
@@ -1104,6 +1104,12 @@
                 "title": "Test-build optimisation: measure a one-function edit loop with function units at -O1 and case tables at -O0, then land or drop per decision D-harness-opt",
                 "status": "todo",
                 "note": "04:37 Profile: one TLS flight check takes 0.14 s optimised, 0.57 s at -O0 and 1 to 2 s in the harness. Library forced runs in a scratch copy: all -O0 slowest case 1037 ms, final run 53.7 s; all -O1 slowest 504 ms but the 11 MB case-table unit ut.c takes 54 s to compile; function units -O1 with ut*.c at -O0 slowest 504 ms, final run 49.2 s, function units 0.15 to 0.37 s typical and 0.29 to 0.81 s largest; no case behaved differently. Driver diff held at scratchpad g178/w/mixedopt.diff (56 lines, not landed). Not measured: the edit loop, the compiler project, repeat runs. Waiting on decision D-harness-opt; work continues with the harness at -O0."
+              },
+              {
+                "id": "P2.24.29",
+                "title": "Harness parent leaks 20 bytes from idtc_plan (called by main)",
+                "status": "todo",
+                "note": "04:59 valgrind on a small probe's harness: 20 bytes definitely lost in the parent from idtc_plan; memory must be freed."
               }
             ]
           }
