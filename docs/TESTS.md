@@ -206,6 +206,12 @@ count() {
   they look, with or without a space.
   The literals are part of the case's tokens, so changing one changes its
   cache key and the case runs again (tested in `idc/tests/cache.sh`).
+
+  A setup that returns a value may state it: `given counter_bump(2) = (2) (3):(9)`.
+  The harness compares the setup's result with the value in `= (VALUE)`, held to
+  the setup's return type as an expected value is, and the case fails if they
+  differ. A void setup has no result to compare, so stating a value for it is
+  E0524; a setup returns one value, so stating any other number is E0525.
 - **`then CHECK:(VALUE)`**, after the expected values and before the
   constraints, as many as the case needs, names a function in the build that
   takes no parameters and returns a value. It is called after the call and

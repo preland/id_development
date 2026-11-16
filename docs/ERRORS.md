@@ -2319,6 +2319,36 @@ given mk {
 }
 ```
 
+## E0524 a value stated for a void setup
+
+A `given` may state the value its setup returns, `given SETUP(ARGS) = (VALUE)`, and
+the harness compares the setup's result with it. A void setup returns nothing, so
+there is nothing to compare. Delete `= (VALUE)` from the `given`, or name a function
+that returns the value there.
+
+Incorrect:
+
+```text
+fx_set1() {
+  export int n = 1;
+} return void;
+given fx_set1 = (1) ():()
+```
+
+## E0525 a setup value stated with the wrong number of values
+
+A setup returns one value, so its `= (...)` states exactly one, as in
+`given SETUP(ARGS) = (VALUE)`. Write one value.
+
+Incorrect:
+
+```text
+fx_target() {
+  int r = 1;
+} return int r;
+given fx_target = () ():()
+```
+
 ## E0601 a comparison and a bitwise operator without parentheses
 
 The bitwise operators bind tighter than the comparisons in `id` and looser in C,
