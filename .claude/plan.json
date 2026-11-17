@@ -1,10 +1,10 @@
 {
-  "updated": "2026-11-16T01:45:00-07:00",
+  "updated": "2026-11-16T19:25:34-07:00",
   "root": {
     "id": "A",
     "title": "Iteration speed: every shell command finishes in 15 s and no finished work is lost",
     "status": "active",
-    "note": "12:48 Speed target set by the user (decision D-speed-target, option a: 'We will go for a for now, leaving room for pursuing b in the future if it is necessary'). Library edit loop, now -> target: nothing changed 2.3 s -> 1.5 s; leaf edit 7.7 s -> 5.0 s; wide edit (4,846 cases) 11.4 s -> 8.0 s; cold whole-library build about 60 s -> 45 s; landing gate (feature, cache and invalid suites) 220 s -> 120 s. Every speed landing reports these five numbers. When all five are met the speed thread stops and the long-red gate sections come next. Target b (1 / 3 / 6 / 30 / 60 s, needs an incremental front end) is deferred. | prior: 19:20 User 2026-11-12: the only goal. The 14-row ecosystem plan was cleared; its last state is umbrella commit cfd7561a (.claude/plan.json).",
+    "note": "19:25 User direction 2026-11-16 about 19:15: \"Continue on working towards the performance goals for the next 12ish hours. Once they are met, pivot to removing and replacing non-id dependencies. Also work on building out the llvm backend more, as that is eventually going to be the main compiler backend to remove the remaining inherent bottleneck from using C as an intermediary compilation layer.\" and \"On all decisions moving forward, I want you to take your recommended best path, recording the decisions you made along the way for future review.\" Decisions taken on that direction are listed in .handoff/DECISIONS-TAKEN.md. Speed target is now six numbers (answers D-speed-target a and D-cold-scope c): nothing changed 1.5 s; leaf edit 5.0 s; wide edit (4,846 cases) 8.0 s; cold library alone with a built compiler 30 s; cold from an empty cache 60 s; landing gate 120 s. Latest scratch measurement with every waiting change: 1.12 / 5.76 / 8.15 / 28.4 (one run) / about 60 (not re-measured) / 120; leaf edit is 0.76 s short and wide edit 0.15 s short. Order after the speed numbers are met: P5 (non-id dependencies), P6 (LLVM back end) [covered: P2.24.47] | prior: 12:48 Speed target set by the user (decision D-speed-target, option a: 'We will go for a for now, leaving room for pursuing b in the future if it is necessary'). Library edit loop, now -> target: nothing changed 2.3 s -> 1.5 s; leaf edit 7.7 s -> 5.0 s; wide edit (4,846 cases) 11.4 s -> 8.0 s; cold whole-library build about 60 s -> 45 s; landing gate (feature, cache and invalid suites) 220 s -> 120 s. Every speed landing reports these five numbers. When all five are met the speed thread stops and the long-red gate sections come next. Target b (1 / 3 / 6 / 30 / 60 s, needs an incremental front end) is deferred. | prior: 19:20 User 2026-11-12: the only goal. The 14-row ecosystem plan was cleared; its last state is umbrella commit cfd7561a (.claude/plan.json).",
     "children": [
       {
         "id": "P1",
@@ -1144,8 +1144,8 @@
               {
                 "id": "P2.24.44",
                 "title": "Mixed case tables: link the full tables when already compiled, cut otherwise (decision D-harness-whole, option c)",
-                "status": "active",
-                "note": "13:11 Re-fitted at idc 538bc758 in scratch (91-line diff) and compared with the unchanged driver: same cases rerun (leaf 2, add 1, remove 0, wide 4,846), same failure line and exit status; but no gain: harness phase 1.64 s against 1.51 s, leaf edit 7.9 to 8.0 s against 7.7 to 7.8 s (one run per row; case-edit cost not measured). The saving was already collected by the where-strings unit (idc cf174b22). Not landed; whether to drop it is with the owner as decision D-mixed-stale [covered: P2.24.44]. | prior: 12:48 Approved by the user. The 67-line scratch change predates four driver landings (cf174b22, 5b88f510, be2d5c6f and the wave fix); a lane is re-fitting and re-measuring it at idc be2d5c6f."
+                "status": "done",
+                "note": "19:25 Tried, no gain, not landing (decision D-mixed-stale, kept for future reference as the user asked): mixed full and cut case tables measured no better than the unchanged driver on 2026-11-16 | prior: 13:11 Re-fitted at idc 538bc758 in scratch (91-line diff) and compared with the unchanged driver: same cases rerun (leaf 2, add 1, remove 0, wide 4,846), same failure line and exit status; but no gain: harness phase 1.64 s against 1.51 s, leaf edit 7.9 to 8.0 s against 7.7 to 7.8 s (one run per row; case-edit cost not measured). The saving was already collected by the where-strings unit (idc cf174b22). Not landed; whether to drop it is with the owner as decision D-mixed-stale [covered: P2.24.44]. | prior: 12:48 Approved by the user. The 67-line scratch change predates four driver landings (cf174b22, 5b88f510, be2d5c6f and the wave fix); a lane is re-fitting and re-measuring it at idc be2d5c6f."
               },
               {
                 "id": "P2.24.45",
@@ -1157,13 +1157,13 @@
                 "id": "P2.24.46",
                 "title": "Break-the-function check: one break per changed function at commit, plus a resumable full sweep in the background (decision D-mutation-gate, option e)",
                 "status": "todo",
-                "note": "12:48 Approved by the user. Measured earlier: about 20 s per changed function for one break. Queued behind the speed target."
+                "note": "19:25 Finding: the mutation tool cannot build the runtime tree (its mutant builds do not pass --runtime, E0404), so a break check of runtime functions cannot run; recorded as P2.25.4 [covered: P2.25.4] | prior: 12:48 Approved by the user. Measured earlier: about 20 s per changed function for one break. Queued behind the speed target."
               },
               {
                 "id": "P2.24.47",
                 "title": "The five target numbers measured for the compiler's own source",
                 "status": "active",
-                "note": "13:11 Measured for the compiler's parser project (bin/idc compiler/parse --allow-untested, 14,233 cases, scratch copy at idc 538bc758, load 6 to 13 so noisy): cold 36.7 s (one run); nothing changed 1.78 s; leaf edit (case_scalar, 458 cases) 12.5 and 10.4 s; wide edit (advance, 870 cases) 14.9 and 16.5 s; blank line 6.9 and 7.1 s. These totals include the second pass, which earlier figures left out. The second pass is the driver rebuilding the stale stage-1 parser by re-entering itself on the same source (boot_stage1), after which the requested build repeats the front end, prechecks and case planning and finds 0 cases to run; it reruns even for a blank-line edit. Leaf-edit first pass: harness 3.6 s, front end 1.4 s, harness split 0.7 s. Not measured: the lexer project; whether the outer build can reuse the nested build's front-end result [covered: P2.24.47]. | prior: 12:48 A lane is measuring them at idc be2d5c6f."
+                "note": "19:25 Six numbers now (the cold target split into two, answers D-speed-target a and D-cold-scope c): 1.5 / 5.0 / 8.0 / 30 / 60 / 120 s. Latest scratch measurement with every waiting change (P2.24.50, P2.24.51, P2.24.52, P2.24.53 applied): 1.12 / 5.76 / 8.15 / 28.4 (one run) / about 60 (not re-measured) / 120. Leaf edit 0.76 s short, wide edit 0.15 s short [covered: P2.24.47] | prior: 13:11 Measured for the compiler's parser project (bin/idc compiler/parse --allow-untested, 14,233 cases, scratch copy at idc 538bc758, load 6 to 13 so noisy): cold 36.7 s (one run); nothing changed 1.78 s; leaf edit (case_scalar, 458 cases) 12.5 and 10.4 s; wide edit (advance, 870 cases) 14.9 and 16.5 s; blank line 6.9 and 7.1 s. These totals include the second pass, which earlier figures left out. The second pass is the driver rebuilding the stale stage-1 parser by re-entering itself on the same source (boot_stage1), after which the requested build repeats the front end, prechecks and case planning and finds 0 cases to run; it reruns even for a blank-line edit. Leaf-edit first pass: harness 3.6 s, front end 1.4 s, harness split 0.7 s. Not measured: the lexer project; whether the outer build can reuse the nested build's front-end result [covered: P2.24.47]. | prior: 12:48 A lane is measuring them at idc be2d5c6f."
               },
               {
                 "id": "P2.24.48",
@@ -1175,7 +1175,7 @@
                 "id": "P2.24.49",
                 "title": "Cold whole-library build: half the time is the compiler rebuilding and re-testing itself in an empty cache",
                 "status": "active",
-                "note": "13:36 Measured: from an empty cache about 61 s, of which about 30 s are the bootstrap lexer and parser, two tools, and the stage-1 lexer and parser with their cases (the stages live in the cache directory); the library alone with built stages is 30.8 s (front end 3.2, back-end C sources 6.9 to 7.1 compiled one after another, unit compiles 10.5 to 12.2, case run 5.1). Which of the two the 45 s target means is with the owner (decision D-cold-scope); work continues on the from-empty meaning. A lane is prototyping parallel compiles of the back-end C sources (about 5 s)."
+                "note": "19:25 Answered by the user (D-cold-scope c): two numbers, the library alone with a built compiler 30 s and cold from an empty cache 60 s; the scratch run measured 28.4 s for the first (one run) and about 60 s for the second (not re-measured) [covered: P2.24.47] | prior: 13:36 Measured: from an empty cache about 61 s, of which about 30 s are the bootstrap lexer and parser, two tools, and the stage-1 lexer and parser with their cases (the stages live in the cache directory); the library alone with built stages is 30.8 s (front end 3.2, back-end C sources 6.9 to 7.1 compiled one after another, unit compiles 10.5 to 12.2, case run 5.1). Which of the two the 45 s target means is with the owner (decision D-cold-scope); work continues on the from-empty meaning. A lane is prototyping parallel compiles of the back-end C sources (about 5 s)."
               },
               {
                 "id": "P2.24.41",
@@ -1230,6 +1230,54 @@
                 "title": "Cold library build fails 20 socket cases when TMPDIR is a long path",
                 "status": "todo",
                 "note": "09:15 Reproduced in scratch with a 174-character TMPDIR: 20 cases failed, 188 not run (sock/local.id, sock/tmpdir.id, sock/udfix.id, sock/unixfix.id and the Wayland fixtures under dev/win/wl/wire). Cause confirmed: a Unix socket path is at most 107 bytes; fs_mktemp_mem refuses a TMPDIR path that does not fit, so the fixtures get no directory; wl/wire/link.id used the 255-byte fs_mktemp. Nothing is truncated silently. A one-line fallback to /tmp in host/io/fs/fs_posix.c makes all cases pass (scratch g207) but changes a public function's behaviour: waiting on D-tmp-fallback. Related: P2.22.6. | prior: 08:36 Seen once in a scratch lane with TMPDIR under a long scratchpad path; passes under the default TMPDIR. Probably the unix socket path-length limit (a guess, not confirmed). Fixtures should not depend on TMPDIR length."
+              },
+              {
+                "id": "P2.24.50",
+                "title": "Parser lookup indexes: parser 2.93 s down to 2.24 s (finished in scratch, waiting to land)",
+                "status": "active",
+                "note": "19:25 Finished in scratch, not landed: parser lookup indexes take the parser from 2.93 to 2.24 s. Landing set /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g275/w/land with files.txt (under the session scratchpad /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad). Needs the bootstrap regeneration that every parser change needs [covered: P2.24.50]"
+              },
+              {
+                "id": "P2.24.51",
+                "title": "First-byte string compare id_scmp in the parser: parser to 1.86 s (decision D-string-compare a, approved by the user; waiting to land)",
+                "status": "active",
+                "note": "19:25 Finished in scratch, not landed: id_scmp compares the first byte before calling the library compare; parser 2.24 to 1.86 s. Landing set /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g278/w/land; needs bootstrap regeneration and the kernel suite. User note: reliance on the C library strcmp is to be replaced by an id implementation [covered: P5.1]"
+              },
+              {
+                "id": "P2.24.52",
+                "title": "Derived harness pieces in the front-end cache plus three driver changes (decision D-derived-cache a approved by the user; D-driver-lines c taken by the root session; waiting to land)",
+                "status": "active",
+                "note": "19:25 Finished in scratch, not landed: derived harness pieces stored in the front-end cache, plus three driver changes (cheaper split, declarations and keys; back-end memo; case recording). Merged driver with the profiling stamps removed: /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g303/idc/bin/idc, 5,958 lines against 5,831. Gate pre-run passed except failures that are identical with the unchanged driver. D-driver-lines c (root session, not the user): land the three driver changes, tagged as debt to replace when the awk passes are ported to id (P5.3). See .handoff/DECISIONS-TAKEN.md [covered: P5.3]"
+              },
+              {
+                "id": "P2.24.53",
+                "title": "Cache entry shrink 93.1 to 47.8 MB (decision D-cache-shrink a taken by the root session; waiting to land)",
+                "status": "active",
+                "note": "19:25 Finished in scratch, not landed: diff /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g301/w/dv.diff shrinks a cache entry from 93.1 to 47.8 MB. D-cache-shrink a (root session): byte-range cache entry plus cleanup of dead dv directories. See .handoff/DECISIONS-TAKEN.md [covered: P2.24.53]"
+              },
+              {
+                "id": "P2.24.54",
+                "title": "id tool replacing the harness-split awk: tools/idsplit (decision D-tool-cycle a taken by the root session; blocked on the self-build cycle)",
+                "status": "active",
+                "note": "19:25 Finished in scratch: /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g289 holds tools/idsplit (96 lines, 18 cases) and a driver 53 lines shorter. Blocked on the self-build cycle: the driver builds its tools and the tools need the driver. D-tool-cycle a (root session): driver tools build their test harness unsplit; no awk fallback kept. See .handoff/DECISIONS-TAKEN.md [covered: P5.3]"
+              },
+              {
+                "id": "P2.24.55",
+                "title": "Compile error naming the fix when a negative literal is passed to udiv, umod, ult or ushr (decision D-unsigned-literal c taken by the root session)",
+                "status": "active",
+                "note": "19:25 Today such a literal is read as 32 unsigned bits by a written rule in both back ends. D-unsigned-literal c (root session): make it a compile error that names the fix. Not started. See .handoff/DECISIONS-TAKEN.md [covered: P2.24.55]"
+              },
+              {
+                "id": "P2.24.56",
+                "title": "Third parser index round (const_root): tried, no gain",
+                "status": "done",
+                "note": "19:25 Tried on 2026-11-16, no measurable gain, not landing. Kept for future reference."
+              },
+              {
+                "id": "P2.24.57",
+                "title": "Runtime optimisation attribute: tried, no gain",
+                "status": "done",
+                "note": "19:25 Measured twice and the results disagree; the wide edit was slower in 3 of 3 pairs. Not landing. Kept for future reference."
               }
             ]
           }
@@ -1373,6 +1421,126 @@
             "id": "P4.5",
             "title": "statusgen and mutscore",
             "status": "todo"
+          }
+        ]
+      },
+      {
+        "id": "P2.25",
+        "title": "Findings of 2026-11-16 not yet owned",
+        "status": "todo",
+        "note": "19:25 Seven findings from the speed lanes, each a todo child below [covered: P2.25.1]",
+        "children": [
+          {
+            "id": "P2.25.1",
+            "title": "Driver swallows its own message when the tool build fails inside a redirected stage",
+            "status": "todo",
+            "note": "19:25 The message \"tools/ccrun and tools/idlayout need idstd to build\" is swallowed when the tool build fails inside a redirected stage: the build exits 1 printing nothing. Errors must name the fix."
+          },
+          {
+            "id": "P2.25.2",
+            "title": "Cases after an assembly-bodied function are not parsed, so such functions cannot carry cases",
+            "status": "todo",
+            "note": "19:25 Cascade starting at E0102 after an assembly-bodied function. The parser skips the cases that follow it."
+          },
+          {
+            "id": "P2.25.3",
+            "title": "tests/cache_files.sh: five tests create an empty directory and fail on the empty-directory rule E0709",
+            "status": "todo",
+            "note": "19:25 Seen in scratch copies only; the real tree was not checked."
+          },
+          {
+            "id": "P2.25.4",
+            "title": "Mutation tool cannot build the runtime tree",
+            "status": "todo",
+            "note": "19:25 Its mutant builds do not pass --runtime, so they fail with E0404. See P2.24.46."
+          },
+          {
+            "id": "P2.25.5",
+            "title": "docs/RELIANCES.md is stale",
+            "status": "todo",
+            "note": "19:25 It says a 433-line prelude, 13 libc calls, idc.py. Refresh from the inventory in P5.6."
+          },
+          {
+            "id": "P2.25.6",
+            "title": "Game engine submodule holds Python and two committed binaries, against the no-Python rule",
+            "status": "todo",
+            "note": "19:25 blend_mesh.py and an inline python3 here-document, plus two committed binaries. Fix the id limitation instead."
+          },
+          {
+            "id": "P2.25.7",
+            "title": "Scratch seed cache lacks ccrun, which makes three cache.sh tests fail in scratch only; .handoff/CURRENT.md stale since 2026-11-14",
+            "status": "todo",
+            "note": "19:25 Two small items recorded together: seed the scratch cache with ccrun when copying; rewrite .handoff/CURRENT.md from the live state."
+          }
+        ]
+      },
+      {
+        "id": "P5",
+        "title": "Remove and replace non-id dependencies",
+        "status": "active",
+        "note": "19:25 Starts when the six speed numbers are met (user direction 2026-11-16 about 19:15). Inventory: hand-written non-id code is about 39,100 lines against about 340,000 id lines (/tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g286/w/INVENTORY.md, /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g295/w/INVENTORY2.md). Library C necessity (/tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g302/w/C_NEEDED.md): of 9,826 lines, 5,333 are replaceable now, 1,468 with work, 2,267 are bound to external libraries, 758 have no caller found in the trees searched [covered: P5.1]",
+        "children": [
+          {
+            "id": "P5.1",
+            "title": "Land the id versions of the C library functions",
+            "status": "active",
+            "note": "19:25 Finished in scratch, not landed: about 60 C library functions in id, with a generic system-call function c_sys, unused so far: /tmp/claude-1000/-home-preland-git-id-development/3a1aa9cd-eaf4-4928-b9bb-5407b5c96806/scratchpad/g290/idc/runtime (776 cases green). 41 functions break-checked, 23 of them needed new cases; about 25 helpers not break-checked. One stray explanatory comment in runtime/io/sys/call.id must be removed before landing. Includes the id replacement of strcmp (user note on P2.24.51)."
+          },
+          {
+            "id": "P5.2",
+            "title": "Generic system-call function per target",
+            "status": "todo",
+            "note": "19:25 c_sys exists for one target in scratch (P5.1); one per target (x86-64 Linux, aarch64 Linux, macOS M4, Windows 11) is open."
+          },
+          {
+            "id": "P5.3",
+            "title": "Port the driver awk passes to id",
+            "status": "todo",
+            "note": "19:25 Order: unit_split 103 lines, case_plan_awk 66, std_index_assemble 42, std_closure 40, shard_masks 40. First tool is idsplit, P2.24.54."
+          },
+          {
+            "id": "P5.4",
+            "title": "Replace library host C wrappers group by group",
+            "status": "todo",
+            "note": "19:25 Start with fs_posix.c, 702 lines. Per-file counts in C_NEEDED.md."
+          },
+          {
+            "id": "P5.5",
+            "title": "Replace libc calls in the generated-C prelude with id functions",
+            "status": "todo",
+            "note": "19:25 Depends on P5.1."
+          },
+          {
+            "id": "P5.6",
+            "title": "Put the non-id inventory into docs/",
+            "status": "todo",
+            "note": "19:25 Move INVENTORY.md, INVENTORY2.md and C_NEEDED.md from scratch into docs/ so they survive a scratch cleanup. Feeds P2.25.5."
+          }
+        ]
+      },
+      {
+        "id": "P6",
+        "title": "LLVM back end as the main back end",
+        "status": "todo",
+        "note": "19:25 Starts after the speed numbers are met, beside P5 (user direction 2026-11-16 about 19:15): LLVM is meant to become the main back end, removing the bottleneck of C as an intermediate layer [covered: P6.1]",
+        "children": [
+          {
+            "id": "P6.1",
+            "title": "Survey what the LLVM target passes against the C target",
+            "status": "todo",
+            "note": "19:25 Run the same suites on both targets and list the differences."
+          },
+          {
+            "id": "P6.2",
+            "title": "Close the gaps the survey finds",
+            "status": "todo",
+            "note": "19:25 Depends on P6.1."
+          },
+          {
+            "id": "P6.3",
+            "title": "Time the LLVM path against the C path on the six numbers",
+            "status": "todo",
+            "note": "19:25 Depends on P6.2; uses the six speed numbers in A."
           }
         ]
       }
