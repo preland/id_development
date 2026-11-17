@@ -44,6 +44,10 @@ come from the command a document names.
 | [`INTERPRETER.md`](INTERPRETER.md) | an interpreted mode: the scoping and the milestone built |
 | [`PERFORMANCE.md`](PERFORMANCE.md) | how far id is from C and Rust, how it is measured, and what the numbers are attributed to |
 | [`RELIANCES.md`](RELIANCES.md) | where this project is not written in `id`, with the cost of moving each piece |
+| [`NON_ID_INVENTORY.md`](NON_ID_INVENTORY.md) | snapshot of 2026-11-16: every non-id dependency (C, shell, awk, external tool calls) in the umbrella, compiler and library |
+| [`NON_ID_INVENTORY_2.md`](NON_ID_INVENTORY_2.md) | snapshot of 2026-11-16: the same inventory for the editor, kernel, vscode, c2id and idem submodules |
+| [`C_NEEDED.md`](C_NEEDED.md) | snapshot of 2026-11-16: how much hand-written C in `idstd/host` is still necessary |
+| [`LLVM_STATE.md`](LLVM_STATE.md) | snapshot of 2026-11-16: the LLVM back end against the C back end, by measurement |
 
 ## Projects and programs
 
