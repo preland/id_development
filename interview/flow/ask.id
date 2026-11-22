@@ -15,11 +15,16 @@ flow_interview(string flow_system, string[] flow_turns) {
     flow_failed = 1;
   }
 } return int flow_failed;
+given environment_put("ID_INTERVIEW_FAKE", "1") given environment_put("ID_INTERVIEW_TEXT", "1") stdin "a1\na2\na3\na4\na5\n" ("sys", ["Hello"]):(0) then prints:("Interviewer: Tell me about yourself and why you want this job.\nYou (type your answer, Enter to send): Interviewer: Describe a time you solved a hard problem at work.\nYou (type your answer, Enter to send): Interviewer: How do you handle disagreement with a teammate?\nYou (type your answer, Enter to send): Interviewer: What is your biggest weakness, honestly?\nYou (type your answer, Enter to send): Interviewer: Where do you see yourself in three years?\nYou (type your answer, Enter to send): Interviewer: Thank you, that is all I have. We will be in touch.\n")
+given environment_put("ID_INTERVIEW_FAKE", "") given environment_put("ANTHROPIC_API_KEY", "") ("sys", ["Hello"]):(1) then prints:("ERROR: ANTHROPIC_API_KEY is not set\n")
 
 flow_step(string flow_system, string[] flow_turns) {
   string flow_reply = ai_ask(flow_system, flow_turns, "low", 1024);
   int flow_code = flow_take(flow_reply, flow_turns);
 } return int flow_code;
+given environment_put("ID_INTERVIEW_FAKE", "1") given environment_put("ID_INTERVIEW_TEXT", "1") stdin "ans\n" ("sys", ["Hello"]):(0) then prints:("Interviewer: Tell me about yourself and why you want this job.\nYou (type your answer, Enter to send): ")
+given environment_put("ID_INTERVIEW_FAKE", "1") given environment_put("ID_INTERVIEW_TEXT", "1") ("sys", ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"]):(1) then prints:("Interviewer: Thank you, that is all I have. We will be in touch.\n")
+given environment_put("ID_INTERVIEW_FAKE", "") given environment_put("ANTHROPIC_API_KEY", "") ("sys", ["Hello"]):(2) then prints:("ERROR: ANTHROPIC_API_KEY is not set\n")
 
 flow_take(string flow_reply, string[] flow_turns) {
   int flow_code = 2;
@@ -29,3 +34,6 @@ flow_take(string flow_reply, string[] flow_turns) {
     print(flow_reply);
   }
 } return int flow_code;
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "answer\n" ("Why Go?", ["Hello"]):(0) then prints:("Interviewer: Why Go?\nYou (type your answer, Enter to send): ")
+given environment_put("ID_INTERVIEW_TEXT", "1") ("Thanks. [END]", ["Hello"]):(1) then prints:("Interviewer: Thanks.\n")
+("ERROR: boom", ["Hello"]):(2) then prints:("ERROR: boom\n")

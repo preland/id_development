@@ -11,12 +11,17 @@ flow_speak(string flow_reply, string[] flow_turns) {
     flow_collect(flow_turns);
   }
 } return int flow_code;
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "Because it is simple.\n" ("Why Go?", ["Hello"]):(0) then prints:("Interviewer: Why Go?\nYou (type your answer, Enter to send): ")
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "unread\n" ("Thanks. [END]", ["Hello"]):(1) then prints:("Interviewer: Thanks.\n")
 
 flow_collect(string[] flow_turns) {
   string flow_first = voice_listen();
   string flow_heard = flow_retry(flow_first);
   push(flow_turns, flow_fill(flow_heard));
 } return void;
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "my answer\n" (["Q"]):(["Q", "my answer"])
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "\nsecond try\n" (["Q"]):(["Q", "second try"])
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "\n\n" (["Q"]):(["Q", "(no answer)"])
 
 flow_retry(string flow_first) {
   string flow_second = flow_first;
@@ -24,3 +29,6 @@ flow_retry(string flow_first) {
     flow_second = voice_listen();
   }
 } return string flow_second;
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "unused\n" ("kept"):("kept") then prints:("")
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "again\n" ("   "):("again") then prints:("You (type your answer, Enter to send): ")
+given environment_put("ID_INTERVIEW_TEXT", "1") stdin "" (""):("")
