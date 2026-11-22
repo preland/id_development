@@ -2,14 +2,19 @@
 // question half revealed by the typewriter and a typed buffer, and writes it as a PPM. scr_shot_pick
 // sends every other --gui-shot name to the grade screen as before.
 
-scr_iv_sample() {
+scr_iv_sample(int gb_listen) {
   int[] gb_cells = (import gb_ivs);
   string[] gb_slots = (import gb_ivx);
   gb_cells[0] = 3;
-} chain () {
-  gb_cells[1] = 0;
+} chain (int gb_listen) {
+  gb_cells[1] = gb_listen;
   gb_slots[0] = "Tell me about a time you had to learn a new technology quickly, and how you made sure it was good enough to ship.";
   gb_slots[1] = "I rebuilt our billing sync in Rust over one weekend, then wrote the";
+} chain (int gb_listen) {
+  gb_cells[4] = 2 * gb_listen;
+  if (gb_listen == 1) {
+    gb_slots[1] = "";
+  }
 } return void;
 
 scr_iv_shot(string[] gb_argv) {
@@ -17,14 +22,14 @@ scr_iv_shot(string[] gb_argv) {
   gui_pix_begin((import gv_pal));
   scr_iv_begin("", 0);
 } chain (string[] gb_argv) {
-  scr_iv_sample();
-  scr_iv_frame(1250, 0);
+  scr_iv_sample(gb_argv[gb_slot + 1] == "iv-listen");
+  scr_iv_frame(1250, (import gb_ivs)[1]);
   int gb_lost = gui_pix_finish(gb_argv[gb_slot + 2], 0);
 } return int gb_lost;
 
 scr_shot_pick(string[] gb_argv) {
   int gb_slot = list_string_index(gb_argv, "--gui-shot");
-  int gb_typed = (gb_argv[gb_slot + 1] == "iv-typed");
+  int gb_typed = (gb_argv[gb_slot + 1] == "iv-typed" || gb_argv[gb_slot + 1] == "iv-listen");
   int gb_code = 0;
 } chain (string[] gb_argv) {
   if (gb_typed == 1) {

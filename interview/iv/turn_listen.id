@@ -1,0 +1,38 @@
+// The listening step of the interview screen. The CLI's voice_listen waits on terminal Enters, which a
+// window cannot give, so this records with the same pw-record and whisper-cli helpers but ends on the
+// window's own Enter or Send click. Without a usable model, or in fake mode, nothing is recorded and the
+// turn falls back to the typed box (cell 4 = 3, which shows the "type your answer" hint).
+
+scr_iv_listen() {
+  string gb_model = environment_text("WHISPER_MODEL");
+  string gb_why = voice_model_problem(gb_model);
+  int gb_can = len(gb_why) == 0 && environment_text("ID_INTERVIEW_FAKE") != "1";
+} chain () {
+  string gb_heard = scr_iv_capture(gb_model, gb_can);
+  int[] gb_cells = (import gb_ivs);
+  gb_cells[4] = 3;
+} chain () {
+  string[] gb_slots = (import gb_ivx);
+  gb_slots[1] = gb_heard;
+  scr_iv_send();
+} return void;
+
+scr_iv_capture(string gb_model, int gb_can) {
+  string gb_wav = fs_mktemp("iv_ans_", 0);
+  string gb_text = "";
+  if (gb_can == 1) {
+    gb_text = scr_iv_record(gb_model, gb_wav);
+  }
+} chain (string gb_model, int gb_can) {
+  int gb_gone = fs_remove(gb_wav);
+} return string gb_text;
+("", 0):("")
+("/iv_no_such_model.bin", 0):("")
+
+scr_iv_record(string gb_model, string gb_wav) {
+  int gb_pid = process_start(voice_argv_record(16000, gb_wav), "", "", 0, 0 - 1, 0 - 1, 0 - 1);
+  int gb_ended = scr_iv_wait_enter(ticks());
+  int gb_code = voice_stop(gb_pid);
+} chain (string gb_model, string gb_wav) {
+  string gb_text = voice_transcribe(gb_model, gb_wav);
+} return string gb_text;

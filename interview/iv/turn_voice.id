@@ -1,0 +1,35 @@
+// Voice for the interview screen, the same voice_say as the CLI's flow_speak. Cell 4 of gb_ivs is the
+// voice step of the current question: 0 not spoken, 1 spoken, 2 the listening frame is up, 3 the answer is
+// typed (nothing heard, no model, or fake mode). The blocking calls are made by scr_iv_voice_step after the
+// frame that announces them has been shown, like the model call, so "Speaking" and "Listening" are on screen.
+// ID_INTERVIEW_TEXT=1 is the typed mode and leaves every cell alone.
+
+scr_iv_voice_on() {
+  string gb_text_mode = environment_text("ID_INTERVIEW_TEXT");
+  int gb_on = gb_text_mode != "1";
+} return int gb_on;
+given environment_put("ID_INTERVIEW_TEXT", "1") ():(0)
+given environment_put("ID_INTERVIEW_TEXT", "") ():(1)
+
+scr_iv_voice_step() {
+  int[] gb_cells = (import gb_ivs);
+  int gb_on = scr_iv_voice_on();
+  int gb_due = scr_iv_due(gb_on, gb_cells, 0, 0);
+} chain () {
+  if (gb_due == 1) {
+    scr_iv_speak();
+  }
+  scr_iv_voice_wait(gb_on);
+} return void;
+
+scr_iv_hint(int gb_mode) {
+  string gb_line = "";
+  if (gb_mode == 2) {
+    gb_line = "Mic on. Listening... speak now, Enter to stop";
+  } else if (gb_mode == 3) {
+    gb_line = "Didn't catch that, type your answer";
+  }
+} return string gb_line;
+(2):("Mic on. Listening... speak now, Enter to stop")
+(3):("Didn't catch that, type your answer")
+(0):("")
