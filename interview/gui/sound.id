@@ -23,8 +23,13 @@ gv_sound_next(int ga_h, string ga_name, int ga_same, string ga_dir) {
 gv_sound_frame(int[] ga_st) {
   string ga_name = gui_play_pick(ga_st[0], ga_st[6]);
   int ga_idx = list_string_index((import mu_names), ga_name);
-  if (ga_st[8] == 0) {
-    ga_st[7] = gv_sound_next(ga_st[7], ga_name, ga_idx == ga_st[10], flow_dir_path("."));
-    ga_st[10] = ga_idx;
+  int[] ga_mc = (import gv_mute);
+} chain (int[] ga_st) {
+  if (ga_mc[0] == 1) {
+    gv_sound_stop(ga_st);
+    ga_st[10] = 0 - 1;
+  }
+  if (ga_mc[0] == 0) {
+    gv_sound_wake(ga_st, ga_name, ga_idx);
   }
 } return void;
