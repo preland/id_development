@@ -1,0 +1,38 @@
+// Pure text builders for the interview flow: the transcript the grader reads, the countdown clock and
+// banners. They are kept free of I/O so cases can pin their exact output.
+
+flow_transcript(string[] flow_turns) {
+  string flow_log = "";
+  int flow_at = 1;
+  while (flow_at < len(flow_turns)) {
+    flow_log = flow_log + flow_line(flow_at, flow_turns[flow_at]);
+    flow_at = flow_at + 1;
+  }
+} return string flow_log;
+(["Hello, I am ready.", "Why Go?", "Because it is simple."]):("Interviewer: Why Go?\nCandidate: Because it is simple.\n")
+(["Hello, I am ready.", "Tell me about Postgres.", "(no answer)", "Thanks. [END]"]):("Interviewer: Tell me about Postgres.\nCandidate: (no answer)\nInterviewer: Thanks. [END]\n")
+(["Hello, I am ready."]):("")
+
+flow_line(int flow_row, string flow_said) {
+  string flow_who = "Candidate";
+  if (flow_row % 2 == 1) {
+    flow_who = "Interviewer";
+  }
+  string flow_row_text = flow_who + ": " + flow_said + "\n";
+} return string flow_row_text;
+(1, "Hi"):("Interviewer: Hi\n")
+(2, "Yes"):("Candidate: Yes\n")
+(3, ""):("Interviewer: \n")
+
+
+flow_secs_left(int flow_left_ms) {
+  int flow_whole = (flow_left_ms + 999) / 1000;
+  if (flow_whole < 0) {
+    flow_whole = 0;
+  }
+} return int flow_whole;
+(3000):(3)
+(2001):(3)
+(1):(1)
+(0):(0)
+(-250):(0)

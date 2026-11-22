@@ -1,0 +1,27 @@
+// Saving the session. The file name carries the unix time so repeated runs never overwrite each other;
+// the wall clock is idstd's clock 0 and its nanoseconds are cut to whole seconds.
+
+flow_stamp(int flow_clock_number) {
+  word flow_nanos = clock_nanoseconds(flow_clock_number);
+  word flow_whole_seconds = flow_nanos / 1000000000;
+  int flow_unix = flow_whole_seconds;
+} return int flow_unix;
+
+flow_file_text(string flow_posting, string flow_log, string flow_report) {
+  string flow_top = "JOB POSTING\n" + flow_posting + "\n\nTRANSCRIPT\n";
+  string flow_bottom = flow_log + "\nREPORT\n" + flow_report + "\n";
+  string flow_whole_file = flow_top + flow_bottom;
+} return string flow_whole_file;
+("P", "Interviewer: Hi\n", "SCORE: 7/10"):("JOB POSTING\nP\n\nTRANSCRIPT\nInterviewer: Hi\n\nREPORT\nSCORE: 7/10\n")
+("Role", "", "ERROR: x"):("JOB POSTING\nRole\n\nTRANSCRIPT\n\nREPORT\nERROR: x\n")
+
+flow_save(string flow_posting, string flow_log, string flow_report) {
+  int flow_unix = flow_stamp(0);
+  string flow_path = "interview-" + flow_unix + ".txt";
+  string flow_contents = flow_file_text(flow_posting, flow_log, flow_report);
+} chain (string flow_posting, string flow_log, string flow_report) {
+  int flow_written = fs_write_text(flow_path, flow_contents);
+  if (flow_written < 0) {
+    flow_path = "";
+  }
+} return string flow_path;

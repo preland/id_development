@@ -1,0 +1,35 @@
+// Failure mapping for a response: an API error body, a refusal, and an empty
+// reply each become an ERROR: string so callers test one prefix.
+
+ai_head(string ai_raw) {
+  int ai_n = len(ai_raw);
+  if (ai_n > 160) {
+    ai_n = 160;
+  }
+  string ai_h = str_sub(ai_raw, 0, ai_n);
+} return string ai_h;
+("abc"):("abc")
+(""):("")
+
+ai_err_body(string ai_resp) {
+  string ai_msg = json_text(ai_resp, "error.message");
+  string ai_r = "";
+  if (json_text(ai_resp, "type") == "error") {
+    ai_r = "ERROR: API error: " + ai_msg;
+  }
+} return string ai_r;
+("{\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}"):("ERROR: API error: Overloaded")
+("{\"type\":\"message\"}"):("")
+
+ai_err_stop(string ai_resp, string ai_reply) {
+  string ai_r = "";
+  if (json_text(ai_resp, "stop_reason") == "refusal") {
+    ai_r = "ERROR: refusal";
+  }
+  if (ai_r == "" && ai_reply == "") {
+    ai_r = "ERROR: empty reply: " + ai_head(ai_resp);
+  }
+} return string ai_r;
+("{\"stop_reason\":\"refusal\"}", ""):("ERROR: refusal")
+("{\"stop_reason\":\"end_turn\"}", ""):("ERROR: empty reply: {\"stop_reason\":\"end_turn\"}")
+("{\"stop_reason\":\"end_turn\"}", "hi"):("")

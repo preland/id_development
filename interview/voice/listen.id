@@ -1,0 +1,34 @@
+// The candidate's side. Text mode reads a typed line; voice mode records with
+// pw-record between two Enter presses and hands the wav to whisper-cli.
+// Both Enter waits use the cooked-mode line reader (input), never getkey, so
+// the terminal is never left in raw mode.
+
+voice_listen() {
+  string voice_listen_answer = "";
+  if (environment_text("ID_INTERVIEW_TEXT") == "1") {
+    voice_listen_answer = voice_listen_text();
+  } else {
+    voice_listen_answer = voice_listen_voice();
+  }
+} return string voice_listen_answer;
+given environment_put("ID_INTERVIEW_TEXT", "1") ():("")
+given environment_put("ID_INTERVIEW_TEXT", "1") given environment_put("VOICE_CASE", "b") ():("")
+
+voice_listen_text() {
+  put("You (type your answer, Enter to send): ");
+  flush();
+  string voice_text_line = voice_clean(input());
+} return string voice_text_line;
+():("")
+given environment_put("VOICE_CASE", "b") ():("")
+
+voice_model_problem(string voice_problem_model) {
+  string voice_problem = "";
+  if (len(voice_problem_model) == 0) {
+    voice_problem = "WHISPER_MODEL is not set";
+  } else if (fs_exists(voice_problem_model) == 0) {
+    voice_problem = "WHISPER_MODEL file does not exist: " + voice_problem_model;
+  }
+} return string voice_problem;
+(""):("WHISPER_MODEL is not set")
+("/voice_no_such_model.bin"):("WHISPER_MODEL file does not exist: /voice_no_such_model.bin")

@@ -1,0 +1,39 @@
+// Recording one answer and turning it into text. The recorder is stopped with
+// SIGINT because pw-record only writes the wav length header when interrupted
+// politely; SIGKILL is the fallback if it ignores that. Both Enter waits use
+// the cooked-mode line reader, never getkey, so the terminal stays usable.
+
+voice_record(string voice_record_wav) {
+  print("Press Enter to start answering...");
+  string voice_record_wait = input();
+  int voice_record_pid = process_start(voice_argv_record(16000, voice_record_wav), "", "", 0, 0 - 1, 0 - 1, 0 - 1);
+} chain (string voice_record_wav) {
+  print("Recording - press Enter when done");
+  voice_record_wait = input();
+  int voice_record_code = voice_stop(voice_record_pid);
+} return int voice_record_code;
+given environment_put("PATH", "/voice_no_such_dir") ("/tmp/voice_x.wav"):(-1)
+given environment_put("PATH", "/voice_no_such_dir") ("/tmp/voice_y.wav"):(-1)
+
+voice_stop(int voice_stop_pid) {
+  int voice_stop_sent = process_signal(voice_stop_pid, 2);
+  int voice_stop_code = process_reap_within(voice_stop_pid, 3000);
+  if (voice_stop_code == 0 - 2) {
+    voice_stop_sent = process_signal(voice_stop_pid, 9);
+    voice_stop_code = process_reap_within(voice_stop_pid, 3000);
+  }
+} chain (int voice_stop_pid) {
+  voice_stop_code = voice_fail("pw-record", voice_recorder_status(voice_stop_code));
+} return int voice_stop_code;
+(-1):(-1)
+(-7):(-1)
+
+voice_transcribe(string voice_transcribe_model, string voice_transcribe_wav) {
+  int[] voice_transcribe_out = [];
+  int voice_transcribe_code = voice_run(voice_argv_whisper(voice_transcribe_model, voice_transcribe_wav), "", voice_transcribe_out);
+  int voice_transcribe_shown = voice_fail("whisper-cli", voice_transcribe_code);
+} chain (string voice_transcribe_model, string voice_transcribe_wav) {
+  string voice_transcribe_text = voice_clean(exec_text(voice_transcribe_out));
+} return string voice_transcribe_text;
+given environment_put("PATH", "/voice_no_such_dir") ("/voice_no_such_model.bin", "/voice_no_such.wav"):("")
+given environment_put("PATH", "/voice_no_such_dir") ("m", "w"):("")

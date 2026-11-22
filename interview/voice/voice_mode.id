@@ -1,0 +1,29 @@
+// Voice-mode listening: choose between a typed answer and a recorded one.
+// A missing model degrades to a typed answer with one explanatory line, and a
+// missing helper yields an empty transcript with its own line; neither aborts.
+
+voice_listen_voice() {
+  string voice_mode_model = environment_text("WHISPER_MODEL");
+  string voice_mode_why = voice_model_problem(voice_mode_model);
+  string voice_mode_answer = "";
+} chain () {
+  if (len(voice_mode_why) > 0) {
+    print("voice: " + voice_mode_why + "; typing this answer instead");
+    voice_mode_answer = voice_listen_text();
+  } else {
+    voice_mode_answer = voice_answer_spoken(voice_mode_model);
+  }
+} return string voice_mode_answer;
+given environment_put("WHISPER_MODEL", "") ():("")
+given environment_put("WHISPER_MODEL", "/voice_no_such_model.bin") ():("")
+
+voice_answer_spoken(string voice_spoken_model) {
+  string voice_spoken_wav = fs_mktemp("voice_ans_", 0);
+  int voice_spoken_code = voice_record(voice_spoken_wav);
+  string voice_spoken_text = voice_transcribe(voice_spoken_model, voice_spoken_wav);
+} chain (string voice_spoken_model) {
+  int voice_spoken_gone = fs_remove(voice_spoken_wav);
+  print("You: " + voice_spoken_text);
+} return string voice_spoken_text;
+given environment_put("PATH", "/voice_no_such_dir") ("/voice_no_such_model.bin"):("")
+given environment_put("PATH", "/voice_no_such_dir") ("/m.bin"):("")

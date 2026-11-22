@@ -1,0 +1,10 @@
+// The request JSON for POST /v1/messages. No thinking, temperature or prefill:
+// effort is the only knob, sent as output_config.
+
+ai_body(string ai_system, string[] ai_turns, string ai_effort, int ai_max_tokens) {
+  string ai_msgs = ai_messages(ai_turns);
+  string ai_head_part = "{\"model\":\"claude-opus-5-5\",\"max_tokens\":" + ai_max_tokens + ",\"system\":" + json_quote(ai_system);
+  string ai_doc = ai_head_part + ",\"output_config\":{\"effort\":" + json_quote(ai_effort) + "},\"messages\":[" + ai_msgs + "]}";
+} return string ai_doc;
+("S", ["a"], "low", 50):("{\"model\":\"claude-opus-5-5\",\"max_tokens\":50,\"system\":\"S\",\"output_config\":{\"effort\":\"low\"},\"messages\":[{\"role\":\"user\",\"content\":\"a\"}]}")
+("s\"t", ["a", "b", "c"], "high", 9):("{\"model\":\"claude-opus-5-5\",\"max_tokens\":9,\"system\":\"s\\\"t\",\"output_config\":{\"effort\":\"high\"},\"messages\":[{\"role\":\"user\",\"content\":\"a\"},{\"role\":\"assistant\",\"content\":\"b\"},{\"role\":\"user\",\"content\":\"c\"}]}")

@@ -1,0 +1,34 @@
+// Wiring the flags to the other modules and sequencing the four stages: posting, preparation,
+// interview, grade. The other modules read their switches from environment variables, so the flags
+// are turned into variables before anything else runs.
+
+flow_env(string[] flow_argv) {
+  if (flow_flag_set(flow_argv, "--text") == 1) {
+    environment_put("ID_INTERVIEW_TEXT", "1");
+  }
+  if (flow_flag_set(flow_argv, "--fake") == 1) {
+    environment_put("ID_INTERVIEW_FAKE", "1");
+  }
+  if (flow_flag_set(flow_argv, "--nokey") == 1) {
+    environment_put("ID_INTERVIEW_NOKEY", "1");
+  }
+} return void;
+
+flow_run(string[] flow_argv) {
+  flow_env(flow_argv);
+  string flow_seed_text = flow_flag_value(flow_argv, "--seed", "");
+  int flow_seed_fallback = job_seed();
+} chain (string[] flow_argv) {
+  int flow_seed = flow_seed_choice(flow_seed_text, flow_seed_fallback);
+  flow_intro(flow_seed, flow_prep_secs(flow_argv));
+  int flow_failed = flow_conduct(flow_seed);
+} return int flow_failed;
+
+flow_intro(int flow_seed, int flow_secs) {
+  print(flow_banner("Tech Interview Practice"));
+  print(job_posting(flow_seed));
+  int flow_state = flow_prep(flow_secs);
+} chain (int flow_seed, int flow_secs) {
+  print("\n" + flow_banner("Interview starting"));
+  print(job_brief(flow_seed));
+} return void;

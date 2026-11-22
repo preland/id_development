@@ -1,0 +1,36 @@
+// ai_ask is the only entry point other lanes call. Fake mode answers from
+// canned text and spawns nothing; the real path posts the request with curl.
+// ai_post has no cases: it needs the network and a key, which agents cannot use.
+
+ai_post(string ai_body_text, string ai_key) {
+  string ai_body_path = fs_mktemp("ai_body_", 0);
+  string ai_header_path = fs_mktemp("ai_hdr_", 0);
+  int ai_wrote_body = fs_write_text(ai_body_path, ai_body_text);
+} chain (string ai_body_text, string ai_key) {
+  int ai_wrote_header = fs_write_text(ai_header_path, ai_headers(ai_key));
+  string ai_raw = ai_spawn(ai_argv(ai_body_path, ai_header_path));
+  int ai_cleaned = fs_remove(ai_body_path) + fs_remove(ai_header_path);
+} return string ai_raw;
+
+ai_real(string ai_system, string[] ai_turns, string ai_effort, int ai_max_tokens) {
+  string ai_key = environment_text("ANTHROPIC_API_KEY");
+  string ai_r = "ERROR: ANTHROPIC_API_KEY is not set";
+  if (ai_key != "") {
+    string ai_req = ai_body(ai_system, ai_turns, ai_effort, ai_max_tokens);
+    string ai_raw = ai_post(ai_req, ai_key);
+    ai_r = ai_finish(ai_raw);
+  }
+} return string ai_r;
+given environment_put("ANTHROPIC_API_KEY", "") ("s", ["a"], "low", 10):("ERROR: ANTHROPIC_API_KEY is not set")
+given environment_put("ANTHROPIC_API_KEY", "") ("t", ["a", "b", "c"], "high", 99):("ERROR: ANTHROPIC_API_KEY is not set")
+
+ai_ask(string ai_system, string[] ai_turns, string ai_effort, int ai_max_tokens) {
+  string ai_r = "";
+  if (environment_text("ID_INTERVIEW_FAKE") == "1") {
+    ai_r = ai_fake(ai_system, ai_turns);
+  } else {
+    ai_r = ai_real(ai_system, ai_turns, ai_effort, ai_max_tokens);
+  }
+} return string ai_r;
+given environment_put("ID_INTERVIEW_FAKE", "1") ("s", ["a"], "low", 10):("Tell me about yourself and why you want this job.")
+given environment_put("ID_INTERVIEW_FAKE", "1") ("GRADE-REPORT", ["a", "b"], "low", 10):("SCORE: 6/10\nDECISION: NO HIRE\nSTRENGTHS:\n- Clear communication\nCONCERNS:\n- Few concrete examples\nREASONS:\nSolid basics but answers stayed general and lacked evidence.\n")

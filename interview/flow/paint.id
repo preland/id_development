@@ -1,0 +1,28 @@
+// Drawing the countdown line in place. The line is rewritten with a carriage return only when the
+// displayed second changes, so the terminal is not redrawn ten times a second.
+
+flow_frame(int flow_deadline, int flow_shown) {
+  int flow_left = flow_deadline - ticks();
+  int flow_now_secs = flow_secs_left(flow_left);
+  if (flow_now_secs != flow_shown) {
+    flow_paint(flow_now_secs);
+  }
+} return int flow_now_secs;
+
+flow_paint(int flow_secs) {
+  string flow_clock = flow_clock_text(flow_secs);
+  put("\rPreparation time left: " + flow_clock + "   (Enter or s starts now)   ");
+  flush();
+} return void;
+
+flow_finish(int flow_state, int flow_shown) {
+  flow_keys_back();
+  if (flow_state == 2) {
+    if (flow_shown != 0) {
+      flow_paint(0);
+    }
+    print("\nTime's up.");
+  } else {
+    print("\nStarting early.");
+  }
+} return void;

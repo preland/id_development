@@ -1,0 +1,24 @@
+// Deterministic hashing of a seed, so every part of a posting (level, company,
+// tools, years) draws its own number from the one seed. int is 32-bit, so every
+// product stays under 2^31 by working modulo 32749.
+
+job_mix(int job_mx_seed, int job_mx_salt) {
+  int job_mx_a = job_mx_seed % 32749;
+  int job_mx_b = job_mx_seed / 32749 % 32749;
+  int job_mx_c = (job_mx_a * 20011 + job_mx_b * 29573 + job_mx_salt * 7919 + 11) % 32749;
+} chain (int job_mx_seed, int job_mx_salt) {
+  int job_mx_d = (job_mx_c * 48271 + job_mx_salt) % 32749;
+} return int job_mx_d;
+(0, 0):(6997)
+(0, 1):(18719)
+
+// A number from 0 up to but not including n for one purpose (the salt); 0 when n is 1 or less.
+job_pick(int job_pk_seed, int job_pk_salt, int job_pk_n) {
+  int job_pk_r = 0;
+  if (job_pk_n > 0) {
+    job_pk_r = job_mix(job_pk_seed, job_pk_salt) % job_pk_n;
+  }
+} return int job_pk_r;
+(0, 1, 0):(0)
+(0, 1, -3):(0)
+(0, 1, 10):(9)

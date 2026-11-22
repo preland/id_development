@@ -1,0 +1,31 @@
+// Running the interview against the model and grading it afterwards. The grader sees only the
+// transcript and the fact sheet, never the interviewer's private reasoning.
+
+flow_conduct(int flow_seed) {
+  string flow_brief = job_brief(flow_seed);
+  string flow_system = flow_interviewer_prompt(flow_brief);
+  string[] flow_turns = ["Hello, I'm ready for the interview."];
+} chain (int flow_seed) {
+  int flow_failed = flow_interview(flow_system, flow_turns);
+  if (flow_failed == 0) {
+    flow_grade(flow_seed, flow_brief, flow_turns);
+  } else {
+    print("\nThe interview could not continue, so there is nothing to grade.");
+  }
+} return int flow_failed;
+
+flow_grade(int flow_seed, string flow_brief, string[] flow_turns) {
+  string flow_grader = flow_grader_prompt(flow_brief);
+  string flow_log = flow_transcript(flow_turns);
+  string flow_report = ai_ask(flow_grader, [flow_log], "medium", 4096);
+} chain (int flow_seed, string flow_brief, string[] flow_turns) {
+  print("\n" + flow_banner("Results"));
+  print(flow_report);
+  flow_archive(flow_seed, flow_log, flow_report);
+} return void;
+
+flow_archive(int flow_seed, string flow_log, string flow_report) {
+  string flow_posting = job_posting(flow_seed);
+  string flow_path = flow_save(flow_posting, flow_log, flow_report);
+  print("\nSaved to " + flow_path);
+} return void;

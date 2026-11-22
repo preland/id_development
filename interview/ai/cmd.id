@@ -1,0 +1,24 @@
+// The curl invocation, as pure strings. The key and the body travel in files
+// (-H @file, --data-binary @file) so neither is a long argv string and the key
+// is not readable from the process table.
+
+ai_headers(string ai_key) {
+  string ai_h = "content-type: application/json\nx-api-key: " + ai_key + "\nanthropic-version: 2026-10-21\n";
+} return string ai_h;
+("k1"):("content-type: application/json\nx-api-key: k1\nanthropic-version: 2026-10-21\n")
+("sk-ant-x"):("content-type: application/json\nx-api-key: sk-ant-x\nanthropic-version: 2026-10-21\n")
+
+ai_argv(string ai_body_path, string ai_header_path) {
+  string ai_a = "curl\n-sS\n--max-time\n120\n-H\n@" + ai_header_path + "\n--data-binary\n@" + ai_body_path + "\nhttps://api.anthropic.com/v1/messages\n";
+} return string ai_a;
+("/t/b", "/t/h"):("curl\n-sS\n--max-time\n120\n-H\n@/t/h\n--data-binary\n@/t/b\nhttps://api.anthropic.com/v1/messages\n")
+("b", "h"):("curl\n-sS\n--max-time\n120\n-H\n@h\n--data-binary\n@b\nhttps://api.anthropic.com/v1/messages\n")
+
+ai_finish(string ai_raw) {
+  string ai_r = ai_raw;
+  if (string_starts_with(ai_raw, "ERROR: ") == 0) {
+    ai_r = ai_text(ai_raw);
+  }
+} return string ai_r;
+("ERROR: curl exited with status 6: x"):("ERROR: curl exited with status 6: x")
+("{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]}"):("ok")

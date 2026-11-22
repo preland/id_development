@@ -1,0 +1,31 @@
+// The interview loop. Each round asks the model for the next interviewer turn; a round answers 0 to go
+// on, 1 when the interviewer closed with [END] and 2 when the model reported an error. The hard cap of
+// nine interviewer turns keeps a model that never says [END] from running forever.
+
+flow_interview(string flow_system, string[] flow_turns) {
+  int flow_state = 0;
+  int flow_round = 0;
+  int flow_failed = 0;
+} chain (string flow_system, string[] flow_turns) {
+  while ((flow_state == 0) && (flow_round < 9)) {
+    flow_state = flow_step(flow_system, flow_turns);
+    flow_round = flow_round + 1;
+  }
+  if (flow_state == 2) {
+    flow_failed = 1;
+  }
+} return int flow_failed;
+
+flow_step(string flow_system, string[] flow_turns) {
+  string flow_reply = ai_ask(flow_system, flow_turns, "low", 1024);
+  int flow_code = flow_take(flow_reply, flow_turns);
+} return int flow_code;
+
+flow_take(string flow_reply, string[] flow_turns) {
+  int flow_code = 2;
+  if (string_starts_with(flow_reply, "ERROR: ") == 0) {
+    flow_code = flow_speak(flow_reply, flow_turns);
+  } else {
+    print(flow_reply);
+  }
+} return int flow_code;

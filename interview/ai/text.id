@@ -1,0 +1,41 @@
+// Reply text from a response body: every content block of type text, joined;
+// thinking blocks carry empty text and are skipped by their type.
+
+ai_block(string ai_acc, string ai_resp, int ai_i) {
+  string ai_path = "content." + ai_i;
+  string ai_kind = json_text(ai_resp, ai_path + ".type");
+  if (ai_kind == "text") {
+    ai_acc = ai_acc + json_text(ai_resp, ai_path + ".text");
+  }
+} return string ai_acc;
+("a", "{\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}", 0):("ab")
+("a", "{\"content\":[{\"type\":\"thinking\",\"thinking\":\"\"}]}", 0):("a")
+
+ai_blocks(string ai_resp) {
+  string ai_out = "";
+  int ai_n = json_count(ai_resp, "content");
+  int ai_i = 0;
+} chain (string ai_resp) {
+  while (ai_i < ai_n) {
+    ai_out = ai_block(ai_out, ai_resp, ai_i);
+    ai_i = ai_i + 1;
+  }
+} return string ai_out;
+("{\"content\":[{\"type\":\"text\",\"text\":\"x\"},{\"type\":\"text\",\"text\":\"y\"}]}"):("xy")
+("{\"content\":[]}"):("")
+
+ai_text(string ai_resp) {
+  string ai_out = ai_blocks(ai_resp);
+  string ai_err = ai_err_body(ai_resp);
+  if (ai_err == "") {
+    ai_err = ai_err_stop(ai_resp, ai_out);
+  }
+} chain (string ai_resp) {
+  if (ai_err != "") {
+    ai_out = ai_err;
+  }
+} return string ai_out;
+("{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"sig\"},{\"type\":\"text\",\"text\":\"Tell me about a hard bug.\"}],\"stop_reason\":\"end_turn\"}"):("Tell me about a hard bug.")
+("{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"max_tokens too large\"}}"):("ERROR: API error: max_tokens too large")
+("{\"type\":\"message\",\"content\":[{\"type\":\"text\",\"text\":\"\"}],\"stop_reason\":\"refusal\"}"):("ERROR: refusal")
+("<html>502</html>"):("ERROR: empty reply: <html>502</html>")

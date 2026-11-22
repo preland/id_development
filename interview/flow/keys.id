@@ -1,0 +1,22 @@
+// Reading the skip key during preparation. Reading keys from a pipe swallows the answers that follow,
+// so the poll runs only when --nokey is absent and stdin is a terminal this process owns
+// (term_is_foreground). getkey leaves the terminal raw with no blocking read, which makes the later
+// line reads return empty at once, so the line settings are kept before the first key read and put
+// back when preparation ends.
+
+flow_key_ready() {
+  int flow_ready = 0;
+  if (environment_text("ID_INTERVIEW_NOKEY") != "1") {
+    flow_ready = term_is_foreground(0);
+  }
+} return int flow_ready;
+():(0)
+given environment_put("ID_INTERVIEW_NOKEY", "1") ():(0)
+
+flow_key_read() {
+  int flow_key = 0 - 1;
+  if (flow_key_ready() == 1) {
+    flow_key = term_key();
+  }
+} return int flow_key;
+

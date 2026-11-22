@@ -1,0 +1,34 @@
+// Transcript clean-up and recorder exit status, both pure functions.
+// whisper-cli prints a leading space and blank lines around the text, and more
+// than one line when the speaker paused, so the whole output is flattened to
+// one trimmed line before the game sees it. Silence comes back as the literal
+// marker [BLANK_AUDIO], which is not speech, so it is dropped with the carriage returns.
+// pw-record exits 1 when interrupted by SIGINT (seen on PipeWire here), and a
+// shell reports 130 for the same stop, so both count as a clean stop.
+
+voice_clean(string voice_raw) {
+  string voice_flat = string_replace(voice_raw, "\n", " ");
+  string voice_plain = voice_strip(voice_flat);
+  string voice_tidy = string_trim(voice_plain);
+} return string voice_tidy;
+("  hello there\n"):("hello there")
+("\n\n  one\n two \n\n"):("one  two")
+("\n \n"):("")
+("plain"):("plain")
+(" [BLANK_AUDIO]\n"):("")
+
+voice_strip(string voice_dirty) {
+  string voice_no_return = string_replace(voice_dirty, "\r", "");
+  string voice_no_marker = string_replace(voice_no_return, "[BLANK_AUDIO]", "");
+} return string voice_no_marker;
+("a\rb"):("ab")
+("x [BLANK_AUDIO] y"):("x  y")
+
+voice_recorder_status(int voice_stop_code) {
+  int voice_status = voice_stop_code * (voice_stop_code != 130) * (voice_stop_code != 1);
+} return int voice_status;
+(0):(0)
+(130):(0)
+(1):(0)
+(2):(2)
+(-1):(-1)

@@ -1,0 +1,31 @@
+// The preparation countdown. It polls the keyboard and the wrapping tick clock a few times a second so
+// that Enter or s starts the interview early; ticks() is signed 32-bit, so every deadline test goes
+// through ticks_reached and never compares raw readings.
+
+flow_prep(int flow_secs) {
+  int flow_deadline = ticks() + flow_secs * 1000;
+  int flow_state = flow_keys_start();
+  int flow_shown = 0 - 1;
+} chain (int flow_secs) {
+  while (flow_state == 0) {
+    flow_shown = flow_frame(flow_deadline, flow_shown);
+    flow_state = flow_poll(flow_deadline);
+  }
+  flow_finish(flow_state, flow_shown);
+} return int flow_state;
+
+flow_poll(int flow_deadline) {
+  int flow_key = flow_key_read();
+  int flow_state = flow_key_skips(flow_key);
+  if (flow_state == 0) {
+    flow_state = flow_wait(flow_deadline) * 2;
+  }
+} return int flow_state;
+
+flow_wait(int flow_deadline) {
+  int flow_now = ticks();
+  int flow_over = ticks_reached(flow_now, flow_deadline);
+  if (flow_over == 0) {
+    sleep_ms(100);
+  }
+} return int flow_over;

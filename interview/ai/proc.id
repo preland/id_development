@@ -1,0 +1,37 @@
+// Running a child process to its end through idstd's exec_run and giving back
+// its stdout, or an ERROR: line when it did not exit 0.
+
+ai_code_word(int ai_code) {
+  string ai_w = "exited with status " + ai_code;
+  if (ai_code == 127) {
+    ai_w = "was not found on PATH (status 127)";
+  }
+  if (ai_code < 0) {
+    ai_w = "could not run or timed out (status " + ai_code + ")";
+  }
+} return string ai_w;
+(3):("exited with status 3")
+(127):("was not found on PATH (status 127)")
+(-2):("could not run or timed out (status -2)")
+
+ai_run_result(int ai_code, string ai_out, string ai_err) {
+  string ai_r = ai_out;
+  string ai_w = ai_code_word(ai_code);
+  if (ai_code != 0) {
+    ai_r = "ERROR: curl " + ai_w + ": " + ai_err;
+  }
+} return string ai_r;
+(0, "out", "err"):("out")
+(22, "o", "bad"):("ERROR: curl exited with status 22: bad")
+
+ai_spawn(string ai_argv_lines) {
+  int[] ai_in = [];
+  int[] ai_stdout = [];
+  int[] ai_stderr = [];
+} chain (string ai_argv_lines) {
+  int ai_code = exec_run(ai_argv_lines, 0, 0, ai_in, ai_stdout, ai_stderr, 130000);
+  string ai_out_text = exec_text(ai_stdout);
+  string ai_r = ai_run_result(ai_code, ai_out_text, exec_text(ai_stderr));
+} return string ai_r;
+("sh\n-c\necho hi\n"):("hi\n")
+("sh\n-c\nexit 3\n"):("ERROR: curl exited with status 3: ")

@@ -1,0 +1,34 @@
+// The messages array of the request body: turns alternate user and assistant,
+// starting with user, so the role is the turn's parity.
+
+ai_message(int ai_i, string ai_content) {
+  string ai_role = "user";
+  if (ai_i - 2 * (ai_i / 2) == 1) {
+    ai_role = "assistant";
+  }
+  string ai_m = "{\"role\":\"" + ai_role + "\",\"content\":" + json_quote(ai_content) + "}";
+} return string ai_m;
+(0, "hi"):("{\"role\":\"user\",\"content\":\"hi\"}")
+(1, "a\"b"):("{\"role\":\"assistant\",\"content\":\"a\\\"b\"}")
+(2, "x\ny"):("{\"role\":\"user\",\"content\":\"x\\ny\"}")
+
+ai_append(string ai_acc, int ai_i, string ai_turn) {
+  string ai_sep = "";
+  if (ai_i > 0) {
+    ai_sep = ",";
+  }
+  string ai_m = ai_acc + ai_sep + ai_message(ai_i, ai_turn);
+} return string ai_m;
+("", 0, "q"):("{\"role\":\"user\",\"content\":\"q\"}")
+("{}", 1, "r"):("{},{\"role\":\"assistant\",\"content\":\"r\"}")
+
+ai_messages(string[] ai_turns) {
+  string ai_out = "";
+  int ai_i = 0;
+  while (ai_i < len(ai_turns)) {
+    ai_out = ai_append(ai_out, ai_i, ai_turns[ai_i]);
+    ai_i = ai_i + 1;
+  }
+} return string ai_out;
+([]):("")
+(["a", "b"]):("{\"role\":\"user\",\"content\":\"a\"},{\"role\":\"assistant\",\"content\":\"b\"}")

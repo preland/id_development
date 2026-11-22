@@ -1,0 +1,24 @@
+// The argument lists for the three helper programs the interview talks to
+// (pw-record, whisper-cli and piper). They are kept as pure functions
+// of their inputs, apart from the code that spawns them, so the exact flags
+// can be pinned by cases without a microphone, a model or a speaker.
+// Every list is the program and its arguments one per line, which is what
+// idstd's process spawn takes.
+
+voice_argv_record(int voice_rate, string voice_path) {
+  string voice_record_argv = "pw-record\n--rate\n" + voice_rate + "\n--channels\n1\n" + voice_path;
+} return string voice_record_argv;
+(16000, "/tmp/a.wav"):("pw-record\n--rate\n16000\n--channels\n1\n/tmp/a.wav")
+(48000, "x.wav"):("pw-record\n--rate\n48000\n--channels\n1\nx.wav")
+
+voice_argv_whisper(string voice_model, string voice_wav) {
+  string voice_whisper_argv = "whisper-cli\n-m\n" + voice_model + "\n-f\n" + voice_wav + "\n-nt\n-np" + "\n-l\nen";
+} return string voice_whisper_argv;
+("/m/ggml-base.en.bin", "/tmp/a.wav"):("whisper-cli\n-m\n/m/ggml-base.en.bin\n-f\n/tmp/a.wav\n-nt\n-np\n-l\nen")
+("m", "w"):("whisper-cli\n-m\nm\n-f\nw\n-nt\n-np\n-l\nen")
+
+voice_argv_piper(string voice_voice_model, string voice_out_wav) {
+  string voice_piper_argv = "piper\n--model\n" + voice_voice_model + "\n--output_file\n" + voice_out_wav;
+} return string voice_piper_argv;
+("/v/en.onnx", "/tmp/s.wav"):("piper\n--model\n/v/en.onnx\n--output_file\n/tmp/s.wav")
+("m", "w"):("piper\n--model\nm\n--output_file\nw")

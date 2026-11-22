@@ -1,0 +1,41 @@
+// The interviewer's voice. The line is always printed first so a failing or
+// absent speech helper never hides the question; speech is then best effort and
+// its failure is reported as a code, never as an abort. piper is used only
+// when PIPER_MODEL names a voice, otherwise espeak-ng.
+
+voice_say(string voice_say_text) {
+  print("Interviewer: " + voice_say_text);
+  int voice_say_code = 0;
+  if (environment_text("ID_INTERVIEW_TEXT") != "1") {
+    voice_say_code = voice_speak(voice_say_text);
+  }
+} return int voice_say_code;
+given environment_put("ID_INTERVIEW_TEXT", "1") ("Tell me about yourself."):(0)
+given environment_put("ID_INTERVIEW_TEXT", "1") (""):(0)
+
+voice_speak(string voice_speak_text) {
+  string voice_speak_model = environment_text("PIPER_MODEL");
+  int voice_speak_code = 0;
+  blank;
+} chain (string voice_speak_text) {
+  if (len(voice_speak_model) > 0) {
+    voice_speak_code = voice_speak_piper(voice_speak_model, voice_speak_text);
+  } else {
+    voice_speak_code = voice_fail("espeak-ng", voice_run_quiet("espeak-ng\n--stdin", voice_speak_text));
+  }
+} return int voice_speak_code;
+given environment_put("PIPER_MODEL", "") given environment_put("PATH", "/voice_no_such_dir") ("hello"):(127)
+given environment_put("PIPER_MODEL", "/voice_no_model") given environment_put("PATH", "/voice_no_such_dir") ("hello"):(127)
+
+voice_speak_piper(string voice_piper_model, string voice_piper_text) {
+  string voice_piper_wav = fs_mktemp("voice_say_", 0);
+  int voice_piper_code = voice_run_quiet(voice_argv_piper(voice_piper_model, voice_piper_wav), voice_piper_text);
+  if (voice_piper_code == 0) {
+    voice_piper_code = voice_run_quiet("pw-play\n" + voice_piper_wav, "");
+  }
+} chain (string voice_piper_model, string voice_piper_text) {
+  int voice_piper_gone = fs_remove(voice_piper_wav);
+  voice_piper_code = voice_fail("piper or pw-play", voice_piper_code);
+} return int voice_piper_code;
+given environment_put("PATH", "/voice_no_such_dir") ("/voice_no_model", "hello"):(127)
+given environment_put("PATH", "/voice_no_such_dir") ("/m.onnx", "bye"):(127)

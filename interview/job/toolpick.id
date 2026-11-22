@@ -1,0 +1,28 @@
+// Choosing the k-th required tool: a start among the eligible tools, then a
+// fixed stride that never revisits a tool while k is below 3.
+
+job_slot(int job_sp_profile, int job_sp_count, int job_sp_start, int job_sp_k) {
+  int job_sp_n = fixed_point_maximum(job_sp_count, 1);
+  int job_sp_step = job_stride(job_sp_n);
+  int job_sp_r = job_sp_profile * 8 + (job_sp_start + job_sp_k * job_sp_step) % job_sp_n;
+} return int job_sp_r;
+(3, 8, 2, 1):(29)
+(3, 8, 7, 1):(26)
+(3, 7, 6, 2):(29)
+(3, 0, 5, 1):(24)
+
+job_tool_idx(int job_ti_seed, int job_ti_k) {
+  int job_ti_p = job_profile(job_ti_seed);
+  int job_ti_e = job_elig(job_ti_p, job_level(job_ti_seed));
+  int job_ti_s = job_pick(job_ti_seed, 11, job_ti_e);
+} chain (int job_ti_seed, int job_ti_k) {
+  int job_ti_r = job_slot(job_ti_p, job_ti_e, job_ti_s, job_ti_k);
+} return int job_ti_r;
+(1, 0):(81)
+(2, 0):(94)
+
+job_tool_age(int job_ta_tool) {
+  int job_ta_r = (import job_now) - (import job_tool_year)[job_ta_tool];
+} return int job_ta_r;
+(31):(4)
+(0):(28)

@@ -1,0 +1,28 @@
+// Running a helper to its end. voice_run keeps what the helper wrote to stdout
+// (whisper-cli's transcript), voice_run_quiet throws it away (espeak-ng and
+// piper have nothing the game needs). Both answer the exit status, 127 for a
+// program that is not installed, so the caller can tell the user which helper
+// to get; voice_fail is the one place that wording lives.
+
+voice_run(string voice_run_argv, string voice_run_stdin, int[] voice_run_out) {
+  int[] voice_run_in = exec_bytes(voice_run_stdin);
+  int[] voice_run_err = [];
+  int voice_run_code = exec_run(voice_run_argv, 0, 0, voice_run_in, voice_run_out, voice_run_err, 180000);
+} return int voice_run_code;
+("sh\n-c\necho hi\n", "", []):(0)
+("voice_no_such_helper\n", "", []):(127)
+
+voice_run_quiet(string voice_quiet_argv, string voice_quiet_stdin) {
+  int[] voice_quiet_out = [];
+  int voice_quiet_code = voice_run(voice_quiet_argv, voice_quiet_stdin, voice_quiet_out);
+} return int voice_quiet_code;
+("cat\n", "spoken words"):(0)
+("voice_no_such_helper\n", "x"):(127)
+
+voice_fail(string voice_fail_name, int voice_fail_code) {
+  if (voice_fail_code != 0) {
+    print("voice: " + voice_fail_name + " failed (exit " + voice_fail_code + "). Get it with: nix develop ./nix (flake in the nix/ directory next to this program), or set ID_INTERVIEW_TEXT=1 for text only.");
+  }
+} return int voice_fail_code;
+("espeak-ng", 127):(127)
+("pw-record", 0):(0)

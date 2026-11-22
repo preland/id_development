@@ -1,0 +1,31 @@
+// The compact fact sheet handed to the interviewer model. It reads the same
+// picks as the posting, so the two can never disagree.
+
+job_req_brief(int job_rb_seed, int job_rb_k) {
+  int job_rb_y = job_req_years(job_rb_seed, job_rb_k);
+  string job_rb_n = job_req_name(job_rb_seed, job_rb_k);
+  string job_rb_r = "- " + job_rb_n + ": " + job_rb_y + "+ years\n";
+} return string job_rb_r;
+(1, 0):("- YARA: 1+ years\n")
+(2, 0):("- Spring Boot: 7+ years\n")
+
+job_reqs_brief(int job_bq_seed) {
+  int job_bq_n = job_count(job_bq_seed, 5, 2);
+  int job_bq_k = 0;
+  string job_bq_out = "";
+} chain (int job_bq_seed) {
+  while (job_bq_k < job_bq_n) {
+    job_bq_out = job_bq_out + job_req_brief(job_bq_seed, job_bq_k);
+    job_bq_k = job_bq_k + 1;
+  }
+} return string job_bq_out;
+(1):("- YARA: 1+ years\n- MITRE ATT&CK: 2+ years\n- Microsoft Sentinel: 2+ years\n")
+(2):("- Spring Boot: 7+ years\n- PostgreSQL: 5+ years\n")
+
+job_brief(int job_bf_seed) {
+  string job_bf_a = "Role: " + job_title(job_bf_seed) + "\nLevel: " + job_level_name(job_bf_seed) + "\nIndustry: " + job_industry(job_bf_seed) + "\nCompany: " + job_company(job_bf_seed) + "\nLocation: " + job_location(job_bf_seed) + "\n";
+  string job_bf_b = "Base salary range (USD, estimate): " + job_salary(job_bf_seed) + "\nRequirements (minimum years):\n" + job_reqs_brief(job_bf_seed) + "Nice-to-haves:\n" + job_nice(job_bf_seed, "- ", "\n");
+  string job_bf_r = job_bf_a + job_bf_b;
+} return string job_bf_r;
+(1):("Role: Junior Detection Engineer\nLevel: Junior\nIndustry: Cybersecurity\nCompany: Corvale Security\nLocation: Atlanta, GA\nBase salary range (USD, estimate): $90,000 - $120,000\nRequirements (minimum years):\n- YARA: 1+ years\n- MITRE ATT&CK: 2+ years\n- Microsoft Sentinel: 2+ years\nNice-to-haves:\n- Familiarity with cloud detection for AWS and Azure environments\n- Scripting skills in Python for automating investigations\n")
+(2):("Role: Senior Backend Engineer\nLevel: Senior\nIndustry: Financial Technology\nCompany: Meridax Pay\nLocation: Remote (US)\nBase salary range (USD, estimate): $165,000 - $215,000\nRequirements (minimum years):\n- Spring Boot: 7+ years\n- PostgreSQL: 5+ years\nNice-to-haves:\n- Experience with card network rules and chargeback flows\n")

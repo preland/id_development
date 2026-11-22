@@ -1,0 +1,38 @@
+// Command-line flag reading for the interview game. Flags are looked up by name in argv so their order
+// does not matter, and a value flag with nothing after it falls back instead of aborting.
+
+flow_flag_set(string[] flow_argv, string flow_name) {
+  int flow_found = list_string_index(flow_argv, flow_name);
+  int flow_present = 0;
+  if (flow_found >= 0) {
+    flow_present = 1;
+  }
+} return int flow_present;
+(["prog", "--text"], "--text"):(1)
+(["prog", "--fake", "--text"], "--text"):(1)
+(["prog", "--fake"], "--text"):(0)
+(["prog"], "--help"):(0)
+
+flow_flag_value(string[] flow_argv, string flow_name, string flow_fallback) {
+  int flow_found = list_string_index(flow_argv, flow_name);
+  string flow_value = flow_fallback;
+  if ((flow_found >= 0) && (flow_found + 1 < len(flow_argv))) {
+    flow_value = flow_argv[flow_found + 1];
+  }
+} return string flow_value;
+(["prog", "--prep", "30"], "--prep", "600"):("30")
+(["prog", "--prep"], "--prep", "600"):("600")
+(["prog", "--text"], "--prep", "600"):("600")
+(["prog", "--seed", "7", "--text"], "--seed", ""):("7")
+
+flow_prep_secs(string[] flow_argv) {
+  string flow_prep_text = flow_flag_value(flow_argv, "--prep", "600");
+  int flow_prep_number = to_int(flow_prep_text);
+  if (flow_prep_number < 0) {
+    flow_prep_number = 0;
+  }
+} return int flow_prep_number;
+(["prog"]):(600)
+(["prog", "--prep", "3"]):(3)
+(["prog", "--prep", "-5"]):(0)
+
