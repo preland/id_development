@@ -1,8 +1,15 @@
-// Showing a pixel frame in a live window: the 640x400 drawing is copied out, upscaled into the 1280x800
-// list gui_pix_begin allocated once, and handed to the window. Nothing is allocated per frame but the copy.
+// Showing a pixel frame in a live window: the 640x400 drawing is copied out and upscaled into a list exactly as
+// wide and tall as the window is now (graphics_present reads its list at the window's stride), filled with
+// the picture's own corner colour so the letterbox matches. With no display the size answers 0 and 1280x800 is used.
 
 gui_pix_show() {
   int[] gx_small = list_slice((import surface_pixels), 0, 256000);
-  gui_pix_present(gx_small, (import gx_wide));
-  int gx_shown = graphics_present((import gx_wide));
+  int gx_w = gui_pix_dim(graphics_width(), 1280);
+  int gx_h = gui_pix_dim(graphics_height(), 800);
+} chain () {
+  int gx_fit = gui_pix_fit(gx_w, gx_h);
+  int[] gx_wide = list_filled(gx_w * gx_h, gx_small[255999]);
+  gui_pix_present(gx_small, gx_wide, gx_w, (import gx_lens));
+} chain () {
+  int gx_shown = graphics_present(gx_wide);
 } return int gx_shown;
