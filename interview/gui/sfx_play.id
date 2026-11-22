@@ -1,0 +1,41 @@
+gv_sfx_play(int ga_cue) {
+  int[] ga_sx = (import gv_sfx);
+  int ga_slot = list_index_of(ga_sx, 0 - 1);
+  ga_sx[5] = ga_sx[5] + 1;
+} chain (int ga_cue) {
+  ga_sx[6] = ga_cue;
+  if (ga_slot < 1 && ga_sx[0] == 1) {
+    gui_play_reap(ga_sx[1]);
+    ga_slot = 1;
+  }
+  if (ga_sx[0] == 1) {
+    ga_sx[ga_slot] = gui_play_cue(0 - 1, (import mu_names)[ga_cue], flow_dir_path("."));
+  }
+} return void;
+given gv_sfx_begin(0) (8):() then (import gv_sfx):([0, -1, -1, -1, -1, 1, 8])
+given gv_sfx_begin(0) (9):() then (import gv_sfx):([0, -1, -1, -1, -1, 1, 9])
+
+gv_sfx_frame(int[] ga_st) {
+  gv_sfx_reap();
+  int ga_new = ga_st[0] == 6 && ga_st[15] != 6;
+  if (ga_new == 1) {
+    gv_sfx_play(9);
+  }
+} chain (int[] ga_st) {
+  ga_st[15] = ga_st[0];
+} return void;
+given gv_sfx_begin(0) ([6, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5]):() then (import gv_sfx):([0, -1, -1, -1, -1, 1, 9])
+given gv_sfx_begin(0) ([6, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6]):() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+given gv_sfx_begin(0) ([2, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6]):() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+
+gv_sfx_stop() {
+  int[] ga_sx = (import gv_sfx);
+  for (int ga_i = 1; ga_i < 5; ga_i = ga_i + 1) {
+    if (ga_sx[ga_i] >= 0) {
+      gui_play_reap(ga_sx[ga_i]);
+      ga_sx[ga_i] = 0 - 1;
+    }
+  }
+} return void;
+given gv_sfx_begin(0) ():() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+given gv_sfx_begin(1) ():() then (import gv_sfx):([1, -1, -1, -1, -1, 0, -1])

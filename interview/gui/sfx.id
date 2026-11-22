@@ -1,0 +1,27 @@
+gv_sfx_begin(int ga_on) {
+  export int[] gv_sfx = [ga_on, 0 - 1, 0 - 1, 0 - 1, 0 - 1, 0, 0 - 1];
+} return void;
+(1):() then (import gv_sfx):([1, -1, -1, -1, -1, 0, -1])
+(0):() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+
+gv_sfx_poll(int[] ga_sx, int ga_i) {
+  int ga_r = 0 - 1;
+  if (ga_sx[ga_i] >= 0) {
+    ga_r = process_wait(ga_sx[ga_i], 0);
+  }
+  if (ga_r != -1) {
+    process_close(ga_sx[ga_i]);
+    ga_sx[ga_i] = 0 - 1;
+  }
+} return void;
+given gv_sfx_begin(0) ((import gv_sfx), 1):() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+given gv_sfx_begin(1) ((import gv_sfx), 4):() then (import gv_sfx):([1, -1, -1, -1, -1, 0, -1])
+
+gv_sfx_reap() {
+  int[] ga_sx = (import gv_sfx);
+  for (int ga_i = 1; ga_i < 5; ga_i = ga_i + 1) {
+    gv_sfx_poll(ga_sx, ga_i);
+  }
+} return void;
+given gv_sfx_begin(0) ():() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+given gv_sfx_begin(1) ():() then (import gv_sfx):([1, -1, -1, -1, -1, 0, -1])

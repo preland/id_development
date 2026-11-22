@@ -1,0 +1,58 @@
+gv_sfx_key(int ga_scr, int ga_idle, int ga_kind, int ga_code) {
+  int ga_enter = ga_kind == 1 && ga_code == 1009 && ga_idle == 1 && (ga_scr < 3 || ga_scr == 6);
+  int ga_flip = ga_kind == 1 && ga_scr == 0 && (ga_code == 1010 || ga_code == 1001 || ga_code == 1002);
+  int ga_char = ga_kind == 2 && ga_scr == 6 && ga_idle == 1 && (ga_code == 49 || ga_code == 50);
+} chain (int ga_scr, int ga_idle, int ga_kind, int ga_code) {
+  int ga_any = ga_enter == 1 || ga_flip == 1 || ga_char == 1;
+} return int ga_any;
+(0, 1, 1, 1009):(1)
+(2, 0, 1, 1009):(0)
+(0, 1, 1, 1010):(1)
+(1, 1, 1, 1010):(0)
+(6, 1, 2, 49):(1)
+(6, 1, 2, 51):(0)
+(3, 1, 1, 1009):(0)
+
+gv_sfx_point(int ga_scr, int ga_idle, int ga_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
+  int ga_up = ga_kind == 4;
+  int ga_cap = fixed_point_minimum(ga_scr, 5);
+  int ga_main = ga_up == 1 && ga_scr < 3 && ga_idle == 1 && gv_clicked(ga_cap, ga_mx, ga_my) == 1;
+} chain (int ga_scr, int ga_idle, int ga_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
+  int ga_tog = ga_up == 1 && ga_scr == 0 && gv_mode_at(ga_rx, ga_ry) >= 0;
+  int ga_save = gv_hit(360, 700, 190, 44, ga_mx, ga_my) == 1 || gv_hit(570, 700, 190, 44, ga_mx, ga_my) == 1;
+  int ga_res = ga_up == 1 && ga_scr == 5 && ga_save == 1;
+} chain (int ga_scr, int ga_idle, int ga_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
+  int ga_yes = gv_hit((import gv_oo_x)[0], (import gv_oo_y)[0], (import gv_oo_w)[0], (import gv_oo_h)[0], ga_mx, ga_my);
+  int ga_no = gv_hit((import gv_oo_x)[1], (import gv_oo_y)[1], (import gv_oo_w)[1], (import gv_oo_h)[1], ga_mx, ga_my);
+  int ga_oops = ga_up == 1 && ga_scr == 6 && ga_idle == 1 && (ga_yes == 1 || ga_no == 1);
+} chain (int ga_scr, int ga_idle, int ga_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
+  int ga_any = ga_main == 1 || ga_tog == 1 || ga_res == 1 || ga_oops == 1;
+} return int ga_any;
+(0, 1, 4, 100, 540, 0, 0):(1)
+(0, 1, 4, 100, 600, 0, 0):(0)
+(0, 0, 4, 100, 540, 0, 0):(0)
+(0, 1, 1, 100, 540, 0, 0):(0)
+(0, 1, 4, 0, 0, 72, 448):(1)
+(5, 1, 4, 400, 710, 0, 0):(1)
+(5, 1, 4, 700, 710, 0, 0):(1)
+(5, 1, 4, 5, 5, 0, 0):(0)
+(6, 1, 4, 100, 540, 0, 0):(1)
+(6, 1, 4, 5, 5, 0, 0):(0)
+
+gv_sfx_press(int[] ga_st, int ga_kind, int[] ga_in) {
+  int[] ga_view = (import gx_lens);
+  int ga_idle = ga_st[2] < 0;
+  int ga_key = gv_sfx_key(ga_st[0], ga_idle, ga_kind, ga_in[1]);
+} chain (int[] ga_st, int ga_kind, int[] ga_in) {
+  int ga_mx = gui_pix_map(ga_in[1], ga_view[1]);
+  int ga_my = gui_pix_map(ga_in[2], ga_view[2]);
+  int ga_pt = gv_sfx_point(ga_st[0], ga_idle, ga_kind, ga_mx, ga_my, ga_in[1], ga_in[2]);
+} chain (int[] ga_st, int ga_kind, int[] ga_in) {
+  if (ga_key == 1 || ga_pt == 1) {
+    gv_sfx_play(8);
+  }
+} return void;
+given gui_pix_begin(0) given gv_sfx_begin(0) ([0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 1, [0, 1009, 0, 0, 0]):() then (import gv_sfx):([0, -1, -1, -1, -1, 1, 8])
+given gui_pix_begin(0) given gv_sfx_begin(0) ([0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 1, [0, 120, 0, 0, 0]):() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
+given gui_pix_begin(0) given gv_sfx_begin(0) ([2, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4, [0, 600, 570, 0, 0]):() then (import gv_sfx):([0, -1, -1, -1, -1, 1, 8])
+given gui_pix_begin(0) given gv_sfx_begin(0) ([2, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 3, [0, 600, 570, 0, 0]):() then (import gv_sfx):([0, -1, -1, -1, -1, 0, -1])
