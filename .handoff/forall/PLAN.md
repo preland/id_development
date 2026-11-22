@@ -1,6 +1,6 @@
 Status: designed, not started. Date: 2026-11-21.
-Decisions so far: D-forall-cases = additive, never a core case; D-forall-predicate = EXPR:(LITERAL), function under test required; F1-F9 pending.
-Overlap: the forall plan (E0526-E0534) and the stub plan (E0530-E0535) claim overlapping provisional error codes; renumber before either lands.
+Decisions so far: D-forall-cases = additive, never a core case; D-forall-predicate = EXPR:(LITERAL), function under test required; F1–F9: recommended options accepted 2026-11-21.
+Overlap: codes renumbered 2026-11-21: forall E0526–E0534, stub E0535–E0540.
 
 # Bounded `forall`: implementation plan
 

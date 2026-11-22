@@ -1,6 +1,6 @@
 Status: designed, not started. Date: 2026-11-21.
-Decisions so far: D-callee-substitution = scope; forks pending.
-Overlap: the forall plan (E0526-E0534) and the stub plan (E0530-E0535) claim overlapping provisional error codes; renumber before either lands.
+Decisions so far: D-callee-substitution = scope; forks 1–6: recommended accepted 2026-11-21 (an exhausted sequence fails; leftover values fail; literals only; active during the call under test only; volatile cache key unchanged in v1; keyword `stub`).
+Overlap: codes renumbered 2026-11-21: forall E0526–E0534, stub E0535–E0540.
 
 # Plan: callee substitution in test cases
 
@@ -42,16 +42,16 @@ Labels: **[V]** means I verified it in the read-only source copy. **[I]** means 
 - **Form:** `stub NAME:(VALUE)`. It goes after every `given` and before `stdin`, `timeout` and the argument tuple. `stub` becomes a keyword in `P/lex/chars/classify/ident_kw.id`.
   - I found one tree file using `stub` as a name **[V]**; it must be renamed.
   - `stub NAME:` with `:` right after the name cannot be confused with the case tuple **[I]**.
-- **Codes are provisional at E0530–E0535**, leaving E0526–E0529 for the parallel `forall` lane. Coordinate before landing.
+- **Codes are E0535–E0540**, after the `forall` lane's E0526–E0534.
 
 | code | rule |
 | --- | --- |
-| E0530 | the name is not a function, native or allowed builtin of the build (the message lists the allowed builtins) |
-| E0531 | the stub names the function under test |
-| E0532 | a value does not fit the return type, or the wrong number of values (a void callee needs `()`) |
-| E0533 | the function under test does not reach NAME (static reach, as `then (import X)` uses), so the stub is vacuous before it ever runs |
-| E0534 | a stub in a `traps` case on a callee that is reached only after the trap point; drop this if it is too fiddly |
-| E0535 | a stub clause inside a `given NAME { … }` block header; allow it per case first |
+| E0535 | the name is not a function, native or allowed builtin of the build (the message lists the allowed builtins) |
+| E0536 | the stub names the function under test |
+| E0537 | a value does not fit the return type, or the wrong number of values (a void callee needs `()`) |
+| E0538 | the function under test does not reach NAME (static reach, as `then (import X)` uses), so the stub is vacuous before it ever runs |
+| E0539 | a stub in a `traps` case on a callee that is reached only after the trap point; drop this if it is too fiddly |
+| E0540 | a stub clause inside a `given NAME { … }` block header; allow it per case first |
 
 - **One possible case per function.** These are not verified as passing; helper behaviour is inferred where noted.
 
@@ -91,7 +91,7 @@ Labels: **[V]** means I verified it in the read-only source copy. **[I]** means 
   - The `dg_target`/`asm.id` comments say such a case is never cached, while TESTS.md:1109 says it is cached with a weekly expiry. **[V]** that the two disagree; the implementer must find out which is true.
 
 ## 4. Abuse risk and lint rules
-- **Stubbing the function under test** is E0531. Stubbing a function only a `given` or `then` uses is caught by E0533.
+- **Stubbing the function under test** is E0536. Stubbing a function only a `given` or `then` uses is caught by E0538.
 - **Stubbing everything** would make the case vacuous. Two new `mutscore lint` shapes, both forbidden in the two core cases (`core-cases-rule`):
   - **`stub-echo`**: the expected value or a `then` value equals a stub's literal, and the function under test returns that callee's result unchanged. This is how a stubbed `ai_send` case would pass on its own value.
   - **`stub-all`**: every call the function under test makes directly is stubbed, and its body has no branch or arithmetic of its own.
@@ -103,7 +103,7 @@ Every lane that touches `compiler/parse` runs `tools/regen_bootstrap.sh` through
 
 | lane | scope | files and directories | proof | size | stage 0 and regen |
 | --- | --- | --- | --- | --- | --- |
-| L1 | keyword, parse, checks E0530–E0533 | `lex/chars/classify/ident_kw.id`, `front/parse/decl/func/cases/case/given/`, `mid/names/limits/shape/cases/given/stub/`, `conf.id` allow-list, `idc/tests/invalid/stub_*.id` | `idc/tests/run.sh invalid` | about 300 lines, 10 files | regen in the same commit; rename the `stub` identifier first; the compiler's own source may not use `stub` yet |
+| L1 | keyword, parse, checks E0535–E0538 | `lex/chars/classify/ident_kw.id`, `front/parse/decl/func/cases/case/given/`, `mid/names/limits/shape/cases/given/stub/`, `conf.id` allow-list, `idc/tests/invalid/stub_*.id` | `idc/tests/run.sh invalid` | about 300 lines, 10 files | regen in the same commit; rename the `stub` identifier first; the compiler's own source may not use `stub` yet |
 | L2 | id-function substitution, per-case window, run-time failures, LLVM skip | `back/tgt/c/emit/prog/code/func/def/body/entry.id`, a new `back/tgt/c/emit/prog/test/unit/more/sub/`, `case/around/then/more/capture/pre/` and `post/`, `back/tgt/ll/test/pick.id` | `tests_feature.sh` cases plus the `--emit-c` byte compare | about 350 lines | regen |
 | L3 | native and builtin wrappers | `back/tgt/c/emit/prog/head/decl/fwd.id` (beside `fwd_adopts`), `unit/more/prelude/head.id` | `tests_feature.sh` cases stubbing `clock_nanoseconds`, `ticks` and `sleep_ms`; `idc/tests/cache.sh` (a value change reruns the case) | about 200 lines | regen |
 | L4 | `stub-echo` and `stub-all` lint, docs | `idc/tools/mutscore`, docs | `mutscore lint` on fixtures | about 150 lines | none for compiler/parse |
@@ -124,7 +124,7 @@ Every lane that touches `compiler/parse` runs `tools/regen_bootstrap.sh` through
   - the line 813 keyword list;
   - a note in the cache paragraph at 1103–1115;
   - "What the case format cannot express".
-- **`docs/ERRORS.md`:** entries for E0530–E0535, in the existing `## E05xx` style.
+- **`docs/ERRORS.md`:** entries for E0535–E0540, in the existing `## E05xx` style.
 - **`docs/TESTS.md` lint table** (around line 1033): the two new shapes.
 - **`docs/LLVM.md` or `LLCASES.md`:** stubbed cases are skipped.
 - **The `given-fixture-composition` memory note:** a stub is not a fixture.
