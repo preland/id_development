@@ -1,0 +1,28 @@
+// Motion maths for the --gui screens, in integers only: an out-cubic ease in permille, the slide
+// offset it drives, and a frame delta that survives the 32-bit wrap of ticks(). The mockup's motion
+// spec (screen enter 260 ms, exit 200 ms, 20 px slide) is applied by the caller through these.
+
+gui_ease_out(int gui_t, int gui_dur) {
+  int gui_p = fixed_point_clamp(gui_t * 1000 / gui_dur, 0, 1000);
+  int gui_q = 1000 - gui_p;
+  int gui_e = 1000 - gui_q * gui_q * gui_q / 1000000;
+} return int gui_e;
+(0, 260):(0)
+(130, 260):(875)
+(260, 260):(1000)
+(999, 260):(1000)
+(-5, 260):(0)
+
+gui_slide(int gui_perm, int gui_span) {
+  int gui_px = gui_span * (1000 - gui_perm) / 1000;
+} return int gui_px;
+(0, 20):(20)
+(1000, 20):(0)
+(500, 20):(10)
+
+gui_dt(int gui_now, int gui_last) {
+  int gui_d = fixed_point_clamp(gui_now - gui_last, 0, 100);
+} return int gui_d;
+(150, 100):(50)
+(100, 150):(0)
+(5000, 100):(100)

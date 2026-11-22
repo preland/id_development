@@ -1,0 +1,38 @@
+// Word wrap for the interview screen, kept pure: it is handed the width of every word and of a space
+// (the window loop measures them with gui_text_width) and answers the text with a newline wherever a
+// line would overflow. A word wider than a whole line stays alone on its line instead of being cut.
+
+scr_iv_wrap_fits(int gb_used, int gb_size, int gb_gap, int gb_max) {
+  int gb_room = (gb_used + gb_gap + gb_size <= gb_max);
+  int gb_fits = (gb_used == 0) || gb_room;
+} return int gb_fits;
+(0, 80, 6, 100):(1)
+(60, 80, 6, 100):(0)
+(60, 30, 6, 100):(1)
+
+scr_iv_wrap_sep(int gb_used, int gb_size, int gb_gap, int gb_max) {
+  string gb_sep = "\n";
+  if (scr_iv_wrap_fits(gb_used, gb_size, gb_gap, gb_max) == 1) {
+    gb_sep = " ";
+  }
+  if (gb_used == 0) {
+    gb_sep = "";
+  }
+} return string gb_sep;
+(0, 80, 6, 100):("")
+(60, 80, 6, 100):("\n")
+(60, 30, 6, 100):(" ")
+
+scr_iv_wrap_lines(string[] gb_words, int[] gb_sizes, int gb_gap, int gb_max) {
+  string gb_out = "";
+  int gb_used = 0;
+  int gb_at = 0;
+} chain (string[] gb_words, int[] gb_sizes, int gb_gap, int gb_max) {
+  while (gb_at < len(gb_words)) {
+    gb_out = gb_out + scr_iv_wrap_sep(gb_used, gb_sizes[gb_at], gb_gap, gb_max) + gb_words[gb_at];
+    gb_used = scr_iv_wrap_next(gb_used, gb_sizes[gb_at], gb_gap, gb_max);
+    gb_at = gb_at + 1;
+  }
+} return string gb_out;
+(["aa", "bb", "cc"], [20, 20, 20], 5, 50):("aa bb\ncc")
+(["longword", "x"], [90, 10], 5, 50):("longword\nx")

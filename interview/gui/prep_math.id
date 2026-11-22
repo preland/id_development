@@ -1,0 +1,29 @@
+// Fixed-point geometry for the preparation ring: where a point of the arc sits for an angle counted
+// clockwise from the top, and how many points an arc from a start angle needs at 2 degree steps.
+// The idstd sine table is used, so fixed_point_trig_initialize must have run.
+
+scr_prep_arc_x(int gp_cx, int gp_r, int gp_deg) {
+  int gp_x = gp_cx + gp_r * fixed_point_sin_degrees(gp_deg) / 1000;
+} return int gp_x;
+given fixed_point_trig_initialize {
+  (150, 130, 90):(280)
+  (150, 130, 0):(150)
+  (150, 130, 270):(20)
+}
+
+scr_prep_arc_y(int gp_cy, int gp_r, int gp_deg) {
+  int gp_y = gp_cy - gp_r * fixed_point_cos_degrees(gp_deg) / 1000;
+} return int gp_y;
+given fixed_point_trig_initialize {
+  (150, 130, 0):(20)
+  (150, 130, 180):(280)
+}
+
+scr_prep_steps(int gp_from) {
+  int gp_sweep = 360 - fixed_point_clamp(gp_from, 0, 360);
+  int gp_n = (gp_sweep + 1) / 2 + 1;
+} return int gp_n;
+(0):(181)
+(360):(1)
+(345):(9)
+(-40):(181)

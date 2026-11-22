@@ -1,0 +1,29 @@
+// Typed-answer input for the interview screen, kept pure so it can be tested without a window. An event is
+// the five cells graphics_event fills: kind 1 key (cell 1 the key id: 1007 Backspace, 1009 Enter), kind 2
+// text (cell 1 the character code), kind 4 mouse up (cells 1 and 2 the pointer). Only printable ASCII is
+// typed; the Send pill sits at x 1068..1208, y 544..592.
+
+scr_iv_edit(string gb_buffer, int gb_kind, int gb_code) {
+  string gb_edited = gb_buffer;
+  if (gb_kind == 2 && gb_code >= 32 && gb_code < 127 && len(gb_buffer) < 600) {
+    gb_edited = gb_buffer + chr(gb_code);
+  }
+  if (gb_kind == 1 && gb_code == 1007 && len(gb_buffer) > 0) {
+    gb_edited = str_sub(gb_buffer, 0, len(gb_buffer) - 1);
+  }
+} return string gb_edited;
+("ab", 2, 99):("abc")
+("ab", 1, 1007):("a")
+("", 1, 1007):("")
+("ab", 2, 7):("ab")
+("ab", 1, 1009):("ab")
+
+scr_iv_wants_send(int gb_kind, int gb_pa, int gb_pb) {
+  int gb_enter = (gb_kind == 1 && gb_pa == 1009);
+  int gb_inside = (gb_pa >= 1068 && gb_pa < 1208 && gb_pb >= 544 && gb_pb < 592);
+  int gb_press = gb_enter || (gb_kind == 4 && gb_inside == 1);
+} return int gb_press;
+(1, 1009, 0):(1)
+(4, 1100, 560):(1)
+(4, 10, 10):(0)
+(2, 13, 0):(0)

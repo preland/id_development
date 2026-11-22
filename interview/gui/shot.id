@@ -1,0 +1,19 @@
+// The headless side of the --gui mode: the surface, fonts and icons every paint needs, and a picture
+// of screen N written as a binary PPM, optionally part-way (permille) through its enter transition.
+
+gv_ui_open() {
+  surface_create(1280, 800);
+  gui_font_state_create();
+  vector_start();
+} chain () {
+  vector_load((import gv_icon_ids), (import gv_icon_paths));
+} return void;
+
+gv_shot(int ga_seed, int ga_screen, string ga_path, int ga_perm, int ga_total) {
+  gv_ui_open();
+  int ga_a = gv_alpha(0, ga_perm * 260 / 1000);
+  int ga_ox = gv_offset(0, ga_perm * 260 / 1000);
+} chain (int ga_seed, int ga_screen, string ga_path, int ga_perm, int ga_total) {
+  gv_paint_screen(ga_screen, ga_seed, ga_perm * 600 / 1000, ga_ox, ga_a, ga_total / 2, ga_total);
+  int ga_lost = picture_write(ga_path);
+} return int ga_lost;

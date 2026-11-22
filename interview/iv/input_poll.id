@@ -1,0 +1,27 @@
+// Event pump of the interview screen: every waiting graphics_event goes through scr_iv_take, which edits
+// the typed buffer while the candidate may type (phases 0 and 1) and sends the answer on Enter or a click
+// on the Send pill. Answers 1 once the window was closed.
+
+scr_iv_take(int gb_kind, int[] gb_event) {
+  string[] gb_slots = (import gb_ivx);
+  int gb_typing = ((import gb_ivs)[1] < 2);
+  int gb_quit = (gb_kind == 7);
+} chain (int gb_kind, int[] gb_event) {
+  if (gb_typing == 1) {
+    gb_slots[1] = scr_iv_edit(gb_slots[1], gb_kind, gb_event[1]);
+  }
+  if (gb_typing == 1 && scr_iv_wants_send(gb_kind, gb_event[1], gb_event[2]) == 1) {
+    scr_iv_send();
+  }
+} return int gb_quit;
+
+scr_iv_poll() {
+  int[] gb_event = [0, 0, 0, 0, 0];
+  int gb_kind = graphics_event(gb_event);
+  int gb_quit = 0;
+} chain () {
+  while (gb_kind != 0 && gb_quit == 0) {
+    gb_quit = scr_iv_take(gb_kind, gb_event);
+    gb_kind = graphics_event(gb_event);
+  }
+} return int gb_quit;

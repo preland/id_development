@@ -1,0 +1,25 @@
+// The running width of the wrapped line after one more word, and the measuring front end of the wrap:
+// it asks the font for the width of each word and hands the numbers to the pure wrap in screen_wrap.id.
+
+scr_iv_wrap_next(int gb_used, int gb_size, int gb_gap, int gb_max) {
+  int gb_next = gb_size;
+  if (scr_iv_wrap_fits(gb_used, gb_size, gb_gap, gb_max) == 1) {
+    gb_next = gb_used + gb_gap * (gb_used > 0) + gb_size;
+  }
+} return int gb_next;
+(0, 80, 6, 100):(80)
+(60, 80, 6, 100):(80)
+(60, 30, 6, 100):(96)
+
+scr_iv_wrap(string gb_text, int gb_font, int gb_max) {
+  string[] gb_words = string_split(gb_text, " ");
+  int[] gb_sizes = [];
+  int gb_at = 0;
+} chain (string gb_text, int gb_font, int gb_max) {
+  while (gb_at < len(gb_words)) {
+    push(gb_sizes, gui_text_width(gb_font, gb_words[gb_at]));
+    gb_at = gb_at + 1;
+  }
+  int gb_gap = gui_text_width(gb_font, " ");
+  string gb_wrapped = scr_iv_wrap_lines(gb_words, gb_sizes, gb_gap, gb_max);
+} return string gb_wrapped;

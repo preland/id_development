@@ -1,0 +1,56 @@
+// The window loop of the --gui mode: open the window, run frames until it closes, answer 0 (or 1 after
+// naming that no window could be opened). The loop owns the clock; gv_paint owns the picture. State cells beyond
+// the transition ones: 6 prep ms left (on the result screen 1 for HIRE), 7 player handle, 8 mute, 9 prep total, 10 playing cue,
+// 11 the job seed, 12 ms left of the Saved note, 13 autoplay level (ID_INTERVIEW_AUTOPLAY 1 or 2), 14 last screen reported.
+// Screens: 0 title, 1 posting, 2 prep, 3 interview, 4 reviewing, 5 result; 3 and 4 block inside gv_phase.
+
+gv_run(int ga_seed, int ga_total, int ga_mute) {
+  gv_ui_open();
+  int ga_ok = graphics_open(1280, 800, "Interview");
+  int ga_t0 = ticks();
+} chain (int ga_seed, int ga_total, int ga_mute) {
+  int ga_made = gv_sound_start(ga_mute);
+  int[] ga_st = [0, 0, 0 - 1, 0, ga_t0, 0, ga_total, 0 - 1, ga_mute, ga_total, 0 - 1, ga_seed, 0, to_int(environment_text("ID_INTERVIEW_AUTOPLAY")), 0 - 1];
+  while (ga_ok == 1 && ga_st[5] == 0) {
+    gv_frame(ga_st, ga_st[11]);
+    gv_phase(ga_st);
+  }
+} chain (int ga_seed, int ga_total, int ga_mute) {
+  int ga_status = 1 - ga_ok;
+  int ga_shut = graphics_close();
+  gv_sound_stop(ga_st);
+} chain (int ga_seed, int ga_total, int ga_mute) {
+  if (ga_ok == 0) {
+    eprint("interview gui: no window could be opened; run it where a display is (DISPLAY or WAYLAND_DISPLAY), or use --gui-shot N FILE.ppm");
+  }
+} return int ga_status;
+
+gv_frame(int[] ga_st, int ga_seed) {
+  int ga_now = ticks();
+  int ga_dt = gui_dt(ga_now, ga_st[4]);
+  int ga_synced = graphics_sync();
+} chain (int[] ga_st, int ga_seed) {
+  gv_events(ga_st);
+  gv_tick(ga_st, ga_dt);
+  ga_st[4] = ga_now;
+} chain (int[] ga_st, int ga_seed) {
+  gv_count(ga_st, ga_dt);
+  gv_sound_frame(ga_st);
+  gv_paint(ga_st, ga_seed);
+} chain (int[] ga_st, int ga_seed) {
+  int ga_shown = graphics_present((import surface_pixels));
+  sleep_ms(10);
+  gv_auto(ga_st);
+} return void;
+
+gv_tick(int[] ga_st, int ga_dt) {
+  ga_st[1] = ga_st[1] + ga_dt;
+  if (ga_st[2] >= 0) {
+    ga_st[3] = ga_st[3] + ga_dt;
+  }
+  if (ga_st[2] >= 0 && ga_st[3] >= 200) {
+    ga_st[0] = ga_st[2];
+    ga_st[1] = 0;
+    ga_st[2] = 0 - 1;
+  }
+} return void;

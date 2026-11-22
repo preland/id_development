@@ -1,0 +1,19 @@
+// The two smaller readers behind the grade parser: one bullet row of a section, and the free text of the
+// REASONS section. Rows that are not bullets (blank lines, a stray heading) are left out.
+
+scr_grade_take(string[] gb_list, string gb_row) {
+  string gb_clean = string_trim(gb_row);
+  if (string_starts_with(gb_clean, "- ") == 1) {
+    push(gb_list, string_strip_prefix(gb_clean, "- "));
+  }
+} return void;
+(["a"], "- b"):(["a", "b"])
+(["a"], "plain"):(["a"])
+
+scr_grade_reasons(string gb_report) {
+  string gb_text = string_trim(string_after(gb_report, "REASONS:"));
+  string gb_flat = string_replace(gb_text, "\n- ", " ");
+} return string gb_flat;
+("SCORE: 6/10\nREASONS:\nSolid basics but general.\n"):("Solid basics but general.")
+("REASONS:\n- first\n- second\n"):("- first second")
+("no sections"):("")

@@ -1,0 +1,39 @@
+// A pitched channel keeps eight cells in the state list, starting at channel*8: phase step,
+// phase, age in samples, note length in samples, volume, duty, sustain level and decay time.
+// music_tone advances one sample of it and answers its output, about -32000 to 32000.
+
+music_tone(int[] mu_st, int mu_c) {
+  int mu_b = mu_c * 8;
+  int mu_inc = music_vib(mu_st[mu_b], mu_st[mu_b + 2]);
+  mu_st[mu_b + 1] = (mu_st[mu_b + 1] + mu_inc) & 1048575;
+} chain (int[] mu_st, int mu_c) {
+  int mu_ph = mu_st[mu_b + 1];
+  int mu_w = music_pulse(mu_ph, mu_st[mu_b + 5]);
+  if (mu_c == 2) {
+    mu_w = music_tri(mu_ph);
+  }
+} chain (int[] mu_st, int mu_c) {
+  int mu_e = music_env(mu_st[mu_b + 2], mu_st[mu_b + 3], mu_st[mu_b + 6], mu_st[mu_b + 7]);
+  mu_st[mu_b + 2] = mu_st[mu_b + 2] + 1;
+  int mu_x = mu_w * mu_e * mu_st[mu_b + 4] / 256;
+} return int mu_x;
+([20924, 0, 500, 1000, 256, 1, 256, 500], 0):(32512)
+([20924, 0, 0, 1000, 256, 1, 256, 500], 0):(0)
+([20924, 524288, 500, 1000, 256, 1, 256, 500], 0):(-32512)
+
+music_tone_note(int[] mu_st, int mu_b, int mu_val, int mu_len) {
+  mu_st[mu_b] = music_note_inc(mu_val);
+  mu_st[mu_b + 1] = 0;
+  mu_st[mu_b + 2] = 0;
+} chain (int[] mu_st, int mu_b, int mu_val, int mu_len) {
+  mu_st[mu_b + 3] = mu_len;
+} return void;
+([0, 0, 0, 0, 0, 0, 0, 0], 0, 69, 1000):([20924, 0, 0, 1000, 0, 0, 0, 0])
+([9, 9, 9, 9, 0, 0, 0, 0], 0, 57, 200):([10462, 0, 0, 200, 0, 0, 0, 0])
+
+music_tone_stop(int[] mu_st, int mu_b) {
+  mu_st[mu_b] = 0;
+  mu_st[mu_b + 3] = 0;
+} return void;
+([5, 6, 7, 8, 9, 9, 9, 9], 0):([0, 6, 7, 0, 9, 9, 9, 9])
+([5, 6, 7, 8, 9, 9, 9, 9], 4):([5, 6, 7, 8, 0, 9, 9, 0])

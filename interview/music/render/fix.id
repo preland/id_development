@@ -1,0 +1,20 @@
+// Test fixtures for the cases of the buffer functions: a small sample buffer in an export, a
+// way to set and read one 32-bit sample, and a read of one 16-bit sample after scaling.
+
+music_t_new(int mu_n) {
+  export word mu_tb = alloc(mu_n * 4);
+} return void;
+given music_t_new(2) (4):() then peek32s((import mu_tb)):(0)
+given music_t_new(2) (8):() then peek32s((import mu_tb)):(0)
+
+music_t_set(int mu_j, int mu_val) {
+  poke32((import mu_tb) + mu_j * 4, mu_val);
+} return void;
+given music_t_new(2) (0, 7):() then peek32s((import mu_tb)):(7)
+given music_t_new(2) (0, -3):() then peek32s((import mu_tb)):(-3)
+
+music_t_at(int mu_j) {
+  int mu_x = peek32s((import mu_tb) + mu_j * 4);
+} return int mu_x;
+given music_t_new(4) given music_t_set(1, 77) (1):(77)
+given music_t_new(4) given music_t_set(2, -5) (2):(-5)

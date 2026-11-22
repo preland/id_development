@@ -1,0 +1,30 @@
+// Debug autoplay of the --gui mode (ID_INTERVIEW_AUTOPLAY=1, or 2 to also start a new interview from the result
+// screen): it presses the buttons a person would, so a whole game can run with no one at the window. Each change
+// of screen is named on stderr, and only while autoplay is on.
+
+gv_note(int[] ga_st) {
+  if (ga_st[13] > 0 && ga_st[0] != ga_st[14]) {
+    eprint("interview gui: screen " + (import gv_names)[ga_st[0]]);
+  }
+  ga_st[14] = ga_st[0];
+} return void;
+
+gv_auto(int[] ga_st) {
+  gv_note(ga_st);
+  int ga_ready = ga_st[13] > 0 && ga_st[2] < 0;
+  if (ga_ready == 1 && ga_st[0] <= 1 && ga_st[1] >= 300) {
+    gv_go(ga_st);
+  }
+} chain (int[] ga_st) {
+  gv_auto_result(ga_st, ga_ready);
+} return void;
+
+gv_auto_result(int[] ga_st, int ga_ready) {
+  int ga_here = ga_ready == 1 && ga_st[0] == 5;
+  if (ga_here == 1 && ga_st[1] >= 800 && ga_st[1] < 2000 && ga_st[12] == 0) {
+    gv_save(ga_st);
+  }
+  if (ga_here == 1 && ga_st[13] == 2 && ga_st[1] >= 3000) {
+    gv_again(ga_st);
+  }
+} return void;

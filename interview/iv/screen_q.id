@@ -1,0 +1,28 @@
+// The question card of the interview screen: 28 px bold text, word-wrapped to the card and revealed one
+// glyph per 22 ms by scr_iv_glyphs. The whole text is wrapped first and the wrapped text cut, so a word
+// never jumps to the next line while it is being typed out.
+
+scr_iv_card(int gb_x, int gb_y, int gb_w, int gb_h) {
+  theme_fill(gb_x, gb_y, gb_w, gb_h, 14, 1713969, 255);
+  theme_border(gb_x, gb_y, gb_w, gb_h, 14, 1, 3355443);
+} return void;
+
+scr_iv_lines(string[] gb_lines, int gb_size, int gb_bold, int gb_x, int gb_y, int gb_color) {
+  int gb_at_line = 0;
+  int gb_step = gb_size * 13 / 10;
+
+  while (gb_at_line < len(gb_lines)) {
+    scr_grade_text(gb_size, gb_bold, gb_lines[gb_at_line], gb_x, gb_y + gb_at_line * gb_step, gb_color);
+    gb_at_line = gb_at_line + 1;
+  }
+} return void;
+
+scr_iv_question(int gb_ms) {
+  scr_iv_card(380, 96, 852, 220);
+  int gb_font = gui_face("sans-serif", 28, 1);
+  string gb_whole = scr_iv_wrap((import gb_ivx)[0], gb_font, 788);
+} chain (int gb_ms) {
+  int gb_seen = scr_iv_glyphs(gb_ms - (import gb_ivs)[2], len(gb_whole));
+  string gb_cut = str_sub(gb_whole, 0, gb_seen);
+  scr_iv_lines(string_split(gb_cut, "\n"), 28, 1, 412, 124, 15265268);
+} return void;

@@ -1,0 +1,30 @@
+// Music of the --gui mode: the cues are rendered once at start (skipped with --mute), then every frame
+// the wanted cue is compared with the playing one; a changed cue starts the new one, an unchanged one
+// lets the player loop. The player handle (-1 for none) is state cell 7 and the playing cue's index is
+// cell 10, because the frame loop already threads that list through every call.
+
+gv_sound_start(int ga_mute) {
+  int ga_n = 0;
+  if (ga_mute == 0) {
+    ga_n = gui_play_render(flow_dir_path("."));
+  }
+} return int ga_n;
+
+gv_sound_next(int ga_h, string ga_name, int ga_same, string ga_dir) {
+  int ga_new = ga_h;
+  if (ga_same == 1) {
+    ga_new = gui_play_tick(ga_h, ga_name, ga_dir);
+  }
+  if (ga_same == 0) {
+    ga_new = gui_play_cue(ga_h, ga_name, ga_dir);
+  }
+} return int ga_new;
+
+gv_sound_frame(int[] ga_st) {
+  string ga_name = gui_play_pick(ga_st[0], ga_st[6]);
+  int ga_idx = list_string_index((import mu_names), ga_name);
+  if (ga_st[8] == 0) {
+    ga_st[7] = gv_sound_next(ga_st[7], ga_name, ga_idx == ga_st[10], flow_dir_path("."));
+    ga_st[10] = ga_idx;
+  }
+} return void;

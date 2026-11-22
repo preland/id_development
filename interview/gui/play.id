@@ -1,0 +1,42 @@
+// Background music for the graphical mode: the cues are rendered to WAV files once, then the
+// currently wanted cue is played by a pw-play child that is restarted whenever it ends (a loop) and
+// killed before another cue starts. Handles count from 0, so -1 means no player. Cues 0 to 4 loop; grading, hire and nohire (5 to 7) play once.
+// On screen 5 the left argument is 1 for a HIRE verdict (state cell 6 holds it there) and anything else for NO HIRE.
+
+gui_play_pick(int gm_screen, int gm_left) {
+  int gm_i = fixed_point_clamp(gm_screen, 0, 3);
+  gm_i = gm_i + gm_i / 3 + (gm_i == 2) * (gm_left <= 60000);
+  int gm_s = fixed_point_clamp(gm_screen, 3, 5);
+} chain (int gm_screen, int gm_left) {
+  gm_i = gm_i + (gm_s - 3) + (gm_s == 5) * (gm_left != 1);
+  string gm_name = (import mu_names)[gm_i];
+} return string gm_name;
+(0, 0):("title")
+(1, 5):("posting")
+(2, 120000):("prep_calm")
+(2, 60000):("prep_final")
+(2, -5):("prep_final")
+(3, 10):("interview")
+(4, 0):("grading")
+(5, 1):("hire")
+(5, 0):("nohire")
+(9, 10):("nohire")
+
+gui_play_cue(int gm_h, string gm_name, string gm_dir) {
+  if (gm_h >= 0) {
+    process_kill(gm_h);
+  }
+  int gm_new = process_spawn("pw-play\n" + gm_dir + "/" + gm_name + ".wav\n");
+} return int gm_new;
+
+gui_play_tick(int gm_h, string gm_name, string gm_dir) {
+  int gm_r = 0;
+  if (gm_h >= 0) {
+    gm_r = process_wait(gm_h, 0);
+  }
+  int gm_loops = list_string_index((import mu_names), gm_name) <= 4;
+} chain (int gm_h, string gm_name, string gm_dir) {
+  if (gm_r != -1 && gm_loops == 1) {
+    gm_h = gui_play_cue(-1, gm_name, gm_dir);
+  }
+} return int gm_h;

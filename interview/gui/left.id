@@ -1,0 +1,46 @@
+// The left card of the posting screen: role, company, chips and the requirement rows. It rises in
+// first (stagger index 0); the rows are one function per row so the loop body stays a call.
+
+scr_post_left(int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_p = gv_stagger(0, ga_ms);
+  int ga_ly = 96 + gui_slide(ga_p, 8);
+  int ga_ca = ga_a * ga_p / 1000;
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_n = job_count(ga_seed, 5, 2);
+  int ga_lx = 64 + ga_ox;
+  gv_card(ga_lx, ga_ly, 720, 198 + 76 * ga_n, ga_ca);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  gv_iconbox(ga_lx + 32, ga_ly + 32, 56, 2, ga_ca);
+  int ga_f1 = gui_face("sans-serif", 28, 1);
+  gv_text(ga_f1, ga_lx + 104, ga_ly + 30, job_title(ga_seed), (import gv_c_text), ga_ca);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_f2 = gui_face("sans-serif", 18, 0);
+  gv_text(ga_f2, ga_lx + 104, ga_ly + 72, job_company(ga_seed), (import gv_c_text2), ga_ca);
+  int ga_cx = ga_lx + 32;
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  ga_cx = gv_chip(ga_cx, ga_ly + 116, job_industry(ga_seed), ga_ca);
+  ga_cx = gv_chip(ga_cx, ga_ly + 116, job_location(ga_seed), ga_ca);
+  ga_cx = gv_chip(ga_cx, ga_ly + 116, job_level_name(ga_seed), ga_ca);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  scr_post_rows(ga_seed, ga_lx + 32, ga_ly + 176, ga_ca, ga_n);
+} return void;
+
+scr_post_rows(int ga_seed, int ga_x, int ga_y, int ga_a, int ga_n) {
+  int ga_k = 0;
+  while (ga_k < ga_n) {
+    scr_post_row(ga_seed, ga_x, ga_y + 76 * ga_k, ga_a, ga_k);
+    ga_k = ga_k + 1;
+  }
+} return void;
+
+scr_post_row(int ga_seed, int ga_x, int ga_y, int ga_a, int ga_k) {
+  gv_iconbox(ga_x, ga_y, 40, 4, ga_a);
+  int ga_f = gui_face("sans-serif", 18, 0);
+  gv_text(ga_f, ga_x + 56, ga_y + 9, job_req_name(ga_seed, ga_k), (import gv_c_text), ga_a);
+} chain (int ga_seed, int ga_x, int ga_y, int ga_a, int ga_k) {
+  string ga_years = "" + job_req_years(ga_seed, ga_k) + "+ years";
+  int ga_tw = gui_text_width(ga_f, ga_years);
+  gv_text(ga_f, ga_x + 656 - ga_tw, ga_y + 9, ga_years, (import gv_c_accent), ga_a);
+} chain (int ga_seed, int ga_x, int ga_y, int ga_a, int ga_k) {
+  theme_fill(ga_x, ga_y + 58, 656, 1, 0, 0xFFFFFF, ga_a * 15 / 255);
+} return void;

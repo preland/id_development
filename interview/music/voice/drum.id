@@ -1,0 +1,31 @@
+// The noise channel's drums. A drum is a row of mu_drum (start rate, end rate, length, mode,
+// volume); its noise clock sweeps from the start rate down to the end rate as it decays, which
+// is what turns the same shift register into a kick, a snare or a hat.
+
+music_drum_frac(int mu_code, int mu_age) {
+  int mu_o = (mu_code - 2) * 5;
+  int mu_n = (import mu_drum)[mu_o + 2];
+  int mu_fr = (mu_n - mu_age) * 256 / mu_n;
+} return int mu_fr;
+(2, 0):(256)
+(2, 2200):(128)
+(7, 1000):(0)
+
+music_drum_inc(int mu_code, int mu_fr) {
+  int mu_o = (mu_code - 2) * 5;
+  int mu_hi = (import mu_drum)[mu_o];
+  int mu_lo = (import mu_drum)[mu_o + 1];
+} chain (int mu_code, int mu_fr) {
+  int mu_inc = mu_lo + (mu_hi - mu_lo) / 256 * mu_fr;
+} return int mu_inc;
+(2, 256):(79912)
+(2, 0):(9000)
+(4, 256):(699920)
+
+music_drum_start(int[] mu_st, int mu_val) {
+  mu_st[24] = mu_val;
+  mu_st[26] = 0;
+  mu_st[27] = (import mu_drum)[(mu_val - 2) * 5 + 2];
+} return void;
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], 2):([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,4400,0,0,0,0,1])
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,9,9,0,0,0,0,1], 7):([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,9,0,1000,0,0,0,0,1])

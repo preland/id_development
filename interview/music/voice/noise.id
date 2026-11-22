@@ -1,0 +1,33 @@
+// The noise channel's state sits in cells 24 to 28 of the state list (drum code, clock phase,
+// age, length, volume) and its shift register in cell 32. A drum that has run its length, or no
+// drum at all, answers silence.
+
+music_noise(int[] mu_st) {
+  int mu_x = 0;
+  int mu_live = (mu_st[24] > 0) * (mu_st[26] < mu_st[27]);
+  if (mu_live == 1) {
+    mu_x = music_noise_hit(mu_st);
+  }
+} return int mu_x;
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,256,0,0,0,1]):(0)
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,4400,4400,256,0,0,0,1]):(0)
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,4400,256,0,0,0,1]):(32385)
+
+music_noise_hit(int[] mu_st) {
+  int mu_fr = music_drum_frac(mu_st[24], mu_st[26]);
+  int mu_o = (mu_st[24] - 2) * 5;
+  mu_st[25] = mu_st[25] + music_drum_inc(mu_st[24], mu_fr);
+} chain (int[] mu_st) {
+  int mu_clk = (mu_st[25] >= 1048576);
+  mu_st[25] = mu_st[25] - mu_clk * 1048576;
+  if (mu_clk == 1) {
+    mu_st[32] = music_lfsr(mu_st[32], (import mu_drum)[mu_o + 3]);
+  }
+} chain (int[] mu_st) {
+  int mu_w = (mu_st[32] & 1) * 254 - 127;
+  int mu_x = mu_w * mu_fr * (import mu_drum)[mu_o + 4] / 256 * mu_st[28] / 256;
+  mu_st[26] = mu_st[26] + 1;
+} return int mu_x;
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,4400,256,0,0,0,1]):(32385)
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2200,4400,256,0,0,0,1]):(16192)
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,4400,256,0,0,0,2]):(-32385)

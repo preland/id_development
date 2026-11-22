@@ -1,0 +1,36 @@
+// Rendering a cue to a WAV file with the standard library's wav_save: 16-bit mono at 22050 Hz.
+// The cue is rendered whole into a 32-bit buffer, scaled to its peak target and converted in
+// place, so every cue is exactly its bar count long and a looping cue ends on a bar line.
+
+music_wav_path(string mu_dir, int mu_cue) {
+  string mu_nm = (import mu_names)[mu_cue];
+  string mu_path = mu_dir + "/" + mu_nm + ".wav";
+} return string mu_path;
+("/tmp/x", 0):("/tmp/x/title.wav")
+("a", 7):("a/nohire.wav")
+
+music_render(int mu_cue, string mu_dir) {
+  int[] mu_cu = music_cue_copy(mu_cue);
+  int mu_n = mu_cu[1] * 16 * mu_cu[2];
+  word mu_buf = alloc(mu_n * 4);
+} chain (int mu_cue, string mu_dir) {
+  int[] mu_st = music_state_new(32);
+  music_chan_setup(mu_st, mu_cu);
+  music_pass(mu_st, mu_cu, mu_buf);
+} chain (int mu_cue, string mu_dir) {
+  int mu_pk = music_peak(mu_buf, mu_n);
+  int mu_done = music_scale(mu_buf, mu_n, mu_cu[3], mu_pk);
+  int mu_sz = wav_save(music_wav_path(mu_dir, mu_cue), 0, 1, 22050, mu_buf, mu_done);
+} return int mu_sz;
+(5, "/tmp"):(282284)
+(6, "/tmp"):(420044)
+
+music_range(int mu_lo, int mu_hi, string mu_dir) {
+  int mu_tot = 0;
+  for (int mu_cue = mu_lo; mu_cue < mu_hi; mu_cue = mu_cue + 1) {
+    mu_tot = mu_tot + music_render(mu_cue, mu_dir);
+    print(music_wav_path(mu_dir, mu_cue));
+  }
+} return int mu_tot;
+(5, 6, "/tmp"):(282284)
+(6, 7, "/tmp"):(420044)

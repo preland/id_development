@@ -1,0 +1,48 @@
+// The posting screen of the --gui mode: the eyebrow, the left card (left.id) and the salary card on
+// the right, which rises in second (stagger index 1). Its button sits where gui_btn_* says.
+
+scr_post_draw(int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_f = gui_face("sans-serif", 14, 1);
+  gv_text(ga_f, 64 + ga_ox, 56, "JOB POSTING", (import gv_c_accent), ga_a);
+  scr_post_left(ga_seed, ga_ms, ga_ox, ga_a);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  scr_post_right(ga_seed, ga_ms, ga_ox, ga_a);
+} return void;
+
+scr_post_right(int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_p = gv_stagger(1, ga_ms);
+  int ga_ry = 96 + gui_slide(ga_p, 8);
+  int ga_ca = ga_a * ga_p / 1000;
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_mid = job_pay_mid(ga_seed);
+  int ga_lo = job_round5(ga_mid * 86 / 100);
+  int ga_hi = job_round5(ga_mid * 114 / 100);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  int ga_rx = 808 + ga_ox;
+  int ga_f1 = gui_face("sans-serif", 14, 1);
+  gv_card(ga_rx, ga_ry, 408, 380, ga_ca);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  gv_text(ga_f1, ga_rx + 32, ga_ry + 32, "BASE SALARY RANGE", (import gv_c_text3), ga_ca);
+  int ga_f2 = gui_face("sans-serif", 28, 1);
+  gv_text(ga_f2, ga_rx + 32, ga_ry + 60, job_money(ga_lo) + " – " + job_money(ga_hi), (import gv_c_text), ga_ca);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  scr_post_bar(ga_rx + 32, ga_ry + 128, ga_lo, ga_hi, ga_mid, ga_ca);
+  int ga_f3 = gui_face("sans-serif", 15, 0);
+  gv_text(ga_f3, ga_rx + 32, ga_ry + 212, "Estimated midpoint " + job_money(ga_mid), (import gv_c_text2), ga_ca);
+} chain (int ga_seed, int ga_ms, int ga_ox, int ga_a) {
+  gv_pill(ga_rx + 32, ga_ry + 300, 344, 52, "Begin preparation", (import gv_c_accent), (import gv_c_ink), ga_ca);
+} return void;
+
+scr_post_bar(int ga_x, int ga_y, int ga_lo, int ga_hi, int ga_mid, int ga_a) {
+  theme_fill(ga_x, ga_y, 344, 8, 4, (import gv_c_raise), ga_a);
+  theme_fill(ga_x, ga_y, 344, 8, 4, (import gv_c_accent), ga_a * 77 / 255);
+  int ga_mx = gv_bar_x(ga_x, 344, ga_lo, ga_hi, ga_mid);
+} chain (int ga_x, int ga_y, int ga_lo, int ga_hi, int ga_mid, int ga_a) {
+  theme_fill(ga_mx - 10, ga_y - 6, 20, 20, 10, (import gv_c_accent), ga_a);
+  int ga_f = gui_face("sans-serif", 14, 0);
+  gv_text(ga_f, ga_x, ga_y + 32, job_money(ga_lo), (import gv_c_text3), ga_a);
+} chain (int ga_x, int ga_y, int ga_lo, int ga_hi, int ga_mid, int ga_a) {
+  string ga_top = job_money(ga_hi);
+  int ga_tw = gui_text_width(ga_f, ga_top);
+  gv_text(ga_f, ga_x + 344 - ga_tw, ga_y + 32, ga_top, (import gv_c_text3), ga_a);
+} return void;

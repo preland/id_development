@@ -1,0 +1,37 @@
+// Reading the grader's answer for the grade screen. The grader replies in a fixed format (SCORE: n/10,
+// DECISION: HIRE or NO HIRE, then STRENGTHS, CONCERNS and REASONS sections); these functions pull the
+// parts the screen draws out of it and fall back to 0, NO HIRE and empty lists on anything else.
+
+scr_grade_score(string gb_report) {
+  string gb_after = string_after(gb_report, "SCORE:");
+  string gb_digits = string_trim(string_before(gb_after, "/"));
+  int gb_score = fixed_point_clamp(to_int(gb_digits), 0, 10);
+} return int gb_score;
+("SCORE: 6/10\nDECISION: NO HIRE\n"):(6)
+("SCORE: 9/10\nDECISION: HIRE\n"):(9)
+("no format at all"):(0)
+("SCORE: 14/10"):(10)
+
+scr_grade_hire(string gb_report) {
+  string gb_line = string_before(string_after(gb_report, "DECISION:"), "\n");
+  int gb_negative = string_find(gb_line, "NO HIRE") >= 0;
+  int gb_hire = (string_find(gb_line, "HIRE") >= 0) * (1 - gb_negative);
+} return int gb_hire;
+("SCORE: 9/10\nDECISION: HIRE\nSTRENGTHS:\n"):(1)
+("SCORE: 4/10\nDECISION: NO HIRE\nSTRENGTHS:\n"):(0)
+("SCORE: 4/10"):(0)
+
+scr_grade_bullets(string gb_report, string gb_head, string gb_tail) {
+  string gb_block = string_before(string_after(gb_report, gb_head), gb_tail);
+  string[] gb_rows = string_lines(gb_block);
+  string[] gb_items = [];
+} chain (string gb_report, string gb_head, string gb_tail) {
+  int gb_at = 0;
+  while (gb_at < len(gb_rows)) {
+    scr_grade_take(gb_items, gb_rows[gb_at]);
+    gb_at = gb_at + 1;
+  }
+} return string[] gb_items;
+("STRENGTHS:\n- clear\n- deep\nCONCERNS:\n- vague\n", "STRENGTHS:", "CONCERNS:"):(["clear", "deep"])
+("STRENGTHS:\n- clear\nCONCERNS:\n- vague\n- thin\nREASONS:\nx", "CONCERNS:", "REASONS:"):(["vague", "thin"])
+("nothing here", "CONCERNS:", "REASONS:"):([])

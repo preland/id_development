@@ -1,0 +1,20 @@
+// Pitch for the chiptune voices: a MIDI note becomes a phase step in a 20-bit accumulator at
+// 22050 Hz (so 440 Hz steps 20924 a sample), and long notes get a slow vibrato so held
+// notes do not sit dead still.
+
+music_note_inc(int mu_m) {
+  int mu_o = mu_m / 12 - 1;
+  int mu_b = (import mu_inc16)[mu_m % 12];
+  int mu_r = (mu_b << mu_o) >> 4;
+} return int mu_r;
+(69):(20924)
+(57):(10462)
+(21):(1307)
+
+music_vib(int mu_inc, int mu_age) {
+  int mu_lfo = music_tri((mu_age * 256) & 1048575);
+  int mu_d = (mu_inc * mu_lfo) >> 14;
+  int mu_r = mu_inc + mu_d * (mu_age > 6000);
+} return int mu_r;
+(20924, 100):(20924)
+(20924, 6144):(21086)

@@ -1,0 +1,25 @@
+// The header and the status row of the interview screen: "QUESTION n / 7" with the 6 px progress bar, and
+// under the answer box a hint, or "Thinking" with three dots hopping while the model is being asked.
+
+scr_iv_head(int gb_n) {
+  scr_grade_text(14, 1, "QUESTION " + gb_n + " / 7", 48, 30, 7306384);
+  theme_fill(48, 60, 1184, 6, 3, 3355443, 255);
+  theme_fill(48, 60, scr_iv_progress(gb_n, 7, 1184), 6, 3, 5030568, 255);
+} return void;
+
+scr_iv_dots(int gb_ms) {
+  int gb_dot = 0;
+
+  while (gb_dot < 3) {
+    draw_filled_circle(494 + gb_dot * 16, 570 - scr_iv_hop(gb_ms, gb_dot * 150), 4, 5030568);
+    gb_dot = gb_dot + 1;
+  }
+} return void;
+
+scr_iv_status(int gb_ms, int gb_phase) {
+  string[] gb_hints = ["Type your answer, Enter to send", "Type your answer, Enter to send", "Thinking", ""];
+  scr_grade_text(16, 0, gb_hints[fixed_point_clamp(gb_phase, 0, 3)], 404, 560, 10791872);
+  if (gb_phase == 2) {
+    scr_iv_dots(gb_ms);
+  }
+} return void;

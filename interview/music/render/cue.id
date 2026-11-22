@@ -1,0 +1,29 @@
+// Setting a cue up and running its song: a cue's row is copied out of the table, its channel
+// volumes, duties and envelopes are copied into the state list, and then every step of the
+// song is loaded and rendered in turn.
+
+music_cue_copy(int mu_cue) {
+  int[] mu_cu = [];
+  for (int mu_j = 0; mu_j < 20; mu_j = mu_j + 1) {
+    push(mu_cu, (import mu_cue_tab)[mu_cue * 20 + mu_j]);
+  }
+} return int[] mu_cu;
+(5):([208, 4, 2205, 26000, 170, 1, 200, 6000, 110, 0, 256, 1000, 200, 0, 256, 1000, 150, 0, 0, 1])
+(4):([176, 8, 4410, 8000, 140, 2, 256, 1000, 120, 2, 256, 1000, 200, 0, 256, 1000, 0, 0, 0, 1])
+
+music_chan_setup(int[] mu_st, int[] mu_cu) {
+  for (int mu_j = 0; mu_j < 16; mu_j = mu_j + 1) {
+    mu_st[mu_j / 4 * 8 + 4 + mu_j % 4] = mu_cu[4 + mu_j];
+  }
+} return void;
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], [0,0,0,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]):([0,0,0,0,1,2,3,4,0,0,0,0,5,6,7,8,0,0,0,0,9,10,11,12,0,0,0,0,13,14,15,16,1])
+([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9]):([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,1])
+
+music_pass(int[] mu_st, int[] mu_cu, word mu_buf) {
+  for (int mu_g = 0; mu_g < mu_cu[1] * 16; mu_g = mu_g + 1) {
+    music_step(mu_st, mu_cu, mu_g);
+    music_fill(mu_st, mu_buf, mu_g * mu_cu[2], mu_cu[2]);
+  }
+} return void;
+given music_t_new(6400) given music_t_set(30, 9) ([0,0,0,0,256,1,256,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], [208, 4, 100, 0, 256, 1, 256, 500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], (import mu_tb)):() then music_t_live(16):(1)
+given music_t_new(6400) given music_t_set(5, 9) ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], [208, 4, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], (import mu_tb)):() then music_t_live(16):(0)
