@@ -1,0 +1,44 @@
+// Choosing the trust anchor. The idstd client verifies against one anchor and does not expose the
+// server chain, so every certificate of the bundle is tried in turn. Only a verdict that says "this
+// anchor is not the issuer" moves on (anchor does not parse, not valid now, issuer name differs,
+// unsupported signature, bad signature, may not sign); a connect failure or a handshake fault stops.
+
+ai_tls_retry(int tl_status) {
+  int[] tl_codes = [2, 5, 6, 7, 8, 13];
+  int tl_again = 0;
+  if (list_index_of(tl_codes, 0 - tl_status - 100) >= 0) {
+    tl_again = 1;
+  }
+} return int tl_again;
+(-106):(1)
+(-113):(1)
+(-111):(0)
+(-1):(0)
+(0):(0)
+
+ai_tls_pick(string[] tl_cells, string tl_ip, int tl_port, string tl_name, int[][] tl_anchors, word tl_now, int[] tl_wire) {
+  int tl_n = 0;
+  int tl_status = 0 - 1;
+  int tl_go = 1;
+} chain (string[] tl_cells, string tl_ip, int tl_port, string tl_name, int[][] tl_anchors, word tl_now, int[] tl_wire) {
+  while ((tl_n < len(tl_anchors)) && (tl_go == 1)) {
+    tl_status = ai_tls_once(tl_cells, tl_ip, tl_port, tl_name, tl_anchors[tl_n], tl_now, tl_wire);
+    tl_go = ai_tls_retry(tl_status);
+    tl_n = tl_n + 1;
+  }
+} return int tl_status;
+([], "127.0.0.1", 1, "localhost", [[1, 2], [3, 4]], 1793713174, []):(-1)
+([], "127.0.0.1", 1, "localhost", [], 1793713174, []):(-1)
+
+ai_tls_answer(string tl_raw) {
+  string tl_answer = ai_http_body(tl_raw);
+  if (ai_http_chunked(tl_raw) == 1) {
+    tl_answer = ai_dechunk(tl_answer);
+  }
+  if (tl_answer == "") {
+    tl_answer = "ERROR: tls empty reply: " + ai_head(tl_raw);
+  }
+} return string tl_answer;
+("HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\n{}"):("{}")
+("HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n3\r\n{\"a\r\n4\r\n\":1}\r\n0\r\n\r\n"):("{\"a\":1}")
+("HTTP/1.1 502 Bad Gateway\r\n\r\n"):("ERROR: tls empty reply: HTTP/1.1 502 Bad Gateway\r\n\r\n")

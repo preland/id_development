@@ -1,0 +1,38 @@
+// From a PEM text to DER certificates, the form the TLS client takes its trust anchor in.
+
+ai_b64_decode(string tl_text) {
+  int[] tl_vals = ai_b64_vals(tl_text);
+  int[] tl_decoded = [];
+  int tl_at = 0;
+} chain (string tl_text) {
+  while (tl_at < len(tl_vals)) {
+    list_extend(tl_decoded, ai_b64_bytes(tl_vals, tl_at));
+    tl_at = tl_at + 4;
+  }
+} return int[] tl_decoded;
+("QUJD"):([65, 66, 67])
+("Zm9vYmE="):([102, 111, 111, 98, 97])
+("Zg==\n"):([102])
+(""):([])
+
+ai_pem_ders(string tl_pem) {
+  string[] tl_bodies = ai_pem_bodies(tl_pem);
+  int[][] tl_ders = [];
+  int tl_k = 0;
+} chain (string tl_pem) {
+  while (tl_k < len(tl_bodies)) {
+    push(tl_ders, ai_b64_decode(tl_bodies[tl_k]));
+    tl_k = tl_k + 1;
+  }
+} return int[][] tl_ders;
+("-----BEGIN CERTIFICATE-----\nQUJD\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nZg==\n-----END CERTIFICATE-----\n"):([[65, 66, 67], [102]])
+("no certificates here"):([])
+
+ai_pem_file(string tl_path) {
+  int[][] tl_ders = [];
+  if (fs_exists(tl_path) == 1) {
+    tl_ders = ai_pem_ders(fs_read_text(tl_path));
+  }
+} return int[][] tl_ders;
+("/nonexistent/bundle.pem"):([])
+("/nonexistent/other.pem"):([])

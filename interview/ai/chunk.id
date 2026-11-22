@@ -1,0 +1,50 @@
+// One chunk of a transfer-encoding: chunked body (RFC 9112 section 7.1): a hex size line, the data,
+// a CRLF. Positions are byte offsets into the whole chunked body; a size of -1 means no size line.
+
+ai_hex(string tl_hexed) {
+  string tl_digits = "0123456789abcdef";
+  int tl_sum = 0;
+  int tl_j = 0;
+} chain (string tl_hexed) {
+  int tl_limit = len(tl_hexed);
+  int tl_digit = 0;
+  while ((tl_j < tl_limit) && (tl_digit >= 0)) {
+    string tl_ch = string_lower(str_sub(tl_hexed, tl_j, 1));
+    tl_digit = string_find(tl_digits, tl_ch);
+    if (tl_digit >= 0) {
+      tl_sum = tl_sum * 16 + tl_digit;
+      tl_j = tl_j + 1;
+    }
+  }
+} return int tl_sum;
+("1a"):(26)
+("ff;ext=1"):(255)
+("0"):(0)
+("zz"):(0)
+
+ai_chunk_size(string tl_chunked, int tl_pos) {
+  int tl_eol = string_find_from(tl_chunked, "\r\n", tl_pos);
+  int tl_size = 0 - 1;
+  if (tl_eol >= 0) {
+    tl_size = ai_hex(str_sub(tl_chunked, tl_pos, tl_eol - tl_pos));
+  }
+} return int tl_size;
+("5\r\nhello\r\n0\r\n\r\n", 0):(5)
+("5\r\nhello\r\n0\r\n\r\n", 10):(0)
+("5", 0):(-1)
+
+ai_chunk_take(string tl_chunked, int tl_pos) {
+  int tl_size = ai_chunk_size(tl_chunked, tl_pos);
+  int tl_from = string_find_from(tl_chunked, "\r\n", tl_pos) + 2;
+  string tl_piece = "";
+} chain (string tl_chunked, int tl_pos) {
+  if (tl_size > len(tl_chunked) - tl_from) {
+    tl_size = len(tl_chunked) - tl_from;
+  }
+  if (tl_size > 0) {
+    tl_piece = str_sub(tl_chunked, tl_from, tl_size);
+  }
+} return string tl_piece;
+("5\r\nhello\r\n0\r\n\r\n", 0):("hello")
+("5\r\nhello\r\n0\r\n\r\n", 10):("")
+("9\r\nabc", 0):("abc")

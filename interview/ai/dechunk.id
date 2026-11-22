@@ -1,0 +1,43 @@
+// Joining the chunks of a chunked reply, and the header test that says whether to. The header test
+// looks only above the blank line, so a body that mentions the words does not count.
+
+ai_chunk_next(string tl_chunked, int tl_pos) {
+  int tl_size = ai_chunk_size(tl_chunked, tl_pos);
+  int tl_eol = string_find_from(tl_chunked, "\r\n", tl_pos);
+  int tl_next = 0 - 1;
+} chain (string tl_chunked, int tl_pos) {
+  if (tl_size > 0) {
+    tl_next = tl_eol + tl_size + 4;
+  }
+} return int tl_next;
+("5\r\nhello\r\n0\r\n\r\n", 0):(10)
+("5\r\nhello\r\n0\r\n\r\n", 10):(-1)
+("zz", 0):(-1)
+
+ai_dechunk(string tl_chunked) {
+  string tl_joined = "";
+  int tl_pos = 0;
+  while (tl_pos >= 0) {
+    tl_joined = tl_joined + ai_chunk_take(tl_chunked, tl_pos);
+    tl_pos = ai_chunk_next(tl_chunked, tl_pos);
+  }
+} return string tl_joined;
+("5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n"):("hello world")
+("0\r\n\r\n"):("")
+("3\r\nabc"):("abc")
+
+ai_http_chunked(string tl_raw) {
+  int tl_cut = string_find(tl_raw, "\r\n\r\n");
+  string tl_top = "";
+  int tl_yes = 0;
+} chain (string tl_raw) {
+  if (tl_cut >= 0) {
+    tl_top = string_lower(str_sub(tl_raw, 0, tl_cut));
+  }
+  if (string_find(tl_top, "transfer-encoding: chunked") >= 0) {
+    tl_yes = 1;
+  }
+} return int tl_yes;
+("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello"):(1)
+("HTTP/1.1 200 OK\r\ncontent-length: 1\r\n\r\ntransfer-encoding: chunked"):(0)
+("HTTP/1.1 200 OK\r\ntransfer-encoding: chunked"):(0)

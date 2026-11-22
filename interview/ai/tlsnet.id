@@ -1,0 +1,31 @@
+// One TLS exchange over the idstd TLS 1.3 client. That client trusts exactly one anchor certificate per
+// connection (a chain of up to five certificates is walked up to it), so the caller tries one anchor per call.
+// These functions need a live server and have no cases; ai_tls_pick and ai_tls_verdict carry the logic.
+
+ai_tls_read(TlsC tl_conn) {
+  int[] tl_all = [];
+  int[] tl_got = [1];
+  word tl_end = clock_nanoseconds(0) / 1000000 + 60000;
+} chain (TlsC tl_conn) {
+  int tl_left = 60000;
+  while ((len(tl_got) > 0) && (tl_left > 0)) {
+    tl_got = tls_receive(tl_conn, tl_left);
+    list_extend(tl_all, tl_got);
+    tl_left = ai_tls_left(tl_end, clock_nanoseconds(0) / 1000000);
+  }
+} return int[] tl_all;
+
+ai_tls_talk(TlsC tl_conn, int[] tl_wire) {
+  tls_send(tl_conn, tl_wire);
+  int[] tl_reply = ai_tls_read(tl_conn);
+  tls_close(tl_conn);
+} return int[] tl_reply;
+
+ai_tls_once(string[] tl_cells, string tl_ip, int tl_port, string tl_name, int[] tl_anchor, word tl_now, int[] tl_wire) {
+  TlsC tl_conn = tls_connect_secure(tl_ip, tl_port, tl_name, tl_anchor, tl_now, 15000);
+  int tl_status = tl_conn.st[5];
+  if (tl_status == 0) {
+    int[] tl_reply = ai_tls_talk(tl_conn, tl_wire);
+    push(tl_cells, exec_text(tl_reply));
+  }
+} return int tl_status;

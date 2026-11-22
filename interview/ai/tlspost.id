@@ -1,0 +1,40 @@
+// The native post: resolve, read the trust bundle, try anchors, parse the reply. ai_send is the only
+// switch between curl and this path. ai_tls_go and ai_tls_post need a live TLS server and have no cases.
+
+ai_tls_verdict(int tl_status, string[] tl_cells, int tl_count, string tl_path) {
+  string tl_result = "";
+  if (tl_status != 0) {
+    tl_result = "ERROR: tls " + ai_tls_why(tl_status) + " (" + tl_count + " trust anchors from " + tl_path + ")";
+  } else {
+    tl_result = ai_tls_answer(tl_cells[0]);
+  }
+} return string tl_result;
+(-106, [], 3, "/p"):("ERROR: tls server certificate issuer differs from the trust anchor (3 trust anchors from /p)")
+(0, ["HTTP/1.1 200 OK\r\n\r\n{}"], 1, "/q"):("{}")
+(-8, [], 0, "/r"):("ERROR: tls host name did not resolve (0 trust anchors from /r)")
+
+ai_tls_go(string tl_host, int tl_port, string tl_path, string[] tl_ips, int[][] tl_anchors, int[] tl_wire) {
+  string[] tl_cells = [];
+  word tl_now = clock_nanoseconds(0) / 1000000000;
+  int tl_status = 0 - 8;
+} chain (string tl_host, int tl_port, string tl_path, string[] tl_ips, int[][] tl_anchors, int[] tl_wire) {
+  if (len(tl_ips) > 0) {
+    tl_status = 0 - 9;
+  }
+  if ((len(tl_ips) > 0) && (len(tl_anchors) > 0)) {
+    tl_status = ai_tls_pick(tl_cells, tl_ips[0], tl_port, tl_host, tl_anchors, tl_now, tl_wire);
+  }
+  string tl_final = ai_tls_verdict(tl_status, tl_cells, len(tl_anchors), tl_path);
+} return string tl_final;
+
+ai_tls_post(string tl_payload, string tl_key) {
+  string tl_host = ai_env_or("ID_INTERVIEW_TLS_HOST", "api.anthropic.com");
+  int tl_port = to_int(ai_env_or("ID_INTERVIEW_TLS_PORT", "443"));
+  string tl_path = ai_anchor_path();
+} chain (string tl_payload, string tl_key) {
+  string[] tl_ips = sock_resolve(tl_host, 4);
+  int[][] tl_anchors = ai_pem_file(tl_path);
+  int[] tl_wire = exec_bytes(ai_http_request(tl_host, tl_key, tl_payload));
+} chain (string tl_payload, string tl_key) {
+  string tl_posted = ai_tls_go(tl_host, tl_port, tl_path, tl_ips, tl_anchors, tl_wire);
+} return string tl_posted;

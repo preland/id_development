@@ -1,0 +1,41 @@
+// Settings of the native TLS path (--native-tls, ID_INTERVIEW_NATIVE_TLS=1). The host and port can be
+// overridden with ID_INTERVIEW_TLS_HOST and ID_INTERVIEW_TLS_PORT so the transport can be proved against
+// a local server; the trust bundle is read from SSL_CERT_FILE, else the system bundle, never built in.
+
+ai_env_or(string tl_name, string tl_fallback) {
+  string tl_value = environment_text(tl_name);
+  if (tl_value == "") {
+    tl_value = tl_fallback;
+  }
+} return string tl_value;
+given environment_put("ID_INTERVIEW_TLS_HOST", "") ("ID_INTERVIEW_TLS_HOST", "api.anthropic.com"):("api.anthropic.com")
+given environment_put("ID_INTERVIEW_TLS_PORT", "4433") ("ID_INTERVIEW_TLS_PORT", "443"):("4433")
+
+ai_anchor_path() {
+  string tl_file = environment_text("SSL_CERT_FILE");
+  if (tl_file == "") {
+    tl_file = "/etc/ssl/certs/ca-certificates.crt";
+  }
+  if ((fs_exists(tl_file) == 0) && (tl_file == "/etc/ssl/certs/ca-certificates.crt")) {
+    tl_file = "/etc/ssl/certs/ca-bundle.crt";
+  }
+} return string tl_file;
+given environment_put("SSL_CERT_FILE", "/x/roots.pem") ():("/x/roots.pem")
+given environment_put("SSL_CERT_FILE", "/y/other.pem") ():("/y/other.pem")
+
+ai_tls_why(int tl_code) {
+  string[] tl_names = ["established", "tcp connect failed", "no entropy", "no ServerHello", "ServerHello not acceptable", "key exchange gave a zero secret", "sending failed", "HelloRetryRequest refused", "host name did not resolve", "no certificates in the trust bundle", "server certificate does not parse", "trust anchor does not parse", "server certificate not yet valid", "server certificate expired", "trust anchor not valid now", "server certificate issuer differs from the trust anchor", "unsupported certificate signature algorithm", "bad certificate signature", "server flight cut or malformed", "CertificateVerify signature wrong", "server Finished wrong", "certificate not valid for the host name", "trust anchor may not sign certificates"];
+  int tl_idx = 0 - tl_code;
+  string tl_why = "unknown status " + tl_code;
+} chain (int tl_code) {
+  if (tl_idx > 100) {
+    tl_idx = tl_idx - 91;
+  }
+  if ((tl_idx >= 0) && (tl_idx < len(tl_names))) {
+    tl_why = tl_names[tl_idx];
+  }
+} return string tl_why;
+(-106):("server certificate issuer differs from the trust anchor")
+(-1):("tcp connect failed")
+(-111):("server Finished wrong")
+(-999):("unknown status -999")
