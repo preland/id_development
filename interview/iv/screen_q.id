@@ -1,28 +1,21 @@
-// The question card of the interview screen: 28 px bold text, word-wrapped to the card and revealed one
+// The question card of the interview screen: 8x8 bitmap text, word-wrapped to the card and revealed one
 // glyph per 22 ms by scr_iv_glyphs. The whole text is wrapped first and the wrapped text cut, so a word
-// never jumps to the next line while it is being typed out.
+// never jumps to the next line while it is being typed out. A line is the glyph height plus 12 design px.
 
-scr_iv_card(int gb_x, int gb_y, int gb_w, int gb_h) {
-  theme_fill(gb_x, gb_y, gb_w, gb_h, 14, 1713969, 255);
-  theme_border(gb_x, gb_y, gb_w, gb_h, 14, 1, 3355443);
-} return void;
-
-scr_iv_lines(string[] gb_lines, int gb_size, int gb_bold, int gb_x, int gb_y, int gb_color) {
+scr_iv_lines(string[] gb_lines, int gb_size, int gb_x, int gb_y, int gb_color) {
   int gb_at_line = 0;
-  int gb_step = gb_size * 13 / 10;
-
+  int gb_step = gui_pix_mag(gb_size) * 16 + 12;
   while (gb_at_line < len(gb_lines)) {
-    scr_grade_text(gb_size, gb_bold, gb_lines[gb_at_line], gb_x, gb_y + gb_at_line * gb_step, gb_color);
+    gui_pix_text(gb_x, gb_y + gb_at_line * gb_step, gb_lines[gb_at_line], gb_size, gb_color);
     gb_at_line = gb_at_line + 1;
   }
 } return void;
 
 scr_iv_question(int gb_ms) {
-  scr_iv_card(380, 96, 852, 220);
-  int gb_font = gui_face("sans-serif", 28, 1);
-  string gb_whole = scr_iv_wrap((import gb_ivx)[0], gb_font, 788);
-} chain (int gb_ms) {
+  gui_pix_box(380, 96, 852, 220, gui_pix_slot(1), gui_pix_slot(7));
+  string gb_whole = scr_iv_wrap((import gb_ivx)[0], 16, 788);
   int gb_seen = scr_iv_glyphs(gb_ms - (import gb_ivs)[2], len(gb_whole));
+} chain (int gb_ms) {
   string gb_cut = str_sub(gb_whole, 0, gb_seen);
-  scr_iv_lines(string_split(gb_cut, "\n"), 28, 1, 412, 124, 15265268);
+  scr_iv_lines(string_split(gb_cut, "\n"), 16, 412, 124, gui_pix_slot(4));
 } return void;

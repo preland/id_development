@@ -30,22 +30,24 @@ flow_gui_or_run(string[] flow_argv) {
   int flow_screen = to_int(flow_gui_arg(flow_argv, "--gui-shot", 1, "0"));
   int flow_perm = to_int(flow_gui_arg(flow_argv, "--gui-shot", 3, "1000"));
 } chain (string[] flow_argv) {
+  export int gv_pal = flow_palette(flow_argv);
   int flow_total = flow_prep_secs(flow_argv) * 1000;
   int flow_mute = flow_flag_set(flow_argv, "--mute");
-  string flow_out = flow_gui_arg(flow_argv, "--gui-shot", 2, "");
 } chain (string[] flow_argv) {
+  string flow_out = flow_gui_arg(flow_argv, "--gui-shot", 2, "");
   int flow_code = 0 - 1;
   int flow_named = len(flow_gui_arg(flow_argv, "--gui-shot", 1, "0")) > 1;
+} chain (string[] flow_argv) {
   if (flow_flag_set(flow_argv, "--gui") == 1) {
     flow_code = gv_run(flow_seed, flow_total, flow_mute);
   }
-} chain (string[] flow_argv) {
   if (flow_flag_set(flow_argv, "--gui-shot") == 1 && flow_named == 0) {
     flow_code = gv_shot(flow_seed, flow_screen, flow_out, flow_perm, flow_total);
   }
   if (flow_flag_set(flow_argv, "--gui-shot") == 1 && flow_named == 1) {
     flow_code = scr_shot_pick(flow_argv);
   }
+} chain (string[] flow_argv) {
   if (flow_code < 0) {
     flow_code = flow_run(flow_argv);
   }

@@ -1,0 +1,39 @@
+// Matching the loudness of the cues. Peaks say little about how loud a cue is, so a cue is
+// measured by its RMS (taken on a quarter of each sample so the squares stay inside 32 bits),
+// its target is the title's RMS lowered by the cue's dB drop from a table of factors out of
+// 4096, and the target is lowered again if reaching it would push the peak past the ceiling.
+
+music_rms(word mu_buf, int mu_n) {
+  word mu_acc = 0;
+  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
+    mu_acc = mu_acc + peek32s(mu_buf + mu_j * 4) / 4 * (peek32s(mu_buf + mu_j * 4) / 4);
+  }
+} chain (word mu_buf, int mu_n) {
+  int mu_ms = mu_acc / mu_n;
+  int mu_r = fixed_point_maximum(fixed_point_square_root(mu_ms) * 4, 1);
+} return int mu_r;
+given music_t_new(4) given music_t_set(0, 400) given music_t_set(1, -400) given music_t_set(2, 400) given music_t_set(3, -400) ((import mu_tb), 4):(400)
+given music_t_new(4) given music_t_set(0, 0) given music_t_set(1, 0) given music_t_set(2, 0) given music_t_set(3, 2000) ((import mu_tb), 4):(1000)
+
+music_level(int mu_ref, int mu_db) {
+  int mu_fac = (import mu_db_fac)[mu_db];
+  int mu_t = mu_ref * mu_fac / 4096;
+} return int mu_t;
+(7000, 0):(7000)
+(7000, 6):(3508)
+(7000, 14):(1396)
+
+music_limit(int mu_target, int mu_rms, int mu_pk) {
+  word mu_wp = mu_pk;
+  word mu_ov = mu_wp * mu_target / mu_rms;
+  int mu_t = mu_target;
+} chain (int mu_target, int mu_rms, int mu_pk) {
+  word mu_wc = (import mu_peak_cap);
+  word mu_wx = mu_wc * mu_rms / mu_pk;
+  if (mu_ov > mu_wc) {
+    mu_t = mu_wx;
+  }
+} return int mu_t;
+(1000, 1000, 20000):(1000)
+(1000, 1000, 40000):(737)
+(1000, 1000, 29490):(1000)

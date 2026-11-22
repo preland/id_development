@@ -1,19 +1,15 @@
-// The gauge: a track and a score arc as polylines of 4 degree steps, thick segments with a round joint
-// at each vertex so the corners and the ends are round.
+// The gauge: a track and a score arc as chunky pixel blocks, one outlined square every 8 degrees of the
+// half circle, so the arc reads as stacked blocks rather than a smooth stroke.
 
-scr_grade_seg(int gb_from, int gb_to, int gb_color) {
-  int[] gb_p = scr_grade_point(210, 260, 100, gb_from);
-  int[] gb_q = scr_grade_point(210, 260, 100, gb_to);
-  draw_thick_line(gb_p[0], gb_p[1], gb_q[0], gb_q[1], 16, gb_color);
-} chain (int gb_from, int gb_to, int gb_color) {
-  draw_filled_circle(gb_p[0], gb_p[1], 8, gb_color);
-  draw_filled_circle(gb_q[0], gb_q[1], 8, gb_color);
+scr_grade_block(int gb_deg, int gb_color) {
+  int[] gb_p = scr_grade_point(210, 260, 100, gb_deg);
+  gui_pix_block(gb_p[0] - 8, gb_p[1] - 8, 16, 16, gb_color, gui_pix_slot(7));
 } return void;
 
 scr_grade_arc(int gb_upto, int gb_color) {
   int gb_deg = 0;
   while (gb_deg < gb_upto) {
-    scr_grade_seg(gb_deg, fixed_point_minimum(gb_deg + 4, gb_upto), gb_color);
-    gb_deg = gb_deg + 4;
+    scr_grade_block(gb_deg, gb_color);
+    gb_deg = gb_deg + 8;
   }
 } return void;

@@ -1,0 +1,31 @@
+// Stepped (notched) rectangles, the corner every pixel panel shares. A row's inset is how far its ends are
+// pulled in: at the first and last row the full notch, one less each row inward, none past the notch depth.
+// Coordinates here are logical (640x400) pixels; gui_pix_block takes design (1280x800) coordinates.
+
+gui_pix_inset(int gx_row, int gx_h, int gx_n) {
+  int gx_edge = fixed_point_minimum(gx_row, gx_h - 1 - gx_row);
+  int gx_cut = fixed_point_clamp(gx_n - gx_edge, 0, gx_n);
+} return int gx_cut;
+(0, 10, 2):(2)
+(1, 10, 2):(1)
+(5, 10, 2):(0)
+(9, 10, 2):(2)
+
+gui_pix_shape(int gx_x, int gx_y, int gx_w, int gx_h, int gx_n, int gx_color) {
+  int gx_row = 0;
+  while (gx_row < gx_h) {
+    int gx_cut = gui_pix_inset(gx_row, gx_h, gx_n);
+    surface_fill_rectangle(gx_x + gx_cut, gx_y + gx_row, gx_w - 2 * gx_cut, 1, gx_color);
+    gx_row = gx_row + 1;
+  }
+} return void;
+
+gui_pix_block(int gx_x, int gx_y, int gx_w, int gx_h, int gx_fill, int gx_ink) {
+  int gx_lx = gx_x / (import gx_scale);
+  int gx_ly = gx_y / (import gx_scale);
+  int gx_lw = gx_w / (import gx_scale);
+} chain (int gx_x, int gx_y, int gx_w, int gx_h, int gx_fill, int gx_ink) {
+  int gx_lh = gx_h / (import gx_scale);
+  gui_pix_shape(gx_lx, gx_ly, gx_lw, gx_lh, 1, gx_ink);
+  gui_pix_shape(gx_lx + 1, gx_ly + 1, gx_lw - 2, gx_lh - 2, 0, gx_fill);
+} return void;

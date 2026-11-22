@@ -1,0 +1,38 @@
+// Palette lookup for the pixel presentation layer. Two palettes of 17 slots each: 0 is the mockup's dark
+// tokens, 1 is the "flappy" set. The whole look is switched by the single argument of gui_pix_begin,
+// so screens never name a colour, they name a slot.
+// Slots: 0 background, 1 card, 2 accent, 3 bad, 4 text, 5 text2, 6 text3, 7 outline, 8 drop shadow,
+// 9 top-left bevel, 10 button fill, 11 button band, 12 accent button fill, 13 accent button band,
+// 14 gauge track, 15 text outline (16777216 means none), 16 text on an accent fill.
+
+gui_pix_color_of(int gx_pal, int gx_slot) {
+  int[] gx_table = [
+    856343, 1712945, 5030568, 15237739, 15265268, 10727360, 7306384, 402205, 461584, 2898512, 2240831, 1317929, 5030568, 3047277, 2240831, 16777216, 402203,
+    5161162, 14604437, 7585582, 15229185, 16777215, 5519431, 8022608, 5519431, 3116695, 16249796, 7585582, 4885020, 15229185, 11027456, 12103792, 5519431, 16777215
+  ];
+  int gx_color = gx_table[gx_pal * 17 + gx_slot];
+} return int gx_color;
+(0, 0):(856343)
+(1, 0):(5161162)
+(1, 15):(5519431)
+(0, 15):(16777216)
+
+gui_pix_slot(int gx_slot) {
+  int gx_pal = (import gx_palette);
+  int gx_safe = fixed_point_clamp(gx_slot, 0, 16);
+  int gx_color = gui_pix_color_of(gx_pal, gx_safe);
+} return int gx_color;
+given gui_pix_begin(0) (2):(5030568)
+given gui_pix_begin(1) (2):(7585582)
+
+gui_pix_begin(int gx_pal) {
+  export int gx_palette = gx_pal;
+  export int gx_scale = 2;
+  surface_create(640, 400);
+} chain (int gx_pal) {
+  bitmap_font_load();
+  gui_pix_icons_load();
+  export int[] gx_wide = list_filled(1024000, 0);
+} return void;
+(0):() then (import gx_palette):(0)
+(1):() then (import gx_scale):(2)

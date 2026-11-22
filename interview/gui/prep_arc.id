@@ -1,24 +1,27 @@
-// The thick arc of the preparation ring, drawn as a polyline of filled discs of radius 7 (width 14)
-// on a circle of radius 130 at 2 degree steps; the discs at the two ends are the round caps.
+// The chunky arc of the preparation ring: 8 by 8 logical pixel blocks laid along a circle of radius 65 at
+// 6 degree steps, so neighbours overlap into one thick stepped band. Coordinates are logical (640x400).
 
 scr_prep_dot(int gp_cx, int gp_cy, int gp_deg, int gp_color) {
   int gp_a = fixed_point_minimum(gp_deg, 360);
-  draw_filled_circle(scr_prep_arc_x(gp_cx, 130, gp_a), scr_prep_arc_y(gp_cy, 130, gp_a), 7, gp_color);
+  int gp_x = scr_prep_arc_x(gp_cx, 65, gp_a);
+  int gp_y = scr_prep_arc_y(gp_cy, 65, gp_a);
+} chain (int gp_cx, int gp_cy, int gp_deg, int gp_color) {
+  surface_fill_rectangle(gp_x - 4, gp_y - 4, 8, 8, gp_color);
 } return void;
 given scr_prep_fixture {
-  (150, 150, 0, 255):() then (import surface_pixels)[6150]:(255)
-  (150, 150, 90, 255):() then (import surface_pixels)[45280]:(255)
+  (150, 150, 0, 255):() then (import surface_pixels)[25650]:(255)
+  (150, 150, 90, 255):() then (import surface_pixels)[45215]:(255)
 }
 
 scr_prep_arc(int gp_cx, int gp_cy, int gp_from, int gp_color) {
   int gp_n = scr_prep_steps(gp_from);
   int gp_k = 0;
   while (gp_k < gp_n) {
-    scr_prep_dot(gp_cx, gp_cy, gp_from + gp_k * 2, gp_color);
+    scr_prep_dot(gp_cx, gp_cy, gp_from + gp_k * 6, gp_color);
     gp_k = gp_k + 1;
   }
 } return void;
 given scr_prep_fixture {
-  (150, 150, 270, 255):() then (import surface_pixels)[45020]:(255) then (import surface_pixels)[6150]:(255)
-  (150, 150, 360, 255):() then (import surface_pixels)[6150]:(255) then (import surface_pixels)[45020]:(0)
+  (150, 150, 270, 255):() then (import surface_pixels)[45085]:(255) then (import surface_pixels)[25650]:(255)
+  (150, 150, 360, 255):() then (import surface_pixels)[25650]:(255) then (import surface_pixels)[45085]:(0)
 }

@@ -1,0 +1,25 @@
+// Ending a pixel frame: copy the 640x400 drawing out, make the 1280x800 surface, upscale into it and
+// either write the PPM or, with the bench flag, time ten upscales (the result is milliseconds for ten).
+gui_pix_bench(int[] gx_small) {
+  int gx_t0 = ticks();
+  int gx_i = 0;
+  while (gx_i < 10) {
+    gui_pix_present(gx_small, (import surface_pixels));
+    gx_i = gx_i + 1;
+  }
+} chain (int[] gx_small) {
+  int gx_ms = fixed_point_minimum(ticks() - gx_t0, 255);
+} return int gx_ms;
+
+gui_pix_finish(string gx_path, int gx_bench) {
+  int[] gx_small = list_slice((import surface_pixels), 0, 256000);
+  surface_create(1280, 800);
+  gui_pix_present(gx_small, (import surface_pixels));
+} chain (string gx_path, int gx_bench) {
+  int gx_lost = 0;
+  if (gx_bench == 1) {
+    gx_lost = gui_pix_bench(gx_small);
+  } else {
+    gx_lost = picture_write(gx_path);
+  }
+} return int gx_lost;

@@ -1,7 +1,7 @@
-// The interviewer card of the interview screen: the accent avatar with the two pulsing rings the mockup
-// shows while the interviewer is speaking, her name and role, and the state text. A ring is a faded disc
-// with a card-coloured disc laid over it, so only the band 8 px and 16 px out from the avatar shows.
-// Phases: 0 speaking, 1 listening, 2 thinking, 3 finished.
+// The interviewer card of the interview screen: the accent avatar tile with the two pulsing square rings
+// the mockup shows (as circles) while the interviewer is speaking, her name and role, and the state text.
+// A ring is a faded accent square with a card-coloured square laid over it, so only the band 8 px and
+// 16 px out from the avatar shows. Phases: 0 speaking, 1 listening, 2 thinking, 3 finished.
 
 scr_iv_state_text(int gb_phase) {
   string[] gb_labels = ["Speaking", "Listening", "Thinking", "Finished"];
@@ -14,18 +14,18 @@ scr_iv_state_text(int gb_phase) {
 scr_iv_rings(int gb_ms, int gb_phase) {
   int gb_outer = scr_iv_pulse(gb_ms, 1200, 90) * (gb_phase == 0);
   int gb_inner = scr_iv_pulse(gb_ms, 1400, 120) * (gb_phase == 0);
-  theme_fill(122, 144, 152, 152, 76, 5030568, gb_outer);
+  gv_block(98, 120, 200, 200, gui_pix_slot(2), gui_pix_slot(2), gb_outer);
 } chain (int gb_ms, int gb_phase) {
-  theme_fill(130, 152, 136, 136, 68, 1713969, 255);
-  theme_fill(130, 152, 136, 136, 68, 5030568, gb_inner);
+  gui_pix_block(114, 136, 168, 168, gui_pix_slot(1), gui_pix_slot(1));
+  gv_block(114, 136, 168, 168, gui_pix_slot(2), gui_pix_slot(2), gb_inner);
 } return void;
 
 scr_iv_who(int gb_ms, int gb_phase) {
   scr_iv_rings(gb_ms, gb_phase);
-  draw_filled_circle(198, 220, 60, 5030568);
-  vector_icon(3, 48, 402205, 174, 196);
+  gui_pix_box(130, 152, 136, 136, gui_pix_slot(2), gui_pix_slot(7));
+  gui_pix_icon(158, 180, 3, 40, gui_pix_slot(16));
 } chain (int gb_ms, int gb_phase) {
-  scr_grade_text(20, 1, "Dana Whitfield", 72, 320, 15265268);
-  scr_grade_text(14, 0, "Hiring manager", 72, 350, 7306384);
-  scr_grade_text(16, 1, scr_iv_state_text(gb_phase), 72, 378, 5030568);
+  gui_pix_text(72, 344, "Dana Whitfield", 16, gui_pix_slot(4));
+  gui_pix_text(72, 378, "Hiring manager", 16, gui_pix_slot(6));
+  gui_pix_text(72, 412, scr_iv_state_text(gb_phase), 16, gui_pix_slot(2));
 } return void;

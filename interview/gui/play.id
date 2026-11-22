@@ -24,7 +24,7 @@ gui_play_pick(int gm_screen, int gm_left) {
 
 gui_play_cue(int gm_h, string gm_name, string gm_dir) {
   if (gm_h >= 0) {
-    process_kill(gm_h);
+    gui_play_reap(gm_h);
   }
   int gm_new = process_spawn("pw-play\n" + gm_dir + "/" + gm_name + ".wav\n");
 } return int gm_new;
@@ -37,6 +37,7 @@ gui_play_tick(int gm_h, string gm_name, string gm_dir) {
   int gm_loops = list_string_index((import mu_names), gm_name) <= 4;
 } chain (int gm_h, string gm_name, string gm_dir) {
   if (gm_r != -1 && gm_loops == 1) {
+    process_close(gm_h);
     gm_h = gui_play_cue(-1, gm_name, gm_dir);
   }
 } return int gm_h;

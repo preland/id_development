@@ -1,30 +1,29 @@
 // The answer card of the interview screen in typed mode: the text box with the typed buffer and a blinking
-// caret, the Send pill (dimmed while the interviewer is thinking) and, in the next file, the status row.
+// caret, the Send button (dimmed and pressed while the interviewer is thinking) and, in the next file,
+// the status row.
 
 scr_iv_typed(int gb_ms, int gb_phase) {
-  int gb_font = gui_face("sans-serif", 18, 0);
   string gb_caret = str_sub("| ", (gb_ms / 500 % 2 + 2) % 2 * (gb_phase < 2), 1);
-  string gb_whole = scr_iv_wrap((import gb_ivx)[1] + gb_caret, gb_font, 770);
-} chain (int gb_ms, int gb_phase) {
-  scr_iv_lines(string_split(gb_whole, "\n"), 18, 0, 420, 410, 15265268);
+  string gb_whole = scr_iv_wrap((import gb_ivx)[1] + gb_caret, 16, 770);
+  scr_iv_lines(string_split(gb_whole, "\n"), 16, 420, 412, gui_pix_slot(4));
 } return void;
 
 scr_iv_pill(int gb_phase) {
   int gb_glow = 255 - 145 * (gb_phase > 1);
-  theme_fill(1068, 544, 140, 48, 24, 5030568, gb_glow);
-  vector_icon(4, 16, 402205, 1090, 560);
-} chain (int gb_phase) {
-  scr_grade_text(16, 1, "Send", 1116, 559, 402205);
+  gv_pill(1068, 544, 140, 48, "Send", gui_pix_slot(12), gui_pix_slot(13), gb_glow, gb_phase > 1);
 } return void;
 
 scr_iv_answer(int gb_ms, int gb_phase) {
-  scr_iv_card(380, 336, 852, 290);
-  scr_grade_text(20, 1, "Your answer", 404, 356, 15265268);
-  theme_fill(404, 396, 804, 130, 12, 856343, 255);
+  gui_pix_box(380, 336, 852, 290, gui_pix_slot(1), gui_pix_slot(7));
+  gui_pix_text(404, 352, "Your answer", 20, gui_pix_slot(4));
+  int gb_ink = gui_pix_slot(7);
 } chain (int gb_ms, int gb_phase) {
-  theme_border(404, 396, 804, 130, 12, 1, 3355443 + 1675125 * (gb_phase < 2));
+  if (gb_phase < 2) {
+    gb_ink = gui_pix_slot(2);
+  }
+  gui_pix_block(404, 396, 804, 130, gui_pix_slot(0), gb_ink);
   scr_iv_typed(gb_ms, gb_phase);
-  scr_iv_pill(gb_phase);
 } chain (int gb_ms, int gb_phase) {
+  scr_iv_pill(gb_phase);
   scr_iv_status(gb_ms, gb_phase);
 } return void;

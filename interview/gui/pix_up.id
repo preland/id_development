@@ -1,0 +1,28 @@
+// The nearest-neighbour upscale: screens draw on a 640x400 surface and every pixel becomes a 2x2 block of a
+// 1280x800 one. That is what makes the strokes chunky: nothing is ever drawn finer than a logical pixel.
+// Walking the source once keeps the work linear in source pixels (256000), four stores each.
+
+gui_pix_dest_index(int gx_i, int gx_w) {
+  int gx_sy = gx_i / gx_w;
+  int gx_sx = gx_i % gx_w;
+  int gx_d = gx_sy * 2 * gx_w * 2 + gx_sx * 2;
+} return int gx_d;
+(0, 640):(0)
+(641, 640):(2562)
+(639, 640):(1278)
+
+gui_pix_quad(int[] gx_big, int gx_d, int gx_dw, int gx_pixel) {
+  integer_list_set(gx_big, gx_d, gx_pixel);
+  integer_list_set(gx_big, gx_d + 1, gx_pixel);
+  integer_list_set(gx_big, gx_d + gx_dw, gx_pixel);
+} chain (int[] gx_big, int gx_d, int gx_dw, int gx_pixel) {
+  integer_list_set(gx_big, gx_d + gx_dw + 1, gx_pixel);
+} return void;
+
+gui_pix_present(int[] gx_small, int[] gx_big) {
+  int gx_i = 0;
+  while (gx_i < len(gx_small)) {
+    gui_pix_quad(gx_big, gui_pix_dest_index(gx_i, 640), 1280, gx_small[gx_i]);
+    gx_i = gx_i + 1;
+  }
+} return void;
