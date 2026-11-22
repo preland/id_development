@@ -1,0 +1,39 @@
+// A debug view of exactly what the window was handed: with ID_INTERVIEW_FRAME_PPM naming a file, every
+// presented frame is written there as a binary PPM at the window's size, the last frame winning. A shot at a
+// size no person dragged to can then be looked at, stride and all, without a screen grabber.
+
+gui_pix_dump(int[] gx_dump_frame, int gx_dump_w, int gx_dump_h) {
+  string gx_dump_path = environment_text("ID_INTERVIEW_FRAME_PPM");
+  int gx_dump_lost = 0;
+  if (gx_dump_path != "") {
+    gx_dump_lost = gui_pix_dump_write(gx_dump_path, gx_dump_frame, gx_dump_w, gx_dump_h);
+  }
+} return int gx_dump_lost;
+given environment_put("ID_INTERVIEW_FRAME_PPM", "") ([1, 2], 2, 1):(0)
+given environment_put("ID_INTERVIEW_FRAME_PPM", "/nonexistent/dir/f.ppm") ([1, 2], 2, 1):(1)
+
+gui_pix_dump_write(string gx_dump_file, int[] gx_dump_frame, int gx_dump_w, int gx_dump_h) {
+  int gx_dump_fd = fs_open(gx_dump_file, "w");
+  string gx_dump_head = "P6\n" + gx_dump_w + " " + gx_dump_h + "\n255\n";
+  int gx_dump_gone = 1;
+} chain (string gx_dump_file, int[] gx_dump_frame, int gx_dump_w, int gx_dump_h) {
+  if (gx_dump_fd >= 0) {
+    int[] gx_dump_bytes = gui_pix_dump_bytes(gx_dump_frame);
+    gx_dump_gone = len(gx_dump_head) + len(gx_dump_bytes) - fs_write(gx_dump_fd, exec_bytes(gx_dump_head), len(gx_dump_head)) - fs_write(gx_dump_fd, gx_dump_bytes, len(gx_dump_bytes));
+    gx_dump_gone = gx_dump_gone + fs_close(gx_dump_fd);
+  }
+} return int gx_dump_gone;
+given fs_temp_text("") ((import fs_temp_path), [1193046], 1, 1):(0)
+("/nonexistent/dir/g.ppm", [1], 1, 1):(1)
+
+gui_pix_dump_bytes(int[] gx_dump_frame) {
+  int[] gx_dump_out = [];
+  int gx_dump_i = 0;
+  while (gx_dump_i < len(gx_dump_frame)) {
+    int gx_dump_c = gx_dump_frame[gx_dump_i];
+    list_extend(gx_dump_out, [gx_dump_c / 65536 % 256, gx_dump_c / 256 % 256, gx_dump_c % 256]);
+    gx_dump_i = gx_dump_i + 1;
+  }
+} return int[] gx_dump_out;
+([1193046]):([18, 52, 86])
+([0, 16777215]):([0, 0, 0, 255, 255, 255])
