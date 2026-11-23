@@ -27,4 +27,4 @@ serves one connection on stdin/stdout, inetd style, as before.
   with 400), request bodies (skipped up to 1 MiB, larger is 413), pipelining
   beyond read order, TLS.
 - Extra status: 301 for a directory requested without trailing slash.
-- Per-request allocation (`sock_peer`, strings) is not freed until exit.
+- Per-request allocation (`sock_peer`, strings): the server still grows about 2–3 KB per request; tracked in the workplan.

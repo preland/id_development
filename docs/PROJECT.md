@@ -477,8 +477,8 @@ idc/bin/idc caesar --allow-untested --std ../idstd
 ```
 
 The habit to build is: **before writing a small helper, assume `idstd` has
-it.** It has the likes of `fx_min`, `fx_max`, `str_split`, `list_sort`,
-`chr_is_digit`, `fmt_int`, `lset`. If you write your own anyway:
+it.** It has the likes of `fixed_point_minimum`, `fixed_point_maximum`, `string_split`, `list_sort`,
+`character_is_digit`, `format_integer`, `integer_list_set`. If you write your own anyway:
 
 ```
 caesar/mine.id:1: error: function 'chr_is_lower' already defined at
