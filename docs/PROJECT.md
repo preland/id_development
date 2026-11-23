@@ -139,9 +139,9 @@ rotate_step(string text, int i, string r) {
 
 shift_one(int c) {
   string out = chr(c);
-  if(chr_is_lower(c) == 1) {
+  if(character_in(c, 97, 122) == 1) {
     out = shifted(c, 97);
-  } else if(chr_is_upper(c) == 1) {
+  } else if(character_in(c, 65, 90) == 1) {
     out = shifted(c, 65);
   }
 } return string out;
@@ -169,7 +169,7 @@ it is compiled, so a tree that has been built in place compiles exactly as a
 clean one does. Do not put `.id`
 files there.
 
-**`chr_is_lower` and `chr_is_upper` were never defined.** They are `idstd`'s,
+**`character_in` was never defined.** It is `idstd`'s,
 and `idstd` is in every build already. See §4.
 
 ## 3. The limits, and when they bite
@@ -444,7 +444,7 @@ What it keeps, and what it refuses:
   `bump(c) * 10 + twice(bump(c))` becomes two locals, not one. An index read
   or an `import` evaluated before it moves only when some call that also
   moves, or sits inside one that moves, could write: run a function that
-  declares an export, assigns through an index, or calls `push`, `pop`, `lset`
+  declares an export, assigns through an index, or calls `push`, `pop`, `integer_list_set`
   or a `poke` (`fix/plan/decide/touch/`) — otherwise it is read exactly
   where it stood, and reads whatever the calls before it left there, same as
   before the rewrite. The accepted cost: two reads that would both trap may
@@ -467,7 +467,7 @@ is and listed.
 ## 4. The standard library is already there
 
 `idstd` is imported by default. You do not name it, and you did not above:
-`chr_is_lower` resolved because the library is in every build. It is found
+`character_in` resolved because the library is in every build. It is found
 from, in order, `--no-std`, `--std DIR`, `IDC_NO_STD`, `$IDSTD_HOME`, then an `idstd` directory beside
 this repository.
 
@@ -481,13 +481,10 @@ it.** It has the likes of `fixed_point_minimum`, `fixed_point_maximum`, `string_
 `character_is_digit`, `format_integer`, `integer_list_set`. If you write your own anyway:
 
 ```
-caesar/mine.id:1: error: function 'chr_is_lower' already defined at
-  /home/you/git/idstd/core/text/atom/range.id:29
-caesar/mine.id:4: error: cannot assign a int value to string 'r'
-caesar/mine.id:6: error: function 'chr_is_lower' returns int but the expression
-  has type string
-caesar/mine.id:1: error: variable 'c' is declared twice in function
-  'chr_is_lower'
+/home/preland/git/idstd/core/text/atom/chr_in.id:4: error: function 'character_in' already defined at caesar/mine.id:1 [E0401]
+/home/preland/git/idstd/core/text/atom/chr_in.id:2: error: variable 'r' is declared int here but string elsewhere [E0303]
+/home/preland/git/idstd/core/text/atom/chr_in.id:4: error: cannot assign a int value to string 'r' [E0609]
+/home/preland/git/idstd/core/text/atom/chr_in.id:6: error: function 'character_in' returns int but the expression has type string [E0602]
 ```
 
 **Only the first line is the problem.** The other three are the type checker
@@ -568,22 +565,19 @@ object linked into a program wants.
 
 Two `idstd` modules hold state, and state in `id` is an `export` inside a
 function body — so the global does not exist until that function has run.
-Calling `fx_sin` without calling `fx_trig_init` first used to be a segfault.
+Calling `fixed_point_sin` without calling `fixed_point_trig_initialize` first used to be a segfault.
 It is now caught:
 
 ```
-idstd/core/math/trig/tab.id:39: error: 'fx_sintab' is exported by
-  'fx_trig_init', which nothing calls -- an export is initialised when its
-  declaring function runs, so this reads an uninitialised global. Call
-  'fx_trig_init' from main's setup chain
+/home/preland/git/idstd/core/math/trig/tab.id:44: error: 'fixed_point_sin_table' is exported by 'fixed_point_trig_initialize', which nothing calls -- an export is initialised when its declaring function runs, so this reads an uninitialised global. Call 'fixed_point_trig_initialize' from main's setup chain
 ```
 
 The fix is one line at the top of `main`:
 
 ```
 main(int argc, string[] argv) {
-  fx_trig_init();
-  int v = fx_sin(90000);
+  fixed_point_trig_initialize();
+  int v = fixed_point_sin(90000);
   print(v);
 } return int 0;
 ```
@@ -593,9 +587,9 @@ main(int argc, string[] argv) {
 1000
 ```
 
-(`fx_sin` takes degrees scaled by 1000, so 90 degrees is `90000` and the result
+(`fixed_point_sin` takes degrees scaled by 1000, so 90 degrees is `90000` and the result
 `1000` is 1.0 at the same scale. `idstd` is fixed-point throughout; there is no
-float mirror yet.) The same applies to `err_init`. If you write a module of
+float mirror yet.) The same applies to `error_initialize`. If you write a module of
 your own that exports state, it inherits the same obligation.
 
 > **Pitfall 4.** An `export` is a statement, not a declaration. Anything that
@@ -957,7 +951,7 @@ Seven things, in the order you will meet them.
 3. **Read the first error only.** One mistake produces a cascade; the lines
    below the first are consequences.
 4. **Anything that exports state needs its initialiser called from `main`** —
-   `fx_trig_init`, `err_init`, and anything of yours that does the same.
+   `fixed_point_trig_initialize`, `error_initialize`, and anything of yours that does the same.
 5. **`conf.id` is a manifest, and only at a root.** Elsewhere it is an error.
    Imports before constants.
 6. **A name has one type across your whole program** — the standard library included; the error is at your declaration, and names the other one.
