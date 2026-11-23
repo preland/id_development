@@ -30,10 +30,10 @@ ai_tls_go(string tl_host, int tl_port, string tl_path, string[] tl_ips, int[][] 
 ai_tls_post(string tl_payload, string tl_key) {
   string tl_host = ai_env_or("ID_INTERVIEW_TLS_HOST", "api.anthropic.com");
   int tl_port = to_int(ai_env_or("ID_INTERVIEW_TLS_PORT", "443"));
-  string tl_path = ai_anchor_path();
+  string tl_path = tls_bundle_path();
 } chain (string tl_payload, string tl_key) {
   string[] tl_ips = sock_resolve(tl_host, 4);
-  int[][] tl_anchors = ai_pem_file(tl_path);
+  int[][] tl_anchors = tls_pem_file(tl_path);
   int[] tl_wire = exec_bytes(ai_http_request(tl_host, tl_key, tl_payload));
 } chain (string tl_payload, string tl_key) {
   string tl_posted = ai_tls_go(tl_host, tl_port, tl_path, tl_ips, tl_anchors, tl_wire);
