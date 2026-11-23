@@ -809,10 +809,10 @@ one.
 
 ## 7. When the language does not have it
 
-`id` has no file I/O. The builtins are stdin and stdout and nothing else, so a
-"file program" in `id` is a filter and the caller picks the files with
-`< in > out`. When that is not enough, a **native backend** supplies functions
-at link time, and the standard library carries three: files (`host/io/fs`), a
+The language builtins do no file I/O: they are stdin and stdout and nothing else, so a
+filter lets the caller pick the files with `< in > out`. File I/O comes from
+idstd's `fs_` functions, which a **native backend** supplies
+at link time, and the standard library carries three such backends: files (`host/io/fs`), a
 software window (`host/dev/win/gfx`) and an OpenGL window (`host/dev/win/gl`). There is
 nothing to name: `fs_open`, `fs_read`, `fs_write`, `fs_close`, `fs_size`,
 `fs_exists`, `fs_list`, `fs_remove` and `fs_error` are ordinary calls in every
