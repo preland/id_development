@@ -29,6 +29,10 @@ Three corollaries, each from a real failure:
 - **A test that cannot fail proves nothing.** Once, deliberately break a case or
   an assertion and confirm the command goes red. If it stays green, stop and
   report that the oracle is broken. Everything after a lying oracle is worthless.
+  Run any deliberate failure (mutation check, negative test) as
+  `timeout 60 ~/.claude/bin/expect-fail --rc N [--match REGEX] -- cmd args...`:
+  a correct failure exits 0, and a wrong one (wrong rc, no match, unexpected
+  success) is still a tool failure.
 
 ## Stop rather than invent
 
@@ -74,6 +78,14 @@ already has — same signature, same body — is a compile error**, and so is
 reusing one of its names for something different. Check
 `/home/preland/git/idstd/NAMES.md` before writing a helper. If the compiler says
 your function duplicates one of theirs, delete yours and call theirs.
+
+In an idstd lane, before reporting, run
+`ID_DEV=/home/preland/git/id_development/idc timeout 60 ./run.sh names` from the
+lane's idstd root with `TMPDIR=/tmp`. It must exit 0, and every new variable or
+local name needs a `NAMES.md` §2 row.
+Write `NAMES.md` rows with the Edit tool, never a shell heredoc, which strips
+backticks. Never Read `NAMES.md` whole (about 1 MB): use `grep -n`, or Read with
+offset and limit.
 
 ## Read the diagnostic
 
