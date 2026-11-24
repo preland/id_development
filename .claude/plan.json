@@ -2592,6 +2592,12 @@
             "title": "round 8: list-literal argument leak fixed",
             "status": "done",
             "note": "landed idc 4bdfb6ed. A list literal passed as a call argument (f([\"a\"])) is freed after the call (shallow free); it leaked 1 list per call. Gates: regen --check, mapgen --check, stage rebuild RC 0; run.sh sections only the known reds plus kernel_boot and tmpguard_7 (both red at baseline too); conform free/leak/freegap/list green; idstd 37 passed; interview builds. remaining: fresh elements of a literal argument still leak (271); callee-overwritten elements wait on D-callee-store; func-value args wait on D-F6 [covered: held as decisions D-callee-store and D-F6; the 271 fresh-element leak has no item yet, reported to the orchestrator]"
+          },
+          {
+            "id": "P12.22",
+            "title": "round 8: literal argument elements freed",
+            "status": "done",
+            "note": "landed idc 66775656. Fresh elements of a list literal passed as a call argument are deep-freed; static literal elements are copied to the heap so the free is uniform; name elements and all-static literals stay shallow. Gates: regen --check and mapgen --check RC 0, stage rebuild RC 0, run.sh all sections only the known reds, idstd 37 passed, interview builds. Case free/273 added, 271 stderr updated."
           }
         ],
         "note": "13:00 five user decisions recorded; deliberate script failures are ignored by the failure-burst alert via expect-fail (landed)"
