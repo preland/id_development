@@ -12,6 +12,24 @@ score, benchmark ratios) are not written in any document. They are in
 [`STATUS.md`](STATUS.md), which `idc/tools/statusgen` writes from the tree, or
 come from the command a document names.
 
+## Rules you will hit first
+
+The compiler enforces these before anything else. Each row links to its
+[`ERRORS.md`](ERRORS.md) entry; `idc --explain CODE` prints the same text.
+
+| rule | limit | code | the usual fix |
+| --- | --- | --- | --- |
+| functions per file | 3 (a function and its `chain` segments count as one) | [E0203](ERRORS.md#e0203-too-many-functions-in-one-file) | move the extra functions into a new file in the same directory |
+| actions per block | 3: each statement, `if`, `else` and `while`; `return` is free | [E0201](ERRORS.md#e0201-a-block-performs-more-than-three-actions) | `chain` into a new block, or split into two functions |
+| nesting | 2 levels of `if`/`while` | [E0202](ERRORS.md#e0202-code-is-nested-more-than-two-levels-deep) | move the innermost block into its own function |
+| nested calls | 1 level of call inside an argument: `f(g(x))`, not `f(g(h(x)))` | [E0205](ERRORS.md#e0205-a-call-nested-two-levels-deep-in-an-argument) | name the inner result on its own line, pass the name |
+| one-operation function | a function that is only one operation on its inputs, such as `n + n`, is rejected | [E0408](ERRORS.md#e0408-a-function-that-is-one-operation-on-its-inputs) | write the expression at the call site |
+| duplicate logic | two functions with the same signature and logic | [E0402](ERRORS.md#e0402-two-functions-with-the-same-signature-and-logic) | delete one and call the other (check the standard library first) |
+| test cases | at least 2 per function, different behaviours | [E0501](ERRORS.md#e0501-a-function-has-fewer-than-two-test-cases) | add `(ARGS):(EXPECTED)` lines under the function (`docs/TESTS.md`) |
+
+`--allow-untested` skips only the two-case rule, for code that is not finished
+yet; it is a way to get started, not a way to ship (root `README.md`).
+
 ## Language and compiler
 
 | doc | what it is for |

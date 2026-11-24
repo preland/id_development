@@ -6,6 +6,8 @@ parser/C-emitter are themselves written in `id` (`idc/compiler/lex`,
 `idc/compiler/parse`), and `idc/bin/idc` is the driver that makes that
 self-hosted compiler a usable command.
 
+New to `id`? Read [Rules you will hit first](docs/README.md#rules-you-will-hit-first) before the spec.
+
 This is the **umbrella repository**. It holds the docs, the demos, and the
 Nix devshell directly; the toolchain and the programs written against it are
 git submodules, each its own repository.
