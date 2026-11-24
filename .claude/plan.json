@@ -2586,6 +2586,12 @@
             "title": "round 8: NAMES.md return-value meanings for 165 I/O functions",
             "status": "done",
             "note": "landed idstd d51d25f2. 165 rows say what the function returns (pub, returns ...) and section 0 explains the form. Merged onto 8fc2cf4d so the socket rows stay. Gate: names RC 0 (5783 functions, 9348 variable names)."
+          },
+          {
+            "id": "P12.21",
+            "title": "round 8: list-literal argument leak fixed",
+            "status": "done",
+            "note": "landed idc 4bdfb6ed. A list literal passed as a call argument (f([\"a\"])) is freed after the call (shallow free); it leaked 1 list per call. Gates: regen --check, mapgen --check, stage rebuild RC 0; run.sh sections only the known reds plus kernel_boot and tmpguard_7 (both red at baseline too); conform free/leak/freegap/list green; idstd 37 passed; interview builds. remaining: fresh elements of a literal argument still leak (271); callee-overwritten elements wait on D-callee-store; func-value args wait on D-F6 [covered: held as decisions D-callee-store and D-F6; the 271 fresh-element leak has no item yet, reported to the orchestrator]"
           }
         ],
         "note": "13:00 five user decisions recorded; deliberate script failures are ignored by the failure-burst alert via expect-fail (landed)"
