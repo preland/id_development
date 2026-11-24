@@ -2202,7 +2202,7 @@
             "id": "P11.28",
             "title": "compiler: fresh string stored into a list element is not freed with the list; nested fresh temporary passed to a builtin (len(f(x))) is not freed",
             "status": "todo",
-            "note": "14:26 added"
+            "note": "14:26 added; 19:55 len(f(x)) temp part closed by idc c4a4e2d4 (P11.61); part 1 (fresh string pushed into a list element freed with the list) not re-verified, so left open"
           },
           {
             "id": "P11.29",
@@ -2350,7 +2350,8 @@
           {
             "id": "P11.51",
             "title": "rule bug: csv_row_ok/csv_at_end use < and >= instead of == to dodge the differ-only-in-literals rule next to ttf_ok; uniqueness rule forces contortion",
-            "status": "todo"
+            "status": "todo",
+            "note": "19:55 third instance (idstd_http_error_type vs fix_md_why) resolved by shared idstd string_choose (P11.63)"
           },
           {
             "id": "P11.52",
@@ -2415,6 +2416,24 @@
             "title": "pre-existing tests/run.sh failures at idc 7ddbfa22: sections 3, 4, 5, 25, 26, 27, 30, 32, 33, 34, 36, 37, 42, 75, 80, 81, 92, 96",
             "status": "todo",
             "note": "19:20 measured on the clean tree before the lane. 3 and 4 (self-hosting parity, fixpoint): emit-sources of compiler/parse fails E0407, idstd host/io/net/http/serve/accept.id:13 idstd_http_error_type differs from fix_md_why (compiler/parse/mid/form/fix/plan/decide/why/refuse.id:10) only in literals, so the parity and fixpoint cases never compare C. 5: MAP.md out of date; C_NEEDED.md, LLVM_STATE.md, NON_ID_INVENTORY.md, NON_ID_INVENTORY_2.md lack a Status line. 25, 26, 27, 30: idstd core/fmt/json/tree/numbers.id:26 no such function float_parse E0304 (27 and 30 also 'standard library index was not used'). 32: gl_read_pixels returns '0 0' (display or GL). 33, 34: galaxy backend build fails. 36: id-side reserved-name list drifts from the runtime prelude (172d171). 37: p35 duplicate-logic report mine_twice vs tstr_twice not reported against the library. 42: trials/csvlib does not build (to_int help text), no libcsv.so. 75: --calls does not list asm functions lidt_load, cpu_halt. 80: docs/STATUS.md stale and 10 kernel functions short of cases. 81 and 96: E0402 idstd_string_lines_diff_head (core/text/str/diff.id:29) duplicates quill_lane_first (quillcheck/run/word/diff/cmp.id:17). 92: tools/qmon tmpguard sees leaked entries (qmon.N.ser, nix-shell dirs). 23, 24, 85 pass"
+          },
+          {
+            "id": "P11.63",
+            "title": "literal-only duplicate idstd_http_error_type vs fix_md_why: shared idstd string_choose",
+            "status": "done",
+            "note": "19:55 landed idstd 326b3192 (string_choose in core/text/str/tab.id; accept.id uses it; NAMES.md) and idc 96d931ce (refuse.id; bootstrap/idparse.c regenerated, cmp-equal to the lane). Gates: idstd run.sh names RC 0, --list-untested empty, full run.sh 37 passed 0 failed, interview builds; idc stage rebuild IDC_CASE_MAX_AGE_DAYS=0 14486 total 0 already passed EXIT 0 (26 s), regen RC 0, tests/run.sh 3 RC 0 (8 s), 4 RC 0 (23 s), 85 RC 0 (8 s). Sections 3 and 4 now compare something."
+          },
+          {
+            "id": "P11.64",
+            "title": "compiler: a function returning one of its string params leaks a fresh argument (1 per call); repro /tmp/sc_t/w9, also string_choose_if_equal /tmp/sc_t/ce: 50 calls alloc 202 / freed 102",
+            "status": "todo",
+            "note": "19:55 added"
+          },
+          {
+            "id": "P11.65",
+            "title": "tests/run.sh sections 3/4 discard emit-sources stderr; E0407 made them fail with no message; print the first stderr line on failure; idstd names check should run the compiler emit-sources duplicate scan",
+            "status": "todo",
+            "note": "19:55 added"
           }
         ],
         "note": "12:52 id-worker.md: names gate, NAMES.md by Edit, expect-fail for deliberate failures (wave audit 12:45); 12:17 round 2 done: tasks 4 maybe→yes, 1 yes→maybe (RSS), 3 still no (now leak, not missing reader), 5/6 still no"
