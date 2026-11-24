@@ -160,7 +160,8 @@ Four more positions decide whether `xs` also owns its **elements** (section
 | `xs[i]` read and only looked at (an operand, `len(xs[i])`, `xs[i][j]`, an argument the callee does not keep) | no |
 | `xs[i]` read where the element has nothing to free (an int, a float) | no |
 | `push(xs, v)` or `xs[i] = v` where `v` is not a list literal; a list literal `[a, b]` stored in `xs` with an element that is not a list literal | yes (a list of lists) |
-| `push(xs, v)` or `xs[i] = v` where `v` is a string, list or struct that is not fresh (`esc_ownv`); a literal stored in `xs` with such an element | yes (a list of strings, a list of structs, a struct) |
+| `push(xs, v)` or `xs[i] = v` where `v` is a string, list or struct that is not fresh (`esc_ownv`); a list literal stored in `xs` with such an element | yes (a list of strings, a list of structs, a struct) |
+| `push(xs, "lit")`, `xs[i] = "lit"` or a string literal in a list literal, for a `string[]` that is freed deep | no: the literal is copied to the heap as it goes in (`esc_ldstmt`), so the list owns the copy; a list freed shallow keeps the static literal |
 | `xs` passed to an id function at parameter `i` whose second-mask bit is set | yes |
 
 For a type that carries a struct the same two rows are asked of every path from
@@ -442,8 +443,10 @@ is that an alias `row = xs[i]` is refused even when `row` itself never escapes.
 (`deep/ty/kind.id`, `esc_dkind` 2): owned in the shallow sense, every string
 that goes into it (`push`, `xs[i] = v`, a list literal) is *fresh* -- a
 concatenation, a builtin that makes a string, a call of a function that
-returns fresh (`esc_ownv`, `deep/elem/own.id`); a string literal is not, being
-no heap block, and neither is a name -- and no element is read out into a
+returns fresh (`esc_ownv`, `deep/elem/own.id`); a string literal is copied to
+the heap as it goes in (`esc_ldstmt`, `deep/lit/stmt.id`, which `esc_cdup` asks
+the emitters about), so the list owns the copy and a list holding literals is
+freed deep; a name is not fresh -- and no element is read out into a
 position that keeps it, nor passed to a callee that may. It is freed with
 `id_list_free_strs`, which frees each cell as a string and then the list, on
 every hosted target. The rule for a list of lists is unchanged (its rows are
@@ -548,6 +551,27 @@ read once builds in `s`'s own block (`id_concat_f`). The temporaries of a `+`
 chain are consumed by the next `+`. A freestanding build owns and frees strings
 through the pool free lists (section 2a). `tests/conform/free/07` to `12` and `13` to `17`
 pin these on C, LLVM and wasm.
+
+**A string parameter the body overwrites** (landed). A parameter is the
+caller's block, so a store into it used to be a store into a name nothing
+owned: the value it replaced was never freed (idstd's
+`idstd_json_quote_control` overwrote its parameter 31 times per call) and a
+function returning it was not fresh. A string parameter is now owned when it
+meets the local rule (`esc_own`: every store a fresh string or a literal, at
+least one fresh, no keeping use; `own/type/param.id` finds its type) and the
+function copies it on entry: C emits `s = id_str_dup(s);` first
+(`emit_param_dup`, `back/tgt/c/emit/prog/code/func/def/body/own.id`), LLVM
+stores the copy into the slot (`lw_pown`, `back/ir/build/func/slot/more/own.id`).
+From there it is a local: each overwrite frees the old value, the exit frees
+the last one unless it is returned (`esc_free_pars`, `own/free/par.id`), and a
+returned parameter makes the function fresh. The summary bit of that parameter
+is clear (`esc_pflags` leaves the return clause out for an owned parameter), so
+the caller may free what it passed. A parameter that an early `return` hands
+back, that is stored elsewhere or that is only ever overwritten with literals
+is not owned and is not copied. The cost is one string copy per call of such a
+function. Cases: conform free/262 to 265 (265 pins the refused shape, whose
+leak is unchanged). A local overwritten in a loop, in a chain or in a function
+that returns it never leaked.
 
 ### 3.4 Exports and imports
 
