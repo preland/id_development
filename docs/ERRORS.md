@@ -436,7 +436,9 @@ A block holds at most three actions: each statement, `if`, `else` and `while`
 counts as one, and `return` is free. A function that needs more continues into
 a `chain`, which restates the parameters and starts a new block, or splits
 into two functions. The limit keeps every block short enough to read at a
-glance and to test.
+glance and to test. The `why` line lists every statement of the offending
+block with its cost and marks the one that crossed the limit; a `for` is two
+actions, its init statement and its loop (the step lives inside the loop body).
 
 Incorrect:
 
@@ -579,7 +581,8 @@ main(int argc, string[] argv) {
 
 An argument may hold one level of call: `f(g(x))` is fine, `f(g(h(x)))` is not
 (docs/SPEC.md, section 7.1). Each line then shows one step of what is computed,
-and a reader never has to unpick a chain of calls to see what runs first. Name
+and a reader never has to unpick a chain of calls to see what runs first. The
+argument position in the message counts from 1. Name
 the inner call's result on its own line and pass the name.
 
 Incorrect:
@@ -740,7 +743,9 @@ main(int argc, string[] argv) {
 A call names a function the program defines, a builtin, or a function of the
 standard library; nothing by this name is any of them. A typo is the usual cause.
 A standard-library function is only found when idstd is (`--std DIR`, or
-`$IDSTD_HOME`); `idstd/NAMES.md` lists what it has.
+`$IDSTD_HOME`); `idstd/NAMES.md` lists what it has. The help line opens with up to
+three nearest names (edit distance, shared prefix, shared words), drawn from the
+program, the builtins and the library, before the full builtin list.
 
 Incorrect:
 

@@ -461,7 +461,7 @@ the compiler.
 5. **Columns from the lexer.** `idlex --cols` records spans for `--fix`; reading them
    in `diag` (a token index in, a column out) replaces `at`'s search with the exact
    span and lets a diagnostic name a token that occurs twice on a line.
-6. **Did you mean.** `undefined variable` and `no such function` have the whole
+6. **Did you mean.** (`no such function` done: up to three nearest names lead its help line.) `undefined variable` and `no such function` have the whole
    candidate set in hand (`dvname`, `fnames`, `bnames`); an edit-distance pick
    would turn the help into a `maybe` edit. Written in `id`, it is four short functions.
 7. **A syntax error ends the diagnostics: decided, tagging.** After one the AST is
