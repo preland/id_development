@@ -1247,6 +1247,10 @@ It is fine as one piece of a longer name, as in `run_loop` or `loops`.
 **`for (INIT; COND; V = V + K) { BODY }` is `INIT; while(COND) { BODY V = V + K; }`.**
 INIT declares or assigns the counter, and the step adds or subtracts `K`. The front end rewrites the loop into that `while` before any check runs, so a `for` keeps the while's rules and `break;` leaves it, skipping the step.
 
+A `for` costs **one action** in the block that holds it: the counter declaration in INIT and the step are free, and the body is a block of its own whose three actions do not include the step. So `int total = 0; int pad = 1; for (...) { ... }` fills a block, and a `for` body of three statements is legal.
+
+A counter declared in INIT exists only inside the loop. Reading it after the loop is E0307, with the help line "declare it before the loop with a `while` if you need it afterwards". A counter that INIT only assigns (`for (i = 0; ...)`) was declared earlier and stays visible.
+
 ```
 coverage_total(int[] bitmap) {
   int total = 0;

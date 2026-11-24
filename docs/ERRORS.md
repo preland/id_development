@@ -437,8 +437,9 @@ counts as one, and `return` is free. A function that needs more continues into
 a `chain`, which restates the parameters and starts a new block, or splits
 into two functions. The limit keeps every block short enough to read at a
 glance and to test. The `why` line lists every statement of the offending
-block with its cost and marks the one that crossed the limit; a `for` is two
-actions, its init statement and its loop (the step lives inside the loop body).
+block with its cost and marks the one that crossed the limit. A `for` is one
+action in the block that holds it: its counter declaration and its step cost
+nothing, and its body is a block of its own, counted without the step.
 
 Incorrect:
 
@@ -554,7 +555,8 @@ that still had room should have kept writing: there is one way to continue a
 function, not two. The fix is to move the chain's first statement up into the
 short segment until it has 3 actions. If that statement is an `if`/`else` (2
 actions) and only one slot is free, pad the segment with `blank`, which is
-accepted only in that case.
+accepted only in that case. A `for` counts as one action (E0201), so a segment
+that ends in a `for` is shorter than its source lines suggest.
 
 Incorrect:
 
@@ -824,6 +826,23 @@ main(int argc, string[] argv) {
 A variable exists from its declaration to the end of the block that declares it.
 A use before the declaration, or after the block has closed, is rejected where
 it is written.
+
+The counter a `for` declares in its header is the same kind of variable: it
+exists only inside the loop, so reading it after the loop is rejected with the
+fix named. Write the loop as a `while` with the counter declared before it when
+the value is needed afterwards.
+
+Incorrect:
+
+```id
+main(int argc, string[] argv) {
+  int total = 0;
+  for (int i = 0; i < 3; i = i + 1) {
+    total = total + i;
+  }
+  total = total + i;
+} return int total;
+```
 
 Incorrect:
 
