@@ -27,6 +27,13 @@ The compiler enforces these before anything else. Each row links to its
 | duplicate logic | two functions with the same signature and logic | [E0402](ERRORS.md#e0402-two-functions-with-the-same-signature-and-logic) | delete one and call the other (check the standard library first) |
 | test cases | at least 2 per function, different behaviours | [E0501](ERRORS.md#e0501-a-function-has-fewer-than-two-test-cases) | add `(ARGS):(EXPECTED)` lines under the function (`docs/TESTS.md`) |
 
+Function and variable names are program-wide and shared with idstd: a name idstd
+declares is taken ([E0401](ERRORS.md#e0401-two-functions-with-one-name)). Start
+every name in your project with its own prefix (`mygame_edge`, not `graph_edge`);
+idstd's are in the prefix table under "Status" in `/home/preland/git/idstd/README.md`.
+A variable keeps one type program-wide, so `exponent` as `int[]` in one file and `int` in another is [E0303](ERRORS.md#e0303-one-name-two-types).
+E0402 is reported, not fixed: `idc` and `idc --fix` both leave your function in place, so delete it yourself and call idstd's public function.
+
 `--allow-untested` skips only the two-case rule, for code that is not finished
 yet; it is a way to get started, not a way to ship (root `README.md`).
 

@@ -1150,8 +1150,9 @@ main(int argc, string[] argv) {
 } return int a;
 ```
 
-When the earlier function is in idstd, the project's copy is the one deleted and
-every caller calls idstd's. This is the rule working as intended, not a false
+When the earlier function is in idstd, the compiler only reports it; neither
+`idc` nor `idc --fix` deletes anything, so delete the project's copy and call
+idstd's. This is the rule working as intended, not a false
 positive: a function idstd already has is never written again in a project. If
 the project cannot reach idstd's (a freestanding build that does not link the
 layer it lives in), report it; the answer is a change to idstd, not a second
