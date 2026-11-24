@@ -835,7 +835,7 @@ builds a new string.
 - `==` and `!=` compare contents, not identity.
 - `len(s)` is the length in **bytes**. `id` has no notion of a character; a
   multi-byte UTF-8 sequence is that many bytes.
-- `character_code_at(s, i)` is the byte at `i`, or `-1` if `i` is outside the string. `character_code_at(s, i)` is the same builtin under a name that says what it returns (an int code, not a string); `character_code_at` is being retired in its favour.
+- `character_code_at(s, i)` is the byte at `i`, or `-1` if `i` is outside the string. `character_code_at(s, i)` is the builtin under a name that says what it returns (an int code, not a string), and `charat`, its former name, is retired in its favour.
   Reading past the end is a value, not a trap — it is how a scanner detects
   end-of-input.
 - `chr(n)` builds a one-byte string; `chr(0)` traps (below).
