@@ -4,11 +4,11 @@ editor_fixture_operation(int k) {
   int[] location = list_slice(row, 1, 5);
   int[] dat = list_slice(row, 7, row[6]);
 } chain (int k) {
-  Op edit_operation = Op(row[0], location, dat);
-} return Op edit_operation;
-(0):(Op(1, [0, 1, 0, 0, 0], [120]))
-(13):(Op(7, [1, 0, 0, 0, 0], [0, 2, 122, 122, 2, 0, -1]))
-(16):(Op(9, [2, 0, 0, 0, 0], [1]))
+  Operation edit_operation = Operation(row[0], location, dat);
+} return Operation edit_operation;
+(0):(Operation(1, [0, 1, 0, 0, 0], [120]))
+(13):(Operation(7, [1, 0, 0, 0, 0], [0, 2, 122, 122, 2, 0, -1]))
+(16):(Operation(9, [2, 0, 0, 0, 0], [1]))
 
 // Test fixture: the verdict of an apply-undo-redo round trip from the four dumps: before the operation, after it, after its inverse and after the inverse of the inverse. 0 when the operation changed something, its inverse restored the first dump and the inverse of that restored the second; 1 when the operation changed nothing (a witness that cannot fail), 2 when the first restore differs, 3 when the second does.
 editor_fixture_code(string dump_before, string dump_applied, string dump_undone, string dump_redone) {
@@ -33,15 +33,15 @@ editor_fixture_code(string dump_before, string dump_applied, string dump_undone,
 editor_fixture_twice(int k) {
   Doc d = (import fixture_document);
   string dump_before = doc_dump(d);
-  Op inverse = editor_operation_apply(d, editor_fixture_operation(k));
+  Operation inverse = editor_operation_apply(d, editor_fixture_operation(k));
 } chain (int k) {
   string dump_applied = doc_dump(d);
   int check_result = doc_check(d);
-  Op inverse_of_inverse = editor_operation_apply(d, inverse);
+  Operation inverse_of_inverse = editor_operation_apply(d, inverse);
 } chain (int k) {
   string dump_undone = doc_dump(d);
   check_result = check_result + doc_check(d);
-  Op inverse_of_inverse_again = editor_operation_apply(d, inverse_of_inverse);
+  Operation inverse_of_inverse_again = editor_operation_apply(d, inverse_of_inverse);
 } chain (int k) {
   string dump_redone = doc_dump(d);
   int code = editor_fixture_code(dump_before, dump_applied, dump_undone, dump_redone);

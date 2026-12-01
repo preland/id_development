@@ -1,15 +1,15 @@
-// Shows the picker of a file as dialog kind wai_kind, wa_d_open or wa_d_save: a dialog with only Cancel and the file list of the folder wa_where names in the room the dialog leaves, kept as the export wa_fl. The Save As picker has the path of wa_sugg typed in its path box, which has the keyboard, so Enter chooses it.
+// Shows the picker of a file as dialog kind wai_kind, shell_dialog_open or shell_dialog_save: a dialog with only Cancel and the file list of the folder wa_where names in the room the dialog leaves, kept as the export wa_fl. The Save As picker has the path of wa_sugg typed in its path box, which has the keyboard, so Enter chooses it.
 app_picker_show(App app_picker_application, int app_picker_kind) {
   GuiFiles app_picker_files = gui_files_new(app_picker_folder(app_picker_application), (import ribbon_faces)[0]);
   export GuiFiles app_picker_file_list = app_picker_files;
-  string app_picker_heading = (import wa_h_open);
+  string app_picker_heading = (import shell_heading_open);
 } chain (App app_picker_application, int app_picker_kind) {
-  if(app_picker_kind == (import wa_d_save)) {
-    app_picker_heading = (import wa_h_save);
+  if(app_picker_kind == (import shell_dialog_save)) {
+    app_picker_heading = (import shell_heading_save);
     gui_textbox_set(app_picker_files.path, app_save_suggestion(app_picker_application));
     gui_textbox_focus(app_picker_files.path, 1);
   }
-  app_dialog_show(app_picker_heading, (import wa_b_pick), (import wa_k_pick), app_picker_kind);
+  app_dialog_show(app_picker_heading, (import shell_lines_pick), (import shell_buttons_pick), app_picker_kind);
 } return void;
 given cli_test_boot_app given app_test_set_path("/etc/a.odt") ((import cli_application), 3):() then cli_test_state_text:("0,0,3,0,|1|0") then app_test_picker_path:("/etc/a.odt")
 given cli_test_boot_app given environment_put("HOME", "/usr") ((import cli_application), 2):() then cli_test_state_text:("0,0,2,0,|0|0") then app_test_picker_path:("/usr")

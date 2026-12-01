@@ -16,36 +16,36 @@ given layout_page_test_text("AAAAAAAAAAAAAAAAAAAAAAAAAAAA") ((import layout_para
 
 // The position under a point of page lhk, lhx and lhy in lu from the corner of the page: the nearest line by height (the first or the last of the page for a point above or below the text), then the nearest offset on it by the pen. A page that does not exist is the nearest one that does. Writes the answer into lho. Uses only the pagination and the pens, no font, and lay_caret of the result is on the same line.
 // By hand in "BBB EEE BBB" (left margin 2560, lines 1152 from 640): 3260 across and 1892 down is on line 1 (1792 to 2944), 700 right of its start, nearest the offset 5; far right on line 0 is offset 3, below everything at the left is the start of line 2, offset 8.
-lay_hit(View hit_view, int target_page, int target_x, int target_height, Pos output_position) {
+lay_hit(View hit_view, int target_page, int target_x, int target_height, Position output_position) {
   int clamped_page = fixed_point_maximum(fixed_point_minimum(target_page, hit_view.pages.count - 1), 0);
   int[] result_list = [0, 0, 0];
   lay_pick(hit_view, clamped_page, target_height, result_list);
-} chain (View hit_view, int target_page, int target_x, int target_height, Pos output_position) {
+} chain (View hit_view, int target_page, int target_x, int target_height, Position output_position) {
   output_position.para = result_list[0];
   output_position.off = lay_off_at(hit_view, result_list[0], result_list[1], target_x - lay_margin(hit_view.doc, 3));
 } return void;
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 0, 3260, 1892, Pos(9, 9)):((import layout_paragraph_test_view), 0, 3260, 1892, Pos(0, 5))
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 0, 9000, 700, Pos(9, 9)):((import layout_paragraph_test_view), 0, 9000, 700, Pos(0, 3))
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 0, 2560, 90000, Pos(9, 9)):((import layout_paragraph_test_view), 0, 2560, 90000, Pos(0, 8))
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 7, 2560, 640, Pos(9, 9)):((import layout_paragraph_test_view), 7, 2560, 640, Pos(0, 0))
-given layout_page_test_paged(8) ((import layout_paragraph_test_view), 1, 3243, 700, Pos(9, 9)):((import layout_paragraph_test_view), 1, 3243, 700, Pos(6, 1))
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 0, 3260, 1892, Position(9, 9)):((import layout_paragraph_test_view), 0, 3260, 1892, Position(0, 5))
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 0, 9000, 700, Position(9, 9)):((import layout_paragraph_test_view), 0, 9000, 700, Position(0, 3))
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 0, 2560, 90000, Position(9, 9)):((import layout_paragraph_test_view), 0, 2560, 90000, Position(0, 8))
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), 7, 2560, 640, Position(9, 9)):((import layout_paragraph_test_view), 7, 2560, 640, Position(0, 0))
+given layout_page_test_paged(8) ((import layout_paragraph_test_view), 1, 3243, 700, Position(9, 9)):((import layout_paragraph_test_view), 1, 3243, 700, Position(6, 1))
 
 // Puts in lho the position one page up (lhdir -1) or down (1) from lhq at x lhg of the page, the same height on that page; past the first or the last page it is the start or the end of the document.
 // By hand: with 6 one-line paragraphs to a page and 8 in all, a page down from paragraph 0 is paragraph 6 at the same height, a page up from paragraph 6 at x 3243 is offset 1 of paragraph 0, and a page down from page 1 is the end of the document, offset 1 of paragraph 7.
-lay_page_move(View hit_view, Pos query_position, int layout_direction, int aim_x, Pos output_position) {
+lay_page_move(View hit_view, Position query_position, int layout_direction, int aim_x, Position output_position) {
   int[] moving_caret_list = [0, 0, 0, 0];
   lay_caret(hit_view, query_position, moving_caret_list);
   int target_page = moving_caret_list[0] + layout_direction;
-} chain (View hit_view, Pos query_position, int layout_direction, int aim_x, Pos output_position) {
+} chain (View hit_view, Position query_position, int layout_direction, int aim_x, Position output_position) {
   if(target_page >= 0 && target_page < hit_view.pages.count) {
     lay_hit(hit_view, target_page, aim_x, moving_caret_list[2], output_position);
   } else {
-    Pos edge_position = editor_position_edge(hit_view.doc, layout_direction);
+    Position edge_position = editor_position_edge(hit_view.doc, layout_direction);
     output_position.para = edge_position.para;
     output_position.off = edge_position.off;
   }
 } return void;
-given layout_page_test_paged(8) ((import layout_paragraph_test_view), Pos(0, 0), 1, 2560, Pos(9, 9)):((import layout_paragraph_test_view), Pos(0, 0), 1, 2560, Pos(6, 0))
-given layout_page_test_paged(8) ((import layout_paragraph_test_view), Pos(6, 1), -1, 3243, Pos(9, 9)):((import layout_paragraph_test_view), Pos(6, 1), -1, 3243, Pos(0, 1))
-given layout_page_test_paged(8) ((import layout_paragraph_test_view), Pos(6, 0), 1, 2560, Pos(9, 9)):((import layout_paragraph_test_view), Pos(6, 0), 1, 2560, Pos(7, 1))
-given layout_page_test_paged(8) ((import layout_paragraph_test_view), Pos(2, 0), -1, 2560, Pos(9, 9)):((import layout_paragraph_test_view), Pos(2, 0), -1, 2560, Pos(0, 0))
+given layout_page_test_paged(8) ((import layout_paragraph_test_view), Position(0, 0), 1, 2560, Position(9, 9)):((import layout_paragraph_test_view), Position(0, 0), 1, 2560, Position(6, 0))
+given layout_page_test_paged(8) ((import layout_paragraph_test_view), Position(6, 1), -1, 3243, Position(9, 9)):((import layout_paragraph_test_view), Position(6, 1), -1, 3243, Position(0, 1))
+given layout_page_test_paged(8) ((import layout_paragraph_test_view), Position(6, 0), 1, 2560, Position(9, 9)):((import layout_paragraph_test_view), Position(6, 0), 1, 2560, Position(7, 1))
+given layout_page_test_paged(8) ((import layout_paragraph_test_view), Position(2, 0), -1, 2560, Position(9, 9)):((import layout_paragraph_test_view), Position(2, 0), -1, 2560, Position(0, 0))

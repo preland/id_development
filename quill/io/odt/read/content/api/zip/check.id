@@ -5,11 +5,11 @@ orc_zip_code(Zip odt_read_zip_code_archive) {
   int odt_read_zip_code_content_index = zip_reader_find(odt_read_zip_code_archive, "content.xml");
 } chain (Zip odt_read_zip_code_archive) {
   if(zip_reader_ok(odt_read_zip_code_archive) == 0) {
-    code = (import orc_e_zip);
+    code = (import odt_read_content_error_zip);
     orc_why(zip_reader_why(odt_read_zip_code_archive));
   }
   if(code == 0 && odt_read_zip_code_content_index < 0) {
-    code = (import orc_e_nocontent);
+    code = (import odt_read_content_error_no_content);
   }
   if(code == 0 && odt_read_zip_code_media_type_index >= 0) {
     code = orc_mime(odt_read_zip_code_archive, odt_read_zip_code_media_type_index);
@@ -25,9 +25,9 @@ given odt_read_fixture_make_archive("<a/>", "x") ((import odt_read_fixture_archi
 orc_mime(Zip odt_read_mime_archive, int odt_read_mime_entry_index) {
   int[] xs = zip_reader_read(odt_read_mime_archive, odt_read_mime_entry_index);
   int code = 0;
-  if(orc_same(xs, (import orc_mimetype)) == 0) {
-    code = (import orc_e_mime);
-    orc_why("the mimetype entry is " + len(xs) + " bytes and does not read " + (import orc_mimetype));
+  if(orc_same(xs, (import odt_read_content_mime_type)) == 0) {
+    code = (import odt_read_content_error_mime);
+    orc_why("the mimetype entry is " + len(xs) + " bytes and does not read " + (import odt_read_content_mime_type));
   }
 } return int code;
 given odt_read_fixture_make_archive("<a/>", "application/vnd.oasis.opendocument.text") ((import odt_read_fixture_archive), 0):(0)
@@ -47,7 +47,7 @@ orc_parse(Zip odt_read_parse_archive, Doc d) {
     code = orc_content(odt_read_parse_context);
   }
   if(zip_reader_ok(odt_read_parse_archive) == 0) {
-    code = (import orc_e_zip);
+    code = (import odt_read_content_error_zip);
     orc_why(zip_reader_why(odt_read_parse_archive));
   }
 } return int code;

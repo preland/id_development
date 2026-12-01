@@ -1,25 +1,25 @@
 // What a press with click count cvi_n at the position cvp does to the selection: one click puts the caret there (with Shift, cvi_mods bit 1, the selection grows to it), two select the word there and three the paragraph.
-view_input_click_select(View view_input_click_view, Pos view_input_click_position, int view_input_click_count, int view_input_click_modifiers) {
-  Ctl view_input_click_controller = (import view_input_controller);
+view_input_click_select(View view_input_click_view, Position view_input_click_position, int view_input_click_count, int view_input_click_modifiers) {
+  Controller view_input_click_controller = (import view_input_controller);
   if(view_input_click_count == 2) {
     editor_select_word(view_input_click_view.doc, view_input_click_controller, view_input_click_position);
   }
   if(view_input_click_count >= 3) {
     editor_select_paragraph(view_input_click_view.doc, view_input_click_controller, view_input_click_position);
   }
-} chain (View view_input_click_view, Pos view_input_click_position, int view_input_click_count, int view_input_click_modifiers) {
+} chain (View view_input_click_view, Position view_input_click_position, int view_input_click_count, int view_input_click_modifiers) {
   if(view_input_click_count < 2) {
     editor_place(view_input_click_view.doc, view_input_click_controller, view_input_click_position, view_input_click_modifiers & 1);
   }
 } return void;
-given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Pos(0, 4), 1, 0):() then view_flow_test_selection_text:("0:4-0:4")
-given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Pos(0, 4), 1, 1):() then view_flow_test_selection_text:("0:0-0:4")
-given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Pos(0, 4), 2, 0):() then view_flow_test_selection_text:("0:3-0:5")
-given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Pos(0, 4), 3, 0):() then view_flow_test_selection_text:("0:0-0:8")
+given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Position(0, 4), 1, 0):() then view_flow_test_selection_text:("0:4-0:4")
+given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Position(0, 4), 1, 1):() then view_flow_test_selection_text:("0:0-0:4")
+given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Position(0, 4), 2, 0):() then view_flow_test_selection_text:("0:3-0:5")
+given view_flow_test_open_edit("AB AB AB") ((import layout_paragraph_test_view), Position(0, 4), 3, 0):() then view_flow_test_selection_text:("0:0-0:8")
 
 // A press of the left button inside the page area, as one command: the position under the pointer is found, the selection is set by cv_pick from the click count and the modifiers held, and the drag that follows is begun.
 view_input_press_start(View view_input_press_view, int[] view_input_press_event) {
-  Pos view_input_press_position = Pos(0, 0);
+  Position view_input_press_position = Position(0, 0);
   view_input_pixel_hit(view_input_press_view, view_input_press_event[1], view_input_press_event[2], view_input_press_position);
   view_input_command_begin(view_input_press_view);
 } chain (View view_input_press_view, int[] view_input_press_event) {

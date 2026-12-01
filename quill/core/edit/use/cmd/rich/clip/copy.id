@@ -1,12 +1,12 @@
 // Copy: the selection becomes the fragment ctl.clip (kept with its character and paragraph rows) and its plain text is returned for the system clipboard (gfx_clip_set). Nothing selected leaves the fragment alone and returns "". It is not an edit: no undo step, and the open one stays open.
-editor_copy(Doc d, Ctl ctl) {
-  Pos pa = editor_selection_low(ctl.sel);
-  Pos pb = editor_selection_high(ctl.sel);
+editor_copy(Doc d, Controller controller) {
+  Position pa = editor_selection_low(controller.selection);
+  Position pb = editor_selection_high(controller.selection);
   string plain = "";
-} chain (Doc d, Ctl ctl) {
-  if(editor_selection_empty(ctl.sel) == 0) {
-    ctl.clip = clip_frag(d, pa, pb);
-    plain = frag_plain(ctl.clip);
+} chain (Doc d, Controller controller) {
+  if(editor_selection_empty(controller.selection) == 0) {
+    controller.clip = clip_frag(d, pa, pb);
+    plain = frag_plain(controller.clip);
   }
 } return string plain;
 given editor_fixture_setup("ab*cd*e") given editor_fixture_selection_at(0, 1, 0, 4) ((import fixture_document), (import fixture_control)):("bcd") then editor_fixture_clipboard:("b*cd*")
@@ -14,17 +14,17 @@ given editor_fixture_setup("ab|cd") given editor_fixture_selection_at(0, 1, 1, 1
 given editor_fixture_setup("ab") given editor_fixture_selection_at(0, 1, 0, 1) ((import fixture_document), (import fixture_control)):("") then editor_fixture_clipboard:("")
 
 // Cut: copy, then remove the selection as one undo step. Returns the plain text for the system clipboard, "" (and no change) with nothing selected.
-editor_cut(Doc d, Ctl ctl) {
-  string plain = editor_copy(d, ctl);
-  editor_erase_transaction(d, ctl);
+editor_cut(Doc d, Controller controller) {
+  string plain = editor_copy(d, controller);
+  editor_erase_transaction(d, controller);
 } return string plain;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control)):("bc") then editor_fixture_show:("ad") then editor_fixture_clipboard:("bc") then editor_fixture_history:("u1 r0 o-1 n1")
 given editor_fixture_setup("abcd") ((import fixture_document), (import fixture_control)):("") then editor_fixture_show:("abcd") then editor_fixture_history:("u0 r0 o-1 n0")
 
 // Paste: text (the system clipboard, gfx_clip_get) replaces the selection as one undo step. When it is the plain text of ctl.clip the user pasted what was copied here, so the fragment goes in with its character and paragraph rows; anything else goes in as plain text in the typing properties. Empty text does nothing.
-editor_paste(Doc d, Ctl ctl, string text) {
+editor_paste(Doc d, Controller controller, string text) {
   if(len(text) > 0) {
-    editor_paste_do(d, ctl, text);
+    editor_paste_do(d, controller, text);
   }
 } return void;
 given editor_fixture_setup("ab") ((import fixture_document), (import fixture_control), ""):((import fixture_document), (import fixture_control), "") then editor_fixture_show:("ab") then editor_fixture_history:("u0 r0 o-1 n0")

@@ -11,32 +11,32 @@ given view_test_two_pages () ((import layout_paragraph_test_view), 999999):(1)
 given view_test_two_pages () ((import layout_paragraph_test_view), 15500):(0)
 
 // Puts in cvp the position at the point cvi_x lu from the left of the sheet and cvi_y lu down the continuous document, by the page that row falls on and the layout's lay_hit.
-view_input_document_hit(View view_input_document_hit_view, int view_input_document_hit_column, int view_input_document_hit_row, Pos view_input_document_hit_position) {
+view_input_document_hit(View view_input_document_hit_view, int view_input_document_hit_column, int view_input_document_hit_row, Position view_input_document_hit_position) {
   int view_input_document_hit_page = view_input_page_at_row(view_input_document_hit_view, view_input_document_hit_row);
   int view_input_document_hit_pitch = lay_sheet(view_input_document_hit_view.doc, 1) + (import quill_layout_sheet_gap);
   int view_input_document_hit_sheet_row = view_input_document_hit_row - (import quill_layout_sheet_gap) - view_input_document_hit_page * view_input_document_hit_pitch;
-} chain (View view_input_document_hit_view, int view_input_document_hit_column, int view_input_document_hit_row, Pos view_input_document_hit_position) {
+} chain (View view_input_document_hit_view, int view_input_document_hit_column, int view_input_document_hit_row, Position view_input_document_hit_position) {
   lay_hit(view_input_document_hit_view, view_input_document_hit_page, view_input_document_hit_column, view_input_document_hit_sheet_row, view_input_document_hit_position);
 } return void;
-given view_test_two_pages () ((import layout_paragraph_test_view), 2600, 5536, Pos(0, 0)):((import layout_paragraph_test_view), 2600, 5536, Pos(2, 0))
-given view_test_two_pages () ((import layout_paragraph_test_view), 3200, 18172, Pos(0, 0)):((import layout_paragraph_test_view), 3200, 18172, Pos(7, 1))
-given view_test_two_pages () ((import layout_paragraph_test_view), 3200, 16572, Pos(0, 0)):((import layout_paragraph_test_view), 3200, 16572, Pos(6, 1))
+given view_test_two_pages () ((import layout_paragraph_test_view), 2600, 5536, Position(0, 0)):((import layout_paragraph_test_view), 2600, 5536, Position(2, 0))
+given view_test_two_pages () ((import layout_paragraph_test_view), 3200, 18172, Position(0, 0)):((import layout_paragraph_test_view), 3200, 18172, Position(7, 1))
+given view_test_two_pages () ((import layout_paragraph_test_view), 3200, 16572, Position(0, 0)):((import layout_paragraph_test_view), 3200, 16572, Position(6, 1))
 
 // Puts in cvp the position under the pixel (cvi_mx, cvi_my) of the surface, with the page area as it is scrolled and zoomed now: the pixel's middle in lu from the left of its sheet and down the continuous document, and cv_doc_hit from there. A point outside the sheets or the text gets the nearest position.
-view_input_pixel_hit(View view_input_pixel_hit_view, int view_input_pixel_hit_pointer_column, int view_input_pixel_hit_pointer_row, Pos view_input_pixel_hit_position) {
+view_input_pixel_hit(View view_input_pixel_hit_view, int view_input_pixel_hit_pointer_column, int view_input_pixel_hit_pointer_row, Position view_input_pixel_hit_position) {
   int[] view_input_pixel_hit_viewer_state = (import view_state);
   int view_input_pixel_hit_zoom = view_input_pixel_hit_viewer_state[(import viewer_state_z)];
   int view_input_pixel_hit_area_width = view_box_field("canvas", 2);
-} chain (View view_input_pixel_hit_view, int view_input_pixel_hit_pointer_column, int view_input_pixel_hit_pointer_row, Pos view_input_pixel_hit_position) {
+} chain (View view_input_pixel_hit_view, int view_input_pixel_hit_pointer_column, int view_input_pixel_hit_pointer_row, Position view_input_pixel_hit_position) {
   int view_input_pixel_hit_sheet_left = view_box_field("canvas", 0) + view_sheet_left(view_input_pixel_hit_view, view_input_pixel_hit_zoom, view_input_pixel_hit_area_width, view_input_pixel_hit_viewer_state[(import viewer_state_x)]);
   int view_input_pixel_hit_down = view_input_pixel_hit_pointer_row - view_box_field("canvas", 1) + view_input_pixel_hit_viewer_state[(import viewer_state_y)];
   int view_input_pixel_hit_column_units = (2 * (view_input_pixel_hit_pointer_column - view_input_pixel_hit_sheet_left) + 1) * 3200 / view_input_pixel_hit_zoom;
-} chain (View view_input_pixel_hit_view, int view_input_pixel_hit_pointer_column, int view_input_pixel_hit_pointer_row, Pos view_input_pixel_hit_position) {
+} chain (View view_input_pixel_hit_view, int view_input_pixel_hit_pointer_column, int view_input_pixel_hit_pointer_row, Position view_input_pixel_hit_position) {
   int view_input_pixel_hit_row_units = (2 * view_input_pixel_hit_down + 1) * 3200 / view_input_pixel_hit_zoom;
   view_input_document_hit(view_input_pixel_hit_view, view_input_pixel_hit_column_units, view_input_pixel_hit_row_units, view_input_pixel_hit_position);
 } return void;
-given view_flow_test_open_edit("A|A|A|A|A|A|A|A") ((import layout_paragraph_test_view), 183, 245, Pos(0, 0)):((import layout_paragraph_test_view), 183, 245, Pos(2, 0))
-given view_flow_test_open_edit("A|A|A|A|A|A|A|A") ((import layout_paragraph_test_view), 190, 245, Pos(0, 0)):((import layout_paragraph_test_view), 190, 245, Pos(2, 1))
-given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given view_state_zoom((import layout_paragraph_test_view), 200, 150) ((import layout_paragraph_test_view), 175, 332, Pos(0, 0)):((import layout_paragraph_test_view), 175, 332, Pos(2, 0))
-given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given view_state_zoom((import layout_paragraph_test_view), 200, 150) ((import layout_paragraph_test_view), 190, 332, Pos(0, 0)):((import layout_paragraph_test_view), 190, 332, Pos(2, 1))
-given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given integer_list_set((import view_state), 1, 50) ((import layout_paragraph_test_view), 183, 200, Pos(0, 0)):((import layout_paragraph_test_view), 183, 200, Pos(2, 0))
+given view_flow_test_open_edit("A|A|A|A|A|A|A|A") ((import layout_paragraph_test_view), 183, 245, Position(0, 0)):((import layout_paragraph_test_view), 183, 245, Position(2, 0))
+given view_flow_test_open_edit("A|A|A|A|A|A|A|A") ((import layout_paragraph_test_view), 190, 245, Position(0, 0)):((import layout_paragraph_test_view), 190, 245, Position(2, 1))
+given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given view_state_zoom((import layout_paragraph_test_view), 200, 150) ((import layout_paragraph_test_view), 175, 332, Position(0, 0)):((import layout_paragraph_test_view), 175, 332, Position(2, 0))
+given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given view_state_zoom((import layout_paragraph_test_view), 200, 150) ((import layout_paragraph_test_view), 190, 332, Position(0, 0)):((import layout_paragraph_test_view), 190, 332, Position(2, 1))
+given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given integer_list_set((import view_state), 1, 50) ((import layout_paragraph_test_view), 183, 200, Position(0, 0)):((import layout_paragraph_test_view), 183, 200, Position(2, 0))

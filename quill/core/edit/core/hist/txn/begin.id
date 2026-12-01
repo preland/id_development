@@ -1,38 +1,38 @@
 // Empties a stack of steps.
-hist_drop(Txn[] stack) {
+hist_drop(Transaction[] stack) {
   while(len(stack) > 0) {
     pop(stack);
   }
 } return void;
-([Txn([], Sel(Pos(0, 0), Pos(0, 0), -1), Sel(Pos(0, 0), Pos(0, 0), -1))]):([])
-([Txn([], Sel(Pos(0, 0), Pos(0, 0), -1), Sel(Pos(0, 0), Pos(0, 0), -1)), Txn([], Sel(Pos(1, 2), Pos(1, 2), -1), Sel(Pos(1, 2), Pos(1, 2), -1))]):([])
+([Transaction([], Selection(Position(0, 0), Position(0, 0), -1), Selection(Position(0, 0), Position(0, 0), -1))]):([])
+([Transaction([], Selection(Position(0, 0), Position(0, 0), -1), Selection(Position(0, 0), Position(0, 0), -1)), Transaction([], Selection(Position(1, 2), Position(1, 2), -1), Selection(Position(1, 2), Position(1, 2), -1))]):([])
 ([]):([])
 
 // Adds the inverse operation inv to the open step, so that undoing the step applies it; the operation that does nothing is not kept. There must be an open step.
-hist_note(Ctl ctl, Op inverse) {
-  Txn transaction = ctl.hist.undo[ctl.hist.open];
+hist_note(Controller controller, Operation inverse) {
+  Transaction transaction = controller.hist.undo[controller.hist.open];
   if(inverse.kind != (import edit_kind_no_operation)) {
-    push(transaction.ops, inverse);
+    push(transaction.operations, inverse);
   }
 } return void;
-given editor_fixture_blank given editor_transaction_begin((import fixture_control)) ((import fixture_control), Op(0, [], [])):((import fixture_control), Op(0, [], [])) then editor_fixture_history:("u1 r0 o0 n0")
-given editor_fixture_blank given editor_transaction_begin((import fixture_control)) ((import fixture_control), Op(6, [0], [1])):((import fixture_control), Op(6, [0], [1])) then editor_fixture_history:("u1 r0 o0 n1")
-given editor_fixture_blank given editor_transaction_begin((import fixture_control)) given hist_note((import fixture_control), Op(1, [0], [2])) ((import fixture_control), Op(6, [0], [1])):((import fixture_control), Op(6, [0], [1])) then editor_fixture_history:("u1 r0 o0 n2")
+given editor_fixture_blank given editor_transaction_begin((import fixture_control)) ((import fixture_control), Operation(0, [], [])):((import fixture_control), Operation(0, [], [])) then editor_fixture_history:("u1 r0 o0 n0")
+given editor_fixture_blank given editor_transaction_begin((import fixture_control)) ((import fixture_control), Operation(6, [0], [1])):((import fixture_control), Operation(6, [0], [1])) then editor_fixture_history:("u1 r0 o0 n1")
+given editor_fixture_blank given editor_transaction_begin((import fixture_control)) given hist_note((import fixture_control), Operation(1, [0], [2])) ((import fixture_control), Operation(6, [0], [1])):((import fixture_control), Operation(6, [0], [1])) then editor_fixture_history:("u1 r0 o0 n2")
 
 // Opens a new undo step that records the selection to come back to, closing the open one first and emptying the redo stack: a new edit makes redo meaningless.
-editor_transaction_begin(Ctl ctl) {
-  editor_transaction_end(ctl);
-  Op[] ops = [];
-  Sel before = editor_selection_copy(ctl.sel);
-} chain (Ctl ctl) {
-  Sel after = editor_selection_copy(ctl.sel);
-  Txn transaction = Txn(ops, before, after);
-  push(ctl.hist.undo, transaction);
-} chain (Ctl ctl) {
-  ctl.hist.open = len(ctl.hist.undo) - 1;
-  hist_drop(ctl.hist.redo);
+editor_transaction_begin(Controller controller) {
+  editor_transaction_end(controller);
+  Operation[] operations = [];
+  Selection before = editor_selection_copy(controller.selection);
+} chain (Controller controller) {
+  Selection after = editor_selection_copy(controller.selection);
+  Transaction transaction = Transaction(operations, before, after);
+  push(controller.hist.undo, transaction);
+} chain (Controller controller) {
+  controller.hist.open = len(controller.hist.undo) - 1;
+  hist_drop(controller.hist.redo);
 } return void;
 given editor_fixture_blank ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n0")
 given editor_fixture_blank given editor_transaction_begin((import fixture_control)) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n0")
-given editor_fixture_blank given editor_fixture_push_redo((import fixture_control), Txn([], Sel(Pos(0, 0), Pos(0, 0), -1), Sel(Pos(0, 0), Pos(0, 0), -1))) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n0")
+given editor_fixture_blank given editor_fixture_push_redo((import fixture_control), Transaction([], Selection(Position(0, 0), Position(0, 0), -1), Selection(Position(0, 0), Position(0, 0), -1))) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n0")
 given editor_fixture_blank given editor_fixture_selection_at(0, 1, 0, 2) ((import fixture_control)):((import fixture_control)) then editor_fixture_transaction_selections:("0:1-0:2 0:1-0:2")

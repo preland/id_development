@@ -2,7 +2,7 @@
 app_confirm_dialog(App app_confirm_application) {
   string app_confirm_name = cli_file_name(app_confirm_application.ui.shell.path);
   string[] app_confirm_body = ["Save changes to " + app_confirm_name + "?"];
-  app_dialog_show((import wa_h_ask), app_confirm_body, (import wa_k_ask), (import wa_d_ask));
+  app_dialog_show((import shell_heading_ask), app_confirm_body, (import shell_buttons_ask), (import shell_dialog_ask));
 } return void;
 given cli_test_boot_app ((import cli_application)):() then cli_test_state_text:("0,0,1,0,|0|0") then app_test_dialog_body:("Save changes to Untitled?")
 given cli_test_boot_app given app_test_set_path("/etc/x.odt") ((import cli_application)):() then app_test_dialog_body:("Save changes to x.odt?")
@@ -10,10 +10,10 @@ given cli_test_boot_app given app_test_set_path("/etc/x.odt") ((import cli_appli
 // Tells the user what went wrong with a file, in the words odt_error has for the code wai_code: a dialog with an OK button, and no action waits any more.
 app_error_dialog(App app_error_application, int app_error_code) {
   string app_error_message = odt_error(app_error_code);
-  string[] app_error_body = view_card_wrap((import ribbon_faces)[0], app_error_message, (import wa_msgw));
-  integer_list_set((import cli_state_list), (import wa_s_ask), (import wa_a_none));
+  string[] app_error_body = view_card_wrap((import ribbon_faces)[0], app_error_message, (import shell_message_width_maximum));
+  integer_list_set((import cli_state_list), (import shell_state_ask_action), (import shell_action_none));
 } chain (App app_error_application, int app_error_code) {
-  app_dialog_show((import wa_h_msg), app_error_body, (import wa_k_msg), (import wa_d_msg));
+  app_dialog_show((import shell_heading_message), app_error_body, (import shell_buttons_message), (import shell_dialog_message));
 } return void;
 given cli_test_boot_app given view_input_test_open("/nonexistent/x.odt") given integer_list_set((import cli_state_list), 1, 2) ((import cli_application), 1):() then cli_test_state_text:("0,0,4,0,|0|0") then app_test_dialog_body:("ODT: the file could not be read; check that the path exists and that you|may read it [/nonexistent/x.odt]")
 given cli_test_boot_app given view_input_test_open("/nonexistent/y.odt") ((import cli_application), 1):() then app_test_dialog_body:("ODT: the file could not be read; check that the path exists and that you|may read it [/nonexistent/y.odt]")

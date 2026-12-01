@@ -1,38 +1,38 @@
 // The code points of a line of pasted text that may be typed (see cp_typable): carriage returns, other controls and invalid code points are dropped.
 editor_code_points_can_be_typed(string line) {
-  int[] cps = [];
+  int[] code_points = [];
   int i = 0;
   while(character_code_at(line, i) >= 0) {
-    int cp = utf8_code_point(line, i);
-    if(editor_code_point_can_be_typed(cp) == 1) {
-      push(cps, cp);
+    int code_point = utf8_code_point(line, i);
+    if(editor_code_point_can_be_typed(code_point) == 1) {
+      push(code_points, code_point);
     }
     i = utf8_next(line, i);
   }
-} return int[] cps;
+} return int[] code_points;
 ("a\tb\r"):([97, 9, 98])
 ("é\x01x"):([233, 120])
 (""):([])
 
 // Line k of pasted text: after the first, the paragraph is split at the caret; then the line goes in, in the typing properties.
-editor_paste_line(Doc d, Ctl ctl, string[] pieces, int k) {
+editor_paste_line(Doc d, Controller controller, string[] pieces, int k) {
   if(k > 0) {
-    editor_split(d, ctl, 0);
+    editor_split(d, controller, 0);
   }
-  int[] cps = editor_code_points_can_be_typed(pieces[k]);
-  if(len(cps) > 0) {
-    editor_put_code_points(d, ctl, cps);
+  int[] code_points = editor_code_points_can_be_typed(pieces[k]);
+  if(len(code_points) > 0) {
+    editor_put_code_points(d, controller, code_points);
   }
 } return void;
 given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), ["xy", "z"], 0):((import fixture_document), (import fixture_control), ["xy", "z"], 0) then editor_fixture_show:("xyab")
 given editor_fixture_setup("ab") given editor_fixture_selection_at(0, 1, 0, 1) given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), ["xy", "z"], 1):((import fixture_document), (import fixture_control), ["xy", "z"], 1) then editor_fixture_show:("a|zb")
 
 // Pastes text that did not come from ctl.clip as plain text: line feeds start paragraphs, everything is in the typing properties. The step must already be open.
-editor_paste_plain(Doc d, Ctl ctl, string text) {
+editor_paste_plain(Doc d, Controller controller, string text) {
   string[] pieces = string_split(text, "\n");
   int k = 0;
   while(k < len(pieces)) {
-    editor_paste_line(d, ctl, pieces, k);
+    editor_paste_line(d, controller, pieces, k);
     k = k + 1;
   }
 } return void;

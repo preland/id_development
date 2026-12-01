@@ -1,43 +1,43 @@
 // Ends an edit that is not typing: the open undo step is closed, so the next character starts a new step, and the pending typing row is dropped.
-editor_close_step(Ctl ctl) {
-  editor_transaction_end(ctl);
+editor_close_step(Controller controller) {
+  editor_transaction_end(controller);
   typing_set(-1);
 } return void;
-given editor_fixture_blank given editor_transaction_begin((import fixture_control)) given hist_note((import fixture_control), Op(6, [0], [1])) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o-1 n1")
+given editor_fixture_blank given editor_transaction_begin((import fixture_control)) given hist_note((import fixture_control), Operation(6, [0], [1])) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o-1 n1")
 given editor_fixture_blank given typing_set(6) ((import fixture_control)):((import fixture_control)) then (import editor_typing_row)[0]:(-1)
 
 // An undo step of its own that removes n code points of paragraph para from off and leaves the caret there.
-editor_delete_transaction(Doc d, Ctl ctl, int para, int off, int n) {
-  editor_transaction_begin(ctl);
-  editor_delete_in(d, ctl, para, off, n);
-  editor_selection_put(ctl.sel, para, off, 0);
-} chain (Doc d, Ctl ctl, int para, int off, int n) {
-  editor_close_step(ctl);
+editor_delete_transaction(Doc d, Controller controller, int para, int off, int n) {
+  editor_transaction_begin(controller);
+  editor_delete_in(d, controller, para, off, n);
+  editor_selection_put(controller.selection, para, off, 0);
+} chain (Doc d, Controller controller, int para, int off, int n) {
+  editor_close_step(controller);
 } return void;
 given editor_fixture_setup("abcd") ((import fixture_document), (import fixture_control), 0, 1, 2):((import fixture_document), (import fixture_control), 0, 1, 2) then editor_fixture_show:("ad") then editor_fixture_selection:("0:1-0:1") then editor_fixture_history:("u1 r0 o-1 n1")
 given editor_fixture_setup("abcd") ((import fixture_document), (import fixture_control), 0, 1, 0):((import fixture_document), (import fixture_control), 0, 1, 0) then editor_fixture_history:("u0 r0 o-1 n0")
 
 // An undo step of its own that joins paragraph para with the next one and leaves the caret at the seam. When either is a block the model does not edit nothing is joined: the block is removed as a unit instead (the next paragraph's, if both are blocks) and the caret goes where it was.
-editor_join_transaction(Doc d, Ctl ctl, int para) {
+editor_join_transaction(Doc d, Controller controller, int para) {
   int off = document_paragraph_length(d.body.paras[para]);
   int victim = para + editor_is_solid_block(d, para + 1);
   int sol = editor_is_solid_block(d, para) + editor_is_solid_block(d, para + 1);
-} chain (Doc d, Ctl ctl, int para) {
+} chain (Doc d, Controller controller, int para) {
   int kind = (import edit_kind_join);
   int at = para;
   if(sol > 0) {
     kind = (import edit_kind_delete_paragraph);
     at = victim;
   }
-} chain (Doc d, Ctl ctl, int para) {
+} chain (Doc d, Controller controller, int para) {
   if(sol > 0 && victim == para) {
     off = 0;
   }
-  editor_transaction_begin(ctl);
-  editor_one_number_operation(d, ctl, kind, at);
-} chain (Doc d, Ctl ctl, int para) {
-  editor_selection_put(ctl.sel, para, off, 0);
-  editor_close_step(ctl);
+  editor_transaction_begin(controller);
+  editor_one_number_operation(d, controller, kind, at);
+} chain (Doc d, Controller controller, int para) {
+  editor_selection_put(controller.selection, para, off, 0);
+  editor_close_step(controller);
 } return void;
 given editor_fixture_setup("ab|cd") ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("abcd") then editor_fixture_selection:("0:2-0:2") then editor_fixture_history:("u1 r0 o-1 n1")
 given editor_fixture_setup("ab") ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("ab") then editor_fixture_history:("u0 r0 o-1 n0")

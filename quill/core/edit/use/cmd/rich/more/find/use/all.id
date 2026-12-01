@@ -1,33 +1,33 @@
 // Cuts position ps (in place) into the document: a paragraph past the last becomes the last, an offset past the end of its paragraph becomes the end.
-editor_position_fit(Doc d, Pos current_position) {
+editor_position_fit(Doc d, Position current_position) {
   current_position.para = fixed_point_clamp(current_position.para, 0, len(d.body.paras) - 1);
   current_position.off = fixed_point_clamp(current_position.off, 0, document_paragraph_length(d.body.paras[current_position.para]));
 } return void;
-given editor_fixture_setup("ab|c") ((import fixture_document), Pos(5, 9)):((import fixture_document), Pos(1, 1))
-given editor_fixture_setup("ab|c") ((import fixture_document), Pos(0, 9)):((import fixture_document), Pos(0, 2))
-given editor_fixture_setup("ab|c") ((import fixture_document), Pos(0, 1)):((import fixture_document), Pos(0, 1))
+given editor_fixture_setup("ab|c") ((import fixture_document), Position(5, 9)):((import fixture_document), Position(1, 1))
+given editor_fixture_setup("ab|c") ((import fixture_document), Position(0, 9)):((import fixture_document), Position(0, 2))
+given editor_fixture_setup("ab|c") ((import fixture_document), Position(0, 1)):((import fixture_document), Position(0, 1))
 
 // Cuts both ends of a selection into the document (see pos_fit), for after an edit that made text shorter.
-editor_selection_fit(Doc d, Sel sel) {
-  editor_position_fit(d, sel.anchor);
-  editor_position_fit(d, sel.caret);
+editor_selection_fit(Doc d, Selection selection) {
+  editor_position_fit(d, selection.anchor);
+  editor_position_fit(d, selection.caret);
 } return void;
-given editor_fixture_setup("ab|c") ((import fixture_document), Sel(Pos(0, 9), Pos(7, 7), 5)):((import fixture_document), Sel(Pos(0, 2), Pos(1, 1), 5))
-given editor_fixture_setup("ab|c") ((import fixture_document), Sel(Pos(1, 5), Pos(0, 0), 3)):((import fixture_document), Sel(Pos(1, 1), Pos(0, 0), 3))
-given editor_fixture_setup("ab|c") ((import fixture_document), Sel(Pos(0, 1), Pos(1, 0), -1)):((import fixture_document), Sel(Pos(0, 1), Pos(1, 0), -1))
+given editor_fixture_setup("ab|c") ((import fixture_document), Selection(Position(0, 9), Position(7, 7), 5)):((import fixture_document), Selection(Position(0, 2), Position(1, 1), 5))
+given editor_fixture_setup("ab|c") ((import fixture_document), Selection(Position(1, 5), Position(0, 0), 3)):((import fixture_document), Selection(Position(1, 1), Position(0, 0), 3))
+given editor_fixture_setup("ab|c") ((import fixture_document), Selection(Position(0, 1), Position(1, 0), -1)):((import fixture_document), Selection(Position(0, 1), Position(1, 0), -1))
 
 // Replace All: every match of needle in the document becomes with, as one undo step (even when there are many); answers how many it replaced, and leaves no step at all when there is none. flags is as for find_next, except that the direction is ignored. The selection is cut into the shortened document.
-find_replace_all(Doc d, Ctl ctl, int[] needle, int[] with, int flags) {
-  editor_transaction_end(ctl);
+find_replace_all(Doc d, Controller controller, int[] needle, int[] with, int flags) {
+  editor_transaction_end(controller);
   int count = 0;
   int i = 0;
-} chain (Doc d, Ctl ctl, int[] needle, int[] with, int flags) {
+} chain (Doc d, Controller controller, int[] needle, int[] with, int flags) {
   while(i < len(d.body.paras)) {
-    count = count + editor_replace_paragraph(d, ctl, i, needle, with, flags);
+    count = count + editor_replace_paragraph(d, controller, i, needle, with, flags);
     i = i + 1;
   }
-  editor_selection_fit(d, ctl.sel);
-  editor_close_step(ctl);
+  editor_selection_fit(d, controller.selection);
+  editor_close_step(controller);
 } return int count;
 given editor_fixture_setup("ab ab|ab") ((import fixture_document), (import fixture_control), [97, 98], [120], 0):(3) then editor_fixture_show:("x x|x") then editor_fixture_history:("u1 r0 o-1 n6")
 given editor_fixture_setup("ab ab|ab") ((import fixture_document), (import fixture_control), [122], [120], 0):(0) then editor_fixture_show:("ab ab|ab") then editor_fixture_history:("u0 r0 o-1 n0")

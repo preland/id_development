@@ -1,8 +1,8 @@
 // Appends one code point to the paragraph's text, inside the hyperlink the text is in and in the character row in force (the top of Cs.rowstk).
-orc_add(Odt_Read_Context odt_read_add_context, Text t, int cp) {
-  push(t.cps, cp);
+orc_add(Odt_Read_Context odt_read_add_context, Text t, int code_point) {
+  push(t.code_points, code_point);
   int odt_read_add_character_row = list_last(odt_read_add_context.cs.look.odt_read_row_stack);
-  orc_grow(t, odt_read_add_context.cs.slots[(import orc_s_link)] - 1, odt_read_add_character_row);
+  orc_grow(t, odt_read_add_context.cs.slots[(import odt_read_content_slot_link)] - 1, odt_read_add_character_row);
 } return void;
 given odt_read_fixture_open("<a/>") ((import odt_read_fixture_context), Text([], [Run(0, 0, -1)], 0), 65):((import odt_read_fixture_context), Text([65], [Run(1, 0, -1)], 0), 65)
 given odt_read_fixture_open("<a/>") given odt_read_fixture_set_slot(3, 4) ((import odt_read_fixture_context), Text([65], [Run(1, 0, -1)], 0), 66):((import odt_read_fixture_context), Text([65, 66], [Run(1, 0, -1), Run(1, 0, 3)], 0), 66)
@@ -11,13 +11,13 @@ given odt_read_fixture_open("<r><office:automatic-styles><style:style style:name
 // Makes the runs cover one more code point under hyperlink lk in character row rw: the last run grows when it has that link and that row or is the empty paragraph's zero-length run, else a run of its own is added.
 orc_grow(Text t, int lk, int odt_read_grow_character_row) {
   Run odt_read_grow_last_run = t.runs[len(t.runs) - 1];
-  int same = odt_read_grow_last_run.len == 0 || (odt_read_grow_last_run.link == lk && odt_read_grow_last_run.cprop == odt_read_grow_character_row);
+  int same = odt_read_grow_last_run.len == 0 || (odt_read_grow_last_run.link == lk && odt_read_grow_last_run.character_property == odt_read_grow_character_row);
   int fresh = 1 - same;
 } chain (Text t, int lk, int odt_read_grow_character_row) {
   if(same == 1) {
     odt_read_grow_last_run.len = odt_read_grow_last_run.len + 1;
     odt_read_grow_last_run.link = lk;
-    odt_read_grow_last_run.cprop = odt_read_grow_character_row;
+    odt_read_grow_last_run.character_property = odt_read_grow_character_row;
   }
   if(fresh == 1) {
     Run nr = Run(1, odt_read_grow_character_row, lk);

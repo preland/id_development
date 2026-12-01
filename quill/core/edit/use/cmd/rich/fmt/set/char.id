@@ -1,7 +1,7 @@
 // The value to write for a character-format change in paragraph para: value itself, except that -2 means "off, as plainly as possible": unset, unless the paragraph's style turns the flag on, when it must be an explicit 0.
 editor_format_value(Doc d, int para, int field, int value) {
   Para p = d.body.paras[para];
-  int sid = tab_get(d.fmt.paras, p.pprop, (import quill_paragraph_style));
+  int sid = tab_get(d.fmt.paras, p.paragraph_property, (import quill_paragraph_style));
   int val = value;
 } chain (Doc d, int para, int field, int value) {
   if(value == -2) {
@@ -17,15 +17,15 @@ given editor_fixture_setup("ab") given editor_fixture_style(0, 3) ((import fixtu
 given editor_fixture_setup("ab") given editor_fixture_style(0, 3) ((import fixture_document), 0, 102, -2):(-1)
 
 // The character row equal to row cprop with field changed: a flag (field from ed_s_flag, the flag bit added) is turned on by 1, off by 0, unset by -1, off plainly by -2 (see fmt_val); any other field is set to value.
-editor_format_row(Doc d, int para, int cprop, int field, int value) {
+editor_format_row(Doc d, int para, int character_property, int field, int value) {
   int val = editor_format_value(d, para, field, value);
-  int nc = cprop;
+  int nc = character_property;
   blank;
-} chain (Doc d, int para, int cprop, int field, int value) {
+} chain (Doc d, int para, int character_property, int field, int value) {
   if(field >= (import edit_selection_state_flag)) {
-    nc = tab_with_bits(d.fmt.chars, cprop, field - (import edit_selection_state_flag), val);
+    nc = tab_with_bits(d.fmt.chars, character_property, field - (import edit_selection_state_flag), val);
   } else {
-    nc = tab_with(d.fmt.chars, cprop, field, val);
+    nc = tab_with(d.fmt.chars, character_property, field, val);
   }
 } return int nc;
 given editor_fixture_setup("ab") ((import fixture_document), 0, 0, 101, 1):(8)

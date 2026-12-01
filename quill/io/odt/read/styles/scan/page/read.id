@@ -12,8 +12,8 @@ given odt_named_page_table_fixture ():(odt_named_page_layouts([], [], []))
 // Reads the width, height and four margins of the style:page-layout-properties element the reader is at into a layout's ints; an attribute that is absent or unreadable leaves its int as it was.
 odt_named_page_dimensions(int[] odt_named_page_dimensions_layout, XmlR odt_named_page_dimensions_reader) {
   int odt_named_page_dimensions_attribute = 0;
-  while(odt_named_page_dimensions_attribute < len((import ost_gattr))) {
-    string odt_named_page_dimensions_text = xml_reader_attribute(odt_named_page_dimensions_reader, (import ost_gattr)[odt_named_page_dimensions_attribute]);
+  while(odt_named_page_dimensions_attribute < len((import odt_read_styles_page_layout_attributes))) {
+    string odt_named_page_dimensions_text = xml_reader_attribute(odt_named_page_dimensions_reader, (import odt_read_styles_page_layout_attributes)[odt_named_page_dimensions_attribute]);
     odt_named_page_dimension_set(odt_named_page_dimensions_layout, odt_named_page_dimensions_attribute, odt_named_page_dimensions_text);
     odt_named_page_dimensions_attribute = odt_named_page_dimensions_attribute + 1;
   }
@@ -24,7 +24,7 @@ given odt_named_reader_open("<p fo:page-width=\"wide\" fo:margin-top=\"1in\"/>")
 // Sets one int of a layout from the text of its attribute: a length in twips, and nothing for "" or an unreadable value or the orientation slot (2).
 odt_named_page_dimension_set(int[] odt_named_page_dimension_set_layout, int odt_named_page_dimension_set_attribute, string odt_named_page_dimension_set_text) {
   int odt_named_page_dimension_set_twentieths = odt_named_length_parse(odt_named_page_dimension_set_text);
-  if(odt_named_page_dimension_set_text != "" && odt_named_page_dimension_set_twentieths != (import ost_bad) && odt_named_page_dimension_set_attribute != 2) {
+  if(odt_named_page_dimension_set_text != "" && odt_named_page_dimension_set_twentieths != (import odt_read_styles_unreadable) && odt_named_page_dimension_set_attribute != 2) {
     odt_named_page_dimension_set_layout[odt_named_page_dimension_set_attribute] = odt_named_page_dimension_set_twentieths;
   }
 } return void;

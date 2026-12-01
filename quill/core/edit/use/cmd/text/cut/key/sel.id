@@ -1,8 +1,8 @@
 // Removes the selection as an undo step of its own, with the caret where the selection began.
-editor_erase_transaction(Doc d, Ctl ctl) {
-  editor_transaction_begin(ctl);
-  editor_erase(d, ctl);
-  editor_close_step(ctl);
+editor_erase_transaction(Doc d, Controller controller) {
+  editor_transaction_begin(controller);
+  editor_erase(d, controller);
+  editor_close_step(controller);
 } return void;
 given editor_fixture_setup("abc|def") given editor_fixture_selection_at(0, 1, 1, 2) ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_show:("af") then editor_fixture_selection:("0:1-0:1") then editor_fixture_history:("u1 r0 o-1 n3")
 given editor_fixture_setup("abc") given editor_fixture_selection_at(0, 1, 0, 1) ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_show:("abc") then editor_fixture_history:("u0 r0 o-1 n0")
@@ -12,11 +12,11 @@ editor_key_count(Doc d, int para, int off, int by_word, int editor_key_count_dir
   Para p = d.body.paras[para];
   int to = fixed_point_clamp(off + editor_key_count_direction, 0, document_paragraph_length(p));
   if(by_word == 1 && editor_key_count_direction < 0) {
-    to = utf8_code_points_word_previous(p.txt.cps, off);
+    to = utf8_code_points_word_previous(p.txt.code_points, off);
   }
 } chain (Doc d, int para, int off, int by_word, int editor_key_count_direction) {
   if(by_word == 1 && editor_key_count_direction > 0) {
-    to = utf8_code_points_word_next(p.txt.cps, off);
+    to = utf8_code_points_word_next(p.txt.code_points, off);
   }
   int n = fixed_point_maximum(to - off, off - to);
   if(editor_is_solid_block(d, para) == 1) {

@@ -1,37 +1,37 @@
 // The movement, selection and formatting verbs of ed_play, with flds the argument split at ":": M<dir>:<unit>:<extend> moves, A selects all, S<para>:<off>:<para>:<off> selects, G<bit> toggles a flag, O<field>:<value> sets a character field, L<field>:<value> a paragraph field, Y<style> applies a style, Z clears formatting, K is a page break, H<needle>:<with> replaces all matching case.
-editor_play_format(Doc d, Ctl ctl, int verb, string[] fields) {
+editor_play_format(Doc d, Controller controller, int verb, string[] fields) {
   if(verb == 77) {
-    editor_move(d, ctl, to_int(fields[0]), to_int(fields[1]), to_int(fields[2]));
+    editor_move(d, controller, to_int(fields[0]), to_int(fields[1]), to_int(fields[2]));
   }
   if(verb == 65) {
-    editor_select_all(d, ctl);
+    editor_select_all(d, controller);
   }
   if(verb == 83) {
-    editor_play_pick(d, ctl, fields);
+    editor_play_pick(d, controller, fields);
   }
-} chain (Doc d, Ctl ctl, int verb, string[] fields) {
+} chain (Doc d, Controller controller, int verb, string[] fields) {
   if(verb == 71) {
-    editor_toggle(d, ctl, to_int(fields[0]));
+    editor_toggle(d, controller, to_int(fields[0]));
   }
   if(verb == 79) {
-    editor_set_character(d, ctl, to_int(fields[0]), to_int(fields[1]));
+    editor_set_character(d, controller, to_int(fields[0]), to_int(fields[1]));
   }
   if(verb == 76) {
-    editor_set_paragraph(d, ctl, to_int(fields[0]), to_int(fields[1]));
+    editor_set_paragraph(d, controller, to_int(fields[0]), to_int(fields[1]));
   }
-} chain (Doc d, Ctl ctl, int verb, string[] fields) {
+} chain (Doc d, Controller controller, int verb, string[] fields) {
   if(verb == 89) {
-    editor_set_style(d, ctl, to_int(fields[0]));
+    editor_set_style(d, controller, to_int(fields[0]));
   }
   if(verb == 90) {
-    editor_clear_format(d, ctl);
+    editor_clear_format(d, controller);
   }
   if(verb == 75) {
-    editor_break(d, ctl, 1);
+    editor_break(d, controller, 1);
   }
-} chain (Doc d, Ctl ctl, int verb, string[] fields) {
+} chain (Doc d, Controller controller, int verb, string[] fields) {
   if(verb == 72) {
-    editor_play_swap(d, ctl, fields);
+    editor_play_swap(d, controller, fields);
   }
 } return void;
 given editor_fixture_setup("abc") ((import fixture_document), (import fixture_control), 77, ["1", "0", "0"]):((import fixture_document), (import fixture_control), 77, ["1", "0", "0"]) then editor_fixture_selection:("0:1-0:1")
@@ -47,26 +47,26 @@ given editor_fixture_setup("abab") ((import fixture_document), (import fixture_c
 given editor_fixture_setup("abc") ((import fixture_document), (import fixture_control), 0, []):((import fixture_document), (import fixture_control), 0, []) then editor_fixture_show:("abc")
 
 // S<para>:<off>:<para>:<off>: the first position becomes the anchor and the second the caret, as a click and a drag would.
-editor_play_pick(Doc d, Ctl ctl, string[] fields) {
+editor_play_pick(Doc d, Controller controller, string[] fields) {
   int anchor_para = to_int(fields[0]);
   int anchor_off = to_int(fields[1]);
   int caret_para = to_int(fields[2]);
-} chain (Doc d, Ctl ctl, string[] fields) {
+} chain (Doc d, Controller controller, string[] fields) {
   int caret_off = to_int(fields[3]);
-  Pos pa = Pos(anchor_para, anchor_off);
-  Pos pb = Pos(caret_para, caret_off);
-} chain (Doc d, Ctl ctl, string[] fields) {
-  editor_place(d, ctl, pa, 0);
-  editor_place(d, ctl, pb, 1);
+  Position pa = Position(anchor_para, anchor_off);
+  Position pb = Position(caret_para, caret_off);
+} chain (Doc d, Controller controller, string[] fields) {
+  editor_place(d, controller, pa, 0);
+  editor_place(d, controller, pb, 1);
 } return void;
 given editor_fixture_setup("ab|cd") ((import fixture_document), (import fixture_control), ["0", "1", "1", "1"]):((import fixture_document), (import fixture_control), ["0", "1", "1", "1"]) then editor_fixture_selection:("0:1-1:1")
 given editor_fixture_setup("ab|cd") ((import fixture_document), (import fixture_control), ["1", "2", "0", "0"]):((import fixture_document), (import fixture_control), ["1", "2", "0", "0"]) then editor_fixture_selection:("1:2-0:0")
 
 // H<needle>:<with>: Replace All of the typable code points of the first field by the second, matching case.
-editor_play_swap(Doc d, Ctl ctl, string[] fields) {
+editor_play_swap(Doc d, Controller controller, string[] fields) {
   int[] needle = editor_code_points_can_be_typed(fields[0]);
   int[] with = editor_code_points_can_be_typed(fields[1]);
-  find_replace_all(d, ctl, needle, with, 1);
+  find_replace_all(d, controller, needle, with, 1);
 } return void;
 given editor_fixture_setup("aBaB") ((import fixture_document), (import fixture_control), ["B", "-"]):((import fixture_document), (import fixture_control), ["B", "-"]) then editor_fixture_show:("a-a-")
 given editor_fixture_setup("aBab") ((import fixture_document), (import fixture_control), ["b", ""]):((import fixture_document), (import fixture_control), ["b", ""]) then editor_fixture_show:("aBa")

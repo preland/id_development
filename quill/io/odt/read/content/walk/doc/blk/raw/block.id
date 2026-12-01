@@ -2,7 +2,7 @@
 orc_block(Odt_Read_Context odt_read_block_context, int odt_read_block_event_code, string name) {
   int odt_read_block_part_index = orc_raw(odt_read_block_context, odt_read_block_event_code);
   Text t = text_new(0);
-  integer_list_set(odt_read_block_context.cs.slots, (import orc_s_link), 0);
+  integer_list_set(odt_read_block_context.cs.slots, (import odt_read_content_slot_link), 0);
 } chain (Odt_Read_Context odt_read_block_context, int odt_read_block_event_code, string name) {
   orc_run(odt_read_block_context, t, (import quill_object_marker) + odt_read_block_part_index, 1);
   orc_text(odt_read_block_context, t, orc_label(name));
@@ -16,10 +16,10 @@ given odt_read_fixture_open("<r><a/><draw:frame/></r>") given odt_read_fixture_s
 
 // The label an opaque block shows in place of its content.
 orc_label(string name) {
-  int at = list_string_index((import orc_block_names), name);
+  int at = list_string_index((import odt_read_content_block_names), name);
   string label = "[Block]";
   if(at >= 0) {
-    label = (import orc_block_labels)[at];
+    label = (import odt_read_content_block_labels)[at];
   }
 } return string label;
 ("table:table"):("[Table]")
@@ -36,10 +36,10 @@ orc_kind(string name) {
     kind = 1;
   }
 } chain (string name) {
-  if(list_string_index((import orc_pass_names), name) >= 0) {
+  if(list_string_index((import odt_read_content_pass_names), name) >= 0) {
     kind = 2;
   }
-  if(list_string_index((import orc_prologue), name) >= 0) {
+  if(list_string_index((import odt_read_content_prologue), name) >= 0) {
     kind = 3;
   }
 } return int kind;

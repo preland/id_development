@@ -1,7 +1,7 @@
 // Fills the empty document d, made by doc_new, from the ODT file at path. 0 on success; otherwise a code that odt_error turns into a message that names the fix.
 odt_load(string path, Doc d) {
   int[] xs = orc_file_bytes(path);
-  int code = (import orc_e_file);
+  int code = (import odt_read_content_error_file);
   if(len(xs) > 0) {
     code = odt_load_bytes(xs, d);
   }
@@ -28,7 +28,7 @@ odt_load_bytes(int[] zip, Doc d) {
     orc_keep(odt_read_bytes_archive, d);
   }
   if(code == 0 && zip_reader_ok(odt_read_bytes_archive) == 0) {
-    code = (import orc_e_zip);
+    code = (import odt_read_content_error_zip);
     orc_why(zip_reader_why(odt_read_bytes_archive));
   }
 } return int code;
@@ -43,7 +43,7 @@ given odt_read_fixture_make_archive("<r><office:text/></r>", "") given odt_read_
 
 // What a code of odt_load or odt_load_bytes means, with where it went wrong in brackets when the code carries a detail: the reason the archive is bad, the XML fault and its byte offset, the mimetype found, the path that would not open.
 odt_error(int code) {
-  string[] odt_read_error_messages = (import orc_errors);
+  string[] odt_read_error_messages = (import odt_read_content_errors);
   string odt_read_error_message = "ODT: unknown error code " + code;
   int known = code >= 0 && code < len(odt_read_error_messages);
 } chain (int code) {
@@ -55,7 +55,7 @@ odt_error(int code) {
   }
   string styled = odt_style_error_message(code);
 } chain (int code) {
-  if(code == (import ost_e_styles) || code == (import ost_e_content)) {
+  if(code == (import odt_read_styles_error_styles) || code == (import odt_read_styles_error_content)) {
     odt_read_error_message = "ODT: " + styled + " [" + (import odt_why) + "]";
   }
   if(code >= 100) {

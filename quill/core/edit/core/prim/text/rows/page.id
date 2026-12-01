@@ -20,18 +20,18 @@ editor_page_index(int field) {
 (1):(1)
 
 // SET_PAGE, at = [field], data = [the new value]: a page size entry (0 width, 1 height, 2 orientation) or a margin (3 top, 4 right, 5 bottom, 6 left). The inverse sets the old value. Every paragraph is marked stale, since the text area they are laid out in changes.
-editor_apply_page(Doc d, Op edit_operation) {
+editor_apply_page(Doc d, Operation edit_operation) {
   int[] cells = page_list(d.body.page, edit_operation.at[0]);
   int apply_page_page_field_index = editor_page_index(edit_operation.at[0]);
   int[] old = [cells[apply_page_page_field_index]];
-} chain (Doc d, Op edit_operation) {
+} chain (Doc d, Operation edit_operation) {
   cells[apply_page_page_field_index] = edit_operation.data[0];
   d.body.rev = d.body.rev + 1;
   int[] location = list_copy(edit_operation.at);
-} chain (Doc d, Op edit_operation) {
-  Op inverse = Op((import edit_kind_page), location, old);
+} chain (Doc d, Operation edit_operation) {
+  Operation inverse = Operation((import edit_kind_page), location, old);
   editor_stale_all(d);
-} return Op inverse;
-given editor_fixture_setup("") ((import fixture_document), Op(9, [0], [5000])):(Op(9, [0], [11906])) then doc_dump((import fixture_document)):("G 5000,16838,0, 1440,1440,1440,1440, 0,0,0,\nP0  0:0:-1,")
-given editor_fixture_setup("") ((import fixture_document), Op(9, [6], [720])):(Op(9, [6], [1440])) then doc_dump((import fixture_document)):("G 11906,16838,0, 1440,1440,1440,720, 0,0,0,\nP0  0:0:-1,")
-given editor_fixture_setup("ab|cd") given editor_fixture_fresh ((import fixture_document), Op(9, [0], [5000])):(Op(9, [0], [11906])) then editor_fixture_stale:("-1,-1")
+} return Operation inverse;
+given editor_fixture_setup("") ((import fixture_document), Operation(9, [0], [5000])):(Operation(9, [0], [11906])) then doc_dump((import fixture_document)):("G 5000,16838,0, 1440,1440,1440,1440, 0,0,0,\nP0  0:0:-1,")
+given editor_fixture_setup("") ((import fixture_document), Operation(9, [6], [720])):(Operation(9, [6], [1440])) then doc_dump((import fixture_document)):("G 11906,16838,0, 1440,1440,1440,720, 0,0,0,\nP0  0:0:-1,")
+given editor_fixture_setup("ab|cd") given editor_fixture_fresh ((import fixture_document), Operation(9, [0], [5000])):(Operation(9, [0], [11906])) then editor_fixture_stale:("-1,-1")

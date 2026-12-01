@@ -13,15 +13,15 @@ text_runs_set(Text runs_assign_text, int runs_assign_lower_bound, int hi, int[] 
 
 // Applies one change to a run's character row: mode quill_mode_field sets field key to val, quill_mode_bits turns the flag bits key on (val 1), off (0) or unset (-1); another mode changes nothing.
 run_mut(Run run_modify_run, Tab chars, int key, int run_modify_value, int mode) {
-  int run_modify_new_character_row = run_modify_run.cprop;
+  int run_modify_new_character_row = run_modify_run.character_property;
   if(mode == (import quill_mode_field)) {
-    run_modify_new_character_row = tab_with(chars, run_modify_run.cprop, key, run_modify_value);
+    run_modify_new_character_row = tab_with(chars, run_modify_run.character_property, key, run_modify_value);
   }
   if(mode == (import quill_mode_bits)) {
-    run_modify_new_character_row = tab_with_bits(chars, run_modify_run.cprop, key, run_modify_value);
+    run_modify_new_character_row = tab_with_bits(chars, run_modify_run.character_property, key, run_modify_value);
   }
 } chain (Run run_modify_run, Tab chars, int key, int run_modify_value, int mode) {
-  run_modify_run.cprop = run_modify_new_character_row;
+  run_modify_run.character_property = run_modify_new_character_row;
 } return void;
 (Run(2, 0, -1), Tab([0, -1, -1, -1, -1, 0, 0], 7, [0, 0, 0, 0, 0, 0, 0, 0]), 2, 24, 0):(Run(2, 1, -1), Tab([0, -1, -1, -1, -1, 0, 0, 0, -1, 24, -1, -1, 0, 0], 7, [2, 0, 0, 0, 0, 0, 0, 0]), 2, 24, 0)
 (Run(2, 0, -1), Tab([0, -1, -1, -1, -1, 0, 0], 7, [0, 0, 0, 0, 0, 0, 0, 0]), 1, 1, 1):(Run(2, 1, -1), Tab([0, -1, -1, -1, -1, 0, 0, 0, -1, -1, -1, -1, 1, 1], 7, [0, 0, 0, 0, 0, 0, 0, 2]), 1, 1, 1)
@@ -31,7 +31,7 @@ run_mut(Run run_modify_run, Tab chars, int key, int run_modify_value, int mode) 
 text_apply(Text apply_change_text, int apply_change_lower_bound, int hi, Tab chars, int key, int apply_change_value, int mode) {
   int apply_change_index = run_cut(apply_change_text, apply_change_lower_bound);
   int apply_change_end_index = run_cut(apply_change_text, hi);
-  if(len(apply_change_text.cps) == 0) {
+  if(len(apply_change_text.code_points) == 0) {
     apply_change_end_index = 1;
   }
 } chain (Text apply_change_text, int apply_change_lower_bound, int hi, Tab chars, int key, int apply_change_value, int mode) {

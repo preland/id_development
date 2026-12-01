@@ -1,15 +1,15 @@
 // Reads the list style the reader is at, called by its style:name, into a new list definition: three levels (kind, format or bullet, start, indents) started from the round-bullet defaults and overwritten by what the style says.
-odt_named_list_read(Fmt odt_named_list_read_format, XmlR odt_named_list_read_reader, int odt_named_list_read_event) {
+odt_named_list_read(Format odt_named_list_read_format, XmlR odt_named_list_read_reader, int odt_named_list_read_event) {
   string odt_named_list_read_list_name = xml_reader_attribute(odt_named_list_read_reader, "style:name");
   int[] odt_named_list_read_levels = list_copy((import quill_list_bullet));
   int odt_named_list_read_depth = xml_reader_depth(odt_named_list_read_reader);
-} chain (Fmt odt_named_list_read_format, XmlR odt_named_list_read_reader, int odt_named_list_read_event) {
+} chain (Format odt_named_list_read_format, XmlR odt_named_list_read_reader, int odt_named_list_read_event) {
   int odt_named_list_read_current = 0 - 1;
   int odt_named_list_read_next_event = 0;
   if(odt_named_list_read_event == 1) {
     odt_named_list_read_next_event = xml_reader_next(odt_named_list_read_reader);
   }
-} chain (Fmt odt_named_list_read_format, XmlR odt_named_list_read_reader, int odt_named_list_read_event) {
+} chain (Format odt_named_list_read_format, XmlR odt_named_list_read_reader, int odt_named_list_read_event) {
   int odt_named_list_read_inside = xml_reader_inside(odt_named_list_read_reader, odt_named_list_read_next_event, odt_named_list_read_depth);
   while(odt_named_list_read_inside == 1) {
     odt_named_list_read_current = odt_named_level_event(odt_named_list_read_levels, odt_named_list_read_reader, odt_named_list_read_next_event, odt_named_list_read_current);
@@ -22,13 +22,13 @@ given odt_named_reader_open("<text:list-style style:name=\"L1\"><text:list-level
 given odt_named_reader_open("<text:list-style style:name=\"E\"/>") given xml_reader_skip((import odt_named_reader), 1) given odt_named_format_fixture ((import odt_named_format), (import odt_named_reader), 4):((import odt_named_format), (import odt_named_reader), 4) then odt_named_level_values:([0, 8226, 0, 720, 360, 0, 9702, 0, 1440, 360, 0, 9642, 0, 2160, 360])
 
 // Reads one event of a styles or content document: a list style is read into the document, and the body ends the reading. Answers 1 to go on, 0 to stop.
-odt_named_list_event(Fmt odt_named_list_event_format, XmlR odt_named_list_event_reader, int odt_named_list_event_event) {
+odt_named_list_event(Format odt_named_list_event_format, XmlR odt_named_list_event_reader, int odt_named_list_event_event) {
   string odt_named_list_event_element_name = xml_reader_get(odt_named_list_event_reader, (import xml_reader_k_name));
   int odt_named_list_event_continue = 1;
   if(odt_named_list_event_element_name == "text:list-style" && odt_named_list_event_event != 2) {
     odt_named_list_read(odt_named_list_event_format, odt_named_list_event_reader, odt_named_list_event_event);
   }
-} chain (Fmt odt_named_list_event_format, XmlR odt_named_list_event_reader, int odt_named_list_event_event) {
+} chain (Format odt_named_list_event_format, XmlR odt_named_list_event_reader, int odt_named_list_event_event) {
   if(odt_named_list_event_element_name == "office:body") {
     odt_named_list_event_continue = 0;
   }
@@ -37,7 +37,7 @@ given odt_named_reader_open("<office:body/>") given xml_reader_skip((import odt_
 given odt_named_reader_open("<text:list-style style:name=\"L\"/>") given xml_reader_skip((import odt_named_reader), 1) given odt_named_format_fixture ((import odt_named_format), (import odt_named_reader), 4):(1) then odt_named_level_values:([0, 8226, 0, 720, 360, 0, 9702, 0, 1440, 360, 0, 9642, 0, 2160, 360])
 
 // Reads every list style of a styles or content document into the document's lists, up to the body.
-odt_named_lists_read(Fmt odt_named_lists_read_format, XmlR odt_named_lists_read_reader) {
+odt_named_lists_read(Format odt_named_lists_read_format, XmlR odt_named_lists_read_reader) {
   int odt_named_lists_read_event = xml_reader_next(odt_named_lists_read_reader);
   int odt_named_lists_read_continue = 1;
   while(odt_named_lists_read_event > 0 && odt_named_lists_read_continue == 1) {

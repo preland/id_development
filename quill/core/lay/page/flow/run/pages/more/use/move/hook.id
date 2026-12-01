@@ -1,23 +1,23 @@
 // The function ed_move calls for the line and page units once lay_hook_install has run: it moves the caret of lhs by one line (unit line, dir 1 and -1), to the end or the start of its line (dir 2 and -2) or by one page (unit page), the anchor staying, and keeps the x the caret aims for in lhs.goal across the vertical moves, which a horizontal one forgets (sel_put).
 // By hand in "BBB", "A", "BBB": a line down from offset 2 of paragraph 0, x 2560 + 1366 = 3926, is offset 1 of paragraph 1 with the goal 3926 kept; the end of the line from offset 6 of "BBB EEE BBB" is 7 and the goal is unset.
-lay_hook(Doc hook_document, Sel moving_selection, int layout_direction, int move_unit) {
+lay_hook(Doc hook_document, Selection moving_selection, int layout_direction, int move_unit) {
   View hit_view = (import layout_page_hook_view);
-  Pos output_position = Pos(moving_selection.caret.para, moving_selection.caret.off);
+  Position output_position = Position(moving_selection.caret.para, moving_selection.caret.off);
   int aim_x = lay_goal(hit_view, moving_selection.caret, moving_selection.goal) + lay_margin(hit_view.doc, 3);
-} chain (Doc hook_document, Sel moving_selection, int layout_direction, int move_unit) {
+} chain (Doc hook_document, Selection moving_selection, int layout_direction, int move_unit) {
   lay_dispatch(hit_view, moving_selection, layout_direction, move_unit, aim_x, output_position);
   editor_selection_put(moving_selection, output_position.para, output_position.off, 1);
   int moves_one_step = fixed_point_absolute(layout_direction) == 1;
-} chain (Doc hook_document, Sel moving_selection, int layout_direction, int move_unit) {
+} chain (Doc hook_document, Selection moving_selection, int layout_direction, int move_unit) {
   if(moves_one_step == 1) {
     moving_selection.goal = aim_x;
   }
 } return void;
-given layout_page_test_rows(["BBB", "A", "BBB"]) given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Sel(Pos(0, 2), Pos(0, 2), -1), 1, 2):((import layout_paragraph_test_document), Sel(Pos(0, 2), Pos(1, 1), 3926), 1, 2)
-given layout_page_test_rows(["BBB", "A", "BBB"]) given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Sel(Pos(1, 0), Pos(1, 1), 3926), 1, 2):((import layout_paragraph_test_document), Sel(Pos(1, 0), Pos(2, 2), 3926), 1, 2)
-given layout_page_test_text("BBB EEE BBB") given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Sel(Pos(0, 6), Pos(0, 6), 77), 2, 2):((import layout_paragraph_test_document), Sel(Pos(0, 6), Pos(0, 7), -1), 2, 2)
-given layout_page_test_text("BBB EEE BBB") given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Sel(Pos(0, 6), Pos(0, 6), 77), -2, 2):((import layout_paragraph_test_document), Sel(Pos(0, 6), Pos(0, 4), -1), -2, 2)
-given layout_page_test_paged(8) given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Sel(Pos(0, 0), Pos(0, 0), -1), 1, 4):((import layout_paragraph_test_document), Sel(Pos(0, 0), Pos(6, 0), 2560), 1, 4)
+given layout_page_test_rows(["BBB", "A", "BBB"]) given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Selection(Position(0, 2), Position(0, 2), -1), 1, 2):((import layout_paragraph_test_document), Selection(Position(0, 2), Position(1, 1), 3926), 1, 2)
+given layout_page_test_rows(["BBB", "A", "BBB"]) given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Selection(Position(1, 0), Position(1, 1), 3926), 1, 2):((import layout_paragraph_test_document), Selection(Position(1, 0), Position(2, 2), 3926), 1, 2)
+given layout_page_test_text("BBB EEE BBB") given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Selection(Position(0, 6), Position(0, 6), 77), 2, 2):((import layout_paragraph_test_document), Selection(Position(0, 6), Position(0, 7), -1), 2, 2)
+given layout_page_test_text("BBB EEE BBB") given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Selection(Position(0, 6), Position(0, 6), 77), -2, 2):((import layout_paragraph_test_document), Selection(Position(0, 6), Position(0, 4), -1), -2, 2)
+given layout_page_test_paged(8) given lay_hook_install((import layout_paragraph_test_view)) ((import layout_paragraph_test_document), Selection(Position(0, 0), Position(0, 0), -1), 1, 4):((import layout_paragraph_test_document), Selection(Position(0, 0), Position(6, 0), 2560), 1, 4)
 
 // Installs the layout of view lhv as the one the line and page moves of ed_move use (ed_layout_hooks): lay_hook finds the view again through the export lay_hv, because a function value carries no view of its own.
 // By hand: afterwards a page down in an empty new document ends at the end of the view's document, offset 11 of "BBB EEE BBB", and not at the start of the new one as the paragraph hook of ed_hook_para would.
@@ -31,7 +31,7 @@ given editor_fixture_setup("BBB|A|BBB") given layout_page_test_over given editor
 
 // Does the move lhdir of unit lhunit from the caret of lhs into lho: a page for the page unit, a line up or down for dir 1 and -1, the end or the start of the line for dir 2 and -2. lhg is the x of the page the caret aims for, lhs.goal the one that was kept.
 // By hand: unit 4 with dir 1 is a page down; unit 2 with dir 1 a line down, with dir 2 the end of the line, with dir -2 its start.
-lay_dispatch(View hit_view, Sel moving_selection, int layout_direction, int move_unit, int aim_x, Pos output_position) {
+lay_dispatch(View hit_view, Selection moving_selection, int layout_direction, int move_unit, int aim_x, Position output_position) {
   if(move_unit == (import edit_unit_page)) {
     lay_page_move(hit_view, moving_selection.caret, layout_direction, aim_x, output_position);
   }
@@ -41,10 +41,10 @@ lay_dispatch(View hit_view, Sel moving_selection, int layout_direction, int move
   if(move_unit == (import edit_unit_line) && layout_direction == 2) {
     lay_line_end(hit_view, moving_selection.caret, output_position);
   }
-} chain (View hit_view, Sel moving_selection, int layout_direction, int move_unit, int aim_x, Pos output_position) {
+} chain (View hit_view, Selection moving_selection, int layout_direction, int move_unit, int aim_x, Position output_position) {
   if(move_unit == (import edit_unit_line) && layout_direction == -2) {
     lay_line_start(hit_view, moving_selection.caret, output_position);
   }
 } return void;
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Sel(Pos(0, 6), Pos(0, 6), -1), 2, 2, 0, Pos(9, 9)):((import layout_paragraph_test_view), Sel(Pos(0, 6), Pos(0, 6), -1), 2, 2, 0, Pos(0, 7))
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Sel(Pos(0, 2), Pos(0, 2), -1), 1, 2, 0, Pos(9, 9)):((import layout_paragraph_test_view), Sel(Pos(0, 2), Pos(0, 2), -1), 1, 2, 0, Pos(0, 6))
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Selection(Position(0, 6), Position(0, 6), -1), 2, 2, 0, Position(9, 9)):((import layout_paragraph_test_view), Selection(Position(0, 6), Position(0, 6), -1), 2, 2, 0, Position(0, 7))
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Selection(Position(0, 2), Position(0, 2), -1), 1, 2, 0, Position(9, 9)):((import layout_paragraph_test_view), Selection(Position(0, 2), Position(0, 2), -1), 1, 2, 0, Position(0, 6))

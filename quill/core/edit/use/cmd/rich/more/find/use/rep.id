@@ -1,36 +1,36 @@
 // Opens an undo step unless one is open already, so a command that may turn out to change nothing leaves no step (and the redo stack alone) when it does.
-editor_open_step(Ctl ctl) {
-  if(ctl.hist.open < 0) {
-    editor_transaction_begin(ctl);
+editor_open_step(Controller controller) {
+  if(controller.hist.open < 0) {
+    editor_transaction_begin(controller);
   }
 } return void;
 given editor_fixture_blank ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n0")
-given editor_fixture_blank given editor_transaction_begin((import fixture_control)) given hist_note((import fixture_control), Op(6, [0], [1])) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n1")
+given editor_fixture_blank given editor_transaction_begin((import fixture_control)) given hist_note((import fixture_control), Operation(6, [0], [1])) ((import fixture_control)):((import fixture_control)) then editor_fixture_history:("u1 r0 o0 n1")
 
 // Replaces the n code points of needle that sit at off in paragraph para by with, in the open undo step; the new text takes the character row of the first replaced one.
-editor_replace_one(Doc d, Ctl ctl, int para, int off, int[] needle, int[] with) {
-  int cprop = document_paragraph_character_row(d.body.paras[para], off);
-  int[] location = [para, off, cprop, 0];
-  editor_delete_in(d, ctl, para, off, len(needle));
-} chain (Doc d, Ctl ctl, int para, int off, int[] needle, int[] with) {
+editor_replace_one(Doc d, Controller controller, int para, int off, int[] needle, int[] with) {
+  int character_property = document_paragraph_character_row(d.body.paras[para], off);
+  int[] location = [para, off, character_property, 0];
+  editor_delete_in(d, controller, para, off, len(needle));
+} chain (Doc d, Controller controller, int para, int off, int[] needle, int[] with) {
   if(len(with) > 0) {
-    Op insertion = Op((import edit_kind_insert), location, with);
-    editor_run(d, ctl, insertion);
+    Operation insertion = Operation((import edit_kind_insert), location, with);
+    editor_run(d, controller, insertion);
   }
 } return void;
 given editor_fixture_setup("a*bc*d") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 0, 1, [98, 99], [120]):((import fixture_document), (import fixture_control), 0, 1, [98, 99], [120]) then editor_fixture_show:("a*x*d")
 given editor_fixture_setup("abcd") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 0, 1, [98, 99], []):((import fixture_document), (import fixture_control), 0, 1, [98, 99], []) then editor_fixture_show:("ad") then editor_fixture_history:("u1 r0 o0 n1")
 
 // Replaces every match of needle in paragraph para by with (last one first, so the offsets stay right), in the undo step opened for it, and answers how many there were.
-editor_replace_paragraph(Doc d, Ctl ctl, int para, int[] needle, int[] with, int flags) {
+editor_replace_paragraph(Doc d, Controller controller, int para, int[] needle, int[] with, int flags) {
   int[] match_offsets = find_all(d.body.paras[para], needle, flags);
   int k = len(match_offsets) - 1;
   if(k >= 0) {
-    editor_open_step(ctl);
+    editor_open_step(controller);
   }
-} chain (Doc d, Ctl ctl, int para, int[] needle, int[] with, int flags) {
+} chain (Doc d, Controller controller, int para, int[] needle, int[] with, int flags) {
   while(k >= 0) {
-    editor_replace_one(d, ctl, para, match_offsets[k], needle, with);
+    editor_replace_one(d, controller, para, match_offsets[k], needle, with);
     k = k - 1;
   }
   int n = len(match_offsets);

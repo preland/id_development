@@ -1,7 +1,7 @@
 // The style index of the named style that record os_i names in its string at os_ik (its parent or its next style), -1 when it names none or names one the bag does not define.
 odt_style_link_index(odt_named_style_records odt_style_link_index_bag, int[] odt_style_link_index_indexes, int odt_style_link_index_record, int odt_style_link_index_string_position) {
-  string odt_style_link_index_name = odt_style_link_index_bag.strings[odt_style_link_index_record * (import ost_s_width) + odt_style_link_index_string_position];
-  string odt_style_link_index_family = odt_style_link_index_bag.strings[odt_style_link_index_record * (import ost_s_width) + (import ost_s_fam)];
+  string odt_style_link_index_name = odt_style_link_index_bag.strings[odt_style_link_index_record * (import odt_read_styles_string_count) + odt_style_link_index_string_position];
+  string odt_style_link_index_family = odt_style_link_index_bag.strings[odt_style_link_index_record * (import odt_read_styles_string_count) + (import odt_read_styles_string_family)];
   int odt_style_link_index_linked_record = odt_style_record_find(odt_style_link_index_bag, odt_style_link_index_name, odt_style_link_index_family, "n");
 } chain (odt_named_style_records odt_style_link_index_bag, int[] odt_style_link_index_indexes, int odt_style_link_index_record, int odt_style_link_index_string_position) {
   int odt_style_link_index_result = 0 - 1;
@@ -14,22 +14,22 @@ odt_style_link_index(odt_named_style_records odt_style_link_index_bag, int[] odt
 (odt_named_style_records(["A", "", "", "", "", "", "p", "n", "B", "", "A", "", "", "", "p", "n"], [[], []], [[], []]), [3, 4], 1, 2):(3)
 
 // Sets the parent and next style of the model style os_idx from record os_i: a paragraph style with no parent sits on Normal (0), a style with no next style is its own next.
-odt_style_relation_set(Fmt odt_style_relation_set_format, odt_named_style_records odt_style_relation_set_bag, int[] odt_style_relation_set_indexes, int odt_style_relation_set_record) {
+odt_style_relation_set(Format odt_style_relation_set_format, odt_named_style_records odt_style_relation_set_bag, int[] odt_style_relation_set_indexes, int odt_style_relation_set_record) {
   int odt_style_relation_set_style = odt_style_relation_set_indexes[odt_style_relation_set_record];
-  int odt_style_relation_set_parent = odt_style_link_index(odt_style_relation_set_bag, odt_style_relation_set_indexes, odt_style_relation_set_record, (import ost_s_parent));
-  int odt_style_relation_set_next_style = odt_style_link_index(odt_style_relation_set_bag, odt_style_relation_set_indexes, odt_style_relation_set_record, (import ost_s_next));
-} chain (Fmt odt_style_relation_set_format, odt_named_style_records odt_style_relation_set_bag, int[] odt_style_relation_set_indexes, int odt_style_relation_set_record) {
-  int[] odt_style_relation_set_relation = odt_style_relation_set_format.sty.styles[odt_style_relation_set_style].rel;
+  int odt_style_relation_set_parent = odt_style_link_index(odt_style_relation_set_bag, odt_style_relation_set_indexes, odt_style_relation_set_record, (import odt_read_styles_string_parent));
+  int odt_style_relation_set_next_style = odt_style_link_index(odt_style_relation_set_bag, odt_style_relation_set_indexes, odt_style_relation_set_record, (import odt_read_styles_string_next));
+} chain (Format odt_style_relation_set_format, odt_named_style_records odt_style_relation_set_bag, int[] odt_style_relation_set_indexes, int odt_style_relation_set_record) {
+  int[] odt_style_relation_set_relation = odt_style_relation_set_format.sty.styles[odt_style_relation_set_style].relations;
   if(odt_style_relation_set_parent < 0 && odt_style_relation_set_relation[(import quill_style_family)] == 0) {
     odt_style_relation_set_parent = 0;
   }
   if(odt_style_relation_set_next_style < 0) {
     odt_style_relation_set_next_style = odt_style_relation_set_style;
   }
-} chain (Fmt odt_style_relation_set_format, odt_named_style_records odt_style_relation_set_bag, int[] odt_style_relation_set_indexes, int odt_style_relation_set_record) {
+} chain (Format odt_style_relation_set_format, odt_named_style_records odt_style_relation_set_bag, int[] odt_style_relation_set_indexes, int odt_style_relation_set_record) {
   odt_style_relation_set_relation[(import quill_style_parent)] = odt_style_relation_set_parent;
   odt_style_relation_set_relation[(import quill_style_next)] = odt_style_relation_set_next_style;
 } return void;
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, -1, -1], [0, 0]), Style("B", [0, -1, -1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n", "B", "A", "A", "", "", "", "p", "n"], [[], [], []], [[], [], []]), [0, 1, 2], 2):(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, -1, -1], [0, 0]), Style("B", [0, 1, 1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n", "B", "A", "A", "", "", "", "p", "n"], [[], [], []], [[], [], []]), [0, 1, 2], 2)
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, -1, -1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n"], [[], []], [[], []]), [0, 1], 1):(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, 0, 1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n"], [[], []], [[], []]), [0, 1], 1)
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([Style("Strong", [1, -1, -1], [0, 0])], [], 0)), odt_named_style_records(["Strong", "", "", "", "", "", "t", "n"], [[]], [[]]), [0], 0):(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([Style("Strong", [1, -1, 0], [0, 0])], [], 0)), odt_named_style_records(["Strong", "", "", "", "", "", "t", "n"], [[]], [[]]), [0], 0)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, -1, -1], [0, 0]), Style("B", [0, -1, -1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n", "B", "A", "A", "", "", "", "p", "n"], [[], [], []], [[], [], []]), [0, 1, 2], 2):(Format(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, -1, -1], [0, 0]), Style("B", [0, 1, 1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n", "B", "A", "A", "", "", "", "p", "n"], [[], [], []], [[], [], []]), [0, 1, 2], 2)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, -1, -1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n"], [[], []], [[], []]), [0, 1], 1):(Format(Tab([], 7, []), Tab([], 12, []), Sty([Style("Normal", [0, -1, 0], [0, 0]), Style("A", [0, 0, 1], [0, 0])], [], 0)), odt_named_style_records(["Standard", "", "", "", "", "", "p", "n", "A", "", "", "", "", "", "p", "n"], [[], []], [[], []]), [0, 1], 1)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([Style("Strong", [1, -1, -1], [0, 0])], [], 0)), odt_named_style_records(["Strong", "", "", "", "", "", "t", "n"], [[]], [[]]), [0], 0):(Format(Tab([], 7, []), Tab([], 12, []), Sty([Style("Strong", [1, -1, 0], [0, 0])], [], 0)), odt_named_style_records(["Strong", "", "", "", "", "", "t", "n"], [[]], [[]]), [0], 0)

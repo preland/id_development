@@ -1,14 +1,14 @@
 // Test fixture: run k of text t (which starts at code point at) as text: plain when its row is 0, between "*" when it is the bold-only row, else "[row:text]".
 editor_fixture_run(Doc d, Text t, int k, int at) {
   string text = document_text_string(t, at, at + t.runs[k].len);
-  int cprop = t.runs[k].cprop;
+  int character_property = t.runs[k].character_property;
   int bold = tab_with_bits(d.fmt.chars, 0, (import quill_flag_bold), 1);
 } chain (Doc d, Text t, int k, int at) {
-  if(cprop == bold) {
+  if(character_property == bold) {
     text = "*" + text + "*";
   }
-  if(cprop != 0 && cprop != bold) {
-    text = "[" + cprop + ":" + text + "]";
+  if(character_property != 0 && character_property != bold) {
+    text = "[" + character_property + ":" + text + "]";
   }
 } return string text;
 given editor_fixture_setup("ab") ((import fixture_document), Text([97, 98, 99], [Run(1, 0, -1), Run(2, 8, -1)], 0), 1, 1):("*bc*")
@@ -34,8 +34,8 @@ given editor_fixture_setup("ab") ((import fixture_document), Text([], [Run(0, 0,
 editor_fixture_paragraph(Doc d, int i) {
   Para p = d.body.paras[i];
   string text = editor_fixture_runs(d, p.txt);
-  if(p.pprop != 0) {
-    text = "{" + p.pprop + "}" + text;
+  if(p.paragraph_property != 0) {
+    text = "{" + p.paragraph_property + "}" + text;
   }
 } return string text;
 given editor_fixture_setup("ab*cd*e") ((import fixture_document), 0):("ab*cd*e")

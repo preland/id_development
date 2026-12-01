@@ -1,8 +1,8 @@
 // A whole paragraph as numbers: [pprop, code point count, the code points, then its runs as triples], for INS_PARA and DEL_PARA to carry.
 para_snap(Para p) {
-  int[] snap = [p.pprop, len(p.txt.cps)];
-  int[] runs = runs_span(p.txt, 0, len(p.txt.cps));
-  list_extend(snap, p.txt.cps);
+  int[] snap = [p.paragraph_property, len(p.txt.code_points)];
+  int[] runs = runs_span(p.txt, 0, len(p.txt.code_points));
+  list_extend(snap, p.txt.code_points);
 } chain (Para p) {
   list_extend(snap, runs);
 } return int[] snap;
@@ -12,12 +12,12 @@ para_snap(Para p) {
 // The paragraph a snapshot describes, with a stale layout.
 para_unsnap(int[] snap) {
   int n = snap[1];
-  int[] cps = list_slice(snap, 2, n);
+  int[] code_points = list_slice(snap, 2, n);
   int[] runs = list_slice(snap, 2 + n, len(snap) - 2 - n);
 } chain (int[] snap) {
   Run[] rs = [];
   runs_load(rs, 0, runs);
-  Text t = Text(cps, rs, 0);
+  Text t = Text(code_points, rs, 0);
 } chain (int[] snap) {
   Para p = para_make(t, snap[0]);
 } return Para p;
@@ -25,9 +25,9 @@ para_unsnap(int[] snap) {
 ([3, 0, 0, 5, -1]):(Para(Text([], [Run(0, 5, -1)], 0), Lay([], [], -1), 3))
 
 // Gives an empty paragraph its one empty run the properties cprop and link; a paragraph with text, or a cprop below 0, is left alone.
-empty_fix(Text t, int cprop, int link) {
-  int[] runs = [0, cprop, link];
-  if(len(t.cps) == 0 && cprop >= 0) {
+empty_fix(Text t, int character_property, int link) {
+  int[] runs = [0, character_property, link];
+  if(len(t.code_points) == 0 && character_property >= 0) {
     text_runs_set(t, 0, 0, runs);
   }
 } return void;

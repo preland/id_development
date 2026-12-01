@@ -9,23 +9,23 @@ given cli_test_boot_app ((import cli_application), [0, 6400, 0, 0]):(124)
 
 // Puts the caret where the pixel at the surface's wai_my and the caret's own x are, after the page area scrolled wai_by pixels (down positive): the position under that pixel, with the selection growing from where it was when wai_ext is 1. When the page area could not scroll (wai_by is 0) the caret goes to the end of the document, or its start, by wai_dir.
 app_caret_land(App app_land_application, int app_land_direction, int app_land_extend, int[] app_land_caret, int app_land_mouse_y, int app_land_scrolled) {
-  Pos app_land_position = Pos(0, 0);
+  Position app_land_position = Position(0, 0);
   int app_land_mouse_x = app_caret_surface_x(app_land_application, app_land_caret);
   view_input_command_begin(app_land_application.ui.view);
 } chain (App app_land_application, int app_land_direction, int app_land_extend, int[] app_land_caret, int app_land_mouse_y, int app_land_scrolled) {
   if(app_land_scrolled != 0) {
     view_input_pixel_hit(app_land_application.ui.view, app_land_mouse_x, app_land_mouse_y, app_land_position);
-    editor_place(app_land_application.doc, app_land_application.ctl, app_land_position, app_land_extend);
+    editor_place(app_land_application.doc, app_land_application.controller, app_land_position, app_land_extend);
   }
   if(app_land_scrolled == 0) {
-    editor_move(app_land_application.doc, app_land_application.ctl, app_land_direction, (import edit_unit_doc), app_land_extend);
+    editor_move(app_land_application.doc, app_land_application.controller, app_land_direction, (import edit_unit_doc), app_land_extend);
   }
   view_input_command_end(app_land_application.ui.view);
 } return void;
 given cli_test_boot_app given app_test_fill_lines(3) ((import cli_application), -1, 0, [0, 0, 0, 0], 0, 0):() then view_flow_test_selection_text:("0:0-0:0")
 given cli_test_boot_app given app_test_fill_lines(3) given app_page_scroll((import cli_application), -1, 0) ((import cli_application), 1, 0, [0, 0, 0, 0], 0, 0):() then view_flow_test_selection_text:("3:0-3:0")
 
-// Moves the page area a screenful, less wa_overlap pixels, up (wai_dir -1) or down (1), and the caret with it: it stays at the same place on the screen, so the lines it was among are the ones it lands among, and when the page area cannot move any more it goes to the start or the end of the document, as in Word. With wai_ext 1 the selection grows.
+// Moves the page area a screenful, less shell_page_overlap pixels, up (wai_dir -1) or down (1), and the caret with it: it stays at the same place on the screen, so the lines it was among are the ones it lands among, and when the page area cannot move any more it goes to the start or the end of the document, as in Word. With wai_ext 1 the selection grows.
 app_page_scroll(App app_page_application, int app_page_direction, int app_page_extend) {
   int[] app_page_caret = [0, 0, 0, 0];
   view_input_caret_place(app_page_application.ui.view, app_page_caret);
@@ -35,7 +35,7 @@ app_page_scroll(App app_page_application, int app_page_direction, int app_page_e
   int app_page_zoom = (import view_state)[(import viewer_state_z)];
   int app_page_caret_top = view_page_top(app_page_application.ui.view, app_page_caret[0], app_page_zoom) + view_units_pixels(app_page_caret[2] + app_page_caret[3] / 2, app_page_zoom) - app_page_scroll_start;
 } chain (App app_page_application, int app_page_direction, int app_page_extend) {
-  view_state_scroll(app_page_application.ui.view, app_page_direction * (app_page_canvas_height - (import wa_overlap)), app_page_canvas_height);
+  view_state_scroll(app_page_application.ui.view, app_page_direction * (app_page_canvas_height - (import shell_page_overlap)), app_page_canvas_height);
   int app_page_scrolled = (import view_state)[(import viewer_state_y)] - app_page_scroll_start;
   int app_page_mouse_y = view_box_field("canvas", 1) + fixed_point_clamp(app_page_caret_top, 0, app_page_canvas_height - 1);
 } chain (App app_page_application, int app_page_direction, int app_page_extend) {

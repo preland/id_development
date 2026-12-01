@@ -1,9 +1,9 @@
 // Undoes the last step: the open one is closed first, the document and selection go back, and the step moves to the redo stack. Answers 1, or 0 when there was nothing to undo.
-hist_undo(Doc d, Ctl ctl) {
-  editor_transaction_end(ctl);
+hist_undo(Doc d, Controller controller) {
+  editor_transaction_end(controller);
   int ok = 0;
-  if(len(ctl.hist.undo) > 0) {
-    hist_step(d, ctl, ctl.hist.undo, ctl.hist.redo, 0);
+  if(len(controller.hist.undo) > 0) {
+    hist_step(d, controller, controller.hist.undo, controller.hist.redo, 0);
     ok = 1;
   }
 } return int ok;
@@ -11,11 +11,11 @@ given editor_fixture_setup("a") ((import fixture_document), (import fixture_cont
 given editor_fixture_setup("a") given editor_type((import fixture_document), (import fixture_control), 98) ((import fixture_document), (import fixture_control)):(1) then editor_fixture_show:("a") then editor_fixture_history:("u0 r1 o-1 n0")
 
 // Redoes the step the last undo took back, and answers 1, or 0 when there is nothing to redo.
-hist_redo(Doc d, Ctl ctl) {
-  editor_transaction_end(ctl);
+hist_redo(Doc d, Controller controller) {
+  editor_transaction_end(controller);
   int ok = 0;
-  if(len(ctl.hist.redo) > 0) {
-    hist_step(d, ctl, ctl.hist.redo, ctl.hist.undo, 1);
+  if(len(controller.hist.redo) > 0) {
+    hist_step(d, controller, controller.hist.redo, controller.hist.undo, 1);
     ok = 1;
   }
 } return int ok;

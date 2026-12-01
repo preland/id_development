@@ -1,24 +1,24 @@
 // Sets the character field (a quill_character_* offset, or ed_s_flag plus a flag bit with value 1 on, 0 off, -1 unset, -2 off plainly) on the selected text as one undo step; with nothing selected it is the pending typing row instead.
-editor_set_character(Doc d, Ctl ctl, int field, int value) {
+editor_set_character(Doc d, Controller controller, int field, int value) {
   int[] acc = [field, value];
-  if(editor_selection_empty(ctl.sel) == 1) {
-    editor_set_pending(d, ctl, field, value);
+  if(editor_selection_empty(controller.selection) == 1) {
+    editor_set_pending(d, controller, field, value);
   } else {
-    editor_change(d, ctl, editor_format_runs, acc);
+    editor_change(d, controller, editor_format_runs, acc);
   }
 } return void;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control), 2, 24):((import fixture_document), (import fixture_control), 2, 24) then editor_fixture_show:("a[8:bc]d")
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 1) ((import fixture_document), (import fixture_control), 2, 24):((import fixture_document), (import fixture_control), 2, 24) then editor_fixture_show:("abcd") then (import editor_typing_row)[0]:(8)
 
 // Bold, italic and the other flags (ed_toggle(d, ctl, quill_flag_bold)): when every selected character has the flag it is turned off, otherwise on for all of it, which is what Word does; with nothing selected it flips what the next typed character would get.
-editor_toggle(Doc d, Ctl ctl, int bit) {
-  int on = editor_selection_state(d, ctl, (import edit_selection_state_flag) + bit);
+editor_toggle(Doc d, Controller controller, int bit) {
+  int on = editor_selection_state(d, controller, (import edit_selection_state_flag) + bit);
   int val = 1;
   if(on == 1) {
     val = -2;
   }
-} chain (Doc d, Ctl ctl, int bit) {
-  editor_set_character(d, ctl, (import edit_selection_state_flag) + bit, val);
+} chain (Doc d, Controller controller, int bit) {
+  editor_set_character(d, controller, (import edit_selection_state_flag) + bit, val);
 } return void;
 given editor_fixture_setup("a*bc*d") given editor_fixture_selection_at(0, 0, 0, 4) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_show:("*abcd*")
 given editor_fixture_setup("a*bc*d") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_show:("abcd")
@@ -26,14 +26,14 @@ given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 3)
 given editor_fixture_setup("ab") given editor_fixture_selection_at(0, 1, 0, 1) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then (import editor_typing_row)[0]:(8)
 
 // A page setup change (field 0 to 2 a Page.size entry, 3 to 6 a margin; see ed_g_margin) as one undo step.
-editor_set_page(Doc d, Ctl ctl, int field, int value) {
+editor_set_page(Doc d, Controller controller, int field, int value) {
   int[] location = [field];
   int[] dat = [value];
-  editor_transaction_begin(ctl);
-} chain (Doc d, Ctl ctl, int field, int value) {
-  Op page_change = Op((import edit_kind_page), location, dat);
-  editor_run(d, ctl, page_change);
-  editor_close_step(ctl);
+  editor_transaction_begin(controller);
+} chain (Doc d, Controller controller, int field, int value) {
+  Operation page_change = Operation((import edit_kind_page), location, dat);
+  editor_run(d, controller, page_change);
+  editor_close_step(controller);
 } return void;
 given editor_fixture_setup("") ((import fixture_document), (import fixture_control), 0, 5000):((import fixture_document), (import fixture_control), 0, 5000) then doc_dump((import fixture_document)):("G 5000,16838,0, 1440,1440,1440,1440, 0,0,0,\nP0  0:0:-1,") then editor_fixture_history:("u1 r0 o-1 n1")
 given editor_fixture_setup("") ((import fixture_document), (import fixture_control), 3, 720):((import fixture_document), (import fixture_control), 3, 720) then doc_dump((import fixture_document)):("G 11906,16838,0, 720,1440,1440,1440, 0,0,0,\nP0  0:0:-1,")

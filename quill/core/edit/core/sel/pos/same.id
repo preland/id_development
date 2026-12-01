@@ -1,30 +1,30 @@
 // Copies orig into sel field by field, so everything holding sel sees the new selection.
-editor_selection_load(Sel sel, Sel selection_original) {
-  sel.anchor.para = selection_original.anchor.para;
-  sel.anchor.off = selection_original.anchor.off;
-  sel.caret.para = selection_original.caret.para;
-} chain (Sel sel, Sel selection_original) {
-  sel.caret.off = selection_original.caret.off;
-  sel.goal = selection_original.goal;
+editor_selection_load(Selection selection, Selection selection_original) {
+  selection.anchor.para = selection_original.anchor.para;
+  selection.anchor.off = selection_original.anchor.off;
+  selection.caret.para = selection_original.caret.para;
+} chain (Selection selection, Selection selection_original) {
+  selection.caret.off = selection_original.caret.off;
+  selection.goal = selection_original.goal;
 } return void;
-(Sel(Pos(0, 0), Pos(0, 0), -1), Sel(Pos(1, 2), Pos(3, 4), 7)):(Sel(Pos(1, 2), Pos(3, 4), 7), Sel(Pos(1, 2), Pos(3, 4), 7))
-(Sel(Pos(5, 5), Pos(6, 6), 1), Sel(Pos(0, 0), Pos(0, 0), -1)):(Sel(Pos(0, 0), Pos(0, 0), -1), Sel(Pos(0, 0), Pos(0, 0), -1))
+(Selection(Position(0, 0), Position(0, 0), -1), Selection(Position(1, 2), Position(3, 4), 7)):(Selection(Position(1, 2), Position(3, 4), 7), Selection(Position(1, 2), Position(3, 4), 7))
+(Selection(Position(5, 5), Position(6, 6), 1), Selection(Position(0, 0), Position(0, 0), -1)):(Selection(Position(0, 0), Position(0, 0), -1), Selection(Position(0, 0), Position(0, 0), -1))
 
 // 1 when nothing is selected: the caret is the anchor.
-editor_selection_empty(Sel sel) {
-  int res = document_position_equal(sel.anchor, sel.caret);
-} return int res;
-(Sel(Pos(1, 2), Pos(1, 2), -1)):(1)
-(Sel(Pos(1, 2), Pos(1, 3), -1)):(0)
-(Sel(Pos(1, 2), Pos(2, 2), -1)):(0)
+editor_selection_empty(Selection selection) {
+  int result = document_position_equal(selection.anchor, selection.caret);
+} return int result;
+(Selection(Position(1, 2), Position(1, 2), -1)):(1)
+(Selection(Position(1, 2), Position(1, 3), -1)):(0)
+(Selection(Position(1, 2), Position(2, 2), -1)):(0)
 
 // The earlier end of the selection in document order, as a position of its own.
-editor_selection_low(Sel sel) {
-  Pos current_position = Pos(sel.anchor.para, sel.anchor.off);
-  if(document_position_less(sel.caret, sel.anchor) == 1) {
-    current_position.para = sel.caret.para;
-    current_position.off = sel.caret.off;
+editor_selection_low(Selection selection) {
+  Position current_position = Position(selection.anchor.para, selection.anchor.off);
+  if(document_position_less(selection.caret, selection.anchor) == 1) {
+    current_position.para = selection.caret.para;
+    current_position.off = selection.caret.off;
   }
-} return Pos current_position;
-(Sel(Pos(1, 2), Pos(3, 0), -1)):(Pos(1, 2))
-(Sel(Pos(3, 0), Pos(1, 2), -1)):(Pos(1, 2))
+} return Position current_position;
+(Selection(Position(1, 2), Position(3, 0), -1)):(Position(1, 2))
+(Selection(Position(3, 0), Position(1, 2), -1)):(Position(1, 2))

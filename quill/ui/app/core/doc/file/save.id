@@ -2,7 +2,7 @@
 cli_place_saved_file(string cli_place_partial, string was_path, int cli_place_code) {
   int cli_place_result = cli_place_code;
   if(cli_place_code == 0 && fs_rename(cli_place_partial, was_path) != 0) {
-    cli_place_result = (import odw_e_file);
+    cli_place_result = (import odt_write_package_error_file);
     odt_package_save_note(cli_place_result, was_path);
   }
   if(cli_place_result != 0) {
@@ -14,7 +14,7 @@ given cli_test_make_pair("new", "old") ((import cli_test_partial_path), (import 
 
 // Writes the document to the file at the path, through a file beside it that replaces it only when whole; on success the path is the document's and nothing is unsaved. Answers 0, or the code odt_error explains.
 app_save(App cli_save_app, string was_path) {
-  string cli_save_partial = was_path + (import wa_part);
+  string cli_save_partial = was_path + (import shell_save_part_suffix);
   int cli_save_code = odt_save(cli_save_partial, cli_save_app.doc);
   int cli_save_result = cli_place_saved_file(cli_save_partial, was_path, cli_save_code);
 } chain (App cli_save_app, string was_path) {
@@ -22,7 +22,7 @@ app_save(App cli_save_app, string was_path) {
     cli_save_app.ui.shell.path = was_path;
     cli_mark_clean(cli_save_app);
   }
-  if(cli_save_result == (import odw_e_file)) {
+  if(cli_save_result == (import odt_write_package_error_file)) {
     odt_package_save_note(cli_save_result, was_path);
   }
 } return int cli_save_result;

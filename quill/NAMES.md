@@ -10,18 +10,18 @@ This file records what `word/core/doc` (B1) already uses. Reuse the same name fo
 | --- | --- |
 | `Doc` | `d` |
 | `Body` | `b` |
-| `Fmt` | `f` |
+| `Format` | `f` |
 | `Para` | `p`, `np` |
-| `Para[]` | `pl` |
+| `Para[]` | `paragraph_list` |
 | `Text` | `t`, `u`, `nt` |
 | `Tab` | `tb`, `chars`, `tc`, `tp` |
-| `Pos` | `pa`, `pb` (not `p`: that is a `Para`) |
+| `Position` | `pa`, `pb` (not `p`: that is a `Para`) |
 | `Run` | `ru`, `other_run`, `nr`, `cur`, `head` |
 | `Run[]` | `rs`, `tr`, `src`, `dst` |
-| `Style`, `Sty`, `ListDef`, `Page`, `Ext`, `Lay`, `Model` | `st`, `style_set`, `list_definition`, `pg`, `x`, `paragraph_layout`, `mo` |
-| `int[]` | `cps`, `runs`, `row`, `rows`, `random_generator_seed`, `sx`, `span_bounds`, `written_count`, `acc`, `ins`, `style_row_identifiers`, `vs`, `link_fill_values`, `none`, `slot_list`, `flat_characters`, `flat_character_rows`, `flat_links`, `lines`, `pen`, `rel`, `size`, `margin`, `hf`, `levels` |
+| `Style`, `Sty`, `ListDefinition`, `Page`, `Ext`, `Lay`, `Model` | `st`, `style_set`, `list_definition`, `pg`, `x`, `paragraph_layout`, `mo` |
+| `int[]` | `code_points`, `runs`, `row`, `rows`, `random_generator_seed`, `sx`, `span_bounds`, `written_count`, `acc`, `ins`, `style_row_identifiers`, `vs`, `link_fill_values`, `none`, `slot_list`, `flat_characters`, `flat_character_rows`, `flat_links`, `lines`, `pen`, `relations`, `size`, `margin`, `hf`, `levels` |
 | `string` | `name`, `text`, `font` |
-| `int` | every other short name used as a loop counter, offset or result: `i j k n m w h id at off lo hi cp cprop pprop field value key val bits on mode kind which code lk res got sn ia iz begin same` |
+| `int` | every other short name used as a loop counter, offset or result: `i j k n m w h id at off lo hi code_point character_property paragraph_property field value key val bits on mode kind which code lk result got sn ia iz begin same` |
 
 ## Where the seams of docs/QUILL.md collide with that
 
@@ -44,7 +44,7 @@ Where the ribbon needed a name the model already holds for another type it took 
 | --- | --- | --- |
 | `rrow` | `int` (a row of the `rb_*` tables) | `row`, an `int[]` in the model |
 | `rhead` | `string` (a tooltip head) | `head`, a `Run` |
-| `rpa`, `rpb` | `int[]` (id lists) | `pa`, `pb`, a `Pos` |
+| `rpa`, `rpb` | `int[]` (id lists) | `pa`, `pb`, a `Position` |
 | `rp` | `int` (a rect offset) | `p`, a `Para` |
 | `rst` | `int[]` (a group step) | `st`, a `Style` |
 | `rcur` | `int[]` (a cursor per row) | `cur`, a `Run` |
@@ -58,19 +58,19 @@ The seam of docs/QUILL.md 4.3 names a `Ctl` `c`, a `Sel` `s`, a `Pos` `p` and `f
 
 | name | type | instead of |
 | --- | --- | --- |
-| `ctl` | `Ctl` | `c` |
-| `sel`, `selection_clone`, `selection_original`, `tmp` | `Sel` | `s`, and `from` |
-| `current_position`, `position_result`, `pa`, `pb` | `Pos` | `p`, and `res` for a result (the model's `res` is an `int`) |
-| `spot` | `Pos` (where find_next writes) | `hit` (an `int` in the ribbon) and `found` (an `int` in the model) |
-| `from` | `Pos` (where find_next starts) | |
-| `edit_operation`, `inverse` | `Op` | `op` (the model has functions `op_*`) |
-| `inverses`, `ops` | `Op[]` | |
-| `transaction`, `redo_transaction` | `Txn` | `nt` (a `Text`) |
-| `take`, `give`, `undo`, `redo`, `stack` | `Txn[]` | `from`, `to` |
+| `controller` | `Controller` | `c` |
+| `selection`, `selection_clone`, `selection_original`, `tmp` | `Selection` | `s`, and `from` |
+| `current_position`, `position_result`, `pa`, `pb` | `Position` | `p`, and `result` for a result (the model's `result` is an `int`) |
+| `spot` | `Position` (where find_next writes) | `hit` (an `int` in the ribbon) and `found` (an `int` in the model) |
+| `from` | `Position` (where find_next starts) | |
+| `edit_operation`, `inverse` | `Operation` | `op` (the model has functions `op_*`) |
+| `inverses`, `operations` | `Operation[]` | |
+| `transaction`, `redo_transaction` | `Transaction` | `nt` (a `Text`) |
+| `take`, `give`, `undo`, `redo`, `stack` | `Transaction[]` | `from`, `to` |
 | `history_record`, `frag` | `Hist`, `Frag` | `fr` (an `int[]` in the ribbon) |
-| `again` | `int` (redo or undo) | `redo` (a `Txn[]`) |
+| `again` | `int` (redo or undo) | `redo` (a `Transaction[]`) |
 | `location`, `dat`, `old`, `snap`, `keep_properties`, `acc`, `cells`, `match_offsets`, `fix` | `int[]` | `at`, `data`, `out`, `ls`, `st` |
-| `act` | a function value | `f` (a `Fmt`) |
+| `act` | a function value | `f` (a `Format`) |
 | `pieces`, `fields` | `string[]` | `lines`, `parts`, `f` |
 | `argument_text`, `plain` | `string` | `rest` (an `int[]`) |
 | `actual`, `want`, `dump0..dump3`, `fresh` | test fixtures | `got`, `have`, `before` |
@@ -84,19 +84,19 @@ Prefixes: `face_` (the face cache and its resolvers), `lay_para lay_label lay_la
 
 | name | type | instead of |
 | --- | --- | --- |
-| `fa` | `Face` | `f`, a `Fmt` |
+| `fa` | `Face` | `f`, a `Format` |
 | `v` | `View` | |
 | `fh` | `int` (a font handle) | `f` |
 | `fi` | `int` (an index into `ext.fonts`) | `font`, a `string` |
 | `fs` | `int` (bold and italic bits) | `st`, a `Style` |
-| `lid`, `lvl` | `int` (list id, list level) | `ls` and `lv`, a `ListDef[]` and an `int[]` |
+| `lid`, `lvl` | `int` (list id, list level) | `ls` and `lv`, a `ListDefinition[]` and an `int[]` |
 | `lf` | `int` (a list format) | `fmt` |
 | `xp` | `int` (a pen x) | `x`, an `Ext` |
-| `res` | `int` | `d`, a `Doc` |
+| `result` | `int` | `d`, a `Doc` |
 | `got`, `tot`, `ns`, `cnt`, `rem` | `int` | `a`, `s`, `c`, `r` |
 | `rb`, `ri`, `re` | `int` (run start, run index, run end) | `rs`, a `Run[]` |
 | `lbl` | `int[]` (a label's code points) | `character_class`, an `int` (the class of a code point, B2) |
-| `pgs`, `keys`, `hnd`, `starts`, `tops` | `Pages`, `int[]` | `pg`, a `Page`; `key`, an `int` |
+| `pgs`, `keys`, `handles`, `starts`, `tops` | `Pages`, `int[]` | `pg`, a `Page`; `key`, an `int` |
 
 ## What `lay_para` leaves in `Lay`, for B3b and B6
 
@@ -213,10 +213,10 @@ The colour buttons open A5c's colour grid (`gui_colors_*`), which answers the co
 
 The shell holds the document, the window and the files. Seam names (docs/QUILL.md 4.8 and 4.9): `app_new`, `app_frame`, `app_open`, `app_save`, `app_title`, `cmd_run`, `cmd_run_arg`, `cmd_state`; the structs `App`, `Ui` and `Shell` are in `core/type`, one to a file. Everything else is `wa_` (the shell; fixtures `wa_t_`) or `cli_` (the command line; fixtures `cli_t_`). Variables start with `wa` and the kind of the value: `wai_` an `int`, `wal_` an `int[]`, `was_` a `string`, `wat_` a `string[]`; the structs are `waa` (`App`), `wau` (`Ui`), `wash` (`Shell`), `wav` (`View`), `wad` (`Doc`), `wap` (`Pos`), `wadg` (`GuiDialog`), `wafl` (`GuiFiles`), `wahome` and `waqat` (the Home tab's and the quick-access strip's `Ribbon`). Its constants in conf.id sit between the `B8` markers (`wa_*`).
 
-The App is the export `wa_app`, kept by `app_boot` (`app_new` is `app_boot` in the machine's own sans-serif at `wa_w` by `wa_h`; the cases boot it in a smaller surface with the font file's faces, `wa_t_app`). The canvas still reads its own exports (`vw_v`, `vw_ctl`, `vw_st`, `vw_rb`), so a new or opened document goes through `wa_swap`, which makes them again (`cv_ed_new`) and puts them in the App. `Shell.cam` is the viewer's state list `vw_st`; `Shell.dirty` is kept by `wa_dirty` after every event (`wa_note`).
+The App is the export `wa_app`, kept by `app_boot` (`app_new` is `app_boot` in the machine's own sans-serif at `shell_window_width` by `shell_window_height`; the cases boot it in a smaller surface with the font file's faces, `wa_t_app`). The canvas still reads its own exports (`vw_v`, `vw_ctl`, `vw_st`, `vw_rb`), so a new or opened document goes through `wa_swap`, which makes them again (`cv_ed_new`) and puts them in the App. `Shell.cam` is the viewer's state list `vw_st`; `Shell.dirty` is kept by `wa_dirty` after every event (`wa_note`).
 
 * **Dirty.** B2 counts every primitive operation, edits, undo and redo alike (`ed_touch`, cell 1 of the export `ed_typing`, made by `ctl_new`); a save or an open notes the count (`wa_clean`, cell `wa_s_mark` of `wa_st`), and a document is dirty when the count is not the noted one. An undo back to what was saved is still dirty. The title is the file's name, `*` when dirty, then ` - Word` (`app_title`); the window gets it when it changed (`wa_ti`).
-* **State.** `wa_st`: the count at the last save, the action waiting for the unsaved-changes dialog (`wa_a_*`), the dialog open (`wa_d_*`, named by `wa_d_names`) and whether the app should close. `wa_ps` holds what the ribbon was last told for the commands of `wa_put_cmd`, so that the picture is made again only when that changed.
+* **State.** `wa_st`: the count at the last save, the action waiting for the unsaved-changes dialog (`shell_action_*`), the dialog open (`shell_dialog_*`, named by `shell_dialog_names`) and whether the app should close. `wa_ps` holds what the ribbon was last told for the commands of `shell_ribbon_told_command`, so that the picture is made again only when that changed.
 * **Events.** `app_frame` (fit, `wa_events`, caret and tooltip ticks, `wa_paint`) takes events one at a time through `app_on`: a dialog first (`wa_dlg_event`), else `wa_route`: the ribbon (`wa_rib`, which runs its command with `cmd_run_arg`), the window closing (`wa_ask`), then the page area (`wa_input`: keys by `wa_key`, text, the wheel, the mouse). A key goes to `cmd_run` when the shortcut table (`key_cmd`) names a command in `wa_own_cmd` that can be done now (`wa_gate`: Tab is a list command only in a list), else to `wa_plain`: Page Up and Page Down move a screenful less `wa_overlap` pixels (`wa_page`: the page area scrolls, the caret stays at the same place on the screen, and at the end of the document it goes to the start or the end), any other key to `vw_key`. Esc quits nothing. Print has no command (docs/QUILL.md 1.1, F8 is later), so Ctrl+P is not in the key table.
 * **Commands.** `cmd_run_arg` does nothing while a dialog is open. File commands: `wa_file`. Zoom: `wa_zoom` (`wa_fit` is fit width). Lists: `wa_list` (bullets and numbering toggle the built-in list 1 or 2, the menu's second entry removes it; `wa_shift` moves levels with `wa_step`). Heading shortcuts: `wa_head`. Find and Replace do nothing until B10's bar. Every other command is the canvas's (`cv_rib`). `cmd_state` answers 0 off, 1 on, 2 mixed, 3 disabled (`wa_flag`, `wa_gate`).
 * **Dialogs.** `wa_open` makes a modal dialog of A5c's `gui_dialog_*` (kept as `wa_dg`); `wa_confirm` (Save, Don't Save, Cancel), `wa_oops` (a reason from `odt_error`) and `wa_picker` (the file list of `gui_files_*` in the room the dialog leaves, kept as `wa_fl`; Open starts in the document's folder or `$HOME`, Save As has the path typed in its path box). `wa_ask` asks first when the document is dirty and then does the action that waited (`wa_go`: new, the Open picker, quit); `wa_choose`, `wa_took` and `wa_keep` carry a choice out. The overlay stack is not used: the program's own loop gives the dialog every event.

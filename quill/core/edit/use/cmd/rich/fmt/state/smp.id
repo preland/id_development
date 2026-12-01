@@ -1,13 +1,13 @@
 // The effective value of a character field for text with character row cprop in paragraph para: the flag fields (ed_s_flag plus a flag bit) give 1 when the flag is on after the character style and the paragraph style are resolved, else 0; the others give the resolved value, -1 when nothing sets it.
-editor_selection_sample(Doc d, int para, int cprop, int field) {
+editor_selection_sample(Doc d, int para, int character_property, int field) {
   Para p = d.body.paras[para];
-  int sid = tab_get(d.fmt.paras, p.pprop, (import quill_paragraph_style));
+  int sid = tab_get(d.fmt.paras, p.paragraph_property, (import quill_paragraph_style));
   int got = 0;
-} chain (Doc d, int para, int cprop, int field) {
+} chain (Doc d, int para, int character_property, int field) {
   if(field >= (import edit_selection_state_flag)) {
-    got = (style_bits(d.fmt, sid, cprop) & (field - (import edit_selection_state_flag))) != 0;
+    got = (style_bits(d.fmt, sid, character_property) & (field - (import edit_selection_state_flag))) != 0;
   } else {
-    got = document_style_effective_character(d.fmt, sid, cprop, field);
+    got = document_style_effective_character(d.fmt, sid, character_property, field);
   }
 } return int got;
 given editor_fixture_setup("a*b*") ((import fixture_document), 0, 8, 101):(1)
@@ -31,8 +31,8 @@ editor_sample_fold(int[] acc, int got) {
 ([5, 1, -2], 7):([5, 1, -2], 7)
 
 // Samples one character row of paragraph para into acc (see sel_sample and smp_fold).
-editor_sample_add(Doc d, int para, int cprop, int[] acc) {
-  int got = editor_selection_sample(d, para, cprop, acc[0]);
+editor_sample_add(Doc d, int para, int character_property, int[] acc) {
+  int got = editor_selection_sample(d, para, character_property, acc[0]);
   editor_sample_fold(acc, got);
 } return void;
 given editor_fixture_setup("a*b*") ((import fixture_document), 0, 8, [101, 0, 0]):((import fixture_document), 0, 8, [101, 1, 1])

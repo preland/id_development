@@ -2,18 +2,18 @@
 app_command_switch(App app_switch_application, int app_switch_command_code) {
   int app_switch_flag_index = list_index_of((import canvas_format_command), app_switch_command_code);
   int app_switch_alignment_index = list_index_of((import cv_al_cmd), app_switch_command_code);
-  int app_switch_list_index = list_index_of((import wa_list_cmd), app_switch_command_code);
+  int app_switch_list_index = list_index_of((import shell_list_command), app_switch_command_code);
 } chain (App app_switch_application, int app_switch_command_code) {
   int app_switch_state = 0;
   if(app_switch_flag_index >= 0) {
-    app_switch_state = editor_selection_state(app_switch_application.doc, app_switch_application.ctl, (import edit_selection_state_flag) + (import canvas_format_bit)[app_switch_flag_index]);
+    app_switch_state = editor_selection_state(app_switch_application.doc, app_switch_application.controller, (import edit_selection_state_flag) + (import canvas_format_bit)[app_switch_flag_index]);
   }
   if(app_switch_alignment_index >= 0) {
-    app_switch_state = editor_selection_state(app_switch_application.doc, app_switch_application.ctl, (import edit_selection_state_para) + (import quill_paragraph_alignment)) == app_switch_alignment_index;
+    app_switch_state = editor_selection_state(app_switch_application.doc, app_switch_application.controller, (import edit_selection_state_para) + (import quill_paragraph_alignment)) == app_switch_alignment_index;
   }
 } chain (App app_switch_application, int app_switch_command_code) {
   if(app_switch_list_index >= 0) {
-    app_switch_state = editor_selection_state(app_switch_application.doc, app_switch_application.ctl, (import edit_selection_state_para) + (import quill_paragraph_list)) == app_switch_list_index + 1;
+    app_switch_state = editor_selection_state(app_switch_application.doc, app_switch_application.controller, (import edit_selection_state_para) + (import quill_paragraph_list)) == app_switch_list_index + 1;
   }
 } return int app_switch_state;
 given cli_test_boot_app ((import cli_application), 301):(0)
@@ -24,13 +24,13 @@ given cli_test_boot_app ((import cli_application), 402):(0)
 
 // 1 when the command cannot be done now: undo and redo with nothing to undo or redo, cut and copy with nothing selected, a move of a list level with the paragraphs not in a list.
 app_command_disabled(App app_gate_application, int app_gate_command_code) {
-  int app_gate_no_undo = len(app_gate_application.ctl.hist.undo) == 0 && app_gate_command_code == (import command_undo);
-  int app_gate_no_redo = len(app_gate_application.ctl.hist.redo) == 0 && app_gate_command_code == (import command_redo);
-  int app_gate_no_selection = editor_selection_empty(app_gate_application.ctl.sel) == 1 && (app_gate_command_code == (import command_cut) || app_gate_command_code == (import command_copy));
+  int app_gate_no_undo = len(app_gate_application.controller.hist.undo) == 0 && app_gate_command_code == (import command_undo);
+  int app_gate_no_redo = len(app_gate_application.controller.hist.redo) == 0 && app_gate_command_code == (import command_redo);
+  int app_gate_no_selection = editor_selection_empty(app_gate_application.controller.selection) == 1 && (app_gate_command_code == (import command_cut) || app_gate_command_code == (import command_copy));
 } chain (App app_gate_application, int app_gate_command_code) {
   int app_gate_no_list = 0;
   if(app_gate_command_code == (import command_list_deeper) || app_gate_command_code == (import command_list_shallower)) {
-    app_gate_no_list = editor_selection_state(app_gate_application.doc, app_gate_application.ctl, (import edit_selection_state_para) + (import quill_paragraph_list)) < 1;
+    app_gate_no_list = editor_selection_state(app_gate_application.doc, app_gate_application.controller, (import edit_selection_state_para) + (import quill_paragraph_list)) < 1;
   }
   int app_gate_result = app_gate_no_undo || app_gate_no_redo || app_gate_no_selection || app_gate_no_list;
 } return int app_gate_result;

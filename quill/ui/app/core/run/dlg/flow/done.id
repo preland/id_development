@@ -1,6 +1,6 @@
 // Takes the dialog off the screen: no dialog is open, and the picture is stale.
 app_dialog_close() {
-  integer_list_set((import cli_state_list), (import wa_s_dlg), (import wa_d_none));
+  integer_list_set((import cli_state_list), (import shell_state_dialog), (import shell_dialog_none));
   integer_list_set((import view_state), (import vw_s_d), 1);
 } return void;
 given cli_test_boot_app given app_dialog_show("T", ["a"], ["OK"], 4) given integer_list_set((import view_state), 3, 0) ():() then cli_test_state_text:("0,0,0,0,|0|0") then view_test_state_dump:("sts 0,0,100,1,")
@@ -11,7 +11,7 @@ app_document_save(App app_save_application) {
   string app_save_path = app_save_application.ui.shell.path;
   int app_save_code = 0;
   if(len(app_save_path) == 0) {
-    app_picker_show(app_save_application, (import wa_d_save));
+    app_picker_show(app_save_application, (import shell_dialog_save));
   }
 } chain (App app_save_application) {
   if(len(app_save_path) > 0) {
@@ -30,21 +30,21 @@ given cli_test_boot_app given cli_test_type_code_point(120) given app_test_set_p
 
 // What the file picker chose: the dialog goes, and the file at was_path is opened (the Open picker) or written (the Save As picker), saying why when it cannot be, and after a Save As the action that was waiting for it happens.
 app_picker_chosen(App app_chosen_application, string was_path) {
-  int app_chosen_dialog = (import cli_state_list)[(import wa_s_dlg)];
+  int app_chosen_dialog = (import cli_state_list)[(import shell_state_dialog)];
   app_dialog_close();
   int app_chosen_code = 0;
 } chain (App app_chosen_application, string was_path) {
-  if(app_chosen_dialog == (import wa_d_open)) {
+  if(app_chosen_dialog == (import shell_dialog_open)) {
     app_chosen_code = app_open(app_chosen_application, was_path);
   }
-  if(app_chosen_dialog == (import wa_d_save)) {
+  if(app_chosen_dialog == (import shell_dialog_save)) {
     app_chosen_code = app_save(app_chosen_application, was_path);
   }
   if(app_chosen_code != 0) {
     app_error_dialog(app_chosen_application, app_chosen_code);
   }
 } chain (App app_chosen_application, string was_path) {
-  if(app_chosen_code == 0 && app_chosen_dialog == (import wa_d_save)) {
+  if(app_chosen_code == 0 && app_chosen_dialog == (import shell_dialog_save)) {
     app_action_perform(app_chosen_application);
   }
 } return void;

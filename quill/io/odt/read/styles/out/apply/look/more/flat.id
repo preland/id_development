@@ -1,5 +1,5 @@
 // The id of the list definition called os_sname (searched from the end), 0 for none.
-odt_style_list_find(Fmt odt_style_list_find_format, string odt_style_list_find_name) {
+odt_style_list_find(Format odt_style_list_find_format, string odt_style_list_find_name) {
   int odt_style_list_find_list = 0;
   int i = len(odt_style_list_find_format.sty.lists) - 1;
   while(i > 0 && odt_style_list_find_list == 0) {
@@ -9,8 +9,8 @@ odt_style_list_find(Fmt odt_style_list_find_format, string odt_style_list_find_n
     i = i - 1;
   }
 } return int odt_style_list_find_list;
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDef("", [], 0), ListDef("A", [], 0), ListDef("B", [], 1), ListDef("A", [], 1)], 0)), "A"):(3)
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDef("", [], 0), ListDef("A", [], 0)], 0)), "Z"):(0)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDefinition("", [], 0), ListDefinition("A", [], 0), ListDefinition("B", [], 1), ListDefinition("A", [], 1)], 0)), "A"):(3)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDefinition("", [], 0), ListDefinition("A", [], 0)], 0)), "Z"):(0)
 
 // 1 when record os_i or a style up its parent chain has a page break before it.
 odt_style_break_before_resolve(odt_named_style_records odt_style_break_before_resolve_bag, int odt_style_break_before_resolve_record, int odt_style_break_before_resolve_depth) {
@@ -24,14 +24,14 @@ odt_style_break_before_resolve(odt_named_style_records odt_style_break_before_re
 (odt_named_style_records(["A", "", "", "", "", "", "p", "n", "B", "A", "", "", "", "", "p", "a"], [[], []], [[-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]), 1, 0):(0)
 
 // The list definition a record puts its paragraphs in: its own style:list-style-name, else its parent chain's, 0 for none.
-odt_style_list_resolve(Fmt odt_style_list_resolve_format, odt_named_style_records odt_style_list_resolve_bag, int odt_style_list_resolve_record, int odt_style_list_resolve_depth) {
-  string odt_style_list_resolve_list_name = odt_style_list_resolve_bag.strings[odt_style_list_resolve_record * (import ost_s_width) + (import ost_s_list)];
+odt_style_list_resolve(Format odt_style_list_resolve_format, odt_named_style_records odt_style_list_resolve_bag, int odt_style_list_resolve_record, int odt_style_list_resolve_depth) {
+  string odt_style_list_resolve_list_name = odt_style_list_resolve_bag.strings[odt_style_list_resolve_record * (import odt_read_styles_string_count) + (import odt_read_styles_string_list)];
   int odt_style_list_resolve_list = odt_style_list_find(odt_style_list_resolve_format, odt_style_list_resolve_list_name);
   int odt_style_list_resolve_parent = odt_style_record_parent(odt_style_list_resolve_bag, odt_style_list_resolve_record);
-} chain (Fmt odt_style_list_resolve_format, odt_named_style_records odt_style_list_resolve_bag, int odt_style_list_resolve_record, int odt_style_list_resolve_depth) {
+} chain (Format odt_style_list_resolve_format, odt_named_style_records odt_style_list_resolve_bag, int odt_style_list_resolve_record, int odt_style_list_resolve_depth) {
   if(odt_style_list_resolve_list_name == "" && odt_style_list_resolve_parent >= 0 && odt_style_list_resolve_depth < (import quill_style_depth)) {
     odt_style_list_resolve_list = odt_style_list_resolve(odt_style_list_resolve_format, odt_style_list_resolve_bag, odt_style_list_resolve_parent, odt_style_list_resolve_depth + 1);
   }
 } return int odt_style_list_resolve_list;
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDef("", [], 0), ListDef("L1", [], 0)], 0)), odt_named_style_records(["A", "", "", "L1", "", "", "p", "n", "B", "A", "", "", "", "", "p", "a"], [[], []], [[], []]), 1, 0):(1)
-(Fmt(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDef("", [], 0), ListDef("L1", [], 0)], 0)), odt_named_style_records(["A", "", "", "", "", "", "p", "n"], [[]], [[]]), 0, 0):(0)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDefinition("", [], 0), ListDefinition("L1", [], 0)], 0)), odt_named_style_records(["A", "", "", "L1", "", "", "p", "n", "B", "A", "", "", "", "", "p", "a"], [[], []], [[], []]), 1, 0):(1)
+(Format(Tab([], 7, []), Tab([], 12, []), Sty([], [ListDefinition("", [], 0), ListDefinition("L1", [], 0)], 0)), odt_named_style_records(["A", "", "", "", "", "", "p", "n"], [[]], [[]]), 0, 0):(0)

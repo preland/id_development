@@ -1,11 +1,11 @@
 // A document always has a paragraph to hold the caret: when the body gave none (an empty office:text, or only declarations), one empty paragraph is added.
 orc_finish(Odt_Read_Context odt_read_finish_context) {
-  Para[] pl = odt_read_finish_context.d.body.paras;
+  Para[] paragraph_list = odt_read_finish_context.d.body.paras;
   Text t = text_new(0);
   Para np = para_make(t, 0);
 } chain (Odt_Read_Context odt_read_finish_context) {
-  if(len(pl) == 0) {
-    push(pl, np);
+  if(len(paragraph_list) == 0) {
+    push(paragraph_list, np);
   }
 } return void;
 given odt_read_fixture_open("<a/>") given odt_read_fixture_remove_paragraph ((import odt_read_fixture_context)):() then odt_read_fixture_show:("P0  0:0:-1, {0,0,0,0,0} |  | ")
@@ -16,11 +16,11 @@ orc_status(Odt_Read_Context odt_read_status_context, int at) {
   string odt_read_status_fault = xml_reader_get((odt_read_status_context.odt_read_xml_reader), (import xml_reader_k_error));
   int code = 0;
   if(at <= 0 && odt_read_status_fault == "") {
-    code = (import orc_e_body);
+    code = (import odt_read_content_error_body);
   }
 } chain (Odt_Read_Context odt_read_status_context, int at) {
   if(odt_read_status_fault != "") {
-    code = (import orc_e_xml);
+    code = (import odt_read_content_error_xml);
     orc_why(odt_read_status_fault);
   }
 } return int code;

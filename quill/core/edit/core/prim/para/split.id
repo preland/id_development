@@ -1,10 +1,10 @@
 // After a SPLIT: when data is [new paragraph row, left keep cprop, left keep link, right keep cprop, right keep link], the new paragraph takes that row and either half that is empty takes its kept properties. Shorter data changes nothing.
 split_fix(Doc d, int para, int[] dat) {
-  Para[] pl = d.body.paras;
+  Para[] paragraph_list = d.body.paras;
   if(len(dat) >= 5) {
-    pl[para + 1].pprop = dat[0];
-    empty_fix(pl[para].txt, dat[1], dat[2]);
-    empty_fix(pl[para + 1].txt, dat[3], dat[4]);
+    paragraph_list[para + 1].paragraph_property = dat[0];
+    empty_fix(paragraph_list[para].txt, dat[1], dat[2]);
+    empty_fix(paragraph_list[para + 1].txt, dat[3], dat[4]);
   }
 } return void;
 given editor_fixture_setup("ab|cd") ((import fixture_document), 0, [3, -1, -1, -1, -1]):((import fixture_document), 0, [3, -1, -1, -1, -1]) then editor_fixture_show:("ab|{3}cd")
@@ -22,16 +22,16 @@ given editor_fixture_setup("") ((import fixture_document), 0, []):((import fixtu
 given editor_fixture_setup("ab") ((import fixture_document), 0, [5, -1]):((import fixture_document), 0, [5, -1]) then editor_fixture_show:("ab")
 
 // SPLIT, at = [para, off], data as split_fix reads it (or none: the new paragraph keeps the row). The inverse is the JOIN of the two halves, carrying the empty-run properties the paragraph had if it was empty.
-editor_apply_split(Doc d, Op edit_operation) {
+editor_apply_split(Doc d, Operation edit_operation) {
   int para = edit_operation.at[0];
   int[] keep_properties = text_keep(d.body.paras[para].txt);
   body_split(d.body, para, edit_operation.at[1]);
-} chain (Doc d, Op edit_operation) {
+} chain (Doc d, Operation edit_operation) {
   split_fix(d, para, edit_operation.data);
   int[] location = [para];
-  Op inverse = Op((import edit_kind_join), location, keep_properties);
-} return Op inverse;
-given editor_fixture_setup("abcd") ((import fixture_document), Op(3, [0, 2], [])):(Op(4, [0], [-1, -1])) then editor_fixture_show:("ab|cd")
-given editor_fixture_setup("abcd") ((import fixture_document), Op(3, [0, 2], [3, -1, -1, -1, -1])):(Op(4, [0], [-1, -1])) then editor_fixture_show:("ab|{3}cd")
-given editor_fixture_setup("*ab*") given editor_fixture_selection_at(0, 0, 0, 0) ((import fixture_document), Op(3, [0, 2], [])):(Op(4, [0], [-1, -1])) then editor_fixture_show:("*ab*|**")
-given editor_fixture_setup("") ((import fixture_document), Op(3, [0, 0], [1, 5, -1, 6, -1])):(Op(4, [0], [0, -1])) then editor_fixture_show:("[5:]|{1}[6:]")
+  Operation inverse = Operation((import edit_kind_join), location, keep_properties);
+} return Operation inverse;
+given editor_fixture_setup("abcd") ((import fixture_document), Operation(3, [0, 2], [])):(Operation(4, [0], [-1, -1])) then editor_fixture_show:("ab|cd")
+given editor_fixture_setup("abcd") ((import fixture_document), Operation(3, [0, 2], [3, -1, -1, -1, -1])):(Operation(4, [0], [-1, -1])) then editor_fixture_show:("ab|{3}cd")
+given editor_fixture_setup("*ab*") given editor_fixture_selection_at(0, 0, 0, 0) ((import fixture_document), Operation(3, [0, 2], [])):(Operation(4, [0], [-1, -1])) then editor_fixture_show:("*ab*|**")
+given editor_fixture_setup("") ((import fixture_document), Operation(3, [0, 0], [1, 5, -1, 6, -1])):(Operation(4, [0], [0, -1])) then editor_fixture_show:("[5:]|{1}[6:]")

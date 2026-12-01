@@ -1,35 +1,35 @@
 // Puts the caret at ps (cut to the document), and the anchor too unless extend is 1; this is what a mouse click does, and like any caret move it closes the open undo step and drops the pending typing row.
-editor_place(Doc d, Ctl ctl, Pos current_position, int extend) {
+editor_place(Doc d, Controller controller, Position current_position, int extend) {
   int para = fixed_point_clamp(current_position.para, 0, len(d.body.paras) - 1);
   int off = fixed_point_clamp(current_position.off, 0, document_paragraph_length(d.body.paras[para]));
-  editor_transaction_end(ctl);
-} chain (Doc d, Ctl ctl, Pos current_position, int extend) {
+  editor_transaction_end(controller);
+} chain (Doc d, Controller controller, Position current_position, int extend) {
   typing_set(-1);
-  editor_selection_put(ctl.sel, para, off, extend);
+  editor_selection_put(controller.selection, para, off, extend);
 } return void;
-given editor_fixture_setup("ab|cde") ((import fixture_document), (import fixture_control), Pos(1, 2), 0):((import fixture_document), (import fixture_control), Pos(1, 2), 0) then editor_fixture_selection:("1:2-1:2")
-given editor_fixture_setup("ab|cde") ((import fixture_document), (import fixture_control), Pos(9, 9), 1):((import fixture_document), (import fixture_control), Pos(9, 9), 1) then editor_fixture_selection:("0:0-1:3")
+given editor_fixture_setup("ab|cde") ((import fixture_document), (import fixture_control), Position(1, 2), 0):((import fixture_document), (import fixture_control), Position(1, 2), 0) then editor_fixture_selection:("1:2-1:2")
+given editor_fixture_setup("ab|cde") ((import fixture_document), (import fixture_control), Position(9, 9), 1):((import fixture_document), (import fixture_control), Position(9, 9), 1) then editor_fixture_selection:("0:0-1:3")
 
 // Selects the whole document.
-editor_select_all(Doc d, Ctl ctl) {
-  Pos pb = editor_position_edge(d, 1);
-  editor_place(d, ctl, pb, 1);
-  editor_selection_put(ctl.sel, 0, 0, 0);
-} chain (Doc d, Ctl ctl) {
-  editor_selection_put(ctl.sel, pb.para, pb.off, 1);
+editor_select_all(Doc d, Controller controller) {
+  Position pb = editor_position_edge(d, 1);
+  editor_place(d, controller, pb, 1);
+  editor_selection_put(controller.selection, 0, 0, 0);
+} chain (Doc d, Controller controller) {
+  editor_selection_put(controller.selection, pb.para, pb.off, 1);
 } return void;
 given editor_fixture_setup("ab|cde") ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_selection:("0:0-1:3")
 given editor_fixture_setup("") ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_selection:("0:0-0:0")
 
 // Selects the word at ps by the word rule (what a double click does).
-editor_select_word(Doc d, Ctl ctl, Pos current_position) {
+editor_select_word(Doc d, Controller controller, Position current_position) {
   Para p = d.body.paras[current_position.para];
-  int lo = utf8_code_points_word_low(p.txt.cps, current_position.off);
-  int hi = utf8_code_points_word_high(p.txt.cps, current_position.off);
-} chain (Doc d, Ctl ctl, Pos current_position) {
-  Pos word_anchor = Pos(current_position.para, lo);
-  editor_place(d, ctl, word_anchor, 0);
-  editor_selection_put(ctl.sel, current_position.para, hi, 1);
+  int lo = utf8_code_points_word_low(p.txt.code_points, current_position.off);
+  int hi = utf8_code_points_word_high(p.txt.code_points, current_position.off);
+} chain (Doc d, Controller controller, Position current_position) {
+  Position word_anchor = Position(current_position.para, lo);
+  editor_place(d, controller, word_anchor, 0);
+  editor_selection_put(controller.selection, current_position.para, hi, 1);
 } return void;
-given editor_fixture_setup("foo bar|baz") ((import fixture_document), (import fixture_control), Pos(0, 5)):((import fixture_document), (import fixture_control), Pos(0, 5)) then editor_fixture_selection:("0:4-0:7")
-given editor_fixture_setup("foo bar|baz") ((import fixture_document), (import fixture_control), Pos(1, 1)):((import fixture_document), (import fixture_control), Pos(1, 1)) then editor_fixture_selection:("1:0-1:3")
+given editor_fixture_setup("foo bar|baz") ((import fixture_document), (import fixture_control), Position(0, 5)):((import fixture_document), (import fixture_control), Position(0, 5)) then editor_fixture_selection:("0:4-0:7")
+given editor_fixture_setup("foo bar|baz") ((import fixture_document), (import fixture_control), Position(1, 1)):((import fixture_document), (import fixture_control), Position(1, 1)) then editor_fixture_selection:("1:0-1:3")

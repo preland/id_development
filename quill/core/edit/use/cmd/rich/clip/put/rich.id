@@ -1,32 +1,32 @@
 // Inserts text t with its runs at the caret in the open undo step and moves the caret after it. An empty text changes nothing.
-editor_put_text(Doc d, Ctl ctl, Text t) {
-  int n = len(t.cps);
+editor_put_text(Doc d, Controller controller, Text t) {
+  int n = len(t.code_points);
   int[] runs = runs_span(t, 0, n);
-  Op edit_operation = editor_inverse_insert(ctl.sel.caret.para, ctl.sel.caret.off, t.cps, runs);
-} chain (Doc d, Ctl ctl, Text t) {
+  Operation edit_operation = editor_inverse_insert(controller.selection.caret.para, controller.selection.caret.off, t.code_points, runs);
+} chain (Doc d, Controller controller, Text t) {
   if(n > 0) {
-    editor_run(d, ctl, edit_operation);
-    editor_selection_put(ctl.sel, ctl.sel.caret.para, ctl.sel.caret.off + n, 0);
+    editor_run(d, controller, edit_operation);
+    editor_selection_put(controller.selection, controller.selection.caret.para, controller.selection.caret.off + n, 0);
   }
 } return void;
 given editor_fixture_setup("a*b*c") given editor_fixture_selection_at(0, 1, 0, 1) given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Text([120, 121], [Run(1, 0, -1), Run(1, 8, -1)], 0)):((import fixture_document), (import fixture_control), Text([120, 121], [Run(1, 0, -1), Run(1, 8, -1)], 0)) then editor_fixture_show:("ax*yb*c") then editor_fixture_selection:("0:3-0:3")
 given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Text([], [Run(0, 0, -1)], 0)):((import fixture_document), (import fixture_control), Text([], [Run(0, 0, -1)], 0)) then editor_fixture_history:("u1 r0 o0 n0")
 
 // Piece k of a fragment: after the first, the paragraph is split at the caret and the new paragraph gets the row the copied one had; then the piece's text goes in.
-editor_paste_piece(Doc d, Ctl ctl, Frag frag, int k) {
+editor_paste_piece(Doc d, Controller controller, Frag frag, int k) {
   if(k > 0) {
-    editor_split_row(d, ctl, frag.pprops[k]);
+    editor_split_row(d, controller, frag.paragraph_properties[k]);
   }
-  editor_put_text(d, ctl, frag.txts[k]);
+  editor_put_text(d, controller, frag.txts[k]);
 } return void;
 given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Frag([Text([120], [Run(1, 0, -1)], 0), Text([121], [Run(1, 0, -1)], 0)], [0, 5], 0), 1):((import fixture_document), (import fixture_control), Frag([Text([120], [Run(1, 0, -1)], 0), Text([121], [Run(1, 0, -1)], 0)], [0, 5], 0), 1) then editor_fixture_show:("|{5}yab")
 given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Frag([Text([120], [Run(1, 0, -1)], 0)], [0], 1), 0):((import fixture_document), (import fixture_control), Frag([Text([120], [Run(1, 0, -1)], 0)], [0], 1), 0) then editor_fixture_show:("xab")
 
 // Pastes the fragment ctl.clip at the caret in the open undo step: its first text joins the paragraph at the caret and every later one starts a new paragraph, with the character and paragraph rows they were copied with.
-editor_paste_rich(Doc d, Ctl ctl) {
+editor_paste_rich(Doc d, Controller controller) {
   int k = 0;
-  while(k < len(ctl.clip.txts)) {
-    editor_paste_piece(d, ctl, ctl.clip, k);
+  while(k < len(controller.clip.txts)) {
+    editor_paste_piece(d, controller, controller.clip, k);
     k = k + 1;
   }
 } return void;

@@ -1,16 +1,16 @@
 // Where the caret is for position lhq: lhc becomes [page, x, y, height], x and y in lu from the top left corner of the page, the height that of the line. The pen of the offset gives x and the line gives y, as the glyphs are drawn, so caret and glyph agree.
 // By hand in "BBB EEE BBB" (lines of 4, 4 and 3, B 683 wide, left margin 2560, top margin 640, lines of 1152): offset 5 is the second code point of line 1, at 2560 + 683 = 3243, 640 + 1152 = 1792 down; the end of the 28-letter paragraph is on page 1, after one letter of its last line.
-lay_caret(View hit_view, Pos query_position, int[] caret_numbers) {
+lay_caret(View hit_view, Position query_position, int[] caret_numbers) {
   Para line_paragraph = hit_view.doc.body.paras[query_position.para];
   int target_line = lay_line_in(line_paragraph, query_position.off);
   layout_paragraph_clear(caret_numbers);
-} chain (View hit_view, Pos query_position, int[] caret_numbers) {
+} chain (View hit_view, Position query_position, int[] caret_numbers) {
   lay_rect(caret_numbers, lay_page_of(hit_view, query_position.para, target_line), lay_margin(hit_view.doc, 3) + line_paragraph.lay.pen[query_position.off], lay_line_y(hit_view, query_position.para, target_line), layout_page_line_height(hit_view, query_position.para, target_line));
 } return void;
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Pos(0, 0), [9, 9, 9, 9, 9]):((import layout_paragraph_test_view), Pos(0, 0), [0, 2560, 640, 1152])
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Pos(0, 5), []):((import layout_paragraph_test_view), Pos(0, 5), [0, 3243, 1792, 1152])
-given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Pos(0, 11), []):((import layout_paragraph_test_view), Pos(0, 11), [0, 4609, 2944, 1152])
-given layout_page_test_text("AAAAAAAAAAAAAAAAAAAAAAAAAAAA") ((import layout_paragraph_test_view), Pos(0, 28), []):((import layout_paragraph_test_view), Pos(0, 28), [1, 3243, 1792, 1152])
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Position(0, 0), [9, 9, 9, 9, 9]):((import layout_paragraph_test_view), Position(0, 0), [0, 2560, 640, 1152])
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Position(0, 5), []):((import layout_paragraph_test_view), Position(0, 5), [0, 3243, 1792, 1152])
+given layout_page_test_text("BBB EEE BBB") ((import layout_paragraph_test_view), Position(0, 11), []):((import layout_paragraph_test_view), Position(0, 11), [0, 4609, 2944, 1152])
+given layout_page_test_text("AAAAAAAAAAAAAAAAAAAAAAAAAAAA") ((import layout_paragraph_test_view), Position(0, 28), []):((import layout_paragraph_test_view), Position(0, 28), [1, 3243, 1792, 1152])
 
 // Appends the four numbers of a rectangle, or of a caret, to lhc.
 // By hand: appending 5, 6, 7, 8 to a list holding 9 gives 9, 5, 6, 7, 8.
@@ -31,10 +31,10 @@ layout_page_maximum_offset(Para line_paragraph, int target_line) {
   int line_high_offset = line_paragraph.lay.lines[target_line * (import quill_line_stride) + (import quill_line_high)];
   int visible_end = line_high_offset;
 } chain (Para line_paragraph, int target_line) {
-  if(line_high_offset < len(line_paragraph.txt.cps)) {
+  if(line_high_offset < len(line_paragraph.txt.code_points)) {
     visible_end = layout_paragraph_visible_end(line_paragraph, line_low_offset, line_high_offset);
   }
-  if(visible_end == line_high_offset && line_high_offset < len(line_paragraph.txt.cps)) {
+  if(visible_end == line_high_offset && line_high_offset < len(line_paragraph.txt.code_points)) {
     visible_end = line_high_offset - 1;
   }
 } return int visible_end;

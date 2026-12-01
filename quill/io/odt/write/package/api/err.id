@@ -11,9 +11,9 @@ odt_package_save_note(int odt_package_note_code, string odt_package_note_detail)
 // What a save code means, with its detail in brackets: 100 the document holds something that cannot be written, 101 the package could not be assembled, 102 the file could not be written. Codes 1 to 99 belong to the reader.
 odt_package_save_message(int odt_package_message_code) {
   string odt_package_message_text = "ODT: unknown error code " + odt_package_message_code;
-  int odt_package_message_index = odt_package_message_code - (import odw_e_check);
-  if(odt_package_message_index >= 0 && odt_package_message_index < len((import odw_errors))) {
-    odt_package_message_text = (import odw_errors)[odt_package_message_index] + " [" + (import odt_package_save_detail) + "]";
+  int odt_package_message_index = odt_package_message_code - (import odt_write_package_error_check);
+  if(odt_package_message_index >= 0 && odt_package_message_index < len((import odt_write_package_errors))) {
+    odt_package_message_text = (import odt_write_package_errors)[odt_package_message_index] + " [" + (import odt_package_save_detail) + "]";
   }
 } return string odt_package_message_text;
 given odt_package_save_note(100, "paragraph 2 is bad") (100):("ODT: this document cannot be written as it is; make the change the bracket asks for, then save again [paragraph 2 is bad]")
@@ -23,7 +23,7 @@ given odt_package_save_note(0, "") (7):("ODT: unknown error code 7")
 // Writes the bytes to the file at the path; 0 when all of them reached it, otherwise 102 with the path as the detail.
 odt_package_write_file(string odt_package_write_path, int[] odt_package_write_bytes) {
   int odt_package_write_handle = fs_open(odt_package_write_path, "w");
-  int odt_package_write_status = (import odw_e_file);
+  int odt_package_write_status = (import odt_write_package_error_file);
   int odt_package_write_count = 0;
 } chain (string odt_package_write_path, int[] odt_package_write_bytes) {
   if(odt_package_write_handle >= 0) {
@@ -33,7 +33,7 @@ odt_package_write_file(string odt_package_write_path, int[] odt_package_write_by
   if(odt_package_write_status == 0 && odt_package_write_count == len(odt_package_write_bytes)) {
     odt_package_save_note(0, "");
   } else {
-    odt_package_write_status = (import odw_e_file);
+    odt_package_write_status = (import odt_write_package_error_file);
     odt_package_save_note(odt_package_write_status, odt_package_write_path);
   }
 } return int odt_package_write_status;

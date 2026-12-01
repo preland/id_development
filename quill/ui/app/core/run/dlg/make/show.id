@@ -1,8 +1,8 @@
 // Puts a dialog on the screen as dialog kind wai_kind (a wa_d_* code): one titled was_title with the lines wat_body and the buttons wat_keys, the first the default, kept as the export wa_dg and placed in the middle of the window. From now on it has every event, and the picture is stale.
 app_dialog_show(string was_title, string[] wat_body, string[] wat_keys, int app_show_kind) {
-  GuiDialog app_show_dialog = gui_dialog_new(was_title, wat_body, wat_keys, 0, (import wa_minw), (import ribbon_faces)[0]);
+  GuiDialog app_show_dialog = gui_dialog_new(was_title, wat_body, wat_keys, 0, (import shell_dialog_width_minimum), (import ribbon_faces)[0]);
   export GuiDialog app_open_dialog = app_show_dialog;
-  integer_list_set((import cli_state_list), (import wa_s_dlg), app_show_kind);
+  integer_list_set((import cli_state_list), (import shell_state_dialog), app_show_kind);
 } chain (string was_title, string[] wat_body, string[] wat_keys, int app_show_kind) {
   app_dialog_center();
   integer_list_set((import view_state), (import vw_s_d), 1);
@@ -14,10 +14,10 @@ given cli_test_boot_app ("Q", ["a", "b"], ["Yes", "No"], 1):() then cli_test_sta
 app_dialog_center() {
   GuiDialog app_center_dialog = (import app_open_dialog);
   gui_dialog_place(app_center_dialog, (import pixel_surface_width), (import pixel_surface_height));
-  int app_center_state = (import cli_state_list)[(import wa_s_dlg)];
+  int app_center_state = (import cli_state_list)[(import shell_state_dialog)];
 } chain () {
   int[] app_center_area = gui_dialog_area(app_center_dialog);
-  if(app_center_state == (import wa_d_open) || app_center_state == (import wa_d_save)) {
+  if(app_center_state == (import shell_dialog_open) || app_center_state == (import shell_dialog_save)) {
     gui_files_place((import app_picker_file_list), app_center_area[0], app_center_area[1], app_center_area[2], app_center_area[3]);
   }
 } return void;
@@ -26,11 +26,11 @@ given cli_test_boot_app given app_dialog_show("T", ["hi"], ["OK"], 4) given surf
 
 // Paints the open dialog over the picture, and the file list in it when it is a picker; nothing when there is no dialog.
 app_dialog_paint() {
-  int app_paint_state = (import cli_state_list)[(import wa_s_dlg)];
-  if(app_paint_state != (import wa_d_none)) {
+  int app_paint_state = (import cli_state_list)[(import shell_state_dialog)];
+  if(app_paint_state != (import shell_dialog_none)) {
     gui_dialog_draw((import app_open_dialog));
   }
-  if(app_paint_state == (import wa_d_open) || app_paint_state == (import wa_d_save)) {
+  if(app_paint_state == (import shell_dialog_open) || app_paint_state == (import shell_dialog_save)) {
     gui_files_draw((import app_picker_file_list));
   }
 } return void;
