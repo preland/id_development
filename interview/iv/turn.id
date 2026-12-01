@@ -4,7 +4,7 @@
 // interviewer and candidate turns. Sending an answer only sets phase 2; the blocking model call is made by
 // scr_iv_advance after that frame has been shown, so the "thinking" state is on screen while it waits.
 
-scr_iv_begin(string gb_system, int gb_ms) {
+screen_interview_begin(string gb_system, int gb_ms) {
   export int[] gb_ivs = [0, 2, gb_ms, 0, 0];
   export string[] gb_ivx = ["", "", gb_system];
   export string[] gb_ivt = ["Hello, I'm ready for the interview."];
@@ -12,7 +12,7 @@ scr_iv_begin(string gb_system, int gb_ms) {
   fixed_point_trig_initialize();
 } return void;
 
-scr_iv_after_send(int[] gb_cells, string[] gb_slots) {
+screen_interview_after_send(int[] gb_cells, string[] gb_slots) {
   gb_slots[1] = "";
   gb_cells[1] = 2;
   if (gb_cells[0] >= 7) {
@@ -21,7 +21,7 @@ scr_iv_after_send(int[] gb_cells, string[] gb_slots) {
   }
 } return void;
 
-scr_iv_send() {
+screen_interview_send() {
   string[] gb_slots = (import gb_ivx);
   string[] gb_log = (import gb_ivt);
   int[] gb_cells = (import gb_ivs);
@@ -29,6 +29,6 @@ scr_iv_send() {
   string gb_said = string_trim(gb_slots[1]);
   if (len(gb_said) > 0) {
     push(gb_log, gb_said);
-    scr_iv_after_send(gb_cells, gb_slots);
+    screen_interview_after_send(gb_cells, gb_slots);
   }
 } return void;

@@ -2,7 +2,7 @@
 // CLI loop's own ai_ask, so ID_INTERVIEW_FAKE=1 gives the canned interviewer. A reply that closes with
 // [END] or an ERROR reply ends the screen (done flag 1 or 2) and does not count as a question.
 
-scr_iv_said(string gb_reply, int gb_failed) {
+screen_interview_said(string gb_reply, int gb_failed) {
   string gb_clean = flow_strip_end(gb_reply);
   if (gb_failed == 1) {
     gb_clean = "I could not reach the interviewer. " + gb_reply;
@@ -11,7 +11,7 @@ scr_iv_said(string gb_reply, int gb_failed) {
 ("ERROR: x", 1):("I could not reach the interviewer. ERROR: x")
 ("Tell me more.", 0):("Tell me more.")
 
-scr_iv_hear(string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
+screen_interview_hear(string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
   int gb_stop = gb_failed || gb_ended;
   int[] gb_cells = (import gb_ivs);
   string[] gb_slots = (import gb_ivx);
@@ -21,18 +21,18 @@ scr_iv_hear(string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
   gb_cells[2] = gb_ms;
 } chain (string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
   gb_cells[3] = gb_ended + 2 * gb_failed;
-  gb_slots[0] = scr_iv_said(gb_reply, gb_failed);
-  scr_iv_log(gb_reply, gb_failed);
+  gb_slots[0] = screen_interview_said(gb_reply, gb_failed);
+  screen_interview_log(gb_reply, gb_failed);
 } chain (string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
   gb_cells[4] = 0;
 } return void;
 
-scr_iv_ask(int gb_ms) {
+screen_interview_ask(int gb_ms) {
   string[] gb_slots = (import gb_ivx);
   string[] gb_log = (import gb_ivt);
   string gb_reply = ai_ask(gb_slots[2], gb_log, "low", 1024);
 } chain (int gb_ms) {
   int gb_failed = string_starts_with(gb_reply, "ERROR: ");
   int gb_ended = flow_has_end(gb_reply);
-  scr_iv_hear(gb_reply, gb_failed, gb_ended, gb_ms);
+  screen_interview_hear(gb_reply, gb_failed, gb_ended, gb_ms);
 } return void;

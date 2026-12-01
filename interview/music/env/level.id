@@ -2,9 +2,9 @@
 // and a 200-sample release that ends exactly at the note's end, so a note never starts or
 // stops with a click. Levels run 0 to 256.
 
-music_ramp(int mu_x, int mu_span) {
-  int mu_sp = fixed_point_maximum(mu_span, 1);
-  int mu_cl = fixed_point_clamp(mu_x, 0, mu_sp);
+music_ramp(int music_x, int music_span) {
+  int mu_sp = fixed_point_maximum(music_span, 1);
+  int mu_cl = fixed_point_clamp(music_x, 0, mu_sp);
   int mu_r = mu_cl * 256 / mu_sp;
 } return int mu_r;
 (0, 40):(0)
@@ -12,12 +12,12 @@ music_ramp(int mu_x, int mu_span) {
 (100, 40):(256)
 (-5, 40):(0)
 
-music_env(int mu_age, int mu_len, int mu_sus, int mu_dec) {
-  int mu_att = music_ramp(mu_age, 40);
-  int mu_rel = music_ramp(mu_len - mu_age, 200);
-  int mu_fall = music_ramp(mu_age, mu_dec);
-} chain (int mu_age, int mu_len, int mu_sus, int mu_dec) {
-  int mu_lvl = 256 - (256 - mu_sus) * mu_fall / 256;
+music_env(int music_age, int mu_len, int mu_sus, int mu_dec) {
+  int mu_att = music_ramp(music_age, 40);
+  int mu_rel = music_ramp(mu_len - music_age, 200);
+  int music_fall = music_ramp(music_age, mu_dec);
+} chain (int music_age, int mu_len, int mu_sus, int mu_dec) {
+  int mu_lvl = 256 - (256 - mu_sus) * music_fall / 256;
   int mu_e = mu_att * mu_lvl / 256 * mu_rel / 256;
 } return int mu_e;
 (500, 1000, 128, 500):(128)

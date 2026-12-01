@@ -2,24 +2,24 @@
 // question and runs frames until the done flag is set (answers it: 1 over, 2 the model failed) or the
 // window is closed (answers 9). The transcript is left in gb_ivt for the grade step.
 
-scr_iv_tick() {
+screen_interview_tick() {
   int gb_ms = ticks();
-  int gb_quit = scr_iv_poll();
-  scr_iv_frame(gb_ms, (import gb_ivs)[1]);
+  int gb_quit = screen_interview_poll();
+  screen_interview_frame(gb_ms, (import gb_ivs)[1]);
 } chain () {
   int gb_shown = gui_pix_show();
-  scr_iv_advance(gb_ms);
+  screen_interview_advance(gb_ms);
   sleep_ms(10);
 } return int gb_quit;
 
-scr_iv_run(string gb_system) {
+screen_interview_run(string gb_system) {
   gui_pix_begin((import gx_palette)[0]);
   int gb_open = graphics_open(gui_pix_size("ID_INTERVIEW_WIDTH", 1280), gui_pix_size("ID_INTERVIEW_HEIGHT", 800), "Interview");
-  scr_iv_begin(gb_system, ticks());
+  screen_interview_begin(gb_system, ticks());
 } chain (string gb_system) {
   int gb_closed = 0;
   while (gb_closed == 0 && (import gb_ivs)[3] == 0) {
-    gb_closed = scr_iv_tick();
+    gb_closed = screen_interview_tick();
   }
   int gb_result = (import gb_ivs)[3] + 9 * gb_closed;
 } return int gb_result;

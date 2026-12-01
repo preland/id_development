@@ -2,7 +2,7 @@
 // question half revealed by the typewriter and a typed buffer, and writes it as a PPM. scr_shot_pick
 // sends every other --gui-shot name to the grade screen as before.
 
-scr_iv_sample(int gb_listen) {
+screen_interview_sample(int gb_listen) {
   int[] gb_cells = (import gb_ivs);
   string[] gb_slots = (import gb_ivx);
   gb_cells[0] = 3;
@@ -17,24 +17,24 @@ scr_iv_sample(int gb_listen) {
   }
 } return void;
 
-scr_iv_shot(string[] gb_argv) {
+screen_interview_shot(string[] gb_argv) {
   int gb_slot = list_string_index(gb_argv, "--gui-shot");
   gui_pix_begin((import gv_pal));
-  scr_iv_begin("", 0);
+  screen_interview_begin("", 0);
 } chain (string[] gb_argv) {
-  scr_iv_sample(gb_argv[gb_slot + 1] == "iv-listen");
-  scr_iv_frame(1250, (import gb_ivs)[1]);
+  screen_interview_sample(gb_argv[gb_slot + 1] == "iv-listen");
+  screen_interview_frame(1250, (import gb_ivs)[1]);
   int gb_lost = gui_pix_finish(gb_argv[gb_slot + 2], 0);
 } return int gb_lost;
 
-scr_shot_pick(string[] gb_argv) {
+screen_shot_pick(string[] gb_argv) {
   int gb_slot = list_string_index(gb_argv, "--gui-shot");
   int gb_typed = (gb_argv[gb_slot + 1] == "iv-typed" || gb_argv[gb_slot + 1] == "iv-listen");
   int gb_code = 0;
 } chain (string[] gb_argv) {
   if (gb_typed == 1) {
-    gb_code = scr_iv_shot(gb_argv);
+    gb_code = screen_interview_shot(gb_argv);
   } else {
-    gb_code = scr_grade_shot(gb_argv);
+    gb_code = screen_grade_shot(gb_argv);
   }
 } return int gb_code;
