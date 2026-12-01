@@ -2,37 +2,37 @@
 // CLI loop's own ai_ask, so ID_INTERVIEW_FAKE=1 gives the canned interviewer. A reply that closes with
 // [END] or an ERROR reply ends the screen (done flag 1 or 2) and does not count as a question.
 
-screen_interview_said(string gb_reply, int gb_failed) {
-  string gb_clean = flow_strip_end(gb_reply);
-  if (gb_failed == 1) {
-    gb_clean = "I could not reach the interviewer. " + gb_reply;
+screen_interview_said(string screen_interview_said_reply, int screen_interview_said_failed) {
+  string screen_interview_said_clean = flow_strip_end(screen_interview_said_reply);
+  if (screen_interview_said_failed == 1) {
+    screen_interview_said_clean = "I could not reach the interviewer. " + screen_interview_said_reply;
   }
-} return string gb_clean;
+} return string screen_interview_said_clean;
 ("ERROR: x", 1):("I could not reach the interviewer. ERROR: x")
 ("Tell me more.", 0):("Tell me more.")
 
-screen_interview_hear(string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
-  int gb_stop = gb_failed || gb_ended;
-  int[] gb_cells = (import gb_ivs);
-  string[] gb_slots = (import gb_ivx);
-} chain (string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
-  gb_cells[0] = gb_cells[0] + 1 - gb_stop;
-  gb_cells[1] = 3 * gb_stop;
-  gb_cells[2] = gb_ms;
-} chain (string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
-  gb_cells[3] = gb_ended + 2 * gb_failed;
-  gb_slots[0] = screen_interview_said(gb_reply, gb_failed);
-  screen_interview_log(gb_reply, gb_failed);
-} chain (string gb_reply, int gb_failed, int gb_ended, int gb_ms) {
-  gb_cells[4] = 0;
+screen_interview_hear(string screen_interview_hear_reply, int screen_interview_hear_failed, int screen_interview_hear_ended, int gb_ms) {
+  int screen_interview_hear_stop = screen_interview_hear_failed || screen_interview_hear_ended;
+  int[] screen_interview_hear_cells = (import gb_ivs);
+  string[] screen_interview_hear_slots = (import gb_ivx);
+} chain (string screen_interview_hear_reply, int screen_interview_hear_failed, int screen_interview_hear_ended, int gb_ms) {
+  screen_interview_hear_cells[0] = screen_interview_hear_cells[0] + 1 - screen_interview_hear_stop;
+  screen_interview_hear_cells[1] = 3 * screen_interview_hear_stop;
+  screen_interview_hear_cells[2] = gb_ms;
+} chain (string screen_interview_hear_reply, int screen_interview_hear_failed, int screen_interview_hear_ended, int gb_ms) {
+  screen_interview_hear_cells[3] = screen_interview_hear_ended + 2 * screen_interview_hear_failed;
+  screen_interview_hear_slots[0] = screen_interview_said(screen_interview_hear_reply, screen_interview_hear_failed);
+  screen_interview_log(screen_interview_hear_reply, screen_interview_hear_failed);
+} chain (string screen_interview_hear_reply, int screen_interview_hear_failed, int screen_interview_hear_ended, int gb_ms) {
+  screen_interview_hear_cells[4] = 0;
 } return void;
 
 screen_interview_ask(int gb_ms) {
-  string[] gb_slots = (import gb_ivx);
-  string[] gb_log = (import gb_ivt);
-  string gb_reply = ai_ask(gb_slots[2], gb_log, "low", 1024);
+  string[] screen_interview_ask_slots = (import gb_ivx);
+  string[] screen_interview_ask_log = (import gb_ivt);
+  string screen_interview_ask_reply = ai_ask(screen_interview_ask_slots[2], screen_interview_ask_log, "low", 1024);
 } chain (int gb_ms) {
-  int gb_failed = string_starts_with(gb_reply, "ERROR: ");
-  int gb_ended = flow_has_end(gb_reply);
-  screen_interview_hear(gb_reply, gb_failed, gb_ended, gb_ms);
+  int screen_interview_ask_failed = string_starts_with(screen_interview_ask_reply, "ERROR: ");
+  int screen_interview_ask_ended = flow_has_end(screen_interview_ask_reply);
+  screen_interview_hear(screen_interview_ask_reply, screen_interview_ask_failed, screen_interview_ask_ended, gb_ms);
 } return void;

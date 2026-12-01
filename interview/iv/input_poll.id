@@ -2,28 +2,28 @@
 // the typed buffer while the candidate may type (phases 0 and 1) and sends the answer on Enter or a click
 // on the Send pill. Answers 1 once the window was closed.
 
-screen_interview_take(int gb_kind, int[] gb_event) {
-  string[] gb_slots = (import gb_ivx);
-  int gb_typing = ((import gb_ivs)[1] < 2);
-  int gb_quit = (gb_kind == 7);
-} chain (int gb_kind, int[] gb_event) {
-  if (gb_typing == 1) {
-    gb_slots[1] = screen_interview_edit(gb_slots[1], gb_kind, gb_event[1]);
+screen_interview_take(int screen_interview_take_kind, int[] screen_interview_take_event) {
+  string[] screen_interview_take_slots = (import gb_ivx);
+  int screen_interview_take_typing = ((import gb_ivs)[1] < 2);
+  int screen_interview_take_quit = (screen_interview_take_kind == 7);
+} chain (int screen_interview_take_kind, int[] screen_interview_take_event) {
+  if (screen_interview_take_typing == 1) {
+    screen_interview_take_slots[1] = screen_interview_edit(screen_interview_take_slots[1], screen_interview_take_kind, screen_interview_take_event[1]);
   }
-  if (gb_typing == 1 && screen_interview_wants_send(gb_kind, gb_event) == 1) {
+  if (screen_interview_take_typing == 1 && screen_interview_wants_send(screen_interview_take_kind, screen_interview_take_event) == 1) {
     screen_interview_send();
     gv_sfx_play(8);
   }
-  gv_toggle_take(gb_kind, gb_event, 0);
-} return int gb_quit;
+  gv_toggle_take(screen_interview_take_kind, screen_interview_take_event, 0);
+} return int screen_interview_take_quit;
 
 screen_interview_poll() {
-  int[] gb_event = [0, 0, 0, 0, 0];
-  int gb_kind = graphics_event(gb_event);
-  int gb_quit = 0;
+  int[] screen_interview_poll_event = [0, 0, 0, 0, 0];
+  int screen_interview_poll_kind = graphics_event(screen_interview_poll_event);
+  int screen_interview_poll_quit = 0;
 } chain () {
-  while (gb_kind != 0 && gb_quit == 0) {
-    gb_quit = screen_interview_take(gb_kind, gb_event);
-    gb_kind = graphics_event(gb_event);
+  while (screen_interview_poll_kind != 0 && screen_interview_poll_quit == 0) {
+    screen_interview_poll_quit = screen_interview_take(screen_interview_poll_kind, screen_interview_poll_event);
+    screen_interview_poll_kind = graphics_event(screen_interview_poll_event);
   }
-} return int gb_quit;
+} return int screen_interview_poll_quit;
