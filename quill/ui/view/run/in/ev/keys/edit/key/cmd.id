@@ -5,7 +5,7 @@ view_input_canvas_command(View view_input_canvas_view, int view_input_canvas_com
   view_input_clipboard_command(view_input_canvas_view, view_input_canvas_controller, view_input_canvas_command_number);
 } chain (View view_input_canvas_view, int view_input_canvas_command_number) {
   view_input_format_command(view_input_canvas_view, view_input_canvas_controller, view_input_canvas_command_number);
-  if(view_input_canvas_command_number == (import cmd_select_all)) {
+  if(view_input_canvas_command_number == (import command_select_all)) {
     editor_select_all(view_input_canvas_view.doc, view_input_canvas_controller);
   }
 } return void;
@@ -18,10 +18,10 @@ given view_flow_test_open_edit("AB") given editor_select_all((import layout_para
 // Undoes (cmd_undo) or redoes (cmd_redo) the last change of the document, which puts the selection back as it was.
 view_input_history_command(View view_input_history_view, Ctl view_input_history_controller, int view_input_history_command_number) {
   int view_input_history_result = 0;
-  if(view_input_history_command_number == (import cmd_undo)) {
+  if(view_input_history_command_number == (import command_undo)) {
     view_input_history_result = hist_undo(view_input_history_view.doc, view_input_history_controller);
   }
-  if(view_input_history_command_number == (import cmd_redo)) {
+  if(view_input_history_command_number == (import command_redo)) {
     view_input_history_result = hist_redo(view_input_history_view.doc, view_input_history_controller);
   }
 } return void;
@@ -31,15 +31,15 @@ given view_flow_test_open_edit("AB") given editor_type((import layout_paragraph_
 // Cut (cmd_cut), copy (cmd_copy) and paste (cmd_paste): the selection goes to the controller's fragment and its text to the system clipboard (an empty selection leaves the clipboard alone), and paste puts what the clipboard holds in place of the selection; an empty clipboard changes nothing.
 view_input_clipboard_command(View view_input_clipboard_view, Ctl view_input_clipboard_controller, int view_input_clipboard_command_number) {
   string view_input_clipboard_text = "";
-  if(view_input_clipboard_command_number == (import cmd_cut)) {
+  if(view_input_clipboard_command_number == (import command_cut)) {
     view_input_clipboard_text = editor_cut(view_input_clipboard_view.doc, view_input_clipboard_controller);
   }
-  if(view_input_clipboard_command_number == (import cmd_copy)) {
+  if(view_input_clipboard_command_number == (import command_copy)) {
     view_input_clipboard_text = editor_copy(view_input_clipboard_view.doc, view_input_clipboard_controller);
   }
 } chain (View view_input_clipboard_view, Ctl view_input_clipboard_controller, int view_input_clipboard_command_number) {
   int view_input_clipboard_stored = len(view_input_clipboard_text) > 0 && graphics_clip_set(view_input_clipboard_text) == 1;
-  if(view_input_clipboard_command_number == (import cmd_paste)) {
+  if(view_input_clipboard_command_number == (import command_paste)) {
     editor_paste(view_input_clipboard_view.doc, view_input_clipboard_controller, graphics_clip_get());
   }
 } return void;

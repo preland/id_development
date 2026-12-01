@@ -10,11 +10,11 @@ given view_test_state_scrolled(9, 150) ():() then view_test_state_dump:("sts 0,0
 // Scrolls the page area by vwi_dy pixels (down is positive), never past the top or the end of the document for a page area vwi_ch pixels tall, and marks the picture stale when that moved it.
 view_state_scroll(View view_state_scroll_viewer, int view_state_scroll_distance, int view_state_scroll_area_height) {
   int[] view_state_scroll_state = (import view_state);
-  int view_state_scroll_maximum = view_scroll_maximum(view_state_scroll_viewer, view_state_scroll_state[(import vw_s_z)], view_state_scroll_area_height);
-  int view_state_scroll_new_row = fixed_point_clamp(view_state_scroll_state[(import vw_s_y)] + view_state_scroll_distance, 0, view_state_scroll_maximum);
+  int view_state_scroll_maximum = view_scroll_maximum(view_state_scroll_viewer, view_state_scroll_state[(import viewer_state_z)], view_state_scroll_area_height);
+  int view_state_scroll_new_row = fixed_point_clamp(view_state_scroll_state[(import viewer_state_y)] + view_state_scroll_distance, 0, view_state_scroll_maximum);
 } chain (View view_state_scroll_viewer, int view_state_scroll_distance, int view_state_scroll_area_height) {
-  if(view_state_scroll_new_row != view_state_scroll_state[(import vw_s_y)]) {
-    integer_list_set(view_state_scroll_state, (import vw_s_y), view_state_scroll_new_row);
+  if(view_state_scroll_new_row != view_state_scroll_state[(import viewer_state_y)]) {
+    integer_list_set(view_state_scroll_state, (import viewer_state_y), view_state_scroll_new_row);
     integer_list_set(view_state_scroll_state, (import vw_s_d), 1);
   }
 } return void;
@@ -25,12 +25,12 @@ given view_test_two_pages given view_test_state_scrolled(0, 100) ((import layout
 // Sets the zoom to vwi_z percent, kept between the least and the most, and keeps the same part of the document in view: the scroll is scaled with the zoom, then held inside the document for a page area vwi_ch pixels tall. The picture is stale.
 view_state_zoom(View view_state_zoom_viewer, int view_state_zoom_requested, int view_state_zoom_area_height) {
   int[] view_state_zoom_state = (import view_state);
-  int view_state_zoom_clamped = fixed_point_clamp(view_state_zoom_requested, (import vw_zoom_min), (import vw_zoom_max));
-  int view_state_zoom_scaled_row = view_state_zoom_state[(import vw_s_y)] * view_state_zoom_clamped / view_state_zoom_state[(import vw_s_z)];
+  int view_state_zoom_clamped = fixed_point_clamp(view_state_zoom_requested, (import viewer_zoom_minimum), (import viewer_zoom_maximum));
+  int view_state_zoom_scaled_row = view_state_zoom_state[(import viewer_state_y)] * view_state_zoom_clamped / view_state_zoom_state[(import viewer_state_z)];
 } chain (View view_state_zoom_viewer, int view_state_zoom_requested, int view_state_zoom_area_height) {
   int view_state_zoom_maximum = view_scroll_maximum(view_state_zoom_viewer, view_state_zoom_clamped, view_state_zoom_area_height);
-  integer_list_set(view_state_zoom_state, (import vw_s_z), view_state_zoom_clamped);
-  integer_list_set(view_state_zoom_state, (import vw_s_y), fixed_point_minimum(view_state_zoom_scaled_row, view_state_zoom_maximum));
+  integer_list_set(view_state_zoom_state, (import viewer_state_z), view_state_zoom_clamped);
+  integer_list_set(view_state_zoom_state, (import viewer_state_y), fixed_point_minimum(view_state_zoom_scaled_row, view_state_zoom_maximum));
 } chain (View view_state_zoom_viewer, int view_state_zoom_requested, int view_state_zoom_area_height) {
   integer_list_set(view_state_zoom_state, (import vw_s_d), 1);
 } return void;

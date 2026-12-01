@@ -1,7 +1,7 @@
 // How far to scroll, in pixels and down positive, to bring the span from cvi_top to cvi_bot of a line of content into a window cvi_ch tall whose first row of content is cvi_sy, keeping cv_see_px pixels clear of the window's edges: 0 when it is in view; when the span is too tall for the window its top is what shows.
 // By hand: a span from 300 to 320 in a window of 150 whose content starts at 100 runs to 344 with its room, 94 below the window's end at 250, so 94 down; one from 60 to 80 lies 36 above the top at 100 with its room, so 64 up.
 view_input_scroll_distance(int view_input_distance_span_top, int view_input_distance_span_bottom, int view_input_distance_content_start, int view_input_distance_window_height) {
-  int view_input_distance_room = (import cv_see_px);
+  int view_input_distance_room = (import canvas_see_pixels);
   int view_input_distance_result = 0;
   if(view_input_distance_span_bottom + view_input_distance_room > view_input_distance_content_start + view_input_distance_window_height) {
     view_input_distance_result = view_input_distance_span_bottom + view_input_distance_room - view_input_distance_content_start - view_input_distance_window_height;
@@ -23,16 +23,16 @@ view_input_scroll_to_caret(View view_input_reveal_view) {
   view_input_caret_place(view_input_reveal_view, view_input_reveal_place);
   int[] view_input_reveal_viewer_state = (import view_state);
 } chain (View view_input_reveal_view) {
-  int view_input_reveal_zoom = view_input_reveal_viewer_state[(import vw_s_z)];
+  int view_input_reveal_zoom = view_input_reveal_viewer_state[(import viewer_state_z)];
   int view_input_reveal_top = view_page_top(view_input_reveal_view, view_input_reveal_place[0], view_input_reveal_zoom) + view_units_pixels(view_input_reveal_place[2], view_input_reveal_zoom);
   int view_input_reveal_window_height = view_box_field("canvas", 3);
 } chain (View view_input_reveal_view) {
   int view_input_reveal_bottom = view_input_reveal_top + fixed_point_maximum(view_units_pixels(view_input_reveal_place[3], view_input_reveal_zoom), 1);
-  view_state_scroll(view_input_reveal_view, view_input_scroll_distance(view_input_reveal_top, view_input_reveal_bottom, view_input_reveal_viewer_state[(import vw_s_y)], view_input_reveal_window_height), view_input_reveal_window_height);
+  view_state_scroll(view_input_reveal_view, view_input_scroll_distance(view_input_reveal_top, view_input_reveal_bottom, view_input_reveal_viewer_state[(import viewer_state_y)], view_input_reveal_window_height), view_input_reveal_window_height);
   int view_input_reveal_window_width = view_box_field("canvas", 2);
 } chain (View view_input_reveal_view) {
-  int view_input_reveal_column = view_sheet_left(view_input_reveal_view, view_input_reveal_zoom, view_input_reveal_window_width, view_input_reveal_viewer_state[(import vw_s_x)]) + view_input_reveal_viewer_state[(import vw_s_x)] + view_units_pixels(view_input_reveal_place[1], view_input_reveal_zoom);
-  view_input_scroll_sideways(view_input_reveal_view, view_input_scroll_distance(view_input_reveal_column, view_input_reveal_column + 1, view_input_reveal_viewer_state[(import vw_s_x)], view_input_reveal_window_width), view_input_reveal_window_width);
+  int view_input_reveal_column = view_sheet_left(view_input_reveal_view, view_input_reveal_zoom, view_input_reveal_window_width, view_input_reveal_viewer_state[(import viewer_state_x)]) + view_input_reveal_viewer_state[(import viewer_state_x)] + view_units_pixels(view_input_reveal_place[1], view_input_reveal_zoom);
+  view_input_scroll_sideways(view_input_reveal_view, view_input_scroll_distance(view_input_reveal_column, view_input_reveal_column + 1, view_input_reveal_viewer_state[(import viewer_state_x)], view_input_reveal_window_width), view_input_reveal_window_width);
 } return void;
 given view_flow_test_open_edit("AB|CD") ((import layout_paragraph_test_view)):() then view_test_state_dump:("sts 0,0,100,0,")
 given view_flow_test_open_edit("AB AB AB") given view_state_zoom((import layout_paragraph_test_view), 400, 150) given view_input_scroll_sideways((import layout_paragraph_test_view), 200, 384) given editor_move((import layout_paragraph_test_document), (import view_input_controller), 1, 0, 0) given editor_move((import layout_paragraph_test_document), (import view_input_controller), 1, 0, 0) ((import layout_paragraph_test_view)):() then view_test_state_dump:("sts 200,110,400,1,")

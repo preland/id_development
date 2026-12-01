@@ -197,7 +197,7 @@ What the seam calls do:
 | --- | --- |
 | `ribbon_faces_set(r, b, i)` | the font handles of the ribbon's own text; call first |
 | `ribbon_fit_start_ribbon() -> Ribbon` | starts the ribbon, answers the Home tab's |
-| `rib_fit(rib, x, y, w, h)` | places quick-access strip, tabs and body in the band (`rbd_band_px` tall) and rebuilds the widgets; closes any menu |
+| `rib_fit(rib, x, y, w, h)` | places quick-access strip, tabs and body in the band (`ribbon_draw_band_pixels` tall) and rebuilds the widgets; closes any menu |
 | `rib_event(rib, kind, ev) -> bits` | 1 paint again, 2 a command was given (`ribbon_command_given`, `rib_arg`, `rib_name`), 4 a press closed a menu and is owed to what is under, 8 the ribbon took the event |
 | `rib_open(rib)`, `rib_tick(rib)` | a menu, gallery or colour grid is open or a combo box has the keyboard (then every event goes to `rib_event` first, and the viewer paints the whole picture, not a band, so the page does not paint over it); once a frame, 1 when a tooltip came on show or went |
 | `rib_text(rib, cmd, text)` | the text of the font family or font size combo box, as what the selection has now (the one being typed in is left alone) |

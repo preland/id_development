@@ -12,13 +12,13 @@ given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 1)
 
 // Bold, italic and the other flags (ed_toggle(d, ctl, quill_flag_bold)): when every selected character has the flag it is turned off, otherwise on for all of it, which is what Word does; with nothing selected it flips what the next typed character would get.
 editor_toggle(Doc d, Ctl ctl, int bit) {
-  int on = editor_selection_state(d, ctl, (import ed_s_flag) + bit);
+  int on = editor_selection_state(d, ctl, (import edit_selection_state_flag) + bit);
   int val = 1;
   if(on == 1) {
     val = -2;
   }
 } chain (Doc d, Ctl ctl, int bit) {
-  editor_set_character(d, ctl, (import ed_s_flag) + bit, val);
+  editor_set_character(d, ctl, (import edit_selection_state_flag) + bit, val);
 } return void;
 given editor_fixture_setup("a*bc*d") given editor_fixture_selection_at(0, 0, 0, 4) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_show:("*abcd*")
 given editor_fixture_setup("a*bc*d") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_show:("abcd")
@@ -31,7 +31,7 @@ editor_set_page(Doc d, Ctl ctl, int field, int value) {
   int[] dat = [value];
   editor_transaction_begin(ctl);
 } chain (Doc d, Ctl ctl, int field, int value) {
-  Op page_change = Op((import ed_k_page), location, dat);
+  Op page_change = Op((import edit_kind_page), location, dat);
   editor_run(d, ctl, page_change);
   editor_close_step(ctl);
 } return void;

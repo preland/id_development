@@ -10,17 +10,17 @@ given cli_test_boot_app given surface_create(800, 600) given view_chrome_fit ((i
 // The zoom the command wai_cmd asks for when the zoom is wai_z now: a step in or out, 100, or fit to the width; any other command asks for the zoom it has.
 app_zoom_target(App app_scale_application, int app_scale_command_code, int app_scale_zoom) {
   int app_scale_result = app_scale_zoom;
-  if(app_scale_command_code == (import cmd_zoom_in)) {
-    app_scale_result = app_scale_zoom + (import vw_zoom_step);
+  if(app_scale_command_code == (import command_zoom_in)) {
+    app_scale_result = app_scale_zoom + (import viewer_zoom_step);
   }
-  if(app_scale_command_code == (import cmd_zoom_out)) {
-    app_scale_result = app_scale_zoom - (import vw_zoom_step);
+  if(app_scale_command_code == (import command_zoom_out)) {
+    app_scale_result = app_scale_zoom - (import viewer_zoom_step);
   }
 } chain (App app_scale_application, int app_scale_command_code, int app_scale_zoom) {
-  if(app_scale_command_code == (import cmd_zoom_100)) {
+  if(app_scale_command_code == (import command_zoom_one_hundred)) {
     app_scale_result = 100;
   }
-  if(app_scale_command_code == (import cmd_zoom_fit)) {
+  if(app_scale_command_code == (import command_zoom_fit)) {
     app_scale_result = app_zoom_fit(app_scale_application);
   }
 } return int app_scale_result;
@@ -32,7 +32,7 @@ given cli_test_boot_app ((import cli_application), 301, 150):(150)
 
 // The zoom commands: zoom in, zoom out, 100 percent and fit to the width set the viewer's zoom, which keeps the part of the document in view. Any other command is left alone.
 app_zoom_commands(App app_zoom_application, int app_zoom_command_code) {
-  int app_zoom_current = (import view_state)[(import vw_s_z)];
+  int app_zoom_current = (import view_state)[(import viewer_state_z)];
   int app_zoom_wanted = app_zoom_target(app_zoom_application, app_zoom_command_code, app_zoom_current);
   if(app_zoom_wanted != app_zoom_current) {
     view_state_zoom(app_zoom_application.ui.view, app_zoom_wanted, view_box_field("canvas", 3));

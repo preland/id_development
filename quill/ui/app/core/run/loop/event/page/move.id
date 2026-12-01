@@ -1,7 +1,7 @@
 // The x on the surface, in pixels, of the caret wal_o ([page, x, y, height] in lu, as cv_where has it) at the zoom and the scroll the page area has now.
 app_caret_surface_x(App app_surface_application, int[] app_surface_caret) {
-  int app_surface_zoom = (import view_state)[(import vw_s_z)];
-  int app_surface_scroll = view_sheet_left(app_surface_application.ui.view, app_surface_zoom, view_box_field("canvas", 2), (import view_state)[(import vw_s_x)]);
+  int app_surface_zoom = (import view_state)[(import viewer_state_z)];
+  int app_surface_scroll = view_sheet_left(app_surface_application.ui.view, app_surface_zoom, view_box_field("canvas", 2), (import view_state)[(import viewer_state_x)]);
   int app_surface_position = view_box_field("canvas", 0) + app_surface_scroll + view_units_pixels(app_surface_caret[1], app_surface_zoom);
 } return int app_surface_position;
 given cli_test_boot_app ((import cli_application), [0, 0, 0, 0]):(24)
@@ -18,7 +18,7 @@ app_caret_land(App app_land_application, int app_land_direction, int app_land_ex
     editor_place(app_land_application.doc, app_land_application.ctl, app_land_position, app_land_extend);
   }
   if(app_land_scrolled == 0) {
-    editor_move(app_land_application.doc, app_land_application.ctl, app_land_direction, (import ed_u_doc), app_land_extend);
+    editor_move(app_land_application.doc, app_land_application.ctl, app_land_direction, (import edit_unit_doc), app_land_extend);
   }
   view_input_command_end(app_land_application.ui.view);
 } return void;
@@ -31,12 +31,12 @@ app_page_scroll(App app_page_application, int app_page_direction, int app_page_e
   view_input_caret_place(app_page_application.ui.view, app_page_caret);
   int app_page_canvas_height = view_box_field("canvas", 3);
 } chain (App app_page_application, int app_page_direction, int app_page_extend) {
-  int app_page_scroll_start = (import view_state)[(import vw_s_y)];
-  int app_page_zoom = (import view_state)[(import vw_s_z)];
+  int app_page_scroll_start = (import view_state)[(import viewer_state_y)];
+  int app_page_zoom = (import view_state)[(import viewer_state_z)];
   int app_page_caret_top = view_page_top(app_page_application.ui.view, app_page_caret[0], app_page_zoom) + view_units_pixels(app_page_caret[2] + app_page_caret[3] / 2, app_page_zoom) - app_page_scroll_start;
 } chain (App app_page_application, int app_page_direction, int app_page_extend) {
   view_state_scroll(app_page_application.ui.view, app_page_direction * (app_page_canvas_height - (import wa_overlap)), app_page_canvas_height);
-  int app_page_scrolled = (import view_state)[(import vw_s_y)] - app_page_scroll_start;
+  int app_page_scrolled = (import view_state)[(import viewer_state_y)] - app_page_scroll_start;
   int app_page_mouse_y = view_box_field("canvas", 1) + fixed_point_clamp(app_page_caret_top, 0, app_page_canvas_height - 1);
 } chain (App app_page_application, int app_page_direction, int app_page_extend) {
   app_caret_land(app_page_application, app_page_direction, app_page_extend, app_page_caret, app_page_mouse_y, app_page_scrolled);
