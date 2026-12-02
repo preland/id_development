@@ -1,9 +1,9 @@
 // Adds META-INF/manifest.xml, which lists every entry written after it except itself.
-odt_package_add_manifest(ZipW odt_package_attach_archive, Ext odt_package_attach_references) {
+odt_package_add_manifest(ZipW odt_package_attach_archive, Extras odt_package_attach_references) {
   string[] odt_package_attach_names = odp_names(odt_package_attach_references);
   string[] odt_package_attach_types = odp_types(odt_package_attach_names);
   XmlW odt_package_attach_writer = odp_doc();
-} chain (ZipW odt_package_attach_archive, Ext odt_package_attach_references) {
+} chain (ZipW odt_package_attach_archive, Extras odt_package_attach_references) {
   odp_manifest(odt_package_attach_writer, odt_package_attach_names, odt_package_attach_types);
   odp_put(odt_package_attach_archive, "META-INF/manifest.xml", odt_package_attach_writer);
 } return void;
@@ -13,10 +13,10 @@ given odt_package_fixture_new given zip_writer_add((import odt_package_exported_
 // Fills an empty archive with the package of the document: mimetype first and stored, then META-INF/manifest.xml, content.xml (the caller's bytes), styles.xml, meta.xml and the preserved parts. Entries are all stored; zw_why on the archive says if one was refused.
 odp_pack(Doc odt_package_pack_document, int[] odt_package_pack_content, ZipW odt_package_pack_archive) {
   zip_writer_media_type(odt_package_pack_archive, (import odp_mime));
-  odt_package_add_manifest(odt_package_pack_archive, odt_package_pack_document.ext);
+  odt_package_add_manifest(odt_package_pack_archive, odt_package_pack_document.extras);
   odp_core(odt_package_pack_archive, odt_package_pack_document, odt_package_pack_content);
 } chain (Doc odt_package_pack_document, int[] odt_package_pack_content, ZipW odt_package_pack_archive) {
-  odp_parts(odt_package_pack_archive, odt_package_pack_document.ext);
+  odp_parts(odt_package_pack_archive, odt_package_pack_document.extras);
 } return void;
 given odt_package_fixture_new ((import odt_package_exported_default_document), [1, 2], (import odt_package_exported_archive)):() then (import odt_package_exported_archive).names:(["", "mimetype", "META-INF/manifest.xml", "content.xml", "styles.xml", "meta.xml"])
 given odt_package_fixture_new given odt_package_fixture_add_image () ((import odt_package_exported_default_document), [], (import odt_package_exported_archive)):() then (import odt_package_exported_archive).names:(["", "mimetype", "META-INF/manifest.xml", "content.xml", "styles.xml", "meta.xml", "Pictures/a.png"])

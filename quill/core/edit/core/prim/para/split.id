@@ -1,6 +1,6 @@
 // After a SPLIT: when data is [new paragraph row, left keep cprop, left keep link, right keep cprop, right keep link], the new paragraph takes that row and either half that is empty takes its kept properties. Shorter data changes nothing.
-split_fix(Doc d, int para, int[] dat) {
-  Para[] paragraph_list = d.body.paras;
+split_fix(Doc working_document, int para, int[] dat) {
+  Para[] paragraph_list = working_document.body.paras;
   if(len(dat) >= 5) {
     paragraph_list[para + 1].paragraph_property = dat[0];
     empty_fix(paragraph_list[para].txt, dat[1], dat[2]);
@@ -12,9 +12,9 @@ given editor_fixture_setup("ab|cd") ((import fixture_document), 0, []):((import 
 given editor_fixture_setup("|") ((import fixture_document), 0, [0, 5, -1, 6, -1]):((import fixture_document), 0, [0, 5, -1, 6, -1]) then editor_fixture_show:("[5:]|[6:]")
 
 // After a JOIN: when data is [cprop, link], a joined paragraph that came out empty takes those properties for its one empty run. Shorter data changes nothing.
-join_fix(Doc d, int para, int[] dat) {
+join_fix(Doc working_document, int para, int[] dat) {
   if(len(dat) >= 2) {
-    empty_fix(d.body.paras[para].txt, dat[0], dat[1]);
+    empty_fix(working_document.body.paras[para].txt, dat[0], dat[1]);
   }
 } return void;
 given editor_fixture_setup("") ((import fixture_document), 0, [5, -1]):((import fixture_document), 0, [5, -1]) then editor_fixture_show:("[5:]")
@@ -22,12 +22,12 @@ given editor_fixture_setup("") ((import fixture_document), 0, []):((import fixtu
 given editor_fixture_setup("ab") ((import fixture_document), 0, [5, -1]):((import fixture_document), 0, [5, -1]) then editor_fixture_show:("ab")
 
 // SPLIT, at = [para, off], data as split_fix reads it (or none: the new paragraph keeps the row). The inverse is the JOIN of the two halves, carrying the empty-run properties the paragraph had if it was empty.
-editor_apply_split(Doc d, Operation edit_operation) {
+editor_apply_split(Doc working_document, Operation edit_operation) {
   int para = edit_operation.at[0];
-  int[] keep_properties = text_keep(d.body.paras[para].txt);
-  body_split(d.body, para, edit_operation.at[1]);
-} chain (Doc d, Operation edit_operation) {
-  split_fix(d, para, edit_operation.data);
+  int[] keep_properties = text_keep(working_document.body.paras[para].txt);
+  body_split(working_document.body, para, edit_operation.at[1]);
+} chain (Doc working_document, Operation edit_operation) {
+  split_fix(working_document, para, edit_operation.data);
   int[] location = [para];
   Operation inverse = Operation((import edit_kind_join), location, keep_properties);
 } return Operation inverse;

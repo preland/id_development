@@ -1,11 +1,11 @@
 // Ctrl+Right: to the start of the next word, or from the end of a paragraph to the start of the next one.
-editor_position_word_next(Doc d, Position current_position) {
-  Para p = d.body.paras[current_position.para];
-  int off = utf8_code_points_word_next(p.txt.code_points, current_position.off);
-  int n = len(d.body.paras);
-} chain (Doc d, Position current_position) {
+editor_position_word_next(Doc working_document, Position current_position) {
+  Para working_paragraph = working_document.body.paras[current_position.para];
+  int off = utf8_code_points_word_next(working_paragraph.txt.code_points, current_position.off);
+  int item_count = len(working_document.body.paras);
+} chain (Doc working_document, Position current_position) {
   int para = current_position.para;
-  if(off == current_position.off && para + 1 < n) {
+  if(off == current_position.off && para + 1 < item_count) {
     para = para + 1;
     off = 0;
   }
@@ -16,14 +16,14 @@ given editor_fixture_setup("foo bar|baz") ((import fixture_document), Position(0
 given editor_fixture_setup("foo bar|baz") ((import fixture_document), Position(1, 3)):(Position(1, 3))
 
 // Ctrl+Left: to the start of the word before, or from the start of a paragraph to the end of the previous one.
-editor_position_word_previous(Doc d, Position current_position) {
-  Para p = d.body.paras[current_position.para];
-  int off = utf8_code_points_word_previous(p.txt.code_points, current_position.off);
+editor_position_word_previous(Doc working_document, Position current_position) {
+  Para working_paragraph = working_document.body.paras[current_position.para];
+  int off = utf8_code_points_word_previous(working_paragraph.txt.code_points, current_position.off);
   int para = current_position.para;
-} chain (Doc d, Position current_position) {
+} chain (Doc working_document, Position current_position) {
   if(off == current_position.off && para > 0) {
     para = para - 1;
-    off = document_paragraph_length(d.body.paras[para]);
+    off = document_paragraph_length(working_document.body.paras[para]);
   }
   Position position_result = Position(para, off);
 } return Position position_result;
@@ -32,13 +32,13 @@ given editor_fixture_setup("foo bar|baz") ((import fixture_document), Position(1
 given editor_fixture_setup("foo bar|baz") ((import fixture_document), Position(0, 0)):(Position(0, 0))
 
 // The position dir words from ps: -1 back, 1 forward, anything else stays.
-editor_position_word(Doc d, Position current_position, int position_word_direction) {
+editor_position_word(Doc working_document, Position current_position, int position_word_direction) {
   Position position_result = Position(current_position.para, current_position.off);
   if(position_word_direction < 0) {
-    position_result = editor_position_word_previous(d, current_position);
+    position_result = editor_position_word_previous(working_document, current_position);
   }
   if(position_word_direction > 0) {
-    position_result = editor_position_word_next(d, current_position);
+    position_result = editor_position_word_next(working_document, current_position);
   }
 } return Position position_result;
 given editor_fixture_setup("foo bar|baz") ((import fixture_document), Position(0, 4), -1):(Position(0, 0)) then calls editor_position_word_previous:[1]

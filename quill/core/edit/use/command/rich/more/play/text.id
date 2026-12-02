@@ -1,23 +1,23 @@
 // The typing and deleting verbs of ed_play: T types argt, E is Enter, B Backspace, W Ctrl+Backspace, D Delete, F Ctrl+Delete.
-editor_play_text(Doc d, Controller controller, int verb, string argument_text) {
+editor_play_text(Doc working_document, Controller controller, int verb, string argument_text) {
   if(verb == 84) {
-    editor_type_string(d, controller, argument_text);
+    editor_type_string(working_document, controller, argument_text);
   }
   if(verb == 69) {
-    editor_break(d, controller, 0);
+    editor_break(working_document, controller, 0);
   }
   if(verb == 66) {
-    editor_back(d, controller, 0);
+    editor_back(working_document, controller, 0);
   }
-} chain (Doc d, Controller controller, int verb, string argument_text) {
+} chain (Doc working_document, Controller controller, int verb, string argument_text) {
   if(verb == 87) {
-    editor_back(d, controller, 1);
+    editor_back(working_document, controller, 1);
   }
   if(verb == 68) {
-    editor_delete(d, controller, 0);
+    editor_delete(working_document, controller, 0);
   }
   if(verb == 70) {
-    editor_delete(d, controller, 1);
+    editor_delete(working_document, controller, 1);
   }
 } return void;
 given editor_fixture_setup("foo bar") given editor_fixture_selection_at(0, 7, 0, 7) ((import fixture_document), (import fixture_control), 87, ""):((import fixture_document), (import fixture_control), 87, "") then editor_fixture_show:("foo ")
@@ -28,25 +28,25 @@ given editor_fixture_setup("foo bar") given editor_fixture_selection_at(0, 3, 0,
 given editor_fixture_setup("foo bar") given editor_fixture_selection_at(0, 3, 0, 3) ((import fixture_document), (import fixture_control), 69, ""):((import fixture_document), (import fixture_control), 69, "") then editor_fixture_show:("foo| bar")
 
 // The history and clipboard verbs of ed_play: U undo, R redo, C copy, X cut, V paste what was copied (through its plain text, as the system clipboard would), P paste argt as foreign text.
-editor_play_history(Doc d, Controller controller, int verb, string argument_text) {
+editor_play_history(Doc working_document, Controller controller, int verb, string argument_text) {
   if(verb == 85) {
-    hist_undo(d, controller);
+    hist_undo(working_document, controller);
   }
   if(verb == 82) {
-    hist_redo(d, controller);
+    hist_redo(working_document, controller);
   }
   if(verb == 67) {
-    editor_copy(d, controller);
+    editor_copy(working_document, controller);
   }
-} chain (Doc d, Controller controller, int verb, string argument_text) {
+} chain (Doc working_document, Controller controller, int verb, string argument_text) {
   if(verb == 88) {
-    editor_cut(d, controller);
+    editor_cut(working_document, controller);
   }
   if(verb == 86) {
-    editor_paste(d, controller, frag_plain(controller.clip));
+    editor_paste(working_document, controller, frag_plain(controller.clip));
   }
   if(verb == 80) {
-    editor_paste(d, controller, argument_text);
+    editor_paste(working_document, controller, argument_text);
   }
 } return void;
 given editor_fixture_setup("ab") given editor_fixture_selection_at(0, 0, 0, 1) ((import fixture_document), (import fixture_control), 88, ""):((import fixture_document), (import fixture_control), 88, "") then editor_fixture_show:("b")

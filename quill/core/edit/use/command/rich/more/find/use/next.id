@@ -1,8 +1,8 @@
 // Find: the nearest match of needle (code points) from from, forward, or backward with edit_find_flag_back in flags; edit_find_flag_case in flags matches case. Answers 1 and writes the start of the match into spot, or answers 0. A match lies in one paragraph, and an empty needle matches nothing. To wrap around, the caller searches again from the start (or end) of the document.
-find_next(Doc d, Position from, int[] needle, int flags, Position spot) {
+find_next(Doc working_document, Position from, int[] needle, int flags, Position spot) {
   int result = 0;
   if(len(needle) > 0) {
-    result = find_scan(d, from, needle, flags, spot);
+    result = find_scan(working_document, from, needle, flags, spot);
   }
 } return int result;
 given editor_fixture_setup("one two one") given editor_fixture_hit(9, 9) ((import fixture_document), Position(0, 1), [111, 110, 101], 0, (import fixture_hit)):(1) then editor_fixture_hit_string:("0:8")
@@ -11,14 +11,14 @@ given editor_fixture_setup("One two") given editor_fixture_hit(9, 9) ((import fi
 given editor_fixture_setup("One two") given editor_fixture_hit(9, 9) ((import fixture_document), Position(0, 0), [111, 110, 101], 0, (import fixture_hit)):(1) then editor_fixture_hit_string:("0:0")
 
 // The offsets of the matches of needle in paragraph p, ascending and not overlapping (the next search starts after the last match), ignoring edit_find_flag_back. An empty needle has none.
-find_all(Para p, int[] needle, int flags) {
+find_all(Para working_paragraph, int[] needle, int flags) {
   int[] match_offsets = [];
   int forward_flags = flags & ~(import edit_find_flag_back);
-  int at = find_in(p, needle, 0, forward_flags);
-} chain (Para p, int[] needle, int flags) {
+  int at = find_in(working_paragraph, needle, 0, forward_flags);
+} chain (Para working_paragraph, int[] needle, int flags) {
   while(at >= 0 && len(needle) > 0) {
     push(match_offsets, at);
-    at = find_in(p, needle, at + len(needle), forward_flags);
+    at = find_in(working_paragraph, needle, at + len(needle), forward_flags);
   }
 } return int[] match_offsets;
 (Para(Text([97, 97, 97, 97, 97], [Run(5, 0, -1)], 0), Lay([], [], -1), 0), [97, 97], 0):([0, 2])

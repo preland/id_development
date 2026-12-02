@@ -1,9 +1,9 @@
 // Moves the caret of ctl by the layout hook (see ed_layout_hooks), on a copy of the selection so the hook may set the goal column, and then puts the result in ctl.sel.
-editor_move_hook(Doc d, Controller controller, int editor_move_hook_direction, int unit, int extend) {
+editor_move_hook(Doc working_document, Controller controller, int editor_move_hook_direction, int unit, int extend) {
   Selection selection_trial = editor_selection_copy(controller.selection);
   func(Doc, Selection, int, int) return void layout_move = (import editor_move_slot);
-  layout_move(d, selection_trial, editor_move_hook_direction, unit);
-} chain (Doc d, Controller controller, int editor_move_hook_direction, int unit, int extend) {
+  layout_move(working_document, selection_trial, editor_move_hook_direction, unit);
+} chain (Doc working_document, Controller controller, int editor_move_hook_direction, int unit, int extend) {
   editor_selection_put(controller.selection, selection_trial.caret.para, selection_trial.caret.off, extend);
   controller.selection.goal = selection_trial.goal;
 } return void;
@@ -11,21 +11,21 @@ given editor_fixture_setup("ab|cde|f") given editor_fixture_selection_at(1, 2, 1
 given editor_fixture_setup("ab|cde|f") given editor_fixture_selection_at(1, 2, 1, 2) ((import fixture_document), (import fixture_control), -1, 2, 1):((import fixture_document), (import fixture_control), -1, 2, 1) then editor_fixture_selection:("1:2-0:2")
 
 // Moves the caret dir units (docs/QUILL.md 4.3: dir -1 left or up, 1 right or down; unit 0 character, 1 word, 2 line, 3 paragraph, 4 page, 5 document). With extend 1 the anchor stays and the selection grows. The open undo step is closed and the pending typing row dropped, as any caret move does.
-editor_move(Doc d, Controller controller, int editor_move_direction, int unit, int extend) {
+editor_move(Doc working_document, Controller controller, int editor_move_direction, int unit, int extend) {
   editor_transaction_end(controller);
   typing_set(-1);
-  editor_move_to(d, controller, editor_move_direction, unit, extend);
+  editor_move_to(working_document, controller, editor_move_direction, unit, extend);
 } return void;
 given editor_fixture_setup("abc") ((import fixture_document), (import fixture_control), 1, 0, 0):((import fixture_document), (import fixture_control), 1, 0, 0) then editor_fixture_selection:("0:1-0:1")
 given editor_fixture_setup("abc") given typing_set(5) ((import fixture_document), (import fixture_control), 1, 5, 1):((import fixture_document), (import fixture_control), 1, 5, 1) then editor_fixture_selection:("0:0-0:3") then (import editor_typing_row)[0]:(-1)
 given editor_fixture_setup("abc") given editor_type((import fixture_document), (import fixture_control), 100) ((import fixture_document), (import fixture_control), -1, 0, 0):((import fixture_document), (import fixture_control), -1, 0, 0) then editor_fixture_history:("u1 r0 o-1 n1")
 
 // Picks the hook for the line and page units and the plain move for the others.
-editor_move_to(Doc d, Controller controller, int editor_move_to_direction, int unit, int extend) {
+editor_move_to(Doc working_document, Controller controller, int editor_move_to_direction, int unit, int extend) {
   if(unit == (import edit_unit_line) || unit == (import edit_unit_page)) {
-    editor_move_hook(d, controller, editor_move_to_direction, unit, extend);
+    editor_move_hook(working_document, controller, editor_move_to_direction, unit, extend);
   } else {
-    editor_move_position(d, controller, editor_move_to_direction, unit, extend);
+    editor_move_position(working_document, controller, editor_move_to_direction, unit, extend);
   }
 } return void;
 given editor_fixture_setup("ab|cde|f") given editor_fixture_selection_at(1, 1, 1, 1) ((import fixture_document), (import fixture_control), 1, 2, 0):((import fixture_document), (import fixture_control), 1, 2, 0) then editor_fixture_selection:("2:1-2:1")

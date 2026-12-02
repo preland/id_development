@@ -1,10 +1,10 @@
 // SET_RUNS, at = [para, lo, hi], data = run triples that cover lo..hi-1. The inverse sets the runs that were there.
-editor_apply_runs(Doc d, Operation edit_operation) {
-  Para p = d.body.paras[edit_operation.at[0]];
-  int[] old = runs_span(p.txt, edit_operation.at[1], edit_operation.at[2]);
-  text_runs_set(p.txt, edit_operation.at[1], edit_operation.at[2], edit_operation.data);
-} chain (Doc d, Operation edit_operation) {
-  para_stale(p);
+editor_apply_runs(Doc working_document, Operation edit_operation) {
+  Para working_paragraph = working_document.body.paras[edit_operation.at[0]];
+  int[] old = runs_span(working_paragraph.txt, edit_operation.at[1], edit_operation.at[2]);
+  text_runs_set(working_paragraph.txt, edit_operation.at[1], edit_operation.at[2], edit_operation.data);
+} chain (Doc working_document, Operation edit_operation) {
+  para_stale(working_paragraph);
   int[] location = list_copy(edit_operation.at);
   Operation inverse = Operation((import edit_kind_runs), location, old);
 } return Operation inverse;
@@ -13,12 +13,12 @@ given editor_fixture_setup("") ((import fixture_document), Operation(5, [0, 0, 0
 given editor_fixture_setup("a*bc*d") ((import fixture_document), Operation(5, [0, 0, 4], [4, 0, -1])):(Operation(5, [0, 0, 4], [1, 0, -1, 2, 8, -1, 1, 0, -1])) then editor_fixture_show:("abcd")
 
 // SET_PPROP, at = [para], data = [the new paragraph row]. The inverse sets the old one.
-editor_apply_paragraph_property(Doc d, Operation edit_operation) {
-  Para p = d.body.paras[edit_operation.at[0]];
-  int[] old = [p.paragraph_property];
-  p.paragraph_property = edit_operation.data[0];
-} chain (Doc d, Operation edit_operation) {
-  para_stale(p);
+editor_apply_paragraph_property(Doc working_document, Operation edit_operation) {
+  Para working_paragraph = working_document.body.paras[edit_operation.at[0]];
+  int[] old = [working_paragraph.paragraph_property];
+  working_paragraph.paragraph_property = edit_operation.data[0];
+} chain (Doc working_document, Operation edit_operation) {
+  para_stale(working_paragraph);
   int[] location = list_copy(edit_operation.at);
   Operation inverse = Operation((import edit_kind_paragraph_row), location, old);
 } return Operation inverse;

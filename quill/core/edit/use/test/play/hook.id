@@ -1,5 +1,5 @@
 // Test fixture: a hook that puts the caret at paragraph 7, offset dir + unit, so a case can tell it from the default one.
-editor_fixture_hook_mark(Doc d, Selection selection, int fixture_hook_mark_direction, int unit) {
+editor_fixture_hook_mark(Doc working_document, Selection selection, int fixture_hook_mark_direction, int unit) {
   editor_selection_put(selection, 7, fixture_hook_mark_direction + unit, 1);
 } return void;
 given editor_fixture_blank ((import fixture_document), Selection(Position(0, 0), Position(0, 0), -1), 1, 4):((import fixture_document), Selection(Position(0, 0), Position(7, 5), -1), 1, 4)
@@ -7,11 +7,11 @@ given editor_fixture_blank ((import fixture_document), Selection(Position(0, 0),
 
 // Test fixture: runs the installed layout hook for one page down from the start of a new document and answers caret paragraph * 1000 + caret offset.
 editor_hook_probe() {
-  Doc d = doc_new();
+  Doc working_document = doc_new();
   Selection selection = editor_selection_make(0, 0, 0, 0);
   func(Doc, Selection, int, int) return void layout_move = (import editor_move_slot);
 } chain () {
-  layout_move(d, selection, 1, 4);
+  layout_move(working_document, selection, 1, 4);
   int result = selection.caret.para * 1000 + selection.caret.off;
 } return int result;
 given editor_fixture_blank ():(0)

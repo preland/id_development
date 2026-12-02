@@ -1,6 +1,6 @@
 // The DEL_TEXT that undoes an insert of n code points at para, off: kp is what text_keep saw before, so a paragraph that was empty gets its empty run back.
-editor_inverse_delete(int para, int off, int n, int[] keep_properties) {
-  int[] location = [para, off, n, keep_properties[0], keep_properties[1]];
+editor_inverse_delete(int para, int off, int item_count, int[] keep_properties) {
+  int[] location = [para, off, item_count, keep_properties[0], keep_properties[1]];
   int[] none = [];
   Operation edit_operation = Operation((import edit_kind_delete), location, none);
 } return Operation edit_operation;
@@ -8,10 +8,10 @@ editor_inverse_delete(int para, int off, int n, int[] keep_properties) {
 (4, 0, 1, [5, 7]):(Operation(2, [4, 0, 1, 5, 7], []))
 
 // When the insert carries runs (at[3] of them, as triples after the code points), sets them over the n new code points.
-ins_runs(Text t, int off, int n, Operation edit_operation) {
+ins_runs(Text working_text, int off, int item_count, Operation edit_operation) {
   if(edit_operation.at[3] > 0) {
-    int[] runs = list_slice(edit_operation.data, n, 3 * edit_operation.at[3]);
-    text_runs_set(t, off, off + n, runs);
+    int[] runs = list_slice(edit_operation.data, item_count, 3 * edit_operation.at[3]);
+    text_runs_set(working_text, off, off + item_count, runs);
   }
 } return void;
 (Text([1, 2, 3], [Run(3, 0, -1)], 0), 1, 1, Operation(1, [0, 1, 0, 1], [9, 1, 5, 2])):(Text([1, 2, 3], [Run(1, 0, -1), Run(1, 5, 2), Run(1, 0, -1)], 1), 1, 1, Operation(1, [0, 1, 0, 1], [9, 1, 5, 2]))
@@ -19,17 +19,17 @@ ins_runs(Text t, int off, int n, Operation edit_operation) {
 (Text([1, 2, 3], [Run(3, 0, -1)], 0), 1, 1, Operation(1, [0, 1, 0, 0], [9])):(Text([1, 2, 3], [Run(3, 0, -1)], 0), 1, 1, Operation(1, [0, 1, 0, 0], [9]))
 
 // INS_TEXT, at = [para, off, cprop, nruns], data = the code points then nruns run triples (none: the new text takes cprop). The inverse is the DEL_TEXT of the same span.
-editor_apply_insert(Doc d, Operation edit_operation) {
-  Para p = d.body.paras[edit_operation.at[0]];
-  int[] keep_properties = text_keep(p.txt);
-  int n = len(edit_operation.data) - 3 * edit_operation.at[3];
-} chain (Doc d, Operation edit_operation) {
-  int[] code_points = list_slice(edit_operation.data, 0, n);
-  text_insert(p.txt, edit_operation.at[1], code_points, edit_operation.at[2]);
-  ins_runs(p.txt, edit_operation.at[1], n, edit_operation);
-} chain (Doc d, Operation edit_operation) {
-  para_stale(p);
-  Operation inverse = editor_inverse_delete(edit_operation.at[0], edit_operation.at[1], n, keep_properties);
+editor_apply_insert(Doc working_document, Operation edit_operation) {
+  Para working_paragraph = working_document.body.paras[edit_operation.at[0]];
+  int[] keep_properties = text_keep(working_paragraph.txt);
+  int item_count = len(edit_operation.data) - 3 * edit_operation.at[3];
+} chain (Doc working_document, Operation edit_operation) {
+  int[] code_points = list_slice(edit_operation.data, 0, item_count);
+  text_insert(working_paragraph.txt, edit_operation.at[1], code_points, edit_operation.at[2]);
+  ins_runs(working_paragraph.txt, edit_operation.at[1], item_count, edit_operation);
+} chain (Doc working_document, Operation edit_operation) {
+  para_stale(working_paragraph);
+  Operation inverse = editor_inverse_delete(edit_operation.at[0], edit_operation.at[1], item_count, keep_properties);
 } return Operation inverse;
 given editor_fixture_setup("ab") ((import fixture_document), Operation(1, [0, 1, 0, 0], [120])):(Operation(2, [0, 1, 1, -1, -1], [])) then editor_fixture_show:("axb")
 given editor_fixture_setup("") ((import fixture_document), Operation(1, [0, 0, 0, 0], [104])):(Operation(2, [0, 0, 1, 0, -1], [])) then editor_fixture_show:("h")

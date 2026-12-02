@@ -16,18 +16,18 @@ editor_inverse_insert(int para, int off, int[] code_points, int[] runs) {
 (0, 0, [], []):(Operation(1, [0, 0, 0, 0], []))
 
 // DEL_TEXT, at = [para, off, count, keep cprop, keep link]: removes count code points; when that empties the paragraph and keep cprop is not -1, the empty run gets those properties. The inverse is an INS_TEXT that brings back the code points and their runs.
-editor_apply_delete(Doc d, Operation edit_operation) {
-  Para p = d.body.paras[edit_operation.at[0]];
-  int lo = edit_operation.at[1];
-  int hi = lo + edit_operation.at[2];
-} chain (Doc d, Operation edit_operation) {
-  int[] code_points = list_slice(p.txt.code_points, lo, hi - lo);
-  int[] runs = runs_span(p.txt, lo, hi);
-  text_delete(p.txt, lo, hi);
-} chain (Doc d, Operation edit_operation) {
-  empty_fix(p.txt, edit_operation.at[3], edit_operation.at[4]);
-  para_stale(p);
-  Operation inverse = editor_inverse_insert(edit_operation.at[0], lo, code_points, runs);
+editor_apply_delete(Doc working_document, Operation edit_operation) {
+  Para working_paragraph = working_document.body.paras[edit_operation.at[0]];
+  int span_low = edit_operation.at[1];
+  int hi = span_low + edit_operation.at[2];
+} chain (Doc working_document, Operation edit_operation) {
+  int[] code_points = list_slice(working_paragraph.txt.code_points, span_low, hi - span_low);
+  int[] runs = runs_span(working_paragraph.txt, span_low, hi);
+  text_delete(working_paragraph.txt, span_low, hi);
+} chain (Doc working_document, Operation edit_operation) {
+  empty_fix(working_paragraph.txt, edit_operation.at[3], edit_operation.at[4]);
+  para_stale(working_paragraph);
+  Operation inverse = editor_inverse_insert(edit_operation.at[0], span_low, code_points, runs);
 } return Operation inverse;
 given editor_fixture_setup("abc") ((import fixture_document), Operation(2, [0, 1, 1, -1, -1], [])):(Operation(1, [0, 1, 0, 1], [98, 1, 0, -1])) then editor_fixture_show:("ac")
 given editor_fixture_setup("a*bc*d") ((import fixture_document), Operation(2, [0, 1, 2, -1, -1], [])):(Operation(1, [0, 1, 8, 1], [98, 99, 2, 8, -1])) then editor_fixture_show:("ad")

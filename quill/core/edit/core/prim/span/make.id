@@ -8,38 +8,38 @@ editor_apply_nothing() {
 given editor_fixture_setup("ab|cd") ():(Operation(0, [], []))
 
 // Applies one operation to the document and returns the operation that undoes it; applying that one returns an operation equal to this one in effect, which is what makes undo and redo one mechanism.
-editor_operation_apply(Doc d, Operation edit_operation) {
+editor_operation_apply(Doc working_document, Operation edit_operation) {
   Operation inverse = editor_apply_nothing();
-  int k = edit_operation.kind;
-  if(k == (import edit_kind_insert)) {
-    inverse = editor_apply_insert(d, edit_operation);
+  int operation_kind = edit_operation.kind;
+  if(operation_kind == (import edit_kind_insert)) {
+    inverse = editor_apply_insert(working_document, edit_operation);
   }
-} chain (Doc d, Operation edit_operation) {
-  if(k == (import edit_kind_delete)) {
-    inverse = editor_apply_delete(d, edit_operation);
+} chain (Doc working_document, Operation edit_operation) {
+  if(operation_kind == (import edit_kind_delete)) {
+    inverse = editor_apply_delete(working_document, edit_operation);
   }
-  if(k == (import edit_kind_split)) {
-    inverse = editor_apply_split(d, edit_operation);
+  if(operation_kind == (import edit_kind_split)) {
+    inverse = editor_apply_split(working_document, edit_operation);
   }
-  if(k == (import edit_kind_join)) {
-    inverse = editor_apply_join(d, edit_operation);
+  if(operation_kind == (import edit_kind_join)) {
+    inverse = editor_apply_join(working_document, edit_operation);
   }
-} chain (Doc d, Operation edit_operation) {
-  if(k == (import edit_kind_runs)) {
-    inverse = editor_apply_runs(d, edit_operation);
+} chain (Doc working_document, Operation edit_operation) {
+  if(operation_kind == (import edit_kind_runs)) {
+    inverse = editor_apply_runs(working_document, edit_operation);
   }
-  if(k == (import edit_kind_paragraph_row)) {
-    inverse = editor_apply_paragraph_property(d, edit_operation);
+  if(operation_kind == (import edit_kind_paragraph_row)) {
+    inverse = editor_apply_paragraph_property(working_document, edit_operation);
   }
-  if(k == (import edit_kind_insert_paragraph)) {
-    inverse = editor_apply_insert_paragraph(d, edit_operation);
+  if(operation_kind == (import edit_kind_insert_paragraph)) {
+    inverse = editor_apply_insert_paragraph(working_document, edit_operation);
   }
-} chain (Doc d, Operation edit_operation) {
-  if(k == (import edit_kind_delete_paragraph)) {
-    inverse = editor_apply_delete_paragraph(d, edit_operation);
+} chain (Doc working_document, Operation edit_operation) {
+  if(operation_kind == (import edit_kind_delete_paragraph)) {
+    inverse = editor_apply_delete_paragraph(working_document, edit_operation);
   }
-  if(k == (import edit_kind_page)) {
-    inverse = editor_apply_page(d, edit_operation);
+  if(operation_kind == (import edit_kind_page)) {
+    inverse = editor_apply_page(working_document, edit_operation);
   }
   editor_touch();
 } return Operation inverse;

@@ -1,9 +1,9 @@
 // 1 when paragraph para is a block the model does not edit (a table, a text box: paragraph row kind 1), 0 for text and for an index that is no paragraph.
-editor_is_solid_block(Doc d, int para) {
+editor_is_solid_block(Doc working_document, int para) {
   int result = 0;
-  if(para >= 0 && para < len(d.body.paras)) {
-    Para p = d.body.paras[para];
-    int kind = tab_get(d.fmt.paras, p.paragraph_property, (import quill_paragraph_kind));
+  if(para >= 0 && para < len(working_document.body.paras)) {
+    Para working_paragraph = working_document.body.paras[para];
+    int kind = tab_get(working_document.format_state.paras, working_paragraph.paragraph_property, (import quill_paragraph_kind));
     result = kind == 1;
   }
 } return int result;
@@ -13,12 +13,12 @@ given editor_fixture_setup("ab") given editor_fixture_opaque(0) ((import fixture
 given editor_fixture_setup("ab") given editor_fixture_opaque(0) ((import fixture_document), -1):(0)
 
 // Splits the paragraph at the caret in the open undo step with row pn for the new paragraph, and puts the caret at its start.
-editor_split_row(Doc d, Controller controller, int paragraph_row_index) {
+editor_split_row(Doc working_document, Controller controller, int paragraph_row_index) {
   int[] location = [controller.selection.caret.para, controller.selection.caret.off];
   int[] dat = [paragraph_row_index, -1, -1, -1, -1];
   Operation paragraph_split = Operation((import edit_kind_split), location, dat);
-} chain (Doc d, Controller controller, int paragraph_row_index) {
-  editor_run(d, controller, paragraph_split);
+} chain (Doc working_document, Controller controller, int paragraph_row_index) {
+  editor_run(working_document, controller, paragraph_split);
   editor_selection_put(controller.selection, controller.selection.caret.para + 1, 0, 0);
 } return void;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 2, 0, 2) given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 5):((import fixture_document), (import fixture_control), 5) then editor_fixture_show:("ab|{5}cd") then editor_fixture_selection:("1:0-1:0") then editor_fixture_history:("u1 r0 o0 n1")

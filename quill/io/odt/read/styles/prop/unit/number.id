@@ -1,17 +1,17 @@
 // Where the number in os_ss ends and its unit begins: past an optional sign, then digits and points.
 odt_named_number_end(string odt_named_number_end_text) {
-  int i = 0;
+  int position_index = 0;
   int odt_named_number_end_code = character_code_at(odt_named_number_end_text, 0);
   if(odt_named_number_end_code == 45 || odt_named_number_end_code == 43) {
-    i = 1;
+    position_index = 1;
   }
 } chain (string odt_named_number_end_text) {
-  odt_named_number_end_code = character_code_at(odt_named_number_end_text, i);
+  odt_named_number_end_code = character_code_at(odt_named_number_end_text, position_index);
   while(odt_named_number_end_code == 46 || character_is_digit(odt_named_number_end_code) == 1) {
-    i = i + 1;
-    odt_named_number_end_code = character_code_at(odt_named_number_end_text, i);
+    position_index = position_index + 1;
+    odt_named_number_end_code = character_code_at(odt_named_number_end_text, position_index);
   }
-} return int i;
+} return int position_index;
 ("12pt"):(2)
 ("-0.25in"):(5)
 ("pt"):(0)
@@ -36,11 +36,11 @@ odt_named_digit_fold(word[] odt_named_digit_fold_accumulator, int odt_named_digi
 // The digits of the number in os_ss[0..os_ie) as [mantissa, fraction digits]: "0.25" is [25, 2].
 odt_named_number_digits(string odt_named_number_digits_text, int odt_named_number_digits_end) {
   word[] odt_named_number_digits_accumulator = [0, 0, 0, 0];
-  int i = 0;
-  while(i < odt_named_number_digits_end) {
-    int odt_named_number_digits_code = character_code_at(odt_named_number_digits_text, i);
+  int position_index = 0;
+  while(position_index < odt_named_number_digits_end) {
+    int odt_named_number_digits_code = character_code_at(odt_named_number_digits_text, position_index);
     odt_named_digit_fold(odt_named_number_digits_accumulator, odt_named_number_digits_code);
-    i = i + 1;
+    position_index = position_index + 1;
   }
 } chain (string odt_named_number_digits_text, int odt_named_number_digits_end) {
   word[] odt_named_number_digits_result = [odt_named_number_digits_accumulator[0], odt_named_number_digits_accumulator[1]];

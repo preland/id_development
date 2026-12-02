@@ -1,17 +1,17 @@
 // What ost_load makes of the archive's styles.xml (none when it has none) and of the automatic styles of content.xml, the bytes xs. 0, or 50 and 51 when one of the two is not well-formed, with where kept for odt_error.
-orc_sty(Zip odt_read_styles_archive, Doc d, int[] xs, Odt_style_lookup odt_read_styles_styles) {
+orc_sty(Zip odt_read_styles_archive, Doc working_document, int[] entry_bytes, Odt_style_lookup odt_read_styles_styles) {
   int odt_read_styles_entry_index = zip_reader_find(odt_read_styles_archive, "styles.xml");
-  int[] sx = [];
+  int[] styles_bytes = [];
   if(odt_read_styles_entry_index >= 0) {
-    sx = zip_reader_read(odt_read_styles_archive, odt_read_styles_entry_index);
+    styles_bytes = zip_reader_read(odt_read_styles_archive, odt_read_styles_entry_index);
   }
-} chain (Zip odt_read_styles_archive, Doc d, int[] xs, Odt_style_lookup odt_read_styles_styles) {
-  int code = odt_style_load(d, sx, xs, odt_read_styles_styles);
-  int at = odt_style_fault_byte(sx);
+} chain (Zip odt_read_styles_archive, Doc working_document, int[] entry_bytes, Odt_style_lookup odt_read_styles_styles) {
+  int code = odt_style_load(working_document, styles_bytes, entry_bytes, odt_read_styles_styles);
+  int at = odt_style_fault_byte(styles_bytes);
   if(code == (import odt_read_styles_error_content)) {
-    at = odt_style_fault_byte(xs);
+    at = odt_style_fault_byte(entry_bytes);
   }
-} chain (Zip odt_read_styles_archive, Doc d, int[] xs, Odt_style_lookup odt_read_styles_styles) {
+} chain (Zip odt_read_styles_archive, Doc working_document, int[] entry_bytes, Odt_style_lookup odt_read_styles_styles) {
   if(code != 0) {
     orc_why("byte " + at);
   }

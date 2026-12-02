@@ -1,15 +1,15 @@
 // The bytes of a file, one per cell; an empty list for a file that is missing, empty or unreadable.
 orc_file_bytes(string path) {
-  int n = fs_size(path);
+  int item_count = fs_size(path);
   int h = fs_open(path, "r");
-  int[] xs = [];
+  int[] entry_bytes = [];
 } chain (string path) {
-  if(n > 0 && h >= 0) {
-    list_fill(xs, n, 0);
-    int got = fs_read(h, xs, n);
+  if(item_count > 0 && h >= 0) {
+    list_fill(entry_bytes, item_count, 0);
+    int got = fs_read(h, entry_bytes, item_count);
   }
   int odt_read_file_close_status = fs_close(h);
-} return int[] xs;
+} return int[] entry_bytes;
 given odt_read_fixture_make_file("abc") ((import odt_read_fixture_scratch_path)):([97, 98, 99]) then fs_remove((import odt_read_fixture_scratch_path)):(0)
 given odt_read_fixture_make_file("") ((import odt_read_fixture_scratch_path)):([]) then fs_remove((import odt_read_fixture_scratch_path)):(0)
 ("/nonexistent/none.odt"):([])
@@ -23,12 +23,12 @@ orc_why(string odt_read_why_message) {
 (""):() then (import odt_why):("")
 
 // 1 when the bytes of xs are exactly the bytes of s.
-orc_same(int[] xs, string odt_read_same_text) {
-  int same = len(xs) == len(odt_read_same_text);
-  int i = 0;
-  while(i < len(xs) && same == 1) {
-    same = xs[i] == character_code_at(odt_read_same_text, i);
-    i = i + 1;
+orc_same(int[] entry_bytes, string odt_read_same_text) {
+  int same = len(entry_bytes) == len(odt_read_same_text);
+  int position_index = 0;
+  while(position_index < len(entry_bytes) && same == 1) {
+    same = entry_bytes[position_index] == character_code_at(odt_read_same_text, position_index);
+    position_index = position_index + 1;
   }
 } return int same;
 ([104, 105], "hi"):(1)

@@ -1,16 +1,16 @@
 // An Enter or page break as one undo step: the selection is replaced, the paragraph split (see ed_split), and the step closed.
-editor_enter_do(Doc d, Controller controller, int editor_enter_do_break_kind) {
-  editor_begin_replace(d, controller);
-  editor_split(d, controller, editor_enter_do_break_kind);
+editor_enter_do(Doc working_document, Controller controller, int editor_enter_do_break_kind) {
+  editor_begin_replace(working_document, controller);
+  editor_split(working_document, controller, editor_enter_do_break_kind);
   editor_close_step(controller);
 } return void;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("a|d") then editor_fixture_history:("u1 r0 o-1 n2")
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 2, 0, 2) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_show:("ab|{9}cd")
 
 // Enter (brk 0): the selection is replaced by a paragraph break. The new paragraph keeps the row of the one it was split from, except that at the end of a paragraph it takes the style that follows (Heading 1 then Normal). Ctrl+Enter (brk 1) is a page break before the text after the caret, which starts a new paragraph with the break flag set. Ignored in a block the model does not edit.
-editor_break(Doc d, Controller controller, int editor_break_break_kind) {
-  if(editor_is_solid_block(d, controller.selection.caret.para) == 0) {
-    editor_enter_do(d, controller, editor_break_break_kind);
+editor_break(Doc working_document, Controller controller, int editor_break_break_kind) {
+  if(editor_is_solid_block(working_document, controller.selection.caret.para) == 0) {
+    editor_enter_do(working_document, controller, editor_break_break_kind);
   }
 } return void;
 given editor_fixture_setup("ab") given editor_fixture_selection_at(0, 1, 0, 1) ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("a|b") then editor_fixture_selection:("1:0-1:0")

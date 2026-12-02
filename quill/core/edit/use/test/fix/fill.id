@@ -1,17 +1,17 @@
 // Test fixture: one character of a spec. "*" turns bold on or off (togg[0]), "|" starts a paragraph, anything else is appended to the last paragraph with the bold setting in force.
-editor_fixture_character(Doc d, int code_point, int[] toggle_cell) {
-  int last = len(d.body.paras) - 1;
-  Para p = d.body.paras[last];
-  int character_property = tab_with_bits(d.fmt.chars, 0, (import quill_flag_bold), 2 * toggle_cell[0] - 1);
-} chain (Doc d, int code_point, int[] toggle_cell) {
+editor_fixture_character(Doc working_document, int code_point, int[] toggle_cell) {
+  int last = len(working_document.body.paras) - 1;
+  Para working_paragraph = working_document.body.paras[last];
+  int character_property = tab_with_bits(working_document.format_state.chars, 0, (import quill_flag_bold), 2 * toggle_cell[0] - 1);
+} chain (Doc working_document, int code_point, int[] toggle_cell) {
   if(code_point == 42) {
     toggle_cell[0] = 1 - toggle_cell[0];
   }
   if(code_point == 124) {
-    body_split(d.body, last, document_paragraph_length(p));
+    body_split(working_document.body, last, document_paragraph_length(working_paragraph));
   }
   if(code_point != 42 && code_point != 124) {
-    text_insert(p.txt, document_paragraph_length(p), [code_point], character_property);
+    text_insert(working_paragraph.txt, document_paragraph_length(working_paragraph), [code_point], character_property);
   }
 } return void;
 given editor_fixture_blank ((import fixture_document), 97, [0]):((import fixture_document), 97, [0]) then editor_fixture_show:("a")
@@ -20,22 +20,22 @@ given editor_fixture_blank ((import fixture_document), 124, [0]):((import fixtur
 given editor_fixture_blank ((import fixture_document), 98, [1]):((import fixture_document), 98, [1]) then editor_fixture_show:("*b*")
 
 // Test fixture: appends the paragraphs and bold runs of spec (see fx_char) to d.
-editor_fixture_fill(Doc d, string spec) {
+editor_fixture_fill(Doc working_document, string spec) {
   int[] toggle_cell = [0];
-  int i = 0;
-  while(i < len(spec)) {
-    editor_fixture_character(d, character_code_at(spec, i), toggle_cell);
-    i = i + 1;
+  int position_index = 0;
+  while(position_index < len(spec)) {
+    editor_fixture_character(working_document, character_code_at(spec, position_index), toggle_cell);
+    position_index = position_index + 1;
   }
 } return void;
 given editor_fixture_blank ((import fixture_document), "ab"):((import fixture_document), "ab") then editor_fixture_show:("ab")
 given editor_fixture_blank ((import fixture_document), "a*b*|c"):((import fixture_document), "a*b*|c") then editor_fixture_show:("a*b*|c")
 
 // Test fixture: gives paragraph para of the fixture document the paragraph style sid.
-editor_fixture_style(int para, int sid) {
-  Doc d = (import fixture_document);
-  Para p = d.body.paras[para];
-  p.paragraph_property = tab_with(d.fmt.paras, p.paragraph_property, (import quill_paragraph_style), sid);
+editor_fixture_style(int para, int style_identifier) {
+  Doc working_document = (import fixture_document);
+  Para working_paragraph = working_document.body.paras[para];
+  working_paragraph.paragraph_property = tab_with(working_document.format_state.paras, working_paragraph.paragraph_property, (import quill_paragraph_style), style_identifier);
 } return void;
 given editor_fixture_setup("ab") (0, 3):() then editor_fixture_show:("{9}ab")
 given editor_fixture_setup("a|b") (1, 0):() then editor_fixture_show:("a|b")

@@ -6,10 +6,10 @@ editor_control_new() {
   Transaction[] redo = [];
 } chain () {
   Hist history_record = Hist(undo, redo, -1);
-  Text[] txts = [];
+  Text[] fragment_texts = [];
   int[] paragraph_properties = [];
 } chain () {
-  Frag frag = Frag(txts, paragraph_properties, 1);
+  Frag frag = Frag(fragment_texts, paragraph_properties, 1);
   Controller controller = Controller(selection, history_record, frag);
   export int[] editor_typing_row = [-1, 0];
 } chain () {
@@ -20,9 +20,9 @@ editor_control_new() {
 ():(Controller(Selection(Position(0, 0), Position(0, 0), -1), Hist([], [], -1), Frag([], [], 1))) then calls editor_layout_hooks:[1]
 
 // Sets the pending typing row (-1 clears it); any caret move, undo or edit that is not typing clears it.
-typing_set(int val) {
+typing_set(int written_value) {
   int[] pend = (import editor_typing_row);
-  pend[0] = val;
+  pend[0] = written_value;
 } return void;
 given editor_fixture_blank (3):() then (import editor_typing_row)[0]:(3)
 given editor_fixture_blank (-1):() then (import editor_typing_row)[0]:(-1)

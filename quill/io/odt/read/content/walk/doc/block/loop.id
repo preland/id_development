@@ -4,7 +4,7 @@ orc_body(Odt_Read_Context odt_read_body_context, int at) {
   if(at == 1) {
     odt_read_body_event = orc_next(odt_read_body_context);
   }
-  while(odt_read_body_event > 0 && odt_read_body_context.cs.slots[(import odt_read_content_slot_done)] == 0) {
+  while(odt_read_body_event > 0 && odt_read_body_context.content_state.slots[(import odt_read_content_slot_done)] == 0) {
     odt_read_block_event(odt_read_body_context, odt_read_body_event);
     odt_read_body_event = orc_next(odt_read_body_context);
   }
@@ -23,7 +23,7 @@ odt_read_block_event(Odt_Read_Context odt_read_block_step_context, int odt_read_
 } return void;
 given odt_read_fixture_open("<text:p>a</text:p>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 1):() then odt_read_fixture_show:("P0 97, 1:0:-1, {0,0,0,0,0} |  | ")
 given odt_read_fixture_open("<r> </r>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(2) ((import odt_read_fixture_context), 3):() then odt_read_fixture_show:(" |  | ")
-given odt_read_fixture_open("<text:list></text:list>") given odt_read_fixture_step_events(1) given orc_list_open((import odt_read_fixture_context)) given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 2):() then (import odt_read_fixture_context).cs.slots:([0, 0, 0, 0, 11, 0, 0, 0])
+given odt_read_fixture_open("<text:list></text:list>") given odt_read_fixture_step_events(1) given orc_list_open((import odt_read_fixture_context)) given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 2):() then (import odt_read_fixture_context).content_state.slots:([0, 0, 0, 0, 11, 0, 0, 0])
 given odt_read_fixture_open("<text:p/>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4):() then odt_read_fixture_show:("P0  0:0:-1, {0,0,0,0,0} |  | ")
 
 // A block starts. Paragraphs and headings are read into the model, a list only changes the counters the paragraphs inside it read, a list item wrapper is stepped through, a declaration of the body is kept apart, and anything else is kept untouched as an opaque block.
@@ -48,5 +48,5 @@ given odt_read_fixture_open("<text:h text:outline-level='1'>A</text:h>") given o
 given odt_read_fixture_open("<table:table/>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4):() then odt_read_fixture_show:("P9 983040,91,84,97,98,108,101,93, 8:0:-1, {0,0,0,0,1} |  | table:table:0:<table:table/>,")
 given odt_read_fixture_open("<text:sequence-decls/>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4):() then odt_read_fixture_show:(" |  | text:sequence-decls:0:<text:sequence-decls/>,")
 given odt_read_fixture_open("<text:list-item/>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4):() then odt_read_fixture_show:(" |  | ")
-given odt_read_fixture_open("<text:list/>") given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4):() then (import odt_read_fixture_context).cs.slots:([0, 0, 0, 0, 0, 0, 0, 0])
-given odt_read_fixture_open("<text:list>") given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 1):() then (import odt_read_fixture_context).cs.slots:([1, 0, 0, 0, 0, 0, 0, 0])
+given odt_read_fixture_open("<text:list/>") given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4):() then (import odt_read_fixture_context).content_state.slots:([0, 0, 0, 0, 0, 0, 0, 0])
+given odt_read_fixture_open("<text:list>") given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 1):() then (import odt_read_fixture_context).content_state.slots:([1, 0, 0, 0, 0, 0, 0, 0])

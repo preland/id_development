@@ -1,14 +1,14 @@
 // Backspace at a bare caret: removes the code points ed_key_n counts as one undo step, or at the start of a paragraph joins it to the one before, which keeps its own row.
-editor_back_one(Doc d, Controller controller, int by_word) {
+editor_back_one(Doc working_document, Controller controller, int by_word) {
   int para = controller.selection.caret.para;
   int off = controller.selection.caret.off;
-  int n = editor_key_count(d, para, off, by_word, -1);
-} chain (Doc d, Controller controller, int by_word) {
-  if(n > 0) {
-    editor_delete_transaction(d, controller, para, off - n, n);
+  int item_count = editor_key_count(working_document, para, off, by_word, -1);
+} chain (Doc working_document, Controller controller, int by_word) {
+  if(item_count > 0) {
+    editor_delete_transaction(working_document, controller, para, off - item_count, item_count);
   }
-  if(n == 0 && para > 0) {
-    editor_join_transaction(d, controller, para - 1);
+  if(item_count == 0 && para > 0) {
+    editor_join_transaction(working_document, controller, para - 1);
   }
 } return void;
 given editor_fixture_setup("abc|de") given editor_fixture_selection_at(0, 2, 0, 2) ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("ac|de") then editor_fixture_selection:("0:1-0:1")
@@ -17,11 +17,11 @@ given editor_fixture_setup("abc") ((import fixture_document), (import fixture_co
 given editor_fixture_setup("ab|cd") given editor_fixture_opaque(1) given editor_fixture_selection_at(1, 1, 1, 1) ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("ab")
 
 // Backspace: removes the selection when there is one, else a code point, or with by_word 1 (Ctrl+Backspace) back to the start of the word. It is one undo step, and does nothing at the very start of the document.
-editor_back(Doc d, Controller controller, int by_word) {
+editor_back(Doc working_document, Controller controller, int by_word) {
   if(editor_selection_empty(controller.selection) == 0) {
-    editor_erase_transaction(d, controller);
+    editor_erase_transaction(working_document, controller);
   } else {
-    editor_back_one(d, controller, by_word);
+    editor_back_one(working_document, controller, by_word);
   }
 } return void;
 given editor_fixture_setup("abc") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("a")

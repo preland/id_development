@@ -1,13 +1,13 @@
 // The effective value of a character field for text with character row cprop in paragraph para: the flag fields (edit_selection_state_flag plus a flag bit) give 1 when the flag is on after the character style and the paragraph style are resolved, else 0; the others give the resolved value, -1 when nothing sets it.
-editor_selection_sample(Doc d, int para, int character_property, int field) {
-  Para p = d.body.paras[para];
-  int sid = tab_get(d.fmt.paras, p.paragraph_property, (import quill_paragraph_style));
+editor_selection_sample(Doc working_document, int para, int character_property, int field) {
+  Para working_paragraph = working_document.body.paras[para];
+  int style_identifier = tab_get(working_document.format_state.paras, working_paragraph.paragraph_property, (import quill_paragraph_style));
   int got = 0;
-} chain (Doc d, int para, int character_property, int field) {
+} chain (Doc working_document, int para, int character_property, int field) {
   if(field >= (import edit_selection_state_flag)) {
-    got = (style_bits(d.fmt, sid, character_property) & (field - (import edit_selection_state_flag))) != 0;
+    got = (style_bits(working_document.format_state, style_identifier, character_property) & (field - (import edit_selection_state_flag))) != 0;
   } else {
-    got = document_style_effective_character(d.fmt, sid, character_property, field);
+    got = document_style_effective_character(working_document.format_state, style_identifier, character_property, field);
   }
 } return int got;
 given editor_fixture_setup("a*b*") ((import fixture_document), 0, 8, 101):(1)
@@ -16,14 +16,14 @@ given editor_fixture_setup("ab") given editor_fixture_style(0, 3) ((import fixtu
 given editor_fixture_setup("ab") ((import fixture_document), 0, 0, 2):(24)
 
 // Folds one sample into acc = [field, samples seen, result]: the first sample is the result, and a later one that differs makes it -2 (mixed).
-editor_sample_fold(int[] acc, int got) {
-  if(acc[1] == 0) {
-    acc[2] = got;
+editor_sample_fold(int[] accumulator, int got) {
+  if(accumulator[1] == 0) {
+    accumulator[2] = got;
   }
-  if(acc[2] != got) {
-    acc[2] = -2;
+  if(accumulator[2] != got) {
+    accumulator[2] = -2;
   }
-  acc[1] = 1;
+  accumulator[1] = 1;
 } return void;
 ([5, 0, 0], 7):([5, 1, 7], 7)
 ([5, 1, 7], 8):([5, 1, -2], 8)
@@ -31,9 +31,9 @@ editor_sample_fold(int[] acc, int got) {
 ([5, 1, -2], 7):([5, 1, -2], 7)
 
 // Samples one character row of paragraph para into acc (see sel_sample and smp_fold).
-editor_sample_add(Doc d, int para, int character_property, int[] acc) {
-  int got = editor_selection_sample(d, para, character_property, acc[0]);
-  editor_sample_fold(acc, got);
+editor_sample_add(Doc working_document, int para, int character_property, int[] accumulator) {
+  int got = editor_selection_sample(working_document, para, character_property, accumulator[0]);
+  editor_sample_fold(accumulator, got);
 } return void;
 given editor_fixture_setup("a*b*") ((import fixture_document), 0, 8, [101, 0, 0]):((import fixture_document), 0, 8, [101, 1, 1])
 given editor_fixture_setup("a*b*") ((import fixture_document), 0, 0, [101, 1, 1]):((import fixture_document), 0, 0, [101, 1, -2])

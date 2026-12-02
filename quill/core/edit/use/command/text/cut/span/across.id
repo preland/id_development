@@ -1,32 +1,32 @@
 // Removes the text from pa to pb, which lie in different paragraphs, in the open undo step: the head of the last paragraph, the paragraphs between, the tail of the first one, and then the join of the two ends. The joined paragraph keeps the first one's row.
-editor_delete_across(Doc d, Controller controller, Position pa, Position pb) {
-  editor_delete_in(d, controller, pb.para, 0, pb.off);
-  editor_delete_middle(d, controller, pa.para + 1, pb.para);
-  editor_delete_in(d, controller, pa.para, pa.off, document_paragraph_length(d.body.paras[pa.para]) - pa.off);
-} chain (Doc d, Controller controller, Position pa, Position pb) {
-  editor_one_number_operation(d, controller, (import edit_kind_join), pa.para);
+editor_delete_across(Doc working_document, Controller controller, Position anchor_position, Position caret_end_position) {
+  editor_delete_in(working_document, controller, caret_end_position.para, 0, caret_end_position.off);
+  editor_delete_middle(working_document, controller, anchor_position.para + 1, caret_end_position.para);
+  editor_delete_in(working_document, controller, anchor_position.para, anchor_position.off, document_paragraph_length(working_document.body.paras[anchor_position.para]) - anchor_position.off);
+} chain (Doc working_document, Controller controller, Position anchor_position, Position caret_end_position) {
+  editor_one_number_operation(working_document, controller, (import edit_kind_join), anchor_position.para);
 } return void;
 given editor_fixture_setup("abc|def|ghi") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Position(0, 1), Position(2, 2)):((import fixture_document), (import fixture_control), Position(0, 1), Position(2, 2)) then editor_fixture_show:("ai") then editor_fixture_history:("u1 r0 o0 n4")
 given editor_fixture_setup("abc|def") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Position(0, 3), Position(1, 0)):((import fixture_document), (import fixture_control), Position(0, 3), Position(1, 0)) then editor_fixture_show:("abcdef")
 
 // Removes the selection of ctl, in the open undo step, and puts the caret where it began.
-editor_erase_do(Doc d, Controller controller, Position pa, Position pb) {
-  if(pa.para == pb.para) {
-    editor_delete_in(d, controller, pa.para, pa.off, pb.off - pa.off);
+editor_erase_do(Doc working_document, Controller controller, Position anchor_position, Position caret_end_position) {
+  if(anchor_position.para == caret_end_position.para) {
+    editor_delete_in(working_document, controller, anchor_position.para, anchor_position.off, caret_end_position.off - anchor_position.off);
   } else {
-    editor_delete_across(d, controller, pa, pb);
+    editor_delete_across(working_document, controller, anchor_position, caret_end_position);
   }
-  editor_selection_put(controller.selection, pa.para, pa.off, 0);
+  editor_selection_put(controller.selection, anchor_position.para, anchor_position.off, 0);
 } return void;
 given editor_fixture_setup("abcd") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Position(0, 1), Position(0, 3)):((import fixture_document), (import fixture_control), Position(0, 1), Position(0, 3)) then editor_fixture_show:("ad") then editor_fixture_selection:("0:1-0:1")
 given editor_fixture_setup("ab|cd") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Position(0, 1), Position(1, 1)):((import fixture_document), (import fixture_control), Position(0, 1), Position(1, 1)) then editor_fixture_show:("ad") then editor_fixture_selection:("0:1-0:1")
 
 // Removes the selected text in the open undo step; with nothing selected it does nothing.
-editor_erase(Doc d, Controller controller) {
-  Position pa = editor_selection_low(controller.selection);
-  Position pb = editor_selection_high(controller.selection);
+editor_erase(Doc working_document, Controller controller) {
+  Position anchor_position = editor_selection_low(controller.selection);
+  Position caret_end_position = editor_selection_high(controller.selection);
   if(editor_selection_empty(controller.selection) == 0) {
-    editor_erase_do(d, controller, pa, pb);
+    editor_erase_do(working_document, controller, anchor_position, caret_end_position);
   }
 } return void;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 3, 0, 1) given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_show:("ad") then editor_fixture_selection:("0:1-0:1")

@@ -1,9 +1,9 @@
 // Test fixture: run k of text t (which starts at code point at) as text: plain when its row is 0, between "*" when it is the bold-only row, else "[row:text]".
-editor_fixture_run(Doc d, Text t, int k, int at) {
-  string text = document_text_string(t, at, at + t.runs[k].len);
-  int character_property = t.runs[k].character_property;
-  int bold = tab_with_bits(d.fmt.chars, 0, (import quill_flag_bold), 1);
-} chain (Doc d, Text t, int k, int at) {
+editor_fixture_run(Doc working_document, Text working_text, int k, int at) {
+  string text = document_text_string(working_text, at, at + working_text.runs[k].len);
+  int character_property = working_text.runs[k].character_property;
+  int bold = tab_with_bits(working_document.format_state.chars, 0, (import quill_flag_bold), 1);
+} chain (Doc working_document, Text working_text, int k, int at) {
   if(character_property == bold) {
     text = "*" + text + "*";
   }
@@ -16,14 +16,14 @@ given editor_fixture_setup("ab") ((import fixture_document), Text([97, 98, 99], 
 given editor_fixture_setup("ab") ((import fixture_document), Text([97, 98, 99], [Run(1, 0, -1), Run(2, 3, -1)], 0), 0, 0):("a")
 
 // Test fixture: the runs of text t as text, each as fx_run writes it.
-editor_fixture_runs(Doc d, Text t) {
+editor_fixture_runs(Doc working_document, Text working_text) {
   string text = "";
   int k = 0;
   int at = 0;
-} chain (Doc d, Text t) {
-  while(k < len(t.runs)) {
-    text = text + editor_fixture_run(d, t, k, at);
-    at = at + t.runs[k].len;
+} chain (Doc working_document, Text working_text) {
+  while(k < len(working_text.runs)) {
+    text = text + editor_fixture_run(working_document, working_text, k, at);
+    at = at + working_text.runs[k].len;
     k = k + 1;
   }
 } return string text;
@@ -31,11 +31,11 @@ given editor_fixture_setup("ab") ((import fixture_document), Text([97, 98, 99], 
 given editor_fixture_setup("ab") ((import fixture_document), Text([], [Run(0, 0, -1)], 0)):("")
 
 // Test fixture: paragraph i as text: its runs behind "{row}" when its paragraph row is not 0.
-editor_fixture_paragraph(Doc d, int i) {
-  Para p = d.body.paras[i];
-  string text = editor_fixture_runs(d, p.txt);
-  if(p.paragraph_property != 0) {
-    text = "{" + p.paragraph_property + "}" + text;
+editor_fixture_paragraph(Doc working_document, int position_index) {
+  Para working_paragraph = working_document.body.paras[position_index];
+  string text = editor_fixture_runs(working_document, working_paragraph.txt);
+  if(working_paragraph.paragraph_property != 0) {
+    text = "{" + working_paragraph.paragraph_property + "}" + text;
   }
 } return string text;
 given editor_fixture_setup("ab*cd*e") ((import fixture_document), 0):("ab*cd*e")

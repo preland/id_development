@@ -1,8 +1,8 @@
 // The style a paragraph of style sid is followed by when Enter is pressed at its end (Heading 1 is followed by Normal); a style with no next, or an id that is no style, stays itself.
-style_next(Doc d, int sid) {
-  int next_style_index = sid;
-  if(sid >= 0 && sid < len(d.fmt.sty.styles) && d.fmt.sty.styles[sid].relations[(import quill_style_next)] >= 0) {
-    next_style_index = d.fmt.sty.styles[sid].relations[(import quill_style_next)];
+style_next(Doc working_document, int style_identifier) {
+  int next_style_index = style_identifier;
+  if(style_identifier >= 0 && style_identifier < len(working_document.format_state.sty.styles) && working_document.format_state.sty.styles[style_identifier].relations[(import quill_style_next)] >= 0) {
+    next_style_index = working_document.format_state.sty.styles[style_identifier].relations[(import quill_style_next)];
   }
 } return int next_style_index;
 given editor_fixture_setup("") ((import fixture_document), 3):(0)
@@ -10,23 +10,23 @@ given editor_fixture_setup("") ((import fixture_document), 6):(6)
 given editor_fixture_setup("") ((import fixture_document), 99):(99)
 
 // The paragraph row of the paragraph that Enter or a page break creates after one with row pprop: the same row with the page break set to brk, and at the end of the paragraph (atend 1) the style that follows its style.
-editor_paragraph_property_after(Doc d, int paragraph_property, int at_paragraph_end, int paragraph_after_break_kind) {
-  int paragraph_row_index = tab_with(d.fmt.paras, paragraph_property, (import quill_paragraph_break_before), paragraph_after_break_kind);
-  int paragraph_after_next_style_index = style_next(d, tab_get(d.fmt.paras, paragraph_row_index, (import quill_paragraph_style)));
+editor_paragraph_property_after(Doc working_document, int paragraph_property, int at_paragraph_end, int paragraph_after_break_kind) {
+  int paragraph_row_index = tab_with(working_document.format_state.paras, paragraph_property, (import quill_paragraph_break_before), paragraph_after_break_kind);
+  int paragraph_after_next_style_index = style_next(working_document, tab_get(working_document.format_state.paras, paragraph_row_index, (import quill_paragraph_style)));
   if(at_paragraph_end == 1) {
-    paragraph_row_index = tab_with(d.fmt.paras, paragraph_row_index, (import quill_paragraph_style), paragraph_after_next_style_index);
+    paragraph_row_index = tab_with(working_document.format_state.paras, paragraph_row_index, (import quill_paragraph_style), paragraph_after_next_style_index);
   }
 } return int paragraph_row_index;
 given editor_fixture_setup("") ((import fixture_document), 0, 1, 0):(0)
 given editor_fixture_setup("") ((import fixture_document), 0, 0, 1):(9)
 
 // Splits the paragraph at the caret in the open undo step and puts the caret at the start of the new paragraph, which gets the row pprop_after says (a page break goes before it when brk is 1).
-editor_split(Doc d, Controller controller, int editor_split_break_kind) {
-  Para p = d.body.paras[controller.selection.caret.para];
-  int at_paragraph_end = controller.selection.caret.off == document_paragraph_length(p) && editor_split_break_kind == 0;
-  int paragraph_row_index = editor_paragraph_property_after(d, p.paragraph_property, at_paragraph_end, editor_split_break_kind);
-} chain (Doc d, Controller controller, int editor_split_break_kind) {
-  editor_split_row(d, controller, paragraph_row_index);
+editor_split(Doc working_document, Controller controller, int editor_split_break_kind) {
+  Para working_paragraph = working_document.body.paras[controller.selection.caret.para];
+  int at_paragraph_end = controller.selection.caret.off == document_paragraph_length(working_paragraph) && editor_split_break_kind == 0;
+  int paragraph_row_index = editor_paragraph_property_after(working_document, working_paragraph.paragraph_property, at_paragraph_end, editor_split_break_kind);
+} chain (Doc working_document, Controller controller, int editor_split_break_kind) {
+  editor_split_row(working_document, controller, paragraph_row_index);
 } return void;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 2, 0, 2) given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 0):((import fixture_document), (import fixture_control), 0) then editor_fixture_show:("ab|cd") then editor_fixture_selection:("1:0-1:0")
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 2, 0, 2) given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 1):((import fixture_document), (import fixture_control), 1) then editor_fixture_show:("ab|{9}cd")

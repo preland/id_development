@@ -1,6 +1,6 @@
 // Applies op eo to the document and records its inverse in the open undo step.
-editor_run(Doc d, Controller controller, Operation edit_operation) {
-  Operation inverse = editor_operation_apply(d, edit_operation);
+editor_run(Doc working_document, Controller controller, Operation edit_operation) {
+  Operation inverse = editor_operation_apply(working_document, edit_operation);
   hist_note(controller, inverse);
 } return void;
 given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Operation(2, [0, 0, 1, -1, -1], [])):((import fixture_document), (import fixture_control), Operation(2, [0, 0, 1, -1, -1], [])) then editor_fixture_show:("b") then editor_fixture_history:("u1 r0 o0 n1")
@@ -8,20 +8,20 @@ given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_
 given editor_fixture_setup("ab") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), Operation(0, [], [])):((import fixture_document), (import fixture_control), Operation(0, [], [])) then editor_fixture_show:("ab") then editor_fixture_history:("u1 r0 o0 n0")
 
 // Opens a new undo step and removes the selection in it, so that what is typed or pasted next replaces the selection and undoes with it.
-editor_begin_replace(Doc d, Controller controller) {
+editor_begin_replace(Doc working_document, Controller controller) {
   editor_transaction_begin(controller);
-  editor_erase(d, controller);
+  editor_erase(working_document, controller);
 } return void;
 given editor_fixture_setup("abc") given editor_fixture_selection_at(0, 1, 0, 2) ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_show:("ac") then editor_fixture_history:("u1 r0 o0 n1") then editor_fixture_selection:("0:1-0:1")
 given editor_fixture_setup("abc") ((import fixture_document), (import fixture_control)):((import fixture_document), (import fixture_control)) then editor_fixture_show:("abc") then editor_fixture_history:("u1 r0 o0 n0")
 
 // Inserts the code points cps at the caret in the character row ed_cprop gives, and moves the caret after them; the pending typing row is used up. The step must already be open.
-editor_put_code_points(Doc d, Controller controller, int[] code_points) {
-  int character_property = editor_character_property(d, controller);
+editor_put_code_points(Doc working_document, Controller controller, int[] code_points) {
+  int character_property = editor_character_property(working_document, controller);
   int[] location = [controller.selection.caret.para, controller.selection.caret.off, character_property, 0];
   Operation insertion = Operation((import edit_kind_insert), location, code_points);
-} chain (Doc d, Controller controller, int[] code_points) {
-  editor_run(d, controller, insertion);
+} chain (Doc working_document, Controller controller, int[] code_points) {
+  editor_run(working_document, controller, insertion);
   editor_selection_put(controller.selection, controller.selection.caret.para, controller.selection.caret.off + len(code_points), 0);
   typing_set(-1);
 } return void;

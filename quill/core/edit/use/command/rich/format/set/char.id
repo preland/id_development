@@ -1,44 +1,44 @@
 // The value to write for a character-format change in paragraph para: value itself, except that -2 means "off, as plainly as possible": unset, unless the paragraph's style turns the flag on, when it must be an explicit 0.
-editor_format_value(Doc d, int para, int field, int value) {
-  Para p = d.body.paras[para];
-  int sid = tab_get(d.fmt.paras, p.paragraph_property, (import quill_paragraph_style));
-  int val = value;
-} chain (Doc d, int para, int field, int value) {
+editor_format_value(Doc working_document, int para, int field, int value) {
+  Para working_paragraph = working_document.body.paras[para];
+  int style_identifier = tab_get(working_document.format_state.paras, working_paragraph.paragraph_property, (import quill_paragraph_style));
+  int written_value = value;
+} chain (Doc working_document, int para, int field, int value) {
   if(value == -2) {
-    val = -1;
+    written_value = -1;
   }
-  if(value == -2 && (style_bits(d.fmt, sid, 0) & (field - (import edit_selection_state_flag))) != 0) {
-    val = 0;
+  if(value == -2 && (style_bits(working_document.format_state, style_identifier, 0) & (field - (import edit_selection_state_flag))) != 0) {
+    written_value = 0;
   }
-} return int val;
+} return int written_value;
 given editor_fixture_setup("ab") ((import fixture_document), 0, 101, -2):(-1)
 given editor_fixture_setup("ab") ((import fixture_document), 0, 101, 1):(1)
 given editor_fixture_setup("ab") given editor_fixture_style(0, 3) ((import fixture_document), 0, 101, -2):(0)
 given editor_fixture_setup("ab") given editor_fixture_style(0, 3) ((import fixture_document), 0, 102, -2):(-1)
 
 // The character row equal to row cprop with field changed: a flag (field from edit_selection_state_flag, the flag bit added) is turned on by 1, off by 0, unset by -1, off plainly by -2 (see fmt_val); any other field is set to value.
-editor_format_row(Doc d, int para, int character_property, int field, int value) {
-  int val = editor_format_value(d, para, field, value);
-  int nc = character_property;
+editor_format_row(Doc working_document, int para, int character_property, int field, int value) {
+  int written_value = editor_format_value(working_document, para, field, value);
+  int new_character_row = character_property;
   blank;
-} chain (Doc d, int para, int character_property, int field, int value) {
+} chain (Doc working_document, int para, int character_property, int field, int value) {
   if(field >= (import edit_selection_state_flag)) {
-    nc = tab_with_bits(d.fmt.chars, character_property, field - (import edit_selection_state_flag), val);
+    new_character_row = tab_with_bits(working_document.format_state.chars, character_property, field - (import edit_selection_state_flag), written_value);
   } else {
-    nc = tab_with(d.fmt.chars, character_property, field, val);
+    new_character_row = tab_with(working_document.format_state.chars, character_property, field, written_value);
   }
-} return int nc;
+} return int new_character_row;
 given editor_fixture_setup("ab") ((import fixture_document), 0, 0, 101, 1):(8)
 given editor_fixture_setup("ab") ((import fixture_document), 0, 0, 2, 24):(8)
 given editor_fixture_setup("a*b*") ((import fixture_document), 0, 8, 101, -2):(0)
 
 // Applies the change fmt_row describes to code points lo..hi-1 of text t (a copy of paragraph para's), splitting and merging runs as the model does.
-editor_format_text(Doc d, int para, Text t, int lo, int hi, int field, int value) {
-  int val = editor_format_value(d, para, field, value);
+editor_format_text(Doc working_document, int para, Text working_text, int span_low, int hi, int field, int value) {
+  int written_value = editor_format_value(working_document, para, field, value);
   if(field >= (import edit_selection_state_flag)) {
-    text_apply(t, lo, hi, (d.fmt.chars), (field - (import edit_selection_state_flag)), val, (import quill_mode_bits));
+    text_apply(working_text, span_low, hi, (working_document.format_state.chars), (field - (import edit_selection_state_flag)), written_value, (import quill_mode_bits));
   } else {
-    text_apply(t, lo, hi, d.fmt.chars, field, val, (import quill_mode_field));
+    text_apply(working_text, span_low, hi, working_document.format_state.chars, field, written_value, (import quill_mode_field));
   }
 } return void;
 given editor_fixture_setup("ab") ((import fixture_document), 0, Text([1, 2, 3], [Run(3, 0, -1)], 0), 1, 2, 101, 1):((import fixture_document), 0, Text([1, 2, 3], [Run(1, 0, -1), Run(1, 8, -1), Run(1, 0, -1)], 1), 1, 2, 101, 1)

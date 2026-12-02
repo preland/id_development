@@ -1,9 +1,9 @@
 // Sets every step-th entry from the second to 0: with step 3 that is each run triple's character row (nothing set), and lengths and links stay.
 runs_zero(int[] runs, int step) {
-  int i = 1;
-  while(i < len(runs)) {
-    runs[i] = 0;
-    i = i + step;
+  int position_index = 1;
+  while(position_index < len(runs)) {
+    runs[position_index] = 0;
+    position_index = position_index + step;
   }
 } return void;
 ([2, 5, -1, 1, 8, 3], 3):([2, 0, -1, 1, 0, 3])
@@ -11,17 +11,17 @@ runs_zero(int[] runs, int step) {
 ([], 3):([])
 
 // For ed_over: in code points lo..hi-1 of paragraph para, applies the character change acc = [field, value] (see fmt_row) as one SET_RUNS in the open undo step, or does nothing when the runs would come out unchanged.
-editor_format_runs(Doc d, Controller controller, int para, int lo, int hi, int[] acc) {
-  Para p = d.body.paras[para];
-  Text t = text_copy(p.txt);
-  editor_format_text(d, para, t, lo, hi, acc[0], acc[1]);
-} chain (Doc d, Controller controller, int para, int lo, int hi, int[] acc) {
-  int[] runs = runs_span(t, lo, hi);
-  int[] old = runs_span(p.txt, lo, hi);
+editor_format_runs(Doc working_document, Controller controller, int para, int span_low, int hi, int[] accumulator) {
+  Para working_paragraph = working_document.body.paras[para];
+  Text working_text = text_copy(working_paragraph.txt);
+  editor_format_text(working_document, para, working_text, span_low, hi, accumulator[0], accumulator[1]);
+} chain (Doc working_document, Controller controller, int para, int span_low, int hi, int[] accumulator) {
+  int[] runs = runs_span(working_text, span_low, hi);
+  int[] old = runs_span(working_paragraph.txt, span_low, hi);
   if(document_integers_equal(runs, old) == 0) {
-    int[] location = [para, lo, hi];
+    int[] location = [para, span_low, hi];
     Operation run_change = Operation((import edit_kind_runs), location, runs);
-    editor_run(d, controller, run_change);
+    editor_run(working_document, controller, run_change);
   }
 } return void;
 given editor_fixture_setup("abcd") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 0, 1, 3, [101, 1]):((import fixture_document), (import fixture_control), 0, 1, 3, [101, 1]) then editor_fixture_show:("a*bc*d") then editor_fixture_history:("u1 r0 o0 n1")
@@ -30,12 +30,12 @@ given editor_fixture_setup("") given editor_transaction_begin((import fixture_co
 given editor_fixture_setup("abcd") given editor_transaction_begin((import fixture_control)) ((import fixture_document), (import fixture_control), 0, 2, 2, [101, 1]):((import fixture_document), (import fixture_control), 0, 2, 2, [101, 1]) then editor_fixture_history:("u1 r0 o0 n0")
 
 // Sets the pending typing row, the one row the next typed character takes: the row at the caret with the change [field, value]. Any caret move or edit drops it. The open undo step is closed.
-editor_set_pending(Doc d, Controller controller, int field, int value) {
+editor_set_pending(Doc working_document, Controller controller, int field, int value) {
   editor_transaction_end(controller);
-  int character_property = editor_character_property(d, controller);
-  int nc = editor_format_row(d, controller.selection.caret.para, character_property, field, value);
-} chain (Doc d, Controller controller, int field, int value) {
-  typing_set(nc);
+  int character_property = editor_character_property(working_document, controller);
+  int new_character_row = editor_format_row(working_document, controller.selection.caret.para, character_property, field, value);
+} chain (Doc working_document, Controller controller, int field, int value) {
+  typing_set(new_character_row);
 } return void;
 given editor_fixture_setup("ab") ((import fixture_document), (import fixture_control), 101, 1):((import fixture_document), (import fixture_control), 101, 1) then (import editor_typing_row)[0]:(8)
 given editor_fixture_setup("a*b*") given editor_fixture_selection_at(0, 2, 0, 2) ((import fixture_document), (import fixture_control), 101, -2):((import fixture_document), (import fixture_control), 101, -2) then (import editor_typing_row)[0]:(0)

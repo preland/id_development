@@ -1,14 +1,14 @@
 // The offset of the nearest match of needle in paragraph p that starts at or after lim, or with edit_find_flag_back the nearest one that ends at or before lim; -1 when there is none.
-find_in(Para p, int[] needle, int limit_offset, int flags) {
+find_in(Para working_paragraph, int[] needle, int limit_offset, int flags) {
   int back = (flags & (import edit_find_flag_back)) != 0;
   int at = -1;
-  int i = fixed_point_minimum(limit_offset, document_paragraph_length(p)) - back * len(needle);
-} chain (Para p, int[] needle, int limit_offset, int flags) {
-  while(i >= 0 && i + len(needle) <= document_paragraph_length(p) && at < 0) {
-    if(find_at(p, needle, i, flags) == 1) {
-      at = i;
+  int position_index = fixed_point_minimum(limit_offset, document_paragraph_length(working_paragraph)) - back * len(needle);
+} chain (Para working_paragraph, int[] needle, int limit_offset, int flags) {
+  while(position_index >= 0 && position_index + len(needle) <= document_paragraph_length(working_paragraph) && at < 0) {
+    if(find_at(working_paragraph, needle, position_index, flags) == 1) {
+      at = position_index;
     }
-    i = i + 1 - 2 * back;
+    position_index = position_index + 1 - 2 * back;
   }
 } return int at;
 (Para(Text([97, 98, 97, 98], [Run(4, 0, -1)], 0), Lay([], [], -1), 0), [97, 98], 1, 0):(2)
@@ -19,15 +19,15 @@ find_in(Para p, int[] needle, int limit_offset, int flags) {
 (Para(Text([97, 98, 97, 98], [Run(4, 0, -1)], 0), Lay([], [], -1), 0), [120], 0, 0):(-1)
 
 // The match in paragraph para when searching from position from: the first paragraph is searched from from.off, any other one from its start (its end when searching backwards).
-find_row(Doc d, Position from, int para, int[] needle, int flags) {
-  Para p = d.body.paras[para];
+find_row(Doc working_document, Position from, int para, int[] needle, int flags) {
+  Para working_paragraph = working_document.body.paras[para];
   int back = (flags & (import edit_find_flag_back)) != 0;
   int limit_offset = from.off;
-} chain (Doc d, Position from, int para, int[] needle, int flags) {
+} chain (Doc working_document, Position from, int para, int[] needle, int flags) {
   if(para != from.para) {
-    limit_offset = back * document_paragraph_length(p);
+    limit_offset = back * document_paragraph_length(working_paragraph);
   }
-  int at = find_in(p, needle, limit_offset, flags);
+  int at = find_in(working_paragraph, needle, limit_offset, flags);
 } return int at;
 given editor_fixture_setup("ab|cab") ((import fixture_document), Position(0, 1), 0, [97, 98], 0):(-1)
 given editor_fixture_setup("ab|cab") ((import fixture_document), Position(0, 1), 1, [97, 98], 0):(1)
@@ -35,19 +35,19 @@ given editor_fixture_setup("ab|cab") ((import fixture_document), Position(1, 3),
 given editor_fixture_setup("ab|cab") ((import fixture_document), Position(1, 3), 1, [97, 98], 2):(1)
 
 // Looks for needle from from in the document, forward or (edit_find_flag_back) backward, paragraph by paragraph, and on a match writes its start into spot and answers 1; 0 when there is none. A match never spans paragraphs.
-find_scan(Doc d, Position from, int[] needle, int flags, Position spot) {
+find_scan(Doc working_document, Position from, int[] needle, int flags, Position spot) {
   int back = (flags & (import edit_find_flag_back)) != 0;
   int para = from.para;
   int at = -1;
-} chain (Doc d, Position from, int[] needle, int flags, Position spot) {
+} chain (Doc working_document, Position from, int[] needle, int flags, Position spot) {
   int hit_paragraph = para;
-  while(para >= 0 && para < len(d.body.paras) && at < 0) {
-    at = find_row(d, from, para, needle, flags);
+  while(para >= 0 && para < len(working_document.body.paras) && at < 0) {
+    at = find_row(working_document, from, para, needle, flags);
     hit_paragraph = para;
     para = para + 1 - 2 * back;
   }
   int result = at >= 0;
-} chain (Doc d, Position from, int[] needle, int flags, Position spot) {
+} chain (Doc working_document, Position from, int[] needle, int flags, Position spot) {
   if(result == 1) {
     spot.para = hit_paragraph;
     spot.off = at;

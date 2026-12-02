@@ -31,21 +31,21 @@ editor_fixture_code(string dump_before, string dump_applied, string dump_undone,
 
 // Test fixture: applies primitive k of the table to the fixture document, then its inverse, then the inverse of that, and returns fx_code of the four doc_dump strings, or 4 when a document invariant (doc_check) broke on the way.
 editor_fixture_twice(int k) {
-  Doc d = (import fixture_document);
-  string dump_before = doc_dump(d);
-  Operation inverse = editor_operation_apply(d, editor_fixture_operation(k));
+  Doc working_document = (import fixture_document);
+  string dump_before = doc_dump(working_document);
+  Operation inverse = editor_operation_apply(working_document, editor_fixture_operation(k));
 } chain (int k) {
-  string dump_applied = doc_dump(d);
-  int check_result = doc_check(d);
-  Operation inverse_of_inverse = editor_operation_apply(d, inverse);
+  string dump_applied = doc_dump(working_document);
+  int check_result = doc_check(working_document);
+  Operation inverse_of_inverse = editor_operation_apply(working_document, inverse);
 } chain (int k) {
-  string dump_undone = doc_dump(d);
-  check_result = check_result + doc_check(d);
-  Operation inverse_of_inverse_again = editor_operation_apply(d, inverse_of_inverse);
+  string dump_undone = doc_dump(working_document);
+  check_result = check_result + doc_check(working_document);
+  Operation inverse_of_inverse_again = editor_operation_apply(working_document, inverse_of_inverse);
 } chain (int k) {
-  string dump_redone = doc_dump(d);
+  string dump_redone = doc_dump(working_document);
   int code = editor_fixture_code(dump_before, dump_applied, dump_undone, dump_redone);
-  if(code == 0 && check_result + doc_check(d) != 0) {
+  if(code == 0 && check_result + doc_check(working_document) != 0) {
     code = 4;
   }
 } return int code;

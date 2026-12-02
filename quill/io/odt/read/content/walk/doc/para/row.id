@@ -1,9 +1,9 @@
 // The paragraph row for a style name: the row ost_row says it stands for (an automatic style's parent and page break, a named style's own row, Normal for a name the document does not know). A text:h with no style name is a heading of its outline level, which is capped at 3.
-odt_read_paragraph_style_row(Odt_Read_Context odt_read_style_row_context, string odt_read_style_row_style_name, int lvl) {
-  int odt_read_style_row_result = odt_style_lookup_row(odt_read_style_row_context.cs.look.odt_read_style_lookup, "p:", odt_read_style_row_style_name);
-  int odt_read_style_row_heading_style = 2 + lvl - (lvl > 3) * (lvl - 3);
-  if(odt_read_style_row_style_name == "" && lvl > 0) {
-    odt_read_style_row_result = tab_with(odt_read_style_row_context.d.fmt.paras, 0, (import quill_paragraph_style), odt_read_style_row_heading_style);
+odt_read_paragraph_style_row(Odt_Read_Context odt_read_style_row_context, string odt_read_style_row_style_name, int level) {
+  int odt_read_style_row_result = odt_style_lookup_row(odt_read_style_row_context.content_state.look.odt_read_style_lookup, "p:", odt_read_style_row_style_name);
+  int odt_read_style_row_heading_style = 2 + level - (level > 3) * (level - 3);
+  if(odt_read_style_row_style_name == "" && level > 0) {
+    odt_read_style_row_result = tab_with(odt_read_style_row_context.working_document.format_state.paras, 0, (import quill_paragraph_style), odt_read_style_row_heading_style);
   }
 } return int odt_read_style_row_result;
 given odt_read_fixture_open("<a/>") ((import odt_read_fixture_context), "", 0):(0)
@@ -14,16 +14,16 @@ given odt_read_fixture_open("<r><office:styles><style:style style:name='Quote2' 
 
 // The row rw with the list the paragraph sits in and its level (0 to 2, deeper lists count as 2), when it sits in one.
 odt_read_paragraph_list_row(Odt_Read_Context odt_read_list_row_context, int odt_read_list_row_base) {
-  int lvl = odt_read_list_row_context.cs.slots[(import odt_read_content_slot_level)];
-  int id = odt_read_list_row_context.cs.slots[(import odt_read_content_slot_list)];
-  int lev = lvl - 1 - (lvl > 3) * (lvl - 3);
+  int level = odt_read_list_row_context.content_state.slots[(import odt_read_content_slot_level)];
+  int identifier = odt_read_list_row_context.content_state.slots[(import odt_read_content_slot_list)];
+  int lev = level - 1 - (level > 3) * (level - 3);
 } chain (Odt_Read_Context odt_read_list_row_context, int odt_read_list_row_base) {
-  int pp = odt_read_list_row_base;
-  if(lvl > 0 && id > 0) {
-    pp = tab_with(odt_read_list_row_context.d.fmt.paras, odt_read_list_row_base, (import quill_paragraph_list), id);
-    pp = tab_with(odt_read_list_row_context.d.fmt.paras, pp, (import quill_paragraph_level), lev);
+  int reader_paragraph_row = odt_read_list_row_base;
+  if(level > 0 && identifier > 0) {
+    reader_paragraph_row = tab_with(odt_read_list_row_context.working_document.format_state.paras, odt_read_list_row_base, (import quill_paragraph_list), identifier);
+    reader_paragraph_row = tab_with(odt_read_list_row_context.working_document.format_state.paras, reader_paragraph_row, (import quill_paragraph_level), lev);
   }
-} return int pp;
+} return int reader_paragraph_row;
 given odt_read_fixture_open("<a/>") ((import odt_read_fixture_context), 0):(0)
 given odt_read_fixture_open("<a/>") given odt_read_fixture_set_slot(0, 1) ((import odt_read_fixture_context), 0):(0)
 given odt_read_fixture_open("<a/>") given odt_read_fixture_set_slot(0, 1) given odt_read_fixture_set_slot(1, 2) ((import odt_read_fixture_context), 0):(9)

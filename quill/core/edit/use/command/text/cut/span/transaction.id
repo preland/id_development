@@ -7,35 +7,35 @@ given editor_fixture_blank given editor_transaction_begin((import fixture_contro
 given editor_fixture_blank given typing_set(6) ((import fixture_control)):((import fixture_control)) then (import editor_typing_row)[0]:(-1)
 
 // An undo step of its own that removes n code points of paragraph para from off and leaves the caret there.
-editor_delete_transaction(Doc d, Controller controller, int para, int off, int n) {
+editor_delete_transaction(Doc working_document, Controller controller, int para, int off, int item_count) {
   editor_transaction_begin(controller);
-  editor_delete_in(d, controller, para, off, n);
+  editor_delete_in(working_document, controller, para, off, item_count);
   editor_selection_put(controller.selection, para, off, 0);
-} chain (Doc d, Controller controller, int para, int off, int n) {
+} chain (Doc working_document, Controller controller, int para, int off, int item_count) {
   editor_close_step(controller);
 } return void;
 given editor_fixture_setup("abcd") ((import fixture_document), (import fixture_control), 0, 1, 2):((import fixture_document), (import fixture_control), 0, 1, 2) then editor_fixture_show:("ad") then editor_fixture_selection:("0:1-0:1") then editor_fixture_history:("u1 r0 o-1 n1")
 given editor_fixture_setup("abcd") ((import fixture_document), (import fixture_control), 0, 1, 0):((import fixture_document), (import fixture_control), 0, 1, 0) then editor_fixture_history:("u0 r0 o-1 n0")
 
 // An undo step of its own that joins paragraph para with the next one and leaves the caret at the seam. When either is a block the model does not edit nothing is joined: the block is removed as a unit instead (the next paragraph's, if both are blocks) and the caret goes where it was.
-editor_join_transaction(Doc d, Controller controller, int para) {
-  int off = document_paragraph_length(d.body.paras[para]);
-  int victim = para + editor_is_solid_block(d, para + 1);
-  int sol = editor_is_solid_block(d, para) + editor_is_solid_block(d, para + 1);
-} chain (Doc d, Controller controller, int para) {
+editor_join_transaction(Doc working_document, Controller controller, int para) {
+  int off = document_paragraph_length(working_document.body.paras[para]);
+  int victim = para + editor_is_solid_block(working_document, para + 1);
+  int sol = editor_is_solid_block(working_document, para) + editor_is_solid_block(working_document, para + 1);
+} chain (Doc working_document, Controller controller, int para) {
   int kind = (import edit_kind_join);
   int at = para;
   if(sol > 0) {
     kind = (import edit_kind_delete_paragraph);
     at = victim;
   }
-} chain (Doc d, Controller controller, int para) {
+} chain (Doc working_document, Controller controller, int para) {
   if(sol > 0 && victim == para) {
     off = 0;
   }
   editor_transaction_begin(controller);
-  editor_one_number_operation(d, controller, kind, at);
-} chain (Doc d, Controller controller, int para) {
+  editor_one_number_operation(working_document, controller, kind, at);
+} chain (Doc working_document, Controller controller, int para) {
   editor_selection_put(controller.selection, para, off, 0);
   editor_close_step(controller);
 } return void;

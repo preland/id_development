@@ -8,20 +8,20 @@ This file records what `word/core/doc` (B1) already uses. Reuse the same name fo
 
 | type | names |
 | --- | --- |
-| `Doc` | `d` |
+| `Doc` | `working_document` |
 | `Body` | `b` |
-| `Format` | `f` |
-| `Para` | `p`, `np` |
+| `Format` | `document_format` |
+| `Para` | `working_paragraph`, `new_paragraph` |
 | `Para[]` | `paragraph_list` |
-| `Text` | `t`, `u`, `nt` |
-| `Tab` | `tb`, `chars`, `tc`, `tp` |
-| `Position` | `pa`, `pb` (not `p`: that is a `Para`) |
-| `Run` | `ru`, `other_run`, `nr`, `cur`, `head` |
-| `Run[]` | `rs`, `tr`, `src`, `dst` |
-| `Style`, `Sty`, `ListDefinition`, `Page`, `Ext`, `Lay`, `Model` | `st`, `style_set`, `list_definition`, `pg`, `x`, `paragraph_layout`, `mo` |
-| `int[]` | `code_points`, `runs`, `row`, `rows`, `random_generator_seed`, `sx`, `span_bounds`, `written_count`, `acc`, `ins`, `style_row_identifiers`, `vs`, `link_fill_values`, `none`, `slot_list`, `flat_characters`, `flat_character_rows`, `flat_links`, `lines`, `pen`, `relations`, `size`, `margin`, `hf`, `levels` |
+| `Text` | `working_text`, `u`, `tail_cut_new_text` |
+| `Tab` | `table`, `chars`, `tc`, `tp` |
+| `Position` | `anchor_position`, `caret_end_position` (not `working_paragraph`: that is a `Para`) |
+| `Run` | `run`, `other_run`, `new_run`, `cur`, `head` |
+| `Run[]` | `run_list`, `tr`, `src`, `dst` |
+| `Style`, `Sty`, `ListDefinition`, `Page`, `Extras`, `Lay`, `Model` | `style_record`, `style_set`, `list_definition`, `page_record`, `x`, `paragraph_layout`, `mo` |
+| `int[]` | `code_points`, `runs`, `row`, `rows`, `random_generator_seed`, `styles_bytes`, `span_bounds`, `written_count`, `accumulator`, `ins`, `style_row_identifiers`, `value_offsets`, `link_fill_values`, `none`, `slot_list`, `flat_characters`, `flat_character_rows`, `flat_links`, `lines`, `pen`, `relations`, `size`, `margin`, `page_header_footer`, `levels` |
 | `string` | `name`, `text`, `font` |
-| `int` | every other short name used as a loop counter, offset or result: `i j k n m w h id at off lo hi code_point character_property paragraph_property field value key val bits on mode kind which code lk result got sn ia iz begin same` |
+| `int` | every other short name used as a loop counter, offset or result: `position_index compare_index k item_count m w h identifier at off span_low hi code_point character_property paragraph_property field value key written_value bits on mode kind which code hyperlink result got sn clip_start clip_end begin same` |
 
 ## Where the seams of docs/QUILL.md collide with that
 
@@ -44,11 +44,11 @@ Where the ribbon needed a name the model already holds for another type it took 
 | --- | --- | --- |
 | `rrow` | `int` (a row of the `rb_*` tables) | `row`, an `int[]` in the model |
 | `rhead` | `string` (a tooltip head) | `head`, a `Run` |
-| `rpa`, `rpb` | `int[]` (id lists) | `pa`, `pb`, a `Position` |
-| `rp` | `int` (a rect offset) | `p`, a `Para` |
-| `rst` | `int[]` (a group step) | `st`, a `Style` |
+| `rpa`, `rpb` | `int[]` (id lists) | `anchor_position`, `caret_end_position`, a `Position` |
+| `rp` | `int` (a rect offset) | `working_paragraph`, a `Para` |
+| `rst` | `int[]` (a group step) | `style_record`, a `Style` |
 | `rcur` | `int[]` (a cursor per row) | `cur`, a `Run` |
-| `rx` | `int` | `x`, an `Ext` |
+| `rx` | `int` | `x`, an `Extras` |
 
 ## Edit core (B2, `core/edit`)
 
@@ -60,22 +60,22 @@ The seam of docs/QUILL.md 4.3 names a `Controller` `c`, a `Selection` `s`, a `Po
 | --- | --- | --- |
 | `controller` | `Controller` | `c` |
 | `selection`, `selection_clone`, `selection_original`, `tmp` | `Selection` | `s`, and `from` |
-| `current_position`, `position_result`, `pa`, `pb` | `Position` | `p`, and `result` for a result (the model's `result` is an `int`) |
+| `current_position`, `position_result`, `anchor_position`, `caret_end_position` | `Position` | `working_paragraph`, and `result` for a result (the model's `result` is an `int`) |
 | `spot` | `Position` (where find_next writes) | `hit` (an `int` in the ribbon) and `found` (an `int` in the model) |
 | `from` | `Position` (where find_next starts) | |
 | `edit_operation`, `inverse` | `Operation` | `op` (the model has functions `op_*`) |
 | `inverses`, `operations` | `Operation[]` | |
-| `transaction`, `redo_transaction` | `Transaction` | `nt` (a `Text`) |
+| `transaction`, `redo_transaction` | `Transaction` | `tail_cut_new_text` (a `Text`) |
 | `take`, `give`, `undo`, `redo`, `stack` | `Transaction[]` | `from`, `to` |
 | `history_record`, `frag` | `Hist`, `Frag` | `fr` (an `int[]` in the ribbon) |
 | `again` | `int` (redo or undo) | `redo` (a `Transaction[]`) |
-| `location`, `dat`, `old`, `snap`, `keep_properties`, `acc`, `cells`, `match_offsets`, `fix` | `int[]` | `at`, `data`, `out`, `ls`, `st` |
-| `act` | a function value | `f` (a `Format`) |
-| `pieces`, `fields` | `string[]` | `lines`, `parts`, `f` |
+| `location`, `dat`, `old`, `snap`, `keep_properties`, `accumulator`, `cells`, `match_offsets`, `fix` | `int[]` | `at`, `data`, `out`, `ls`, `style_record` |
+| `act` | a function value | `document_format` (a `Format`) |
+| `pieces`, `fields` | `string[]` | `lines`, `parts`, `document_format` |
 | `argument_text`, `plain` | `string` | `rest` (an `int[]`) |
 | `actual`, `want`, `dump0..dump3`, `fresh` | test fixtures | `got`, `have`, `before` |
 | `left_code_point`, `right_code_point` | `int` | `a`, `b` (a `Body`) |
-| `on`, `val`, `got`, `cont`, `nrun`, `is_flag_field`, `back`, `step`, `hp` | `int` | `st` (a `Style`), `nr` (a `Run`) |
+| `on`, `written_value`, `got`, `cont`, `nrun`, `is_flag_field`, `back`, `step`, `hp` | `int` | `style_record` (a `Style`), `new_run` (a `Run`) |
 ## One-paragraph layout (B3a, `core/lay/para`)
 
 Prefixes: `face_` (the face cache and its resolvers), `lay_para lay_label lay_label_x lay_number` (the public calls), `lp_` (internals of the paragraph pass), `lp_t_` (test fixtures and their exports: `lp_t_d lp_t_f lp_t_v lp_t_h9 lp_t_h16 lp_t_h32 lp_t_cb lp_t_cs lp_t_cd lp_t_cz`). Its constants in conf.id sit between the `B3a begin/end` markers: `quill_layout_* quill_code_point_* quill_alignment_* quill_line_*`.
@@ -84,19 +84,19 @@ Prefixes: `face_` (the face cache and its resolvers), `lay_para lay_label lay_la
 
 | name | type | instead of |
 | --- | --- | --- |
-| `fa` | `Face` | `f`, a `Format` |
-| `v` | `View` | |
-| `fh` | `int` (a font handle) | `f` |
+| `fa` | `Face` | `document_format`, a `Format` |
+| `layout_view` | `View` | |
+| `fh` | `int` (a font handle) | `document_format` |
 | `fi` | `int` (an index into `ext.fonts`) | `font`, a `string` |
-| `fs` | `int` (bold and italic bits) | `st`, a `Style` |
-| `lid`, `lvl` | `int` (list id, list level) | `ls` and `lv`, a `ListDefinition[]` and an `int[]` |
-| `lf` | `int` (a list format) | `fmt` |
-| `xp` | `int` (a pen x) | `x`, an `Ext` |
-| `result` | `int` | `d`, a `Doc` |
+| `fs` | `int` (bold and italic bits) | `style_record`, a `Style` |
+| `lid`, `level` | `int` (list id, list level) | `ls` and `lv`, a `ListDefinition[]` and an `int[]` |
+| `lf` | `int` (a list format) | `format_state` |
+| `xp` | `int` (a pen x) | `x`, an `Extras` |
+| `result` | `int` | `working_document`, a `Doc` |
 | `got`, `tot`, `ns`, `cnt`, `rem` | `int` | `a`, `s`, `c`, `r` |
-| `rb`, `ri`, `re` | `int` (run start, run index, run end) | `rs`, a `Run[]` |
+| `rb`, `ri`, `re` | `int` (run start, run index, run end) | `run_list`, a `Run[]` |
 | `lbl` | `int[]` (a label's code points) | `character_class`, an `int` (the class of a code point, B2) |
-| `pgs`, `keys`, `handles`, `starts`, `tops` | `Pages`, `int[]` | `pg`, a `Page`; `key`, an `int` |
+| `pgs`, `keys`, `handles`, `starts`, `tops` | `Pages`, `int[]` | `page_record`, a `Page`; `key`, an `int` |
 
 ## What `lay_para` leaves in `Lay`, for B3b and B6
 
@@ -125,11 +125,11 @@ Names this reader had to avoid because the model holds them for another type: `c
 
 | name | type |
 | --- | --- |
-| `cx` | `Odt_Read_Context` (the read: `odt_read_xml_reader`, `d`, `cs`) |
+| `cx` | `Odt_Read_Context` (the read: `odt_read_xml_reader`, `working_document`, `content_state`) |
 | `odt_read_xml_reader` | `XmlR` |
 | `cst` | `Odt_Read_State` (`pstyles`, `odt_read_automatic_styles`, `slots`) |
 | `nm`, `pnm`, `lnm` | `Names` |
-| `ev`, `at`, `k`, `kind`, `lvl`, `lev`, `rw`, `pp`, `idx`, `base`, `shut` | `int` |
+| `ev`, `at`, `k`, `kind`, `level`, `lev`, `rw`, `reader_paragraph_row`, `idx`, `base`, `shut` | `int` |
 | `sname`, `skey`, `href` | `string` |
 | `hrefs`, `knames`, `pieces`, `texts` | `string[]` |
 | `z`, `pt` | `Zip`, `Part` |
@@ -146,14 +146,14 @@ Functions: `oc_*` (internal) and `odt_content_bytes`, `odt_content_check` (the s
 | --- | --- |
 | `XmlW` | `oc_w` (export `odt_write_test_writer_output` in the fixtures) |
 | `Doc` | `oc_d` (export `odt_write_test_document_made`) |
-| `Text`, `Ext`, `Para`, `Run`, `Tab` | `oc_tx`, `oc_ex`, `oc_pa`, `oc_ru`, `oc_tb` |
+| `Text`, `Extras`, `Para`, `Run`, `Tab` | `oc_tx`, `oc_ex`, `oc_pa`, `oc_ru`, `oc_tb` |
 | `int[]` | `oc_cps`, `oc_ls` (list state `[open levels, list definition]`), `oc_pm`, `oc_cm` (rows in use), `oc_rw`, `oc_lvl`, `oc_bs` |
 | `string` | `oc_nm`, `oc_an`, `oc_el`, `oc_s`, `oc_cv`, `oc_why` |
 
 Automatic styles are named `WP<row>`, `WT<row>`, `WL<list>` (not LibreOffice's `P1`, `T1`, `L1`) so they never collide with the verbatim automatic styles a preserved block brings along (a table's `Table1.A1`, a frame's `P1` and `gr1`).
 ## ODT package writer (B5b, `io/odt/write/package`)
 
-Functions are `odp_` (parts and archive), `odw_` (save entry points and codes 100 to 199) and the `odp_t_`/`odw_t_` test fixtures; its constants in conf.id sit between the `B5b begin/end` markers. Every variable and parameter of the package starts with `pk`, so that it cannot meet a model name of another type. The ones the other packages are most likely to meet: `pkw` is an `XmlW`, `pkz` a `ZipW`, `pkd` a `Doc`, `pkx` an `Ext`, `pkpg` a `Page`, `pksy` a `Style`, `pkpt` a `Part`, `pkby` an `int[]` of bytes, `pknames` a `string[]`.
+Functions are `odp_` (parts and archive), `odw_` (save entry points and codes 100 to 199) and the `odp_t_`/`odw_t_` test fixtures; its constants in conf.id sit between the `B5b begin/end` markers. Every variable and parameter of the package starts with `pk`, so that it cannot meet a model name of another type. The ones the other packages are most likely to meet: `pkw` is an `XmlW`, `pkz` a `ZipW`, `pkd` a `Doc`, `pkx` an `Extras`, `pkpg` a `Page`, `pksy` a `Style`, `pkpt` a `Part`, `pkby` an `int[]` of bytes, `pknames` a `string[]`.
 
 ## The merge of wave 2
 
@@ -195,13 +195,13 @@ What the seam calls do:
 
 | call | what it does |
 | --- | --- |
-| `ribbon_faces_set(r, b, i)` | the font handles of the ribbon's own text; call first |
+| `ribbon_faces_set(r, b, position_index)` | the font handles of the ribbon's own text; call first |
 | `ribbon_fit_start_ribbon() -> Ribbon` | starts the ribbon, answers the Home tab's |
 | `rib_fit(rib, x, y, w, h)` | places quick-access strip, tabs and body in the band (`ribbon_draw_band_pixels` tall) and rebuilds the widgets; closes any menu |
 | `rib_event(rib, kind, ev) -> bits` | 1 paint again, 2 a command was given (`ribbon_command_given`, `rib_arg`, `rib_name`), 4 a press closed a menu and is owed to what is under, 8 the ribbon took the event |
 | `rib_open(rib)`, `rib_tick(rib)` | a menu, gallery or colour grid is open or a combo box has the keyboard (then every event goes to `rib_event` first, and the viewer paints the whole picture, not a band, so the page does not paint over it); once a frame, 1 when a tooltip came on show or went |
 | `rib_text(rib, cmd, text)` | the text of the font family or font size combo box, as what the selection has now (the one being typed in is left alone) |
-| `rib_put(rib, cmd, val)` | the state of a command (0 off, 1 on, 2 mixed, 3 disabled) in the open tab and the quick-access strip |
+| `rib_put(rib, cmd, written_value)` | the state of a command (0 off, 1 on, 2 mixed, 3 disabled) in the open tab and the quick-access strip |
 | `rib_show(rib, tab)` | opens tab 1 to 4 (the File tab opens a menu on a press, it is not a body) |
 | `rib_draw(rib)` | everything, last, over the page |
 

@@ -1,18 +1,18 @@
 // The position dir units from ps, for the units that need no layout: character, word, paragraph and document. Any other unit stays where it is.
-editor_position_unit(Doc d, Position current_position, int position_unit_direction, int unit) {
+editor_position_unit(Doc working_document, Position current_position, int position_unit_direction, int unit) {
   Position position_result = Position(current_position.para, current_position.off);
   if(unit == (import edit_unit_char)) {
-    position_result = editor_position_character(d, current_position, position_unit_direction);
+    position_result = editor_position_character(working_document, current_position, position_unit_direction);
   }
   if(unit == (import edit_unit_word)) {
-    position_result = editor_position_word(d, current_position, position_unit_direction);
+    position_result = editor_position_word(working_document, current_position, position_unit_direction);
   }
-} chain (Doc d, Position current_position, int position_unit_direction, int unit) {
+} chain (Doc working_document, Position current_position, int position_unit_direction, int unit) {
   if(unit == (import edit_unit_para)) {
-    position_result = editor_position_paragraph(d, current_position, position_unit_direction);
+    position_result = editor_position_paragraph(working_document, current_position, position_unit_direction);
   }
   if(unit == (import edit_unit_doc)) {
-    position_result = editor_position_edge(d, position_unit_direction);
+    position_result = editor_position_edge(working_document, position_unit_direction);
   }
 } return Position position_result;
 given editor_fixture_setup("ab|cd") ((import fixture_document), Position(0, 1), 1, 0):(Position(0, 2))
@@ -32,8 +32,8 @@ editor_selection_edge(Selection selection, int selection_edge_direction) {
 (Selection(Position(1, 2), Position(0, 1), -1), 1):(Position(1, 2))
 
 // Moves the caret of ctl dir units without layout (see pos_unit). Unless extend is 1 the anchor follows, except that Left or Right over a selection only collapse it to its near end.
-editor_move_position(Doc d, Controller controller, int editor_move_position_direction, int unit, int extend) {
-  Position position_result = editor_position_unit(d, controller.selection.caret, editor_move_position_direction, unit);
+editor_move_position(Doc working_document, Controller controller, int editor_move_position_direction, int unit, int extend) {
+  Position position_result = editor_position_unit(working_document, controller.selection.caret, editor_move_position_direction, unit);
   if(extend == 0 && unit == (import edit_unit_char) && editor_selection_empty(controller.selection) == 0) {
     position_result = editor_selection_edge(controller.selection, editor_move_position_direction);
   }

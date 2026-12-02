@@ -1,9 +1,9 @@
 rect_hit(int[] ribbon_hit_rectangles, int ribbon_hit_first, int ribbon_hit_second) {
   int ribbon_hit_first_start = ribbon_hit_first * 4;
-  int q = ribbon_hit_second * 4;
-  int ribbon_hit_across = (ribbon_hit_rectangles[ribbon_hit_first_start] < ribbon_hit_rectangles[q] + ribbon_hit_rectangles[q + 2]) && (ribbon_hit_rectangles[q] < ribbon_hit_rectangles[ribbon_hit_first_start] + ribbon_hit_rectangles[ribbon_hit_first_start + 2]);
+  int second_start = ribbon_hit_second * 4;
+  int ribbon_hit_across = (ribbon_hit_rectangles[ribbon_hit_first_start] < ribbon_hit_rectangles[second_start] + ribbon_hit_rectangles[second_start + 2]) && (ribbon_hit_rectangles[second_start] < ribbon_hit_rectangles[ribbon_hit_first_start] + ribbon_hit_rectangles[ribbon_hit_first_start + 2]);
 } chain (int[] ribbon_hit_rectangles, int ribbon_hit_first, int ribbon_hit_second) {
-  int ribbon_hit_down = (ribbon_hit_rectangles[ribbon_hit_first_start + 1] < ribbon_hit_rectangles[q + 1] + ribbon_hit_rectangles[q + 3]) && (ribbon_hit_rectangles[q + 1] < ribbon_hit_rectangles[ribbon_hit_first_start + 1] + ribbon_hit_rectangles[ribbon_hit_first_start + 3]);
+  int ribbon_hit_down = (ribbon_hit_rectangles[ribbon_hit_first_start + 1] < ribbon_hit_rectangles[second_start + 1] + ribbon_hit_rectangles[second_start + 3]) && (ribbon_hit_rectangles[second_start + 1] < ribbon_hit_rectangles[ribbon_hit_first_start + 1] + ribbon_hit_rectangles[ribbon_hit_first_start + 3]);
   int hit = ribbon_hit_across * ribbon_hit_down;
 } return int hit;
 ([0, 0, 10, 10, 5, 5, 10, 10], 0, 1):(1)
@@ -12,10 +12,10 @@ rect_hit(int[] ribbon_hit_rectangles, int ribbon_hit_first, int ribbon_hit_secon
 ([10, 0, 10, 10, 0, 0, 10, 10], 0, 1):(0)
 ([0, 10, 10, 10, 0, 0, 10, 10], 0, 1):(0)
 
-rect_row_hits(int[] ribbon_row_hits_rectangles, int ribbon_row_hits_first, int n) {
+rect_row_hits(int[] ribbon_row_hits_rectangles, int ribbon_row_hits_first, int item_count) {
   int hits = 0;
   int ribbon_row_hits_second = ribbon_row_hits_first + 1;
-  while(ribbon_row_hits_second < n) {
+  while(ribbon_row_hits_second < item_count) {
     hits = hits + rect_hit(ribbon_row_hits_rectangles, ribbon_row_hits_first, ribbon_row_hits_second);
     ribbon_row_hits_second = ribbon_row_hits_second + 1;
   }
@@ -23,11 +23,11 @@ rect_row_hits(int[] ribbon_row_hits_rectangles, int ribbon_row_hits_first, int n
 ([0, 0, 10, 10, 5, 5, 10, 10, 8, 8, 4, 4], 0, 3):(2)
 ([0, 0, 10, 10, 5, 5, 10, 10, 8, 8, 4, 4], 2, 3):(0)
 
-ribbon_rectangles_overlap(int[] ribbon_overlap_rectangles, int n) {
+ribbon_rectangles_overlap(int[] ribbon_overlap_rectangles, int item_count) {
   int total = 0;
   int ribbon_overlap_first = 0;
-  while(ribbon_overlap_first < n) {
-    total = total + rect_row_hits(ribbon_overlap_rectangles, ribbon_overlap_first, n);
+  while(ribbon_overlap_first < item_count) {
+    total = total + rect_row_hits(ribbon_overlap_rectangles, ribbon_overlap_first, item_count);
     ribbon_overlap_first = ribbon_overlap_first + 1;
   }
 } return int total;

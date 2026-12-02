@@ -1,11 +1,11 @@
 // Applies a step's operations last to first and returns what each answered, in the order they were applied: that list is the step that undoes the undo.
-hist_apply(Doc d, Operation[] operations) {
+hist_apply(Doc working_document, Operation[] operations) {
   Operation[] inverses = [];
-  int i = len(operations) - 1;
-  while(i >= 0) {
-    Operation inverse = editor_operation_apply(d, operations[i]);
+  int position_index = len(operations) - 1;
+  while(position_index >= 0) {
+    Operation inverse = editor_operation_apply(working_document, operations[position_index]);
     push(inverses, inverse);
-    i = i - 1;
+    position_index = position_index - 1;
   }
 } return Operation[] inverses;
 given editor_fixture_setup("ab") ((import fixture_document), [Operation(2, [0, 0, 1, -1, -1], [])]):([Operation(1, [0, 0, 0, 1], [97, 1, 0, -1])]) then editor_fixture_show:("b")
@@ -26,11 +26,11 @@ given editor_fixture_blank given editor_fixture_selection_at(0, 5, 0, 5) ((impor
 given editor_fixture_blank given typing_set(4) ((import fixture_control), Transaction([], Selection(Position(0, 3), Position(0, 3), -1), Selection(Position(0, 1), Position(0, 2), -1)), 0):((import fixture_control), Transaction([], Selection(Position(0, 3), Position(0, 3), -1), Selection(Position(0, 1), Position(0, 2), -1)), 0) then (import editor_typing_row)[0]:(-1)
 
 // Moves the top step of take to give: its operations are applied (see hist_apply) and the answers become the step that reverses it, and the selection is put back for an undo or a redo.
-hist_step(Doc d, Controller controller, Transaction[] take, Transaction[] give, int again) {
+hist_step(Doc working_document, Controller controller, Transaction[] take, Transaction[] give, int again) {
   Transaction transaction = pop(take);
-  Operation[] inverses = hist_apply(d, transaction.operations);
+  Operation[] inverses = hist_apply(working_document, transaction.operations);
   Transaction redo_transaction = Transaction(inverses, transaction.before, transaction.after);
-} chain (Doc d, Controller controller, Transaction[] take, Transaction[] give, int again) {
+} chain (Doc working_document, Controller controller, Transaction[] take, Transaction[] give, int again) {
   push(give, redo_transaction);
   hist_land(controller, transaction, again);
 } return void;

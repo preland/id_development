@@ -2,30 +2,30 @@
 odt_read_fixture_open(string xml) {
   int[] data = exec_bytes(xml);
   XmlR odt_read_fixture_open_reader = xml_reader_open(data);
-  Doc d = doc_new();
+  Doc working_document = doc_new();
 } chain (string xml) {
   Odt_style_lookup odt_read_fixture_open_styles = odt_style_lookup_new();
   int[] none = [];
-  int code = odt_style_load(d, none, data, odt_read_fixture_open_styles);
+  int code = odt_style_load(working_document, none, data, odt_read_fixture_open_styles);
 } chain (string xml) {
   export XmlR odt_read_fixture_xml_reader = odt_read_fixture_open_reader;
-  export Doc odt_read_fixture_document = d;
-  export Odt_Read_Context odt_read_fixture_context = orc_new(d, odt_read_fixture_open_reader, odt_read_fixture_open_styles);
+  export Doc odt_read_fixture_document = working_document;
+  export Odt_Read_Context odt_read_fixture_context = orc_new(working_document, odt_read_fixture_open_reader, odt_read_fixture_open_styles);
 } return void export odt_read_fixture_context;
 ("<a/>"):() then odt_read_fixture_show:("P0  0:0:-1, {0,0,0,0,0} |  | ")
-("<a>b</a>"):() then (import odt_read_fixture_context).cs.slots:([0, 0, 0, 0, 0, 0, 0, 0])
+("<a>b</a>"):() then (import odt_read_fixture_context).content_state.slots:([0, 0, 0, 0, 0, 0, 0, 0])
 
 // Test fixture: every paragraph of the document of orc_tc as a line (its paragraph row, its code points and its runs), then " | ", the hyperlink targets, " | ", and the kept parts.
 odt_read_fixture_show() {
   Odt_Read_Context odt_read_fixture_show_context = (import odt_read_fixture_context);
   string[] pieces = [];
-  int i = 0;
+  int position_index = 0;
 } chain () {
-  while(i < len(odt_read_fixture_show_context.d.body.paras)) {
-    push(pieces, para_dump(odt_read_fixture_show_context.d.body.paras[i]) + " {" + odt_read_fixture_paragraph_fields(odt_read_fixture_show_context, odt_read_fixture_show_context.d.body.paras[i].paragraph_property) + "}");
-    i = i + 1;
+  while(position_index < len(odt_read_fixture_show_context.working_document.body.paras)) {
+    push(pieces, para_dump(odt_read_fixture_show_context.working_document.body.paras[position_index]) + " {" + odt_read_fixture_paragraph_fields(odt_read_fixture_show_context, odt_read_fixture_show_context.working_document.body.paras[position_index].paragraph_property) + "}");
+    position_index = position_index + 1;
   }
-  string text = string_join(pieces, "\n") + " | " + string_join(odt_read_fixture_show_context.d.ext.links, ",") + " | " + odt_read_fixture_parts_text(odt_read_fixture_show_context.d.ext.parts);
+  string text = string_join(pieces, "\n") + " | " + string_join(odt_read_fixture_show_context.working_document.extras.links, ",") + " | " + odt_read_fixture_parts_text(odt_read_fixture_show_context.working_document.extras.parts);
 } return string text;
 given odt_read_fixture_open("<a/>") ():("P0  0:0:-1, {0,0,0,0,0} |  | ")
 given odt_read_fixture_open("<a/>") given odt_read_fixture_remove_paragraph ():(" |  | ")
@@ -33,10 +33,10 @@ given odt_read_fixture_open("<a/>") given odt_read_fixture_remove_paragraph ():(
 // Test fixture: the kept parts as name:kind:content, comma separated, where the content is the XML of an element and the size of a file.
 odt_read_fixture_parts_text(Part[] odt_read_fixture_parts_list) {
   string text = "";
-  int i = 0;
-  while(i < len(odt_read_fixture_parts_list)) {
-    text = text + odt_read_fixture_parts_list[i].name + ":" + odt_read_fixture_parts_list[i].kind + ":" + odt_read_fixture_part_content(odt_read_fixture_parts_list[i]) + ",";
-    i = i + 1;
+  int position_index = 0;
+  while(position_index < len(odt_read_fixture_parts_list)) {
+    text = text + odt_read_fixture_parts_list[position_index].name + ":" + odt_read_fixture_parts_list[position_index].kind + ":" + odt_read_fixture_part_content(odt_read_fixture_parts_list[position_index]) + ",";
+    position_index = position_index + 1;
   }
 } return string text;
 ([]):("")

@@ -1,15 +1,15 @@
 // An element of the body the model does not edit, kept untouched: one paragraph of its own whose text is a marker for the kept bytes and a label, and whose paragraph row says it is opaque.
 orc_block(Odt_Read_Context odt_read_block_context, int odt_read_block_event_code, string name) {
   int odt_read_block_part_index = orc_raw(odt_read_block_context, odt_read_block_event_code);
-  Text t = text_new(0);
-  integer_list_set(odt_read_block_context.cs.slots, (import odt_read_content_slot_link), 0);
+  Text working_text = text_new(0);
+  integer_list_set(odt_read_block_context.content_state.slots, (import odt_read_content_slot_link), 0);
 } chain (Odt_Read_Context odt_read_block_context, int odt_read_block_event_code, string name) {
-  orc_run(odt_read_block_context, t, (import quill_object_marker) + odt_read_block_part_index, 1);
-  orc_text(odt_read_block_context, t, orc_label(name));
-  int pp = tab_with(odt_read_block_context.d.fmt.paras, 0, (import quill_paragraph_kind), 1);
+  orc_run(odt_read_block_context, working_text, (import quill_object_marker) + odt_read_block_part_index, 1);
+  orc_text(odt_read_block_context, working_text, orc_label(name));
+  int reader_paragraph_row = tab_with(odt_read_block_context.working_document.format_state.paras, 0, (import quill_paragraph_kind), 1);
 } chain (Odt_Read_Context odt_read_block_context, int odt_read_block_event_code, string name) {
-  Para p = para_make(t, pp);
-  push(odt_read_block_context.d.body.paras, p);
+  Para working_paragraph = para_make(working_text, reader_paragraph_row);
+  push(odt_read_block_context.working_document.body.paras, working_paragraph);
 } return void;
 given odt_read_fixture_open("<table:table><x/></table:table>") given odt_read_fixture_remove_paragraph given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 1, "table:table"):() then odt_read_fixture_show:("P9 983040,91,84,97,98,108,101,93, 8:0:-1, {0,0,0,0,1} |  | table:table:0:<table:table><x/></table:table>,")
 given odt_read_fixture_open("<r><a/><draw:frame/></r>") given odt_read_fixture_step_events(2) given orc_block((import odt_read_fixture_context), 4, "a") given odt_read_fixture_step_events(1) ((import odt_read_fixture_context), 4, "draw:frame"):() then odt_read_fixture_show:("P0  0:0:-1, {0,0,0,0,0}\nP9 983040,91,66,108,111,99,107,93, 8:0:-1, {0,0,0,0,1}\nP9 983041,91,66,108,111,99,107,93, 8:0:-1, {0,0,0,0,1} |  | a:0:<a/>,draw:frame:0:<draw:frame/>,")

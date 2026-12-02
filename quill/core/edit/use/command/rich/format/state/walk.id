@@ -1,10 +1,10 @@
 // For ed_over: samples the character rows of the runs that cover code points lo..hi-1 of paragraph para (an empty paragraph gives its one empty run).
-editor_sample_runs(Doc d, Controller controller, int para, int lo, int hi, int[] acc) {
-  int[] runs = runs_span(d.body.paras[para].txt, lo, hi);
-  int i = 1;
-  while(i < len(runs)) {
-    editor_sample_add(d, para, runs[i], acc);
-    i = i + 3;
+editor_sample_runs(Doc working_document, Controller controller, int para, int span_low, int hi, int[] accumulator) {
+  int[] runs = runs_span(working_document.body.paras[para].txt, span_low, hi);
+  int position_index = 1;
+  while(position_index < len(runs)) {
+    editor_sample_add(working_document, para, runs[position_index], accumulator);
+    position_index = position_index + 3;
   }
 } return void;
 given editor_fixture_setup("a*bc*d") ((import fixture_document), (import fixture_control), 0, 0, 4, [101, 0, 0]):((import fixture_document), (import fixture_control), 0, 0, 4, [101, 1, -2])
@@ -12,18 +12,18 @@ given editor_fixture_setup("a*bc*d") ((import fixture_document), (import fixture
 given editor_fixture_setup("ab") ((import fixture_document), (import fixture_control), 0, 1, 1, [101, 0, 0]):((import fixture_document), (import fixture_control), 0, 1, 1, [101, 0, 0])
 
 // For ed_over: samples the paragraph field acc[0] - edit_selection_state_para of paragraph para, resolved through its style.
-editor_sample_paragraph(Doc d, Controller controller, int para, int lo, int hi, int[] acc) {
-  Para p = d.body.paras[para];
-  int got = document_style_effective_paragraph(d.fmt, p.paragraph_property, acc[0] - (import edit_selection_state_para));
-  editor_sample_fold(acc, got);
+editor_sample_paragraph(Doc working_document, Controller controller, int para, int span_low, int hi, int[] accumulator) {
+  Para working_paragraph = working_document.body.paras[para];
+  int got = document_style_effective_paragraph(working_document.format_state, working_paragraph.paragraph_property, accumulator[0] - (import edit_selection_state_para));
+  editor_sample_fold(accumulator, got);
 } return void;
 given editor_fixture_setup("ab") ((import fixture_document), (import fixture_control), 0, 0, 2, [201, 0, 0]):((import fixture_document), (import fixture_control), 0, 0, 2, [201, 1, 0])
 given editor_fixture_setup("ab") ((import fixture_document), (import fixture_control), 0, 0, 2, [202, 0, 0]):((import fixture_document), (import fixture_control), 0, 0, 2, [202, 1, 0])
 
 // Samples the character row a typed character would take at the caret (a bare caret has no selected text).
-editor_sample_caret(Doc d, Controller controller, int[] acc) {
-  int character_property = editor_character_property(d, controller);
-  editor_sample_add(d, controller.selection.caret.para, character_property, acc);
+editor_sample_caret(Doc working_document, Controller controller, int[] accumulator) {
+  int character_property = editor_character_property(working_document, controller);
+  editor_sample_add(working_document, controller.selection.caret.para, character_property, accumulator);
 } return void;
 given editor_fixture_setup("a*b*") given editor_fixture_selection_at(0, 2, 0, 2) ((import fixture_document), (import fixture_control), [101, 0, 0]):((import fixture_document), (import fixture_control), [101, 1, 1])
 given editor_fixture_setup("a*b*") given editor_fixture_selection_at(0, 2, 0, 2) given typing_set(0) ((import fixture_document), (import fixture_control), [101, 0, 0]):((import fixture_document), (import fixture_control), [101, 1, 0])

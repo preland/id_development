@@ -1,12 +1,12 @@
 // word --pages IN.odt: loads the document, lays it out at 100 percent and paginates it, then prints "pages N" and one line "page K para I line J" per page, the paragraph and the line it begins with. Answers 0, or 1 after naming on stderr what went wrong and how to fix it.
 cli_pages(string path) {
-  Doc d = doc_new();
-  int code = odt_load(path, d);
+  Doc working_document = doc_new();
+  int code = odt_load(path, working_document);
   int cli_pages_status = code != 0;
 } chain (string path) {
   if(code == 0) {
     gui_font_state_create();
-    put(cli_laid(d));
+    put(cli_laid(working_document));
   } else {
     eprint(odt_error(code));
   }
@@ -15,22 +15,22 @@ cli_pages(string path) {
 given odt_read_fixture_make_archive("<r><office:text><text:p>Hi</text:p></office:text></r>", "") given odt_read_fixture_save_archive ((import odt_read_fixture_scratch_path)):(0) then prints:("pages 1\npage 1 para 0 line 0\n") then fs_remove((import odt_read_fixture_scratch_path)):(0)
 
 // The text word --pages prints for a document: the page count, then the first paragraph and line of every page.
-cli_laid(Doc d) {
-  View v = lay_view(d);
-  lay_all(v);
-  lay_paginate(v, 0);
-} chain (Doc d) {
-  string text = "pages " + lay_page_count(v) + "\n" + cli_starts(v);
+cli_laid(Doc working_document) {
+  View layout_view = lay_view(working_document);
+  lay_all(layout_view);
+  lay_paginate(layout_view, 0);
+} chain (Doc working_document) {
+  string text = "pages " + lay_page_count(layout_view) + "\n" + cli_starts(layout_view);
 } return string text;
 given gui_font_state_create given odt_read_fixture_open("<r><office:text><text:p>Hi</text:p><text:p>x</text:p></office:text></r>") given odt_read_fixture_read_content ((import odt_read_fixture_document)):("pages 1\npage 1 para 0 line 0\n")
 given gui_font_state_create given odt_read_fixture_open("<a/>") ((import odt_read_fixture_document)):("pages 1\npage 1 para 0 line 0\n")
 
 // One line "page K para I line J" for every page of the view, each ending in a line feed.
-cli_starts(View v) {
+cli_starts(View layout_view) {
   string text = "";
   int k = 0;
-  while(k < lay_page_count(v)) {
-    text = text + "page " + (k + 1) + " para " + v.pages.starts[2 * k] + " line " + v.pages.starts[2 * k + 1] + "\n";
+  while(k < lay_page_count(layout_view)) {
+    text = text + "page " + (k + 1) + " para " + layout_view.pages.starts[2 * k] + " line " + layout_view.pages.starts[2 * k + 1] + "\n";
     k = k + 1;
   }
 } return string text;

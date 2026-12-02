@@ -1,15 +1,15 @@
 // Calls act on paragraph i with the part of it the selection covers (pa to pb): the whole paragraph in the middle, from pa.off in the first, up to pb.off in the last.
-editor_over_one_paragraph(Doc d, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] acc, int i, Position pa, Position pb) {
-  int lo = 0;
-  int hi = document_paragraph_length(d.body.paras[i]);
-  if(i == pa.para) {
-    lo = pa.off;
+editor_over_one_paragraph(Doc working_document, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] accumulator, int position_index, Position anchor_position, Position caret_end_position) {
+  int span_low = 0;
+  int hi = document_paragraph_length(working_document.body.paras[position_index]);
+  if(position_index == anchor_position.para) {
+    span_low = anchor_position.off;
   }
-} chain (Doc d, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] acc, int i, Position pa, Position pb) {
-  if(i == pb.para) {
-    hi = pb.off;
+} chain (Doc working_document, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] accumulator, int position_index, Position anchor_position, Position caret_end_position) {
+  if(position_index == caret_end_position.para) {
+    hi = caret_end_position.off;
   }
-  act(d, controller, i, lo, hi, acc);
+  act(working_document, controller, position_index, span_low, hi, accumulator);
 } return void;
 given editor_fixture_setup("abc|def|ghi") ((import fixture_document), (import fixture_control), editor_fixture_note, [], 1, Position(0, 1), Position(2, 2)):((import fixture_document), (import fixture_control), editor_fixture_note, [1, 0, 3], 1, Position(0, 1), Position(2, 2))
 given editor_fixture_setup("abc|def|ghi") ((import fixture_document), (import fixture_control), editor_fixture_note, [], 0, Position(0, 1), Position(2, 2)):((import fixture_document), (import fixture_control), editor_fixture_note, [0, 1, 3], 0, Position(0, 1), Position(2, 2))
@@ -17,18 +17,18 @@ given editor_fixture_setup("abc|def|ghi") ((import fixture_document), (import fi
 given editor_fixture_setup("abc|def|ghi") ((import fixture_document), (import fixture_control), editor_fixture_note, [], 1, Position(1, 1), Position(1, 2)):((import fixture_document), (import fixture_control), editor_fixture_note, [1, 1, 2], 1, Position(1, 1), Position(1, 2))
 
 // Calls act on every paragraph the selection touches, each with the part of it that is selected. act changes the document (ops in the open undo step) or notes something in acc; it must not add or remove paragraphs, and it must not move the selection, because the two ends are read from the selection itself (a copy of each would be a list never freed, for every frame and key that asks the selection a question).
-editor_over_selection(Doc d, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] acc) {
-  Position pa = controller.selection.anchor;
-  Position pb = controller.selection.caret;
+editor_over_selection(Doc working_document, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] accumulator) {
+  Position anchor_position = controller.selection.anchor;
+  Position caret_end_position = controller.selection.caret;
   if(document_position_less(controller.selection.caret, controller.selection.anchor) == 1) {
-    pa = controller.selection.caret;
-    pb = controller.selection.anchor;
+    anchor_position = controller.selection.caret;
+    caret_end_position = controller.selection.anchor;
   }
-} chain (Doc d, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] acc) {
-  int i = pa.para;
-  while(i <= pb.para) {
-    editor_over_one_paragraph(d, controller, act, acc, i, pa, pb);
-    i = i + 1;
+} chain (Doc working_document, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] accumulator) {
+  int position_index = anchor_position.para;
+  while(position_index <= caret_end_position.para) {
+    editor_over_one_paragraph(working_document, controller, act, accumulator, position_index, anchor_position, caret_end_position);
+    position_index = position_index + 1;
   }
 } return void;
 given editor_fixture_setup("abc|def|ghi") given editor_fixture_selection_at(0, 1, 2, 2) ((import fixture_document), (import fixture_control), editor_fixture_note, []):((import fixture_document), (import fixture_control), editor_fixture_note, [0, 1, 3, 1, 0, 3, 2, 0, 2])
@@ -36,9 +36,9 @@ given editor_fixture_setup("abc|def|ghi") given editor_fixture_selection_at(2, 2
 given editor_fixture_setup("abc|def|ghi") given editor_fixture_selection_at(1, 1, 1, 1) ((import fixture_document), (import fixture_control), editor_fixture_note, []):((import fixture_document), (import fixture_control), editor_fixture_note, [1, 1, 1])
 
 // An edit of the selection as one undo step: ed_over calls act (see ed_over) between the opening and the closing of the step. Nothing is recorded when act changes nothing.
-editor_change(Doc d, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] acc) {
+editor_change(Doc working_document, Controller controller, func(Doc, Controller, int, int, int, int[]) return void act, int[] accumulator) {
   editor_transaction_begin(controller);
-  editor_over_selection(d, controller, act, acc);
+  editor_over_selection(working_document, controller, act, accumulator);
   editor_close_step(controller);
 } return void;
 given editor_fixture_setup("abcd") given editor_fixture_selection_at(0, 1, 0, 3) ((import fixture_document), (import fixture_control), editor_format_runs, [101, 1]):((import fixture_document), (import fixture_control), editor_format_runs, [101, 1]) then editor_fixture_show:("a*bc*d") then editor_fixture_history:("u1 r0 o-1 n1")
