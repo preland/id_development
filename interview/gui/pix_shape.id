@@ -2,19 +2,19 @@
 // pulled in: at the first and last row the full notch, one less each row inward, none past the notch depth.
 // Coordinates here are logical (640x400) pixels; gui_pix_block takes design (1280x800) coordinates.
 
-gui_pix_inset(int gui_pix_inset_row, int gui_pix_height, int gx_n) {
+gui_pix_inset(int gui_pix_inset_row, int gui_pix_height, int gui_pix_notch) {
   int gui_pix_inset_edge = fixed_point_minimum(gui_pix_inset_row, gui_pix_height - 1 - gui_pix_inset_row);
-  int gui_pix_inset_cut = fixed_point_clamp(gx_n - gui_pix_inset_edge, 0, gx_n);
+  int gui_pix_inset_cut = fixed_point_clamp(gui_pix_notch - gui_pix_inset_edge, 0, gui_pix_notch);
 } return int gui_pix_inset_cut;
 (0, 10, 2):(2)
 (1, 10, 2):(1)
 (5, 10, 2):(0)
 (9, 10, 2):(2)
 
-gui_pix_shape(int gui_pix_column, int gui_pix_row, int gui_pix_width, int gui_pix_height, int gx_n, int gui_pix_shape_color) {
+gui_pix_shape(int gui_pix_column, int gui_pix_row, int gui_pix_width, int gui_pix_height, int gui_pix_shape_notch, int gui_pix_shape_color) {
   int gui_pix_shape_row = 0;
   while (gui_pix_shape_row < gui_pix_height) {
-    int gui_pix_shape_cut = gui_pix_inset(gui_pix_shape_row, gui_pix_height, gx_n);
+    int gui_pix_shape_cut = gui_pix_inset(gui_pix_shape_row, gui_pix_height, gui_pix_shape_notch);
     surface_fill_rectangle(gui_pix_column + gui_pix_shape_cut, gui_pix_row + gui_pix_shape_row, gui_pix_width - 2 * gui_pix_shape_cut, 1, gui_pix_shape_color);
     gui_pix_shape_row = gui_pix_shape_row + 1;
   }

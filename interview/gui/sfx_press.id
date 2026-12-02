@@ -13,19 +13,19 @@ gui_sound_effect_key(int gui_current_screen, int gui_idle, int gui_event_kind, i
 (6, 1, 2, 51):(0)
 (3, 1, 1, 1009):(0)
 
-gui_sound_effect_point(int gui_current_screen, int gui_idle, int gui_event_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
+gui_sound_effect_point(int gui_current_screen, int gui_idle, int gui_event_kind, int gui_effect_mapped_column, int gui_mapped_row, int gui_window_column, int gui_window_row) {
   int gui_mouse_up = gui_event_kind == 4;
   int gui_cap = fixed_point_minimum(gui_current_screen, 5);
-  int gui_main = gui_mouse_up == 1 && gui_current_screen < 3 && gui_idle == 1 && gui_clicked(gui_cap, ga_mx, ga_my) == 1;
-} chain (int gui_current_screen, int gui_idle, int gui_event_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
-  int gui_toggle = gui_mouse_up == 1 && gui_current_screen == 0 && gui_mode_at(ga_rx, ga_ry) >= 0;
-  int gui_save_hit = gui_hit(360, 700, 190, 44, ga_mx, ga_my) == 1 || gui_hit(570, 700, 190, 44, ga_mx, ga_my) == 1;
+  int gui_main = gui_mouse_up == 1 && gui_current_screen < 3 && gui_idle == 1 && gui_clicked(gui_cap, gui_effect_mapped_column, gui_mapped_row) == 1;
+} chain (int gui_current_screen, int gui_idle, int gui_event_kind, int gui_effect_mapped_column, int gui_mapped_row, int gui_window_column, int gui_window_row) {
+  int gui_toggle = gui_mouse_up == 1 && gui_current_screen == 0 && gui_mode_at(gui_window_column, gui_window_row) >= 0;
+  int gui_save_hit = gui_hit(360, 700, 190, 44, gui_effect_mapped_column, gui_mapped_row) == 1 || gui_hit(570, 700, 190, 44, gui_effect_mapped_column, gui_mapped_row) == 1;
   int gui_result_press = gui_mouse_up == 1 && gui_current_screen == 5 && gui_save_hit == 1;
-} chain (int gui_current_screen, int gui_idle, int gui_event_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
-  int gui_yes = gui_hit((import gv_oo_x)[0], (import gv_oo_y)[0], (import gv_oo_w)[0], (import gv_oo_h)[0], ga_mx, ga_my);
-  int gui_no = gui_hit((import gv_oo_x)[1], (import gv_oo_y)[1], (import gv_oo_w)[1], (import gv_oo_h)[1], ga_mx, ga_my);
+} chain (int gui_current_screen, int gui_idle, int gui_event_kind, int gui_effect_mapped_column, int gui_mapped_row, int gui_window_column, int gui_window_row) {
+  int gui_yes = gui_hit((import gv_oo_x)[0], (import gv_oo_y)[0], (import gv_oo_w)[0], (import gv_oo_h)[0], gui_effect_mapped_column, gui_mapped_row);
+  int gui_no = gui_hit((import gv_oo_x)[1], (import gv_oo_y)[1], (import gv_oo_w)[1], (import gv_oo_h)[1], gui_effect_mapped_column, gui_mapped_row);
   int gui_oops_click = gui_mouse_up == 1 && gui_current_screen == 6 && gui_idle == 1 && (gui_yes == 1 || gui_no == 1);
-} chain (int gui_current_screen, int gui_idle, int gui_event_kind, int ga_mx, int ga_my, int ga_rx, int ga_ry) {
+} chain (int gui_current_screen, int gui_idle, int gui_event_kind, int gui_effect_mapped_column, int gui_mapped_row, int gui_window_column, int gui_window_row) {
   int gui_any = gui_main == 1 || gui_toggle == 1 || gui_result_press == 1 || gui_oops_click == 1;
 } return int gui_any;
 (0, 1, 4, 100, 540, 0, 0):(1)
@@ -44,12 +44,12 @@ gui_sound_effect_press(int[] gui_state, int gui_event_kind, int[] gui_event_inpu
   int gui_idle = gui_state[2] < 0;
   int gui_key = gui_sound_effect_key(gui_state[0], gui_idle, gui_event_kind, gui_event_input[1]);
 } chain (int[] gui_state, int gui_event_kind, int[] gui_event_input) {
-  int ga_mx = gui_pix_map(gui_event_input[1], gui_view[1]);
-  int ga_my = gui_pix_map(gui_event_input[2], gui_view[2]);
-  int gui_pointer = gui_sound_effect_point(gui_state[0], gui_idle, gui_event_kind, ga_mx, ga_my, gui_event_input[1], gui_event_input[2]);
+  int gui_press_mapped_column = gui_pix_map(gui_event_input[1], gui_view[1]);
+  int gui_press_mapped_row = gui_pix_map(gui_event_input[2], gui_view[2]);
+  int gui_pointer = gui_sound_effect_point(gui_state[0], gui_idle, gui_event_kind, gui_press_mapped_column, gui_press_mapped_row, gui_event_input[1], gui_event_input[2]);
 } chain (int[] gui_state, int gui_event_kind, int[] gui_event_input) {
   if (gui_key == 1 || gui_pointer == 1) {
-    gv_sfx_play(8);
+    gui_sound_effect_play(8);
   }
 } return void;
 given gui_pix_begin(0) given gui_sound_effect_begin(0) ([0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 1, [0, 1009, 0, 0, 0]):() then (import gui_sound_effects):([0, -1, -1, -1, -1, 1, 8])

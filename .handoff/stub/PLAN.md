@@ -59,7 +59,7 @@ Labels: **[V]** means I verified it in the read-only source copy. **[I]** means 
 | --- | --- |
 | `job_seed` | `stub system_random_below:(3) stub system_random_below:(5) ():(98252)` and `stub system_random_below:(0) stub system_random_below:(32748) ():(32748)` |
 | `flow_stamp` | `stub clock_nanoseconds:(1700000000999999999) (0):(1700000000)` and `stub clock_nanoseconds:(5000000000) (0):(5)` |
-| `flow_save`, success path | `given environment_put("ID_INTERVIEW_DIR","/d") stub clock_nanoseconds:(1700000000000000000) stub fs_write_text:(40) ("P","L","R"):("/d/interview-1700000000.txt") then calls fs_write_text:("/d/interview-1700000000.txt", "JOB POSTING\nP\n\nTRANSCRIPT\nL\nREPORT\nR\n")` (what `flow_dir_path` returns is [I]) |
+| `flow_save`, success path | `given environment_put("ID_INTERVIEW_DIR","/d") stub clock_nanoseconds:(1700000000000000000) stub fs_write_text:(40) ("P","L","R"):("/d/interview-1700000000.txt") then calls fs_write_text:("/d/interview-1700000000.txt", "JOB POSTING\nP\n\nTRANSCRIPT\nL\nREPORT\nR\n")` (what `flow_directory_path` returns is [I]) |
 | `flow_frame` | `stub ticks:(1000) (66000, -1):(65) then prints:("\rPreparation time left: 01:05   (Enter or s starts now)   ")` and `stub ticks:(1000) (66000, 65):(65) then prints:("")` |
 | `flow_wait` | `stub ticks:(5000) (4000):(1)`, `stub ticks:(3000) stub sleep_ms:() (4000):(0)`, and the wrap case `stub ticks:(-2147483000) (2147483000):(1)` |
 | `flow_poll` | `stub flow_key_read:(115) (0):(1)` and `stub flow_key_read:(-1) stub ticks:(9000) (8000):(2)` (the key codes `flow_key_skips` accepts are [I]) |
