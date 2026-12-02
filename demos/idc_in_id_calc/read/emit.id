@@ -2,10 +2,10 @@
 // value text, then the push. Naming both slices and the kind code is 4
 // actions on its own, so the value slice and the push are a tail call.
 
-emit_token(string src, int i, int sp, int e) {
-  string slice_value = str_sub(src, i, sp - i);
-  int kindcode_v = kindcode(slice_value);
-  emit_token_tail(src, sp, e, kindcode_v);
+emit_token(string source_text, int line_start, int space_position, int line_end) {
+  string slice_value = str_sub(source_text, line_start, space_position - line_start);
+  int kind_code_value = kind_code_of(slice_value);
+  emit_token_tail(source_text, space_position, line_end, kind_code_value);
 } return void;
 given setup {
   ("int 5", 0, 3, 5):() then tok0:("3,5")
@@ -15,10 +15,10 @@ given setup {
 // A line with no space ("eof") has sp == e, so the value would start one past
 // the line's end. Holding the start at e makes that value "", the same answer
 // a line with nothing after its space gives.
-emit_token_tail(string src, int sp, int e, int token_kind_code) {
-  int start_value = fixed_point_minimum(sp + 1, e);
-  string slice_v2 = str_sub(src, start_value, e - start_value);
-  push_token(token_kind_code, slice_v2);
+emit_token_tail(string source_text, int space_position, int line_end, int token_kind_code) {
+  int start_value = fixed_point_minimum(space_position + 1, line_end);
+  string token_slice_text = str_sub(source_text, start_value, line_end - start_value);
+  push_token(token_kind_code, token_slice_text);
 } return void;
 given setup {
   ("int 5", 3, 5, 3):() then tok0:("3,5")

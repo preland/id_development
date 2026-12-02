@@ -1,37 +1,37 @@
 // Draw a column's cards top to bottom: a face-down card shows "[#]", a face-up
 // card shows its label in suit color, one card per row.
 
-draw_column_cards(int col, int x, int j) {
-  while(j < column_length(col)) {
-    draw_column_card(col, x, j);
-    j = j + 1;
+draw_column_cards(int column_index, int screen_column, int loop_count) {
+  while(loop_count < column_length(column_index)) {
+    draw_column_card(column_index, screen_column, loop_count);
+    loop_count = loop_count + 1;
   }
 } return void;
 given initialize_piles {
-  given push_tab0_card(5) given push_tab0_card(0) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls draw_column_card:(0, 3, 0) then calls draw_column_card:(0, 3, 1)
-  given push_tab0_card(5) given push_tab0_card(0) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 1):() then calls draw_column_card:(0, 3, 1)
-  given push_tab0_card(5) given push_tab0_card(0) given terminal_initialize(4, 3, 1) (0, 3, 2):() then calls draw_column_card:[0]
+  given push_first_column_card(5) given push_first_column_card(0) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls draw_column_card:(0, 3, 0) then calls draw_column_card:(0, 3, 1)
+  given push_first_column_card(5) given push_first_column_card(0) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 1):() then calls draw_column_card:(0, 3, 1)
+  given push_first_column_card(5) given push_first_column_card(0) given terminal_initialize(4, 3, 1) (0, 3, 2):() then calls draw_column_card:[0]
 }
 
-draw_column_card(int col, int x, int j) {
-  if(j < (import fd)[col]) {
-    term_text(x, 7 + j, "[#]", 9);
+draw_column_card(int column_index, int screen_column, int loop_count) {
+  if(loop_count < (import fd)[column_index]) {
+    term_text(screen_column, 7 + loop_count, "[#]", 9);
   } else {
-    draw_face_up(col, x, j);
+    draw_face_up(column_index, screen_column, loop_count);
   }
 } return void;
-given fd0_one_setup given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls term_text:(3, 7, "[#]", 9)
-given initialize_piles given push_tab0_card(5) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls draw_face_up:(0, 3, 0)
+given first_column_face_down_one_setup given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls term_text:(3, 7, "[#]", 9)
+given initialize_piles given push_first_column_card(5) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls draw_face_up:(0, 3, 0)
 
 // Naming the card, then padding and coloring its label, is exactly what
 // draw_card_at (setup-2-2/pad.id) already does, so this calls it rather
 // than repeating the same four statements under a new name -- which would
 // make it a duplicate function, not just a similar one.
-draw_face_up(int col, int x, int j) {
-  int c = (import tab)[col][j];
-  draw_card_at(x, 7 + j, c);
+draw_face_up(int column_index, int screen_column, int loop_count) {
+  int card_index = (import tab)[column_index][loop_count];
+  draw_card_at(screen_column, 7 + loop_count, card_index);
 } return void;
 given initialize_piles {
-  given push_tab0_card(5) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls draw_card_at:(3, 7, 5)
-  given push_tab0_card(5) given push_tab0_card(0) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 1):() then calls draw_card_at:(3, 8, 0)
+  given push_first_column_card(5) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 0):() then calls draw_card_at:(3, 7, 5)
+  given push_first_column_card(5) given push_first_column_card(0) given labels_initialize given terminal_initialize(4, 3, 1) (0, 3, 1):() then calls draw_card_at:(3, 8, 0)
 }

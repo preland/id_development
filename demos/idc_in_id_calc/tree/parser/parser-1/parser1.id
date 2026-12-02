@@ -8,10 +8,10 @@
 // built, advancing `pos` past the tokens it consumed.
 
 // additive: mul (('+' | '-') mul)*
-parse_add(int[] pos) {
-  int left = parse_multiplicative(pos);
-  while(is_addop_at(pos)) {
-    left = fold_add(pos, left);
+parse_add(int[] cursor_position_list) {
+  int left = parse_multiplicative(cursor_position_list);
+  while(is_addition_operator_at(cursor_position_list)) {
+    left = fold_add(cursor_position_list, left);
   }
 } return int left;
 given token_setup {
@@ -19,11 +19,11 @@ given token_setup {
   ([2]):(4)
 }
 
-fold_add(int[] pos, int left) {
-  string op = cursor_text(pos);
-  advance(pos);
-  int ret_i = fold_add_tail(pos, left, op);
-} return int ret_i;
+fold_add(int[] cursor_position_list, int left) {
+  string operator_text = cursor_text(cursor_position_list);
+  advance(cursor_position_list);
+  int add_result_node = fold_add_tail(cursor_position_list, left, operator_text);
+} return int add_result_node;
 given token_setup {
   ([1], 0):(3)
   ([1], 5):(3)

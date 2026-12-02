@@ -1,26 +1,26 @@
 // register_file's tail: its start is already held inside the marker line, so
 // the path is the span [a, e) and the body starts past the newline.
-register_path(string src, int a, int e) {
-  string str_slice_v = str_sub(src, a, e - a);
-  push((import paths), str_slice_v);
-  push((import starts), e + 1);
+register_path(string source_text, int span_start, int end_offset) {
+  string slice_text = str_sub(source_text, span_start, end_offset - span_start);
+  push((import paths), slice_text);
+  push((import starts), end_offset + 1);
 } return void;
 given initialize_view {
-  ("#file a.id\n", 6, 10):() then iv_path_start:("a.id,11")
-  ("xxxxxxab", 6, 8):() then iv_path_start:("ab,9")
+  ("#file a.id\n", 6, 10):() then path_start_text:("a.id,11")
+  ("xxxxxxab", 6, 8):() then path_start_text:("ab,9")
 }
 
 // print_body's tail: [a, b) is already in order and within the input.
-print_span(string src, int a, int b) {
-  string str_slice_v = str_sub(src, a, b - a);
-  put(str_slice_v);
+print_span(string source_text, int span_start, int span_end) {
+  string slice_text = str_sub(source_text, span_start, span_end - span_start);
+  put(slice_text);
 } return void;
 ("hello world", 0, 5):() then prints:("hello")
 ("hello world", 6, 11):() then prints:("world")
 
 // A file open but not yet closed: one path/start pushed, no end pushed --
 // the state close_last's "there is an unclosed file" branch needs.
-iv1_setup() {
+open_file_table_setup() {
   initialize_view();
   register_path("#file a.id\nBODY", 6, 10);
 } return void;

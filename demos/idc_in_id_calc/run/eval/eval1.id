@@ -2,38 +2,38 @@
 // integer value of the subtree. Dispatch on (import nkind)[id] with a chain of helpers
 // (one decision each) so every block stays within the 3-action / 2-deep limits.
 
-evaluate_expression(int id) {
-  int v = 0;
-  if((import nkind)[id] == 1) {
-    v = (import na)[id];
+evaluate_expression(int node_index) {
+  int expression_value = 0;
+  if((import nkind)[node_index] == 1) {
+    expression_value = (import na)[node_index];
   } else {
-    v = eval_op(id);
+    expression_value = evaluate_operator(node_index);
   }
-} return int v;
+} return int expression_value;
 given ast_setup {
   (0):(2)
   (2):(5)
 }
 
-eval_op(int id) {
-  int v = 0;
-  if((import nkind)[id] == 3) {
-    int node_a_v = (import na)[id];
-    v = 0 - evaluate_expression(node_a_v);
+evaluate_operator(int node_index) {
+  int operator_value = 0;
+  if((import nkind)[node_index] == 3) {
+    int first_child_index = (import na)[node_index];
+    operator_value = 0 - evaluate_expression(first_child_index);
   } else {
-    v = evaluate_bin(id);
+    operator_value = evaluate_bin(node_index);
   }
-} return int v;
+} return int operator_value;
 given ast_setup {
   (2):(5)
   (3):(-2)
 }
 
-evaluate_bin(int id) {
-  int node_a_v = (import na)[id];
-  int l = evaluate_expression(node_a_v);
-  int ret_i = evaluate_bin_right(id, l);
-} return int ret_i;
+evaluate_bin(int node_index) {
+  int first_child_index = (import na)[node_index];
+  int left_value = evaluate_expression(first_child_index);
+  int bin_evaluated_value = evaluate_bin_right(node_index, left_value);
+} return int bin_evaluated_value;
 given ast_setup {
   (2):(5)
   (3):(0)

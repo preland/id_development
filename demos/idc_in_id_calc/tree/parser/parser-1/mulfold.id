@@ -1,9 +1,9 @@
 // multiplicative: unary (('*' | '/' | '%') unary)*
 
-parse_multiplicative(int[] pos) {
-  int left = parse_unary(pos);
-  while(is_mulop_at(pos)) {
-    left = fold_multiplicative(pos, left);
+parse_multiplicative(int[] cursor_position_list) {
+  int left = parse_unary(cursor_position_list);
+  while(is_multiplication_operator_at(cursor_position_list)) {
+    left = fold_multiplicative(cursor_position_list, left);
   }
 } return int left;
 given token_setup {
@@ -11,23 +11,23 @@ given token_setup {
   ([0]):(0)
 }
 
-fold_multiplicative(int[] pos, int left) {
-  string op = cursor_text(pos);
-  advance(pos);
-  int ret_i = fold_multiplicative_tail(pos, left, op);
-} return int ret_i;
+fold_multiplicative(int[] cursor_position_list, int left) {
+  string operator_text = cursor_text(cursor_position_list);
+  advance(cursor_position_list);
+  int multiplicative_result_node = fold_multiplicative_tail(cursor_position_list, left, operator_text);
+} return int multiplicative_result_node;
 given token_setup {
   ([3], 0):(1)
   ([3], 5):(1)
 }
 
 // unary: '-' unary | primary
-parse_unary(int[] pos) {
+parse_unary(int[] cursor_position_list) {
   int node = 0;
-  if(cursor_text(pos) == "-") {
-    node = parse_negation(pos);
+  if(cursor_text(cursor_position_list) == "-") {
+    node = parse_negation(cursor_position_list);
   } else {
-    node = parse_primary(pos);
+    node = parse_primary(cursor_position_list);
   }
 } return int node;
 given token_setup {

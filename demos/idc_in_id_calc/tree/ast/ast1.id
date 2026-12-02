@@ -5,29 +5,29 @@
 //              2 = BINOP       (ns = operator, na = left id, nb = right id)
 //              3 = UNOP        (ns = operator, na = operand id)
 
-store_ints(int nk, int a, int b) {
-  push((import nkind), nk);
-  push((import na), a);
-  push((import nb), b);
+store_node_integers(int node_kind, int first_child, int second_child) {
+  push((import nkind), node_kind);
+  push((import na), first_child);
+  push((import nb), second_child);
 } return void;
 given setup {
   (1, 2, 0):() then store_state:("1,2,0")
   (2, 5, 7):() then store_state:("2,5,7")
 }
 
-newnode(int nk, int a, int b, string s) {
-  store_ints(nk, a, b);
-  push((import ns), s);
-  int ret_i = len((import ns)) - 1;
-} return int ret_i;
+new_node(int node_kind, int first_child, int second_child, string stored_node_text) {
+  store_node_integers(node_kind, first_child, second_child);
+  push((import ns), stored_node_text);
+  int new_node_index = len((import ns)) - 1;
+} return int new_node_index;
 given setup {
   (1, 2, 0, ""):(0) then store_state:("1,2,0")
   (2, 0, 1, "+"):(0) then store_state:("2,0,1")
 }
 
 node_integer(int value) {
-  int ret_i = newnode(1, value, 0, "");
-} return int ret_i;
+  int created_integer_node = new_node(1, value, 0, "");
+} return int created_integer_node;
 given setup {
   (2):(0) then store_state:("1,2,0")
   (9):(0) then store_state:("1,9,0")

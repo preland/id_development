@@ -1,8 +1,8 @@
 // Apply a cursor delta, clamped to the 0..12 pile range.
 
-cursor_move(int d) {
+cursor_move(int pile_index) {
   int ui_get_value = (import ui)[0];
-  int wrap_cursor_value = wrap_cursor(ui_get_value + d);
+  int wrap_cursor_value = wrap_cursor(ui_get_value + pile_index);
   integer_list_set((import ui), 0, wrap_cursor_value);
 } return void;
 given ui_initialize {
@@ -10,15 +10,15 @@ given ui_initialize {
   (-13):() then calls integer_list_set:((import ui), 0, 0)
 }
 
-wrap_cursor(int c) {
-  int r = c;
-  if(c < 0) {
-    r = 0;
+wrap_cursor(int cursor_position) {
+  int clamped_position = cursor_position;
+  if(cursor_position < 0) {
+    clamped_position = 0;
   }
-  if(c > 12) {
-    r = 12;
+  if(cursor_position > 12) {
+    clamped_position = 12;
   }
-} return int r;
+} return int clamped_position;
 (-1):(0)
 (13):(12)
 (0):(0)

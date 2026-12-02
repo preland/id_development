@@ -4,17 +4,17 @@
 
 // gl_mat_*'s return is an opaque matrix-pool slot, not a computed value --
 // see demos/gl3d/scene/render/frame.id's note on the same shape.
-target_local_mv(int delta_x, int delta_z, int t) {
-  int rel = gl_mat_translate(delta_x, 0, delta_z);
-  int gl_mat_rotate_y_v = gl_mat_rotate_y((t * 3000) % 360000);
-  int ret_i = gl_mat_mul(rel, gl_mat_rotate_y_v);
-} return int ret_i;
+target_local_model_view(int delta_x, int delta_z, int tick) {
+  int relative_translation = gl_mat_translate(delta_x, 0, delta_z);
+  int rotation_y_matrix = gl_mat_rotate_y((tick * 3000) % 360000);
+  int model_view_matrix = gl_mat_mul(relative_translation, rotation_y_matrix);
+} return int model_view_matrix;
 (0, 0, 0):(2)
 (1600, 1600, 100):(2)
 
-target_finish(int view, int delta_x, int delta_z, int t) {
-  int local = target_local_mv(delta_x, delta_z, t);
-  int ret_i = gl_mat_mul(view, local);
-} return int ret_i;
+target_finish(int view, int delta_x, int delta_z, int tick) {
+  int local = target_local_model_view(delta_x, delta_z, tick);
+  int finished_model_view = gl_mat_mul(view, local);
+} return int finished_model_view;
 (0, 0, 0, 0):(3)
 (0, 1600, 1600, 100):(3)

@@ -2,22 +2,22 @@
 // state's tx,tz minus px,pz, scaled to milli-units by the 1600 grid
 // spacing) and spins for visibility -- see compose.id for the matrix math.
 
-draw_target(int view, int t) {
-  int mv = target_mv(view, t);
-  gl_set_modelview(mv);
+draw_target(int view, int tick) {
+  int model_view = target_model_view(view, tick);
+  gl_set_modelview(model_view);
   gl_draw_tris((import target_vertices), (import target_colors), 12);
 } return void;
 given world_initialize {
-  (3, 0):() then calls target_mv:(3, 0)
-  (4, 100):() then calls target_mv:(4, 100)
+  (3, 0):() then calls target_model_view:(3, 0)
+  (4, 100):() then calls target_model_view:(4, 100)
   (0, 0):()
   (0, 100):() then eprints:("")
 }
 
-target_mv(int view, int t) {
-  int delta_x = ((import mb)[2] - (import mb)[0]) * 1600;
-  int delta_z = ((import mb)[3] - (import mb)[1]) * 1600;
-  int ret_i = target_finish(view, delta_x, delta_z, t);
-} return int ret_i;
+target_model_view(int view, int tick) {
+  int delta_x = ((import game_state_list)[2] - (import game_state_list)[0]) * 1600;
+  int delta_z = ((import game_state_list)[3] - (import game_state_list)[1]) * 1600;
+  int target_view_matrix = target_finish(view, delta_x, delta_z, tick);
+} return int target_view_matrix;
 given state_initialize (0, 0):(3)
-given mb_hit_setup (0, 100):(3)
+given player_on_target_setup (0, 100):(3)

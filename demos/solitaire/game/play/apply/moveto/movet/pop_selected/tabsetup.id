@@ -1,24 +1,24 @@
 // Puts one card (a red 2, suit 1 rank 2) on tableau column 0 so this
 // batch's tab_* cases have a non-empty destination/source column to test
 // the sequence rule and the pop-from-tableau path against.
-push_tab0_card(int card_value) {
-  int[] col0 = (import tab)[0];
-  push(col0, card_value);
+push_first_column_card(int card_value) {
+  int[] first_column = (import tab)[0];
+  push(first_column, card_value);
 } return void;
 given initialize_piles {
   (5):() then (import tab)[0]:([5])
   (5):() then top_of(0):(5)
   (0):() then top_of(0):(0)
-  given push_tab0_card(5) (0):() then top_of(0):(0)
+  given push_first_column_card(5) (0):() then top_of(0):(0)
 }
 
-// Cursor and source pile, as two lset writes: (sc_a, sc_b) then (sc_c, sc_d). The four selections the
+// Cursor and source pile, as two lset writes: (ui_first_index, ui_first_value) then (ui_second_index, ui_second_value). The four selections the
 // tableau and foundation cases need: the waste as source onto a tableau column (0, 6, 1, 1), the tableau
 // column's bottom card as source (1, 6, 2, 0), the waste pressed twice, a cancel (0, 1, 1, 1), and the
 // waste onto foundation 0 (0, 2, 1, 1).
-select_cursor(int sc_a, int sc_b, int sc_c, int sc_d) {
-  integer_list_set((import ui), sc_a, sc_b);
-  integer_list_set((import ui), sc_c, sc_d);
+select_cursor(int ui_first_index, int ui_first_value, int ui_second_index, int ui_second_value) {
+  integer_list_set((import ui), ui_first_index, ui_first_value);
+  integer_list_set((import ui), ui_second_index, ui_second_value);
 } return void;
 given apply_board_setup(0) {
   (0, 6, 1, 1):() then calls integer_list_set:((import ui), 0, 6)

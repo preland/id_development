@@ -1,22 +1,22 @@
 // The negation and primary productions.
 
-parse_negation(int[] pos) {
-  advance(pos);
-  int x = parse_unary(pos);
-  int ret_i = node_un("-", x);
-} return int ret_i;
+parse_negation(int[] cursor_position_list) {
+  advance(cursor_position_list);
+  int operand_node = parse_unary(cursor_position_list);
+  int unary_negation_result = node_unary("-", operand_node);
+} return int unary_negation_result;
 given token_setup {
   ([5]):(1)
   ([5]):(1) then eprints:("")
 }
 
 // primary: '(' expr ')' | INT
-parse_primary(int[] pos) {
+parse_primary(int[] cursor_position_list) {
   int node = 0;
-  if(cursor_text(pos) == "(") {
-    node = parse_paren(pos);
+  if(cursor_text(cursor_position_list) == "(") {
+    node = parse_parenthesis(cursor_position_list);
   } else {
-    node = parse_integer(pos);
+    node = parse_integer(cursor_position_list);
   }
 } return int node;
 given token_setup {
@@ -24,11 +24,11 @@ given token_setup {
   ([6]):(0)
 }
 
-parse_paren(int[] pos) {
-  advance(pos);
-  int e = parse_add(pos);
-  advance(pos);
-} return int e;
+parse_parenthesis(int[] cursor_position_list) {
+  advance(cursor_position_list);
+  int inner_node = parse_add(cursor_position_list);
+  advance(cursor_position_list);
+} return int inner_node;
 given token_setup {
   ([6]):(0)
   ([1]):(4)

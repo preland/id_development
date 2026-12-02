@@ -2,37 +2,37 @@
 // together. This is how a record is spelled in id -- there is no struct, so a
 // row is an index that means the same thing in every column.
 
-bump(string w) {
-  int k = find(w);
-  if(k < 0) {
-    add(w);
+bump(string word_text) {
+  int word_index = find(word_text);
+  if(word_index < 0) {
+    add(word_text);
   } else {
-    inc(k);
+    inc(word_index);
   }
 } return void;
 given initialize ("a"):() then len((import words)):(1)
-given wc2_setup ("a"):() then len((import words)):(2)
+given word_count_setup ("a"):() then len((import words)):(2)
 
 // -1 when the word is new. There is no `break`, so the loop runs to the end
 // even after a hit; the words are distinct, so at most one index can match.
-find(string w) {
-  int k = 0 - 1;
+find(string word_text) {
+  int word_index = 0 - 1;
   int i = 0;
   while(i < len((import words))) {
-    k = maybe(k, w, i);
+    word_index = maybe(word_index, word_text, i);
     i = i + 1;
   }
-} return int k;
-given wc2_setup ("a"):(0)
+} return int word_index;
+given word_count_setup ("a"):(0)
 given initialize ("a"):(-1)
 
-maybe(int k, string w, int i) {
-  int r = k;
-  if((import words)[i] == w) {
-    r = i;
+maybe(int word_index, string word_text, int i) {
+  int best_index = word_index;
+  if((import words)[i] == word_text) {
+    best_index = i;
   }
-} return int r;
-given wc2_setup {
+} return int best_index;
+given word_count_setup {
   (-1, "a", 0):(0)
   (-1, "zz", 0):(-1)
 }

@@ -2,10 +2,10 @@
 
 // turn the line src[i..e) into a token: kind = before the first space,
 // value = after it. Empty lines are skipped.
-proc_line(string src, int i, int e) {
-  int sp = find_space(src, i, e);
-  if(i < e) {
-    emit_token(src, i, sp, e);
+process_line(string source_text, int line_start, int line_end) {
+  int space_position = find_space(source_text, line_start, line_end);
+  if(line_start < line_end) {
+    emit_token(source_text, line_start, space_position, line_end);
   }
 } return void;
 given setup {
@@ -15,10 +15,10 @@ given setup {
 }
 
 // index of the first space in src[i..e), or e if none
-find_space(string src, int i, int e) {
-  while(i < e && character_code_at(src, i) != 32) {
-    i = i + 1;
+find_space(string source_text, int scan_position, int line_end) {
+  while(scan_position < line_end && character_code_at(source_text, scan_position) != 32) {
+    scan_position = scan_position + 1;
   }
-} return int i;
+} return int scan_position;
 ("int 5", 0, 5):(3)
 ("eof", 0, 3):(3)

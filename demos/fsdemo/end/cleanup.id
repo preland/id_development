@@ -7,24 +7,24 @@
 // reason before there is one. (It did, in the first draft of this file: the
 // errno printed as 0.) One call per statement, and the order is the order.
 gone(string path) {
-  int rc = fs_remove(path);
-  int h = fs_open(path, "r");
-  report(path, rc, h);
+  int remove_status = fs_remove(path);
+  int file_handle = fs_open(path, "r");
+  report(path, remove_status, file_handle);
 } return void;
-given fs_temp_text ("hi\n") ((import fs_temp_path)):() then fsdemo_t_gone:(1)
+given fs_temp_text ("hi\n") ((import fs_temp_path)):() then file_system_demo_test_gone:(1)
 ("fsdemo_case_missing4.txt"):() then prints:("removed fsdemo_case_missing4.txt (rc -1), exists now 0\nreopening it gives -1, errno 2\n")
 
-report(string path, int rc, int h) {
+report(string path, int remove_status, int file_handle) {
   int fs_exists_value = fs_exists(path);
-  print("removed " + path + " (rc " + rc + "), exists now " + fs_exists_value);
-  report_reopen(h);
+  print("removed " + path + " (rc " + remove_status + "), exists now " + fs_exists_value);
+  report_reopen(file_handle);
 } return void;
 ("nope.txt", 0, -1):() then prints:("removed nope.txt (rc 0), exists now 0\nreopening it gives -1, errno 0\n")
 ("nope2.txt", -1, 5):() then prints:("removed nope2.txt (rc -1), exists now 0\nreopening it gives 5, errno 0\n")
 
-report_reopen(int h) {
+report_reopen(int file_handle) {
   int fs_error_value = fs_error();
-  print("reopening it gives " + h + ", errno " + fs_error_value);
+  print("reopening it gives " + file_handle + ", errno " + fs_error_value);
 } return void;
 (5):() then prints:("reopening it gives 5, errno 0\n")
 (-1):() then prints:("reopening it gives -1, errno 0\n")

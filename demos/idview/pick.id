@@ -1,10 +1,10 @@
 // Choosing one. `id` has no random builtin, so this is a 64-bit LCG seeded
-// from iv_rnd_st (split.more/finish.id's iv_rnd_init), with the high bits
+// from random_state_list (split.more/finish.id's random_state_initialize), with the high bits
 // taken -- the low bits of an LCG cycle far too regularly to index a small
 // list with. initialize_view() seeds it from ticks() for a real run, so the file
 // idview prints still differs every real run; a case seeds it with a literal
 // instead (split.more/finish.id's iv_rnd_seed7, split.more/registerfile.id's
-// iv_rnd_seed7_primed), which is what makes rnd() itself casable.
+// random_seed_seven_primed), which is what makes rnd() itself casable.
 //
 // show()'s n > 0 branch is still not cased: reaching it needs a "#file "
 // marker in the case's stdin, which run/main.id's own note says is out of
@@ -12,11 +12,11 @@
 // below. pick(1) stays pinned via given: umod(x, 1) is 0 for every x, so it
 // does not depend on which literal rnd() answers, only that rnd() itself no
 // longer traps for want of a seed.
-show(string src) {
-  int n = len((import paths));
-  if(n > 0) {
-    int pick_value = pick(n);
-    print_file(src, pick_value);
+show(string source_text) {
+  int file_count = len((import paths));
+  if(file_count > 0) {
+    int pick_value = pick(file_count);
+    print_file(source_text, pick_value);
   } else {
     print("idview: no id files on stdin");
   }
@@ -26,21 +26,21 @@ given initialize_view {
   ("b.id"):() then prints:("idview: no id files on stdin\n")
 }
 
-pick(int n) {
+pick(int file_count) {
   word random_value = random();
-  int ret_i = umod(random_value, n);
-} return int ret_i;
-given iv_rnd_init(7) {
+  int pick_index = umod(random_value, file_count);
+} return int pick_index;
+given random_state_initialize(7) {
   (1):(0)
   (0):() then traps:("remainder by zero")
 }
 
 random() {
-  word s = (import iv_rnd_st)[0];
-  s = s * 6364136223846793005 + 1442695040888963407;
-  word_list_set((import iv_rnd_st), 0, s);
+  word random_state_value = (import random_state_list)[0];
+  random_state_value = random_state_value * 6364136223846793005 + 1442695040888963407;
+  word_list_set((import random_state_list), 0, random_state_value);
 } chain () {
-  word ret_w = ushr(s, 33);
-} return word ret_w;
-given iv_rnd_init(7) ():(1059165278)
-given iv_rnd_seed7_primed ():(2052263231)
+  word random_output = ushr(random_state_value, 33);
+} return word random_output;
+given random_state_initialize(7) ():(1059165278)
+given random_seed_seven_primed ():(2052263231)

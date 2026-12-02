@@ -2,35 +2,35 @@
 // naming the new path, so recording its start/end offsets is a tail call.
 // is_marker checks only "#f", so a marker line can be shorter than the 6-byte
 // "#file " prefix; holding the path's start at e names such a file "".
-register_file(string src, int i, int e) {
-  int start_value = fixed_point_minimum(i + 6, e);
-  register_path(src, start_value, e);
+register_file(string source_text, int line_start, int end_offset) {
+  int start_value = fixed_point_minimum(line_start + 6, end_offset);
+  register_path(source_text, start_value, end_offset);
 } return void;
 given initialize_view {
-  ("#file a.id\n", 0, 10):() then iv_path_start:("a.id,11")
-  ("#f\n", 0, 2):() then iv_path_start:(",3")
+  ("#file a.id\n", 0, 10):() then path_start_text:("a.id,11")
+  ("#f\n", 0, 2):() then path_start_text:(",3")
 }
 
 // print_file already spends its 3 actions on the header line, so the blank
 // line and the body slice/print are a tail call. A marker on the last line with
 // no newline after it records a start one past the end of the input; holding
 // the start at the end makes that body "".
-print_body(string src, int k) {
+print_body(string source_text, int file_index) {
   print("");
-  int start_value = fixed_point_minimum((import starts)[k], (import ends)[k]);
-  print_span(src, start_value, (import ends)[k]);
+  int start_value = fixed_point_minimum((import starts)[file_index], (import ends)[file_index]);
+  print_span(source_text, start_value, (import ends)[file_index]);
 } return void;
-given iv2_setup {
+given closed_file_table_setup {
   ("#file a.id\nBODY\nTAIL", 0):() then prints:("\nBODY\n")
   ("#file a.id\nHELLO\nZZZZ", 0):() then prints:("\nHELLO")
 }
 
 // rnd()'s own second-call case: seeded, then already advanced one call, so a
 // further call proves the state persists instead of resetting each time.
-iv_rnd_seed7_primed() {
-  iv_rnd_init(7);
+random_seed_seven_primed() {
+  random_state_initialize(7);
   random();
 } return void;
 ():() then random:(2052263231)
-():() then random:(2052263231) then len((import iv_rnd_st)):(1)
+():() then random:(2052263231) then len((import random_state_list)):(1)
 ():() then eprints:("")

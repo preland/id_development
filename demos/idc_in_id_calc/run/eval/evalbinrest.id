@@ -1,13 +1,13 @@
 // Last operator helper: '/' is integer division, otherwise '%' remainder.
 
-apply4(string op, int l, int r) {
-  int v = 0;
-  if(op == "/") {
-    v = l / r;
+apply_divide_or_remainder(string operator_text, int left_value, int right_value) {
+  int applied_value = 0;
+  if(operator_text == "/") {
+    applied_value = left_value / right_value;
   } else {
-    v = l % r;
+    applied_value = left_value % right_value;
   }
-} return int v;
+} return int applied_value;
 ("/", 5, 2):(2)
 ("%", 5, 2):(1)
 
@@ -15,20 +15,20 @@ apply4(string op, int l, int r) {
 // and evaluating the left operand, so the right operand and the apply are
 // split off here -- and split again, since naming both the right operand
 // and the operator string still leaves the apply call over the limit.
-evaluate_bin_right(int id, int l) {
-  int node_b_v = (import nb)[id];
-  int r = evaluate_expression(node_b_v);
-  int ret_i = evaluate_bin_apply(id, l, r);
-} return int ret_i;
+evaluate_bin_right(int node_index, int left_value) {
+  int second_child_index = (import nb)[node_index];
+  int right_value = evaluate_expression(second_child_index);
+  int right_evaluated_value = evaluate_bin_apply(node_index, left_value, right_value);
+} return int right_evaluated_value;
 given ast_setup {
   (2, 2):(5)
   (3, 10):(8)
 }
 
-evaluate_bin_apply(int id, int l, int r) {
-  string node_s_v = (import ns)[id];
-  int ret_i = apply(node_s_v, l, r);
-} return int ret_i;
+evaluate_bin_apply(int node_index, int left_value, int right_value) {
+  string node_text = (import ns)[node_index];
+  int apply_evaluated_value = apply(node_text, left_value, right_value);
+} return int apply_evaluated_value;
 given ast_setup {
   (2, 2, 3):(5)
   (3, 10, 2):(8)

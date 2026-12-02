@@ -1,9 +1,9 @@
 // Foundation acceptance test and the commit: remove the card from its source,
 // raise the foundation's top rank, then finish (flip + clear + win check).
 
-found_ok(int d, int c) {
+found_ok(int pile_index, int card_index) {
   int ok = 0;
-  if(found_match(d, c) && source_count() == 1) {
+  if(found_match(pile_index, card_index) && source_count() == 1) {
     ok = 1;
   }
 } return int ok;
@@ -12,9 +12,9 @@ given apply_board_setup(0) {
   given select_cursor(0, 2, 1, 1) (0, 8):(0)
 }
 
-found_match(int d, int c) {
+found_match(int pile_index, int card_index) {
   int ok = 0;
-  if(c % 4 == d && card_rank(c) == (import found)[d] + 1) {
+  if(card_index % 4 == pile_index && card_rank(card_index) == (import found)[pile_index] + 1) {
     ok = 1;
   }
 } return int ok;
@@ -23,10 +23,10 @@ given apply_board_setup(0) {
   (0, 8):(0)
 }
 
-found_do(int d, int c) {
+found_do(int pile_index, int card_index) {
   remove_source_one();
-  int card_rank_value = card_rank(c);
-  found_do_tail(d, card_rank_value);
+  int card_rank_value = card_rank(card_index);
+  found_do_tail(pile_index, card_rank_value);
 } return void;
 given apply_board_setup(0) given select_cursor(0, 2, 1, 1) (0, 0):() then calls found_do_tail:(0, 1) then len((import waste)):(0)
 given apply_board_setup(8) given select_cursor(0, 2, 1, 1) (1, 8):() then calls found_do_tail:(1, 3) then len((import waste)):(0)

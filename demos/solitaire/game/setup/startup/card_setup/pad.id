@@ -1,19 +1,19 @@
 // Pad a card label to a 3-cell width, and draw a face-up card at a position.
 
-pad3(string s) {
-  string out = s;
-  if(len(s) < 3) {
-    out = s + " ";
+pad_to_three(string label_text) {
+  string out = label_text;
+  if(len(label_text) < 3) {
+    out = label_text + " ";
   }
 } return string out;
 ("AC"):("AC ")
 ("A"):("A ")
 ("10C"):("10C")
 
-draw_card_at(int x, int y, int c) {
-  string card_string_value = card_string(c);
-  string pad3_v = pad3(card_string_value);
-  draw_card_tail(x, y, c, pad3_v);
+draw_card_at(int screen_column, int screen_row, int card_index) {
+  string card_string_value = card_string(card_index);
+  string padded_label = pad_to_three(card_string_value);
+  draw_card_tail(screen_column, screen_row, card_index, padded_label);
 } return void;
 given labels_initialize {
   given terminal_initialize(4, 3, 1) (2, 3, 0):() then calls draw_card_tail:(2, 3, 0, "AC ")
@@ -22,9 +22,9 @@ given labels_initialize {
 
 // draw_card_at already spends its 3 actions naming the padded label, so
 // looking up the attribute and drawing it is a tail call.
-draw_card_tail(int x, int y, int c, string pad_label) {
-  int card_attr_v = card_attr(c);
-  term_text(x, y, pad_label, card_attr_v);
+draw_card_tail(int screen_column, int screen_row, int card_index, string pad_label) {
+  int card_attribute_value = card_attribute(card_index);
+  term_text(screen_column, screen_row, pad_label, card_attribute_value);
 } return void;
 given terminal_initialize(4, 3, 1) {
   (2, 3, 0, "AC "):() then calls term_text:(2, 3, "AC ", 11)

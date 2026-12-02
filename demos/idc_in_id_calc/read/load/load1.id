@@ -3,8 +3,8 @@
 // (absent for `eof`).
 
 load() {
-  string src = read_all();
-  load_at(src, 0);
+  string source_text = read_all();
+  load_at(source_text, 0);
 } return void;
 given setup {
   stdin "int 5\neof\n" ():() then tok0:("3,5")
@@ -12,9 +12,9 @@ given setup {
   stdin "" ():()
 }
 
-load_at(string src, int i) {
-  while(i < len(src)) {
-    i = take_line(src, i);
+load_at(string source_text, int line_start) {
+  while(line_start < len(source_text)) {
+    line_start = take_line(source_text, line_start);
   }
 } return void;
 given setup {
@@ -23,11 +23,11 @@ given setup {
   ("", 0):()
 }
 
-take_line(string src, int i) {
-  int e = string_end_of_line(src, i);
-  proc_line(src, i, e);
-  int ret_i = e + 1;
-} return int ret_i;
+take_line(string source_text, int line_start) {
+  int line_end = string_end_of_line(source_text, line_start);
+  process_line(source_text, line_start, line_end);
+  int next_line_start = line_end + 1;
+} return int next_line_start;
 given setup {
   ("int 5\n", 0):(6)
   ("eof\n", 0):(4)

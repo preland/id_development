@@ -7,10 +7,10 @@
 // own origin -- see draw/instances.id) reads as sitting in front of and
 // below the camera, looking down at the grid.
 
-render(int t) {
+render(int tick) {
   int view = build_view();
   apply_projection();
-  draw_all(view, t);
+  draw_all(view, tick);
 } return void;
 given world_initialize {
   (0):() then calls draw_all:(2, 0)
@@ -22,9 +22,9 @@ given world_initialize {
 // gl_mat_*'s return is an opaque matrix-pool slot, not a computed value --
 // see demos/gl3d/scene/render/frame.id's note on the same shape.
 build_view() {
-  int gl_mat_translate_v = gl_mat_translate(0, 0 - 1500, 0 - 9000);
-  int gl_mat_rotate_x_v = gl_mat_rotate_x(20000);
-  int ret_i = gl_mat_mul(gl_mat_translate_v, gl_mat_rotate_x_v);
-} return int ret_i;
+  int translation_matrix = gl_mat_translate(0, 0 - 1500, 0 - 9000);
+  int rotation_x_matrix = gl_mat_rotate_x(20000);
+  int view_matrix = gl_mat_mul(translation_matrix, rotation_x_matrix);
+} return int view_matrix;
 ():(2)
 ():(2) then eprints:("")

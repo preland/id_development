@@ -2,23 +2,23 @@
 // (world/game/state), but it never spins -- it's a static landmark, not a
 // goal.
 
-draw_one_pillar(int view, int i) {
-  int mv = pillar_mv(view, i);
-  gl_set_modelview(mv);
+draw_one_pillar(int view, int pillar_index) {
+  int model_view = pillar_model_view(view, pillar_index);
+  gl_set_modelview(model_view);
   gl_draw_tris((import pillar_vertices), (import pillar_colors), 12);
 } return void;
 given world_initialize {
-  (3, 0):() then calls pillar_mv:(3, 0)
-  (4, 7):() then calls pillar_mv:(4, 7)
+  (3, 0):() then calls pillar_model_view:(3, 0)
+  (4, 7):() then calls pillar_model_view:(4, 7)
   (0, 0):()
   (0, 7):() then eprints:("")
 }
 
-pillar_mv(int view, int i) {
-  int delta_x = ((import pillar_x)[i] - (import mb)[0]) * 1600;
-  int delta_z = ((import pillar_z)[i] - (import mb)[1]) * 1600;
-  int ret_i = pillar_compose(view, delta_x, delta_z);
-} return int ret_i;
+pillar_model_view(int view, int pillar_index) {
+  int delta_x = ((import pillar_x)[pillar_index] - (import game_state_list)[0]) * 1600;
+  int delta_z = ((import pillar_z)[pillar_index] - (import game_state_list)[1]) * 1600;
+  int pillar_view_matrix = pillar_compose(view, delta_x, delta_z);
+} return int pillar_view_matrix;
 given world_initialize {
   (0, 0):(1)
   (0, 7):(1)
@@ -27,8 +27,8 @@ given world_initialize {
 // gl_mat_*'s return is an opaque matrix-pool slot, not a computed value --
 // see demos/gl3d/scene/render/frame.id's note on the same shape.
 pillar_compose(int view, int delta_x, int delta_z) {
-  int gl_mat_translate_v = gl_mat_translate(delta_x, 0, delta_z);
-  int ret_i = gl_mat_mul(view, gl_mat_translate_v);
-} return int ret_i;
+  int translation_matrix = gl_mat_translate(delta_x, 0, delta_z);
+  int pillar_composed_matrix = gl_mat_mul(view, translation_matrix);
+} return int pillar_composed_matrix;
 (0, 0, 0):(1)
 (0, 1600, 1600):(1)

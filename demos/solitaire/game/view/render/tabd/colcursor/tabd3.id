@@ -1,18 +1,18 @@
 // Column markers: when the cursor is on a column, mark the grabbable face-up
 // run; when a column is the selected source, mark the picked-up cards.
 
-column_cursor(int col, int x) {
-  cursor_marker(col, x);
-  source_marker(col, x);
+column_cursor(int column_index, int screen_column) {
+  cursor_marker(column_index, screen_column);
+  source_marker(column_index, screen_column);
 } return void;
 given ui_initialize {
   given initialize_piles given terminal_initialize(4, 3, 1) (0, 2):() then calls cursor_marker:(0, 2) then calls source_marker:(0, 2)
   given initialize_piles given terminal_initialize(4, 3, 1) (1, 11):() then calls cursor_marker:(1, 11) then calls source_marker:(1, 11)
 }
 
-cursor_marker(int col, int x) {
-  if((import ui)[0] == col + 6) {
-    cursor_column_mark(col, x);
+cursor_marker(int column_index, int screen_column) {
+  if((import ui)[0] == column_index + 6) {
+    cursor_column_mark(column_index, screen_column);
   }
 } return void;
 given ui_initialize {
@@ -21,14 +21,14 @@ given ui_initialize {
   given initialize_piles given terminal_initialize(4, 3, 1) (1, 5):() then calls cursor_column_mark:[0]
 }
 
-cursor_column_mark(int col, int x) {
-  if(column_length(col) == 0) {
-    term_set(x - 1, 7, 62, 13);
+cursor_column_mark(int column_index, int screen_column) {
+  if(column_length(column_index) == 0) {
+    term_set(screen_column - 1, 7, 62, 13);
   } else {
-    mark_grab(col, x);
+    mark_grab(column_index, screen_column);
   }
 } return void;
 given initialize_piles {
   given terminal_initialize(4, 3, 1) (0, 3):() then calls term_set:(2, 7, 62, 13)
-  given push_tab0_card(5) given terminal_initialize(4, 3, 1) (0, 3):() then calls mark_grab:(0, 3)
+  given push_first_column_card(5) given terminal_initialize(4, 3, 1) (0, 3):() then calls mark_grab:(0, 3)
 }
