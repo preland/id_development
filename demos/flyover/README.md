@@ -78,7 +78,7 @@ into `backends/gl/gl_linux.c` are:
    per-triangle vertex list, a flat "vertex slot" 0..2807 (936 triangles × 3)
    is decoded back into a grid corner index by pure arithmetic
    (`geom/index.id`) — the same shared-corner trick `demos/gl3d`'s cube uses,
-   scaled up to a grid. `geom/coords.id` turns a corner index into a
+   scaled up to a grid. `geom/corner_coordinates.id` turns a corner index into a
    milli-unit `(x, y, z)`; `geom/color.id` turns it into a height-shaded,
    fog-darkened color. `meshbuild/` walks all 2808 slots once at startup and
    pushes the flattened `mesh_positions`/`colors` lists `gl_draw_tris` wants.
@@ -106,7 +106,7 @@ demos/flyover/
     ├── world.id                  (world_init, world_update, world_render)
     ├── terrain/                  -- generate once, static thereafter
     │   ├── heightmap/
-    │   │   ├── gen.id            (terrain_init, alloc_heights, generate_heights)
+    │   │   ├── generate_heights.id (terrain_init, alloc_heights, generate_heights)
     │   │   ├── random/           -- raw fill from idstd's rnd_*
     │   │   │   └── fill.id       (raw_fill, push_height, rng_height)
     │   │   └── smooth/           -- neighbor-averaging passes
@@ -116,7 +116,7 @@ demos/flyover/
     │   │   ├── build.id          (mesh_init)
     │   │   ├── geom/             -- corner index/coordinate/color math
     │   │   │   ├── index.id      (local_of, corner_index, slot_corner)
-    │   │   │   ├── coords.id     (corner_x, corner_z)
+    │   │   │   ├── corner_coordinates.id (corner_x, corner_z)
     │   │   │   └── color.id      (corner_color)
     │   │   └── meshbuild/        -- flatten into gl_draw_tris' lists
     │   │       ├── vertbuild.id  (build_verts, fill_verts)
@@ -130,7 +130,7 @@ demos/flyover/
         │   ├── view.id           (build_view, compose_tilt_bank, forward_translate)
         │   ├── motion.id         (flown, altitude, bank_deg)
         │   └── wave.id           (triangle)
-        ├── proj.id                (build_proj)
+        ├── build_projection.id    (build_proj)
         └── draw.id                (draw_scene, clear_and_place, submit_tris)
 ```
 

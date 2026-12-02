@@ -74,8 +74,8 @@ demos/gl3d/
     mesh/                        (3 entries)
       geom/                        (1 file: color.id)
       meshbuild/                   (3 files: vertbuild.id, vertpush/pushvertex.id, colorbuild.id)
-      api.id                    -- mesh_init()
-    render/                      (3 files: init.id, frame.id, draw.id)
+      initialize_mesh.id        -- mesh_init()
+    render/                      (3 files: initialize_scene.id, frame.id, draw.id)
 ```
 
 Every function body holds at most 3 actions and nesting never exceeds 2 deep
@@ -113,6 +113,6 @@ fallback.
 - Face winding isn't consistently CW/CCW-normalized across all 6 faces (backend
   disables `GL_CULL_FACE` specifically so this doesn't matter); a mesh that
   needed backface culling would need the winding audited face by face.
-- The projection matrix is built once in `scene/render/init.id` assuming a
+- The projection matrix is built once in `scene/render/initialize_scene.id` assuming a
   fixed 640x480 (aspect 4:3, hard-coded as `1333` = 1.333*1000); there's no
   window-resize handling in `backends/gl` yet for it to react to.

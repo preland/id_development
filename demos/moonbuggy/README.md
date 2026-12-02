@@ -24,4 +24,4 @@ Each frame it reads the latest key, applies vertical physics (a velocity +
 gravity parabola), scrolls the terrain one column and spawns craters at random,
 checks for a crash (on the ground over a crater), repaints, and flushes. All
 state lives in one exported `game_state` list; the terrain is the exported `ground`
-list. See [`mb.id`](mb.id) for the index map.
+list. See [`main_play.id`](main_play.id) for the index map.

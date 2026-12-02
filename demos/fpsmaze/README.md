@@ -141,7 +141,7 @@ $ echo $?
 `GL_RENDERER` confirms real GPU rasterization; the "resized to..." lines are
 Hyprland auto-tiling the new window (expected in this environment, and proof
 the live per-frame `gl_aspect_x1000()` projection rebuild — see
-`game/sim/gfx/scene/view.id` — is exercised, not just theoretical).
+`game/sim/graphics/scene/view.id` — is exercised, not just theoretical).
 
 **Real interactive input**, driven with `xdotool` against the live GPU
 window (`DISPLAY=:0`, `GFX_MAX_FRAMES` only as an eventual safety net):
@@ -204,7 +204,7 @@ matrix math (rotation, translation, projection, multiplication) lives
 natively in `gl_linux.c`; `id` only ever threads opaque matrix **handles**
 and plain integers, milli-units, and packed `0xRRGGBB` colors. Both view and
 projection matrices are rebuilt **fresh every frame**
-(`game/sim/gfx/scene/frame.id`) rather than held across frames, since the
+(`game/sim/graphics/scene/frame.id`) rather than held across frames, since the
 native matrix pool is an unfreed ring buffer (`backends/gl/README.md`'s
 "known rough edges") — the projection specifically is rebuilt from the
 *live* `gl_aspect_x1000()` every frame so a window resize never stretches
@@ -232,7 +232,7 @@ demos/fpsmaze/
                                   drains every buffered key per frame,
                                   since auto-repeat can queue more than one)
   game/                        (3 entries)
-    gameinit.id               -- game_init()/init_actors(): seed, carve, spawn
+    start_new_game.id         -- game_init()/init_actors(): seed, carve, spawn
     util/                       (1 entry; the yaw fold and sin/cos are idstd's)
       rng/                        (3 files: Park-Miller PRNG, same generator
                                     demos/gl3dgame and demos/moonbuggy use)
@@ -241,7 +241,7 @@ demos/fpsmaze/
                                      storage, randomized-DFS generation, and
                                      the grid<->world coordinate mapping)
       actors/                      (3 entries: player/, target/, input/)
-      gfx/                         (3 entries: mesh/, scene/, draw/ --
+      graphics/                    (3 entries: mesh/, scene/, draw/ --
                                      cube geometry, view/projection setup,
                                      and the per-cell draw loops)
 ```
@@ -260,7 +260,7 @@ existing convention).
 - **No floor/ceiling distinction in the walls** — wall cubes span from
   `0 - (import wall_half)` to `(import wall_half)` in Y and the camera sits at
   `(import eye_y)=0`,
-  dead center; there's a single floor plane (`game/sim/gfx/mesh/objects/floor`)
+  dead center; there's a single floor plane (`game/sim/graphics/mesh/objects/floor`)
   for depth grounding but no separate ceiling mesh.
 - **Target respawn doesn't exclude the player's current cell or other
   targets' cells** — same scope cut `demos/gl3dgame`'s README notes for its
