@@ -1,10 +1,10 @@
-// The noise channel's drums. A drum is a row of mu_drum (start rate, end rate, length, mode,
+// The noise channel's drums. A drum is a row of music_drum (start rate, end rate, length, mode,
 // volume); its noise clock sweeps from the start rate down to the end rate as it decays, which
 // is what turns the same shift register into a kick, a snare or a hat.
 
 music_drum_frac(int music_code, int music_age) {
   int mu_o = (music_code - 2) * 5;
-  int mu_n = (import mu_drum)[mu_o + 2];
+  int mu_n = (import music_drum)[mu_o + 2];
   int mu_fr = (mu_n - music_age) * 256 / mu_n;
 } return int mu_fr;
 (2, 0):(256)
@@ -13,8 +13,8 @@ music_drum_frac(int music_code, int music_age) {
 
 music_drum_inc(int music_code, int mu_fr) {
   int mu_o = (music_code - 2) * 5;
-  int music_hi = (import mu_drum)[mu_o];
-  int mu_lo = (import mu_drum)[mu_o + 1];
+  int music_hi = (import music_drum)[mu_o];
+  int mu_lo = (import music_drum)[mu_o + 1];
 } chain (int music_code, int mu_fr) {
   int music_inc = mu_lo + (music_hi - mu_lo) / 256 * mu_fr;
 } return int music_inc;
@@ -25,7 +25,7 @@ music_drum_inc(int music_code, int mu_fr) {
 music_drum_start(int[] mu_st, int mu_val) {
   mu_st[24] = mu_val;
   mu_st[26] = 0;
-  mu_st[27] = (import mu_drum)[(mu_val - 2) * 5 + 2];
+  mu_st[27] = (import music_drum)[(mu_val - 2) * 5 + 2];
 } return void;
 ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], 2):([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,4400,0,0,0,0,1])
 ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,9,9,0,0,0,0,1], 7):([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,9,0,1000,0,0,0,0,1])

@@ -2,17 +2,17 @@
 // screen, Esc or closing the window quits. Event kinds as graphics_event writes them: 1 key (code in
 // cell 1; 1009 Enter, 1011 Esc), 4 mouse up (x, y in cells 1 and 2), 7 close.
 
-gv_go(int[] ga_st) {
+gui_go(int[] ga_st) {
   if (ga_st[2] < 0 && ga_st[0] < 3) {
     ga_st[2] = gui_next_screen(ga_st[0]);
     ga_st[3] = 0;
   }
-  gv_oops_gate(ga_st);
+  gui_oops_gate(ga_st);
 } return void;
 
-gv_take(int[] ga_st, int ga_kind, int[] ga_in) {
+gui_take(int[] ga_st, int ga_kind, int[] ga_in) {
   if (ga_kind == 1 && ga_in[1] == 1009) {
-    gv_go(ga_st);
+    gui_go(ga_st);
   }
   if ((ga_kind == 1 && ga_in[1] == 1011) || ga_kind == 7) {
     ga_st[5] = 1;
@@ -20,20 +20,20 @@ gv_take(int[] ga_st, int ga_kind, int[] ga_in) {
   if (ga_kind == 4) {
     int[] ga_view = (import gui_pix_lens);
     int ga_mx = gui_pix_map(ga_in[1], ga_view[1]);
-    gv_point(ga_st, ga_mx, gui_pix_map(ga_in[2], ga_view[2]));
+    gui_point(ga_st, ga_mx, gui_pix_map(ga_in[2], ga_view[2]));
   }
 } chain (int[] ga_st, int ga_kind, int[] ga_in) {
-  gv_mode_take(ga_st, ga_kind, ga_in);
-  gv_toggle_take(ga_kind, ga_in, 1);
-  gv_oops_take(ga_st, ga_kind, ga_in);
+  gui_mode_take(ga_st, ga_kind, ga_in);
+  gui_toggle_take(ga_kind, ga_in, 1);
+  gui_oops_take(ga_st, ga_kind, ga_in);
 } return void;
 
-gv_events(int[] ga_st) {
+gui_events(int[] ga_st) {
   int[] ga_in = [0, 0, 0, 0, 0];
   int ga_kind = graphics_event(ga_in);
   while (ga_kind != 0) {
     gv_sfx_press(ga_st, ga_kind, ga_in);
-    gv_take(ga_st, ga_kind, ga_in);
+    gui_take(ga_st, ga_kind, ga_in);
     ga_kind = graphics_event(ga_in);
   }
 } return void;

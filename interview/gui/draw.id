@@ -2,7 +2,7 @@
 // faded and slid by the transition clock. State cells: 0 screen, 1 ms on it, 2 screen leaving to (-1
 // for none), 3 ms spent leaving, 4 last ticks, 5 quit.
 
-gv_paint_screen(int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int ga_left, int ga_total) {
+gui_paint_screen(int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int ga_left, int ga_total) {
   surface_fill_rectangle(0, 0, 640, 400, gui_pix_slot(0));
   if (ga_screen == 0) {
     screen_title_draw(ga_ox, ga_a);
@@ -22,19 +22,19 @@ gv_paint_screen(int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int 
     screen_prep_draw(ga_seed, ga_left, ga_total, 180 + ga_ox, 250);
   }
 } chain (int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int ga_left, int ga_total) {
-  gv_mute_draw();
-  gv_theme_draw();
+  gui_mute_draw();
+  gui_theme_draw();
   if (ga_screen == 6) {
     screen_oops_draw(ga_ox, ga_a);
   }
 } return void;
 
-gv_paint(int[] ga_st, int ga_seed) {
+gui_frame_paint(int[] ga_st, int ga_seed) {
   int ga_ex = ga_st[2] >= 0;
   int ga_ms = ga_st[1] + ga_ex * (ga_st[3] - ga_st[1]);
-  int ga_a = gv_alpha(ga_ex, ga_ms);
+  int ga_a = gui_alpha(ga_ex, ga_ms);
 } chain (int[] ga_st, int ga_seed) {
-  int ga_ox = gv_offset(ga_ex, ga_ms);
-  gv_paint_screen(ga_st[0], ga_seed, ga_st[1] + ga_ex * 10000, ga_ox, ga_a, ga_st[6], ga_st[9]);
-  gv_saved_draw(ga_st);
+  int ga_ox = gui_offset(ga_ex, ga_ms);
+  gui_paint_screen(ga_st[0], ga_seed, ga_st[1] + ga_ex * 10000, ga_ox, ga_a, ga_st[6], ga_st[9]);
+  gui_saved_draw(ga_st);
 } return void;
