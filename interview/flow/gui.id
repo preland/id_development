@@ -2,13 +2,13 @@
 // screen N to a file without a window, and --gui-shot NAME OUT.ppm (a name longer than one character: iv-typed,
 // grade-hire, grade-nohire) writes a fixture of the interview or result screen. Any other command line goes on to flow_run as before.
 
-flow_gui_arg(string[] flow_argv, string flow_name, int flow_k, string flow_fallback) {
+flow_gui_argument(string[] flow_argv, string flow_name, int flow_offset, string flow_fallback) {
   int flow_at = list_string_index(flow_argv, flow_name);
   string flow_value = flow_fallback;
-  if (flow_at >= 0 && flow_at + flow_k < len(flow_argv)) {
-    flow_value = flow_argv[flow_at + flow_k];
+  if (flow_at >= 0 && flow_at + flow_offset < len(flow_argv)) {
+    flow_value = flow_argv[flow_at + flow_offset];
   }
-} chain (string[] flow_argv, string flow_name, int flow_k, string flow_fallback) {
+} chain (string[] flow_argv, string flow_name, int flow_offset, string flow_fallback) {
   if (string_starts_with(flow_value, "--") == 1) {
     flow_value = flow_fallback;
   }
@@ -27,16 +27,16 @@ flow_gui_seed_of(string[] flow_argv) {
 
 flow_gui_or_run(string[] flow_argv) {
   int flow_seed = flow_gui_seed_of(flow_argv);
-  int flow_screen = to_int(flow_gui_arg(flow_argv, "--gui-shot", 1, "0"));
-  int flow_perm = to_int(flow_gui_arg(flow_argv, "--gui-shot", 3, "1000"));
+  int flow_screen = to_int(flow_gui_argument(flow_argv, "--gui-shot", 1, "0"));
+  int flow_perm = to_int(flow_gui_argument(flow_argv, "--gui-shot", 3, "1000"));
 } chain (string[] flow_argv) {
   export int gui_pal = flow_palette(flow_argv);
   int flow_total = flow_prep_secs(flow_argv) * 1000;
   gui_mute_begin(flow_flag_set(flow_argv, "--mute"));
 } chain (string[] flow_argv) {
-  string flow_out = flow_gui_arg(flow_argv, "--gui-shot", 2, "");
+  string flow_out = flow_gui_argument(flow_argv, "--gui-shot", 2, "");
   int flow_code = 0 - 1;
-  int flow_named = len(flow_gui_arg(flow_argv, "--gui-shot", 1, "0")) > 1;
+  int flow_named = len(flow_gui_argument(flow_argv, "--gui-shot", 1, "0")) > 1;
 } chain (string[] flow_argv) {
   if (flow_flag_set(flow_argv, "--gui") == 1) {
     flow_code = gui_run(flow_seed, flow_total, (import gui_mute)[0]);

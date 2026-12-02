@@ -4,9 +4,9 @@
 // is wrapped into 0..32748 first, because % truncates toward zero and a
 // negative remainder would become a negative list index.
 
-job_wrap(int job_wr_x) {
-  int job_wr_r = (job_wr_x % 32749 + 32749) % 32749;
-} return int job_wr_r;
+job_wrap(int job_wrap_x) {
+  int job_wrap_result = (job_wrap_x % 32749 + 32749) % 32749;
+} return int job_wrap_result;
 (0):(0)
 (32749):(0)
 (-1):(32748)
@@ -14,13 +14,13 @@ job_wrap(int job_wr_x) {
 (-2147483647):(32028)
 (5):(5)
 
-job_mix(int job_mx_seed, int job_mx_salt) {
-  int job_mx_a = job_wrap(job_mx_seed);
-  int job_mx_b = job_wrap(job_mx_seed / 32749);
-  int job_mx_c = (job_mx_a * 20011 + job_mx_b * 29573 + job_mx_salt * 7919 + 11) % 32749;
-} chain (int job_mx_seed, int job_mx_salt) {
-  int job_mx_d = (job_mx_c * 48271 + job_mx_salt) % 32749;
-} return int job_mx_d;
+job_mix(int job_mix_seed, int job_mix_salt) {
+  int job_mix_low_part = job_wrap(job_mix_seed);
+  int job_mix_high_part = job_wrap(job_mix_seed / 32749);
+  int job_mix_first_round = (job_mix_low_part * 20011 + job_mix_high_part * 29573 + job_mix_salt * 7919 + 11) % 32749;
+} chain (int job_mix_seed, int job_mix_salt) {
+  int job_mix_second_round = (job_mix_first_round * 48271 + job_mix_salt) % 32749;
+} return int job_mix_second_round;
 (0, 0):(6997)
 (0, 1):(18719)
 (-1, 0):(20520)
@@ -30,12 +30,12 @@ job_mix(int job_mx_seed, int job_mx_salt) {
 (32748, 1):(32242)
 
 // A number from 0 up to but not including n for one purpose (the salt); 0 when n is 1 or less.
-job_pick(int job_pk_seed, int job_pk_salt, int job_pk_n) {
-  int job_pk_r = 0;
-  if (job_pk_n > 0) {
-    job_pk_r = job_mix(job_pk_seed, job_pk_salt) % job_pk_n;
+job_pick(int job_pick_seed, int job_pick_salt, int job_pick_count) {
+  int job_pick_result = 0;
+  if (job_pick_count > 0) {
+    job_pick_result = job_mix(job_pick_seed, job_pick_salt) % job_pick_count;
   }
-} return int job_pk_r;
+} return int job_pick_result;
 (0, 1, 0):(0)
 (0, 1, -3):(0)
 (0, 1, 10):(9)
