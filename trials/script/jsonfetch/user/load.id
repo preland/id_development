@@ -21,14 +21,14 @@ json_fetch_load(string body, int n, string[] names, int[] scores, int[] tags) {
 ("{\"users\": [{\"name\": \"a\", \"score\": 3}, {\"name\": \"b\", \"score\": 4, \"tags\": [1]}]}", 2, [], [], []):("{\"users\": [{\"name\": \"a\", \"score\": 3}, {\"name\": \"b\", \"score\": 4, \"tags\": [1]}]}", 2, ["a", "b"], [3, 4], [0, 1])
 ("{\"users\": []}", 0, [], [], []):("{\"users\": []}", 0, [], [], [])
 
-json_fetch_user(string body, int pos, string[] names, int[] scores, int[] tags) {
-  string name = json_string(body, json_from(body, pos, "name"));
-  string score = json_string(body, json_from(body, pos, "score"));
-  int ntags = json_array_extent(body, json_from(body, pos, "tags"));
-} chain (string body, int pos, string[] names, int[] scores, int[] tags) {
+json_fetch_user(string body, int user_position, string[] names, int[] scores, int[] tags) {
+  string name = json_string(body, json_from(body, user_position, "name"));
+  string score = json_string(body, json_from(body, user_position, "score"));
+  int tag_count = json_array_extent(body, json_from(body, user_position, "tags"));
+} chain (string body, int user_position, string[] names, int[] scores, int[] tags) {
   push(names, name);
   push(scores, to_int(score));
-  push(tags, fixed_point_maximum(ntags, 0));
+  push(tags, fixed_point_maximum(tag_count, 0));
 } return void;
 ("{\"users\": [{\"name\": \"O\\\"Brien\", \"score\": 7, \"tags\": [\"t\"]}]}", 11, [], [], []):("{\"users\": [{\"name\": \"O\\\"Brien\", \"score\": 7, \"tags\": [\"t\"]}]}", 11, ["O\"Brien"], [7], [1])
 ("{\"users\": [{\"name\": \"a\"}, {\"name\": \"b\", \"score\": -2}]}", 26, [], [], []):("{\"users\": [{\"name\": \"a\"}, {\"name\": \"b\", \"score\": -2}]}", 26, ["b"], [-2], [0])

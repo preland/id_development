@@ -17,16 +17,16 @@ play_command(int play_argc, string[] play_argv) {
 
 // Plays the file play_argv[1] on the backend play_argv[2] (the default when it is absent) lingering play_argv[3] ms (none when absent).
 play_arguments(string[] play_argv, int play_argc) {
-  string pl_bk = "";
+  string play_back_end_argument = "";
   int play_linger = 0;
   if (play_argc >= 3) {
-    pl_bk = play_argv[2];
+    play_back_end_argument = play_argv[2];
   }
 } chain (string[] play_argv, int play_argc) {
   if (play_argc == 4) {
     play_linger = to_int(play_argv[3]);
   }
-  int play_return_code = play_play(play_argv[1], pl_bk, play_linger);
+  int play_return_code = play_play(play_argv[1], play_back_end_argument, play_linger);
 } return int play_return_code;
 (["play", "/nonexistent/play_no_such_file.wav"], 2):(1) then eprints:("play: /nonexistent/play_no_such_file.wav: the file could not be read: check its path and permissions\n")
 given play_test_wav (["play", (import fs_temp_path), "null"], 3):(0) then prints:("play: 800 frames, 8000 Hz, 1 ch, s16\nplay: backend null, ring 800 frames, quantum 800 frames, delay 0 frames\nplay: moved 800 frames, 0 xruns, 0 frames lost\n")

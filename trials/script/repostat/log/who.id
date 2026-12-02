@@ -1,35 +1,35 @@
 repository_statistics_authors(string[][] rows) {
   string[] keys = [];
-  int[] vals = [];
+  int[] table_values = [];
   int[] used = [];
 } chain (string[][] rows) {
-  int[] cnt = [];
-  hash_map_initialize(keys, vals, used, cnt);
-  repository_statistics_tally(rows, keys, vals, used, cnt);
+  int[] tallies = [];
+  hash_map_initialize(keys, table_values, used, tallies);
+  repository_statistics_tally(rows, keys, table_values, used, tallies);
 } chain (string[][] rows) {
-  repository_statistics_top(keys, vals, used);
+  repository_statistics_top(keys, table_values, used);
 } return void;
 ([["Al", "d", "s"], ["Bo", "d", "s"], ["Al", "d", "s"]]):([["Al", "d", "s"], ["Bo", "d", "s"], ["Al", "d", "s"]]) then prints:("author Al: 2\nauthor Bo: 1\n")
 ([["Zed", "d", "s"], ["Abe", "d", "s"]]):([["Zed", "d", "s"], ["Abe", "d", "s"]]) then prints:("author Abe: 1\nauthor Zed: 1\n")
 
-repository_statistics_tally(string[][] rows, string[] keys, int[] vals, int[] used, int[] cnt) {
+repository_statistics_tally(string[][] rows, string[] keys, int[] table_values, int[] used, int[] tallies) {
   int i = 0;
   while (i < len(rows)) {
     string[] r = rows[i];
-    hash_map_bump(keys, vals, used, cnt, r[0]);
+    hash_map_bump(keys, table_values, used, tallies, r[0]);
     i = i + 1;
   }
 } return void;
 ([["hello", "d", "s"]], ["", "", "", ""], [0, 0, 0, 0], [0, 0, 0, 0], [0]):([["hello", "d", "s"]], ["", "", "", "hello"], [0, 0, 0, 1], [0, 0, 0, 1], [1])
 ([], ["", "", "", ""], [0, 0, 0, 0], [0, 0, 0, 0], [0]):([], ["", "", "", ""], [0, 0, 0, 0], [0, 0, 0, 0], [0])
 
-repository_statistics_top(string[] keys, int[] vals, int[] used) {
-  string[] ks = [];
-  int[] vs = [];
-  hash_map_items(keys, vals, used, ks, vs);
-} chain (string[] keys, int[] vals, int[] used) {
-  int[] ord = order_descending(vs);
-  repository_statistics_lines(ks, vs, ord);
+repository_statistics_top(string[] keys, int[] table_values, int[] used) {
+  string[] item_keys = [];
+  int[] item_values = [];
+  hash_map_items(keys, table_values, used, item_keys, item_values);
+} chain (string[] keys, int[] table_values, int[] used) {
+  int[] order = order_descending(item_values);
+  repository_statistics_lines(item_keys, item_values, order);
 } return void;
 (["b", "", "a", ""], [1, 0, 3, 0], [1, 0, 1, 0]):(["b", "", "a", ""], [1, 0, 3, 0], [1, 0, 1, 0]) then prints:("author a: 3\nauthor b: 1\n")
 ([""], [0], [0]):([""], [0], [0])

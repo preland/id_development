@@ -1,11 +1,11 @@
 main(int argc, string[] argv) {
-  int rc = 2;
+  int return_code = 2;
   if (argc == 3) {
-    rc = join_run(argv[1], argv[2]);
+    return_code = join_run(argv[1], argv[2]);
   } else {
     eprint("usage: csvjoin CUSTOMERS.csv ORDERS.csv");
   }
-} return int rc;
+} return int return_code;
 (1, ["csvjoin"]):(2) then eprints:("usage: csvjoin CUSTOMERS.csv ORDERS.csv\n")
 (3, ["csvjoin", "/no/such/cj_a", "/no/such/cj_b"]):(1) then eprints:("csvjoin: cannot read: no such file or directory\ncsvjoin: cannot read: no such file or directory\n")
 
@@ -18,10 +18,10 @@ join_run(string customers_path, string orders_path) {
   input_file(customers_path, (import ch_comma), crows, lines, diag);
   input_file(orders_path, (import ch_comma), order_rows, lines, diag);
 } chain (string customers_path, string orders_path) {
-  int rc = join_report_diagnostics(diag);
-  if (rc == 0) {
+  int return_code = join_report_diagnostics(diag);
+  if (return_code == 0) {
     join_report(crows, order_rows);
   }
-} return int rc;
+} return int return_code;
 given fs_temp_text("id,name,region\n1,x,north\n") ((import fs_temp_path), (import fs_temp_path)):(0) then prints:("(unmatched): 1 orders, total 0.00\nnorth: 0 orders, total 0.00\n")
 ("/no/such/cj_a", "/no/such/cj_b"):(1) then eprints:("csvjoin: cannot read: no such file or directory\ncsvjoin: cannot read: no such file or directory\n")

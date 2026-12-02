@@ -1,30 +1,30 @@
-http_get_show(int h, string host, string path, int ms) {
-  string req = http_get_request(host, path);
-  int sent = sock_put(h, req, ms);
-  string all = http_get_slurp(h, ms);
-} chain (int h, string host, string path, int ms) {
+http_get_show(int http_get_handle, string host, string path, int http_get_milliseconds) {
+  string http_get_request_text = http_get_request(host, path);
+  int sent = sock_put(http_get_handle, http_get_request_text, http_get_milliseconds);
+  string all = http_get_slurp(http_get_handle, http_get_milliseconds);
+} chain (int http_get_handle, string host, string path, int http_get_milliseconds) {
   print(all);
-  sock_close(h);
-  int rc = (len(all) == 0);
-} return int rc;
+  sock_close(http_get_handle);
+  int http_get_return_code = (len(all) == 0);
+} return int http_get_return_code;
 (-1, "h", "/", 10):(1) then prints:("\n")
 given http_get_served ((import idstd_sock_fixture_client_handle), "h", "/", 100):(0) then prints:("hi\n") then idstd_sock_fixture_done:(0)
 
-http_get_slurp(int h, int ms) {
-  word ad = alloc(4096);
+http_get_slurp(int http_get_handle, int http_get_milliseconds) {
+  word http_get_address = alloc(4096);
   string all = "";
-  int n = 1;
-} chain (int h, int ms) {
-  while(n > 0) {
-    n = sock_recv_mem(h, ad, 4096, ms);
-    all = all + str_of_mem(ad, n * (n > 0));
+  int http_get_received = 1;
+} chain (int http_get_handle, int http_get_milliseconds) {
+  while(http_get_received > 0) {
+    http_get_received = sock_recv_mem(http_get_handle, http_get_address, 4096, http_get_milliseconds);
+    all = all + str_of_mem(http_get_address, http_get_received * (http_get_received > 0));
   }
 } return string all;
 (-1, 10):("")
 given http_get_served ((import idstd_sock_fixture_client_handle), 100):("hi") then idstd_sock_fixture_done:(1)
 
 http_get_request(string host, string path) {
-  string req = "GET " + path + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
-} return string req;
+  string http_get_request_text = "GET " + path + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
+} return string http_get_request_text;
 ("h", "/"):("GET / HTTP/1.1\r\nHost: h\r\nConnection: close\r\n\r\n")
 ("127.0.0.1", "/a.txt"):("GET /a.txt HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")

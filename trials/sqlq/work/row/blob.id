@@ -8,7 +8,7 @@ query_take(int sqq_st, string query_out) {
 } chain (int sqq_st, string query_out) {
   int sqq_w = fs_save_bytes(query_out, bytes_of_memory(sqq_ad, query_got * (query_got > 0)));
 } return int sqq_w;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_row("select x'00ff10'") given query_test_file given query_test_want([0, 255, 16]) ((import sqq_t_st), (import query_test_path)):(3) then exec_file_same((import query_test_path), (import sqq_t_ref)):(1)
   given query_test_row("select x''") given query_test_file given query_test_want([]) ((import sqq_t_st), (import query_test_path)):(0) then exec_file_same((import query_test_path), (import sqq_t_ref)):(1)
   given query_test_row("select x'41'") given query_test_file given query_test_want([66]) ((import sqq_t_st), (import query_test_path)):(1) then exec_file_same((import query_test_path), (import sqq_t_ref)):(0)
@@ -25,7 +25,7 @@ query_blob(int query_database, string query_out, string sqq_sql, string[] query_
   }
   int query_fin = sq_finalize(sqq_st);
 } return int sqq_w;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_file given query_test_want([1, 2]) ((import query_test_database), (import query_test_path), "select x'0102'", []):(2) then exec_file_same((import query_test_path), (import sqq_t_ref)):(1)
   given query_test_file given query_test_want([1, 2]) ((import query_test_database), (import query_test_path), "select x'0102' where 0", []):(-1) then exec_file_same((import query_test_path), (import sqq_t_ref)):(0)
   given query_test_file given query_test_want([9, 8, 7]) ((import query_test_database), (import query_test_path), "select ?", [(import query_test_at)]):(3) then exec_file_same((import query_test_path), (import sqq_t_ref)):(1)
@@ -44,7 +44,7 @@ query_save_blob(int query_database, string[] sqq_av) {
     eprint("sqlq: no blob written: the statement failed, gave no row or the file would not open");
   }
 } return int query_return_code;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_file given query_test_want([0, 255]) ((import query_test_database), ["sqlq", ":memory:", "blob", (import query_test_path), "select x'00ff'"]):(0) then prints:("2\n") then exec_file_same((import query_test_path), (import sqq_t_ref)):(1)
   ((import query_test_database), ["sqlq", ":memory:", "blob", "/tmp/sqq_t_no_dir/o", "select x'00ff'"]):(1) then eprints:("sqlq: no blob written: the statement failed, gave no row or the file would not open\n")
 }

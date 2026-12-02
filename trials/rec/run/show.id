@@ -1,46 +1,46 @@
 // What a rec run prints, and the loudest sample.
 
 // Prints the three lines a run ends with: how many of the asked-for frames came, the stream (backend, ring, quantum), and the counters with the peak of what was recorded.
-record_report(int rc_h, word record_buffer, int rc_n, int record_frames) {
-  string[] rc_bes = ["null", "pw"];
-  int rc_ri = audio_info(rc_h, (import audio_i_ring));
-  int rc_q = audio_info(rc_h, (import audio_i_quantum));
-} chain (int rc_h, word record_buffer, int rc_n, int record_frames) {
-  int record_be = audio_info(rc_h, (import audio_i_back));
-  int rc_xr = audio_xruns(rc_h);
-  int rc_lo = audio_info(rc_h, (import audio_i_lost));
-} chain (int rc_h, word record_buffer, int rc_n, int record_frames) {
-  print("rec: " + rc_n + " of " + record_frames + " frames, 48000 Hz, 2 ch, s16");
-  print("rec: backend " + rc_bes[record_be] + ", ring " + rc_ri + " frames, quantum " + rc_q + " frames");
-  int rc_pk = record_peak(record_buffer, rc_n * 2);
-} chain (int rc_h, word record_buffer, int rc_n, int record_frames) {
-  print("rec: " + rc_xr + " xruns, " + rc_lo + " frames lost, peak " + rc_pk + " of 32767");
+record_report(int record_handle, word record_buffer, int record_moved_count, int record_frames) {
+  string[] record_back_end_names = ["null", "pw"];
+  int record_ring_size = audio_info(record_handle, (import audio_i_ring));
+  int record_quantum = audio_info(record_handle, (import audio_i_quantum));
+} chain (int record_handle, word record_buffer, int record_moved_count, int record_frames) {
+  int record_be = audio_info(record_handle, (import audio_i_back));
+  int record_dropout_count = audio_xruns(record_handle);
+  int record_lost_frames = audio_info(record_handle, (import audio_i_lost));
+} chain (int record_handle, word record_buffer, int record_moved_count, int record_frames) {
+  print("rec: " + record_moved_count + " of " + record_frames + " frames, 48000 Hz, 2 ch, s16");
+  print("rec: backend " + record_back_end_names[record_be] + ", ring " + record_ring_size + " frames, quantum " + record_quantum + " frames");
+  int record_peak_value = record_peak(record_buffer, record_moved_count * 2);
+} chain (int record_handle, word record_buffer, int record_moved_count, int record_frames) {
+  print("rec: " + record_dropout_count + " xruns, " + record_lost_frames + " frames lost, peak " + record_peak_value + " of 32767");
 } return void;
 given idstd_audio_fixture_new {
   given idstd_audio_fixture_make_input ([0, 0, 0, 0, 0, 0, 0, 0], 2) given idstd_audio_fixture_open (1, 4) ((import idstd_audio_fixture_handle), (import idstd_audio_fixture_input_address), 4, 4):() then prints:("rec: 4 of 4 frames, 48000 Hz, 2 ch, s16\nrec: backend null, ring 4 frames, quantum 0 frames\nrec: 0 xruns, 0 frames lost, peak 0 of 32767\n")
   given idstd_audio_fixture_make_input ([3, -9, 4, 2, 1, 1, 0, 5], 2) given idstd_audio_fixture_open (1, 4) ((import idstd_audio_fixture_handle), (import idstd_audio_fixture_input_address), 3, 4):() then prints:("rec: 3 of 4 frames, 48000 Hz, 2 ch, s16\nrec: backend null, ring 4 frames, quantum 0 frames\nrec: 0 xruns, 0 frames lost, peak 9 of 32767\n")
 }
 
-// The largest absolute value among the first rc_ns int16 samples at record_buffer: 0 means silence.
-record_peak(word record_buffer, int rc_ns) {
-  int rc_i = 0;
-  int rc_pk = 0;
-  while (rc_i < rc_ns) {
-    rc_pk = record_step(record_buffer, rc_i, rc_pk);
-    rc_i = rc_i + 1;
+// The largest absolute value among the first record_sample_count int16 samples at record_buffer: 0 means silence.
+record_peak(word record_buffer, int record_sample_count) {
+  int record_index = 0;
+  int record_peak_value = 0;
+  while (record_index < record_sample_count) {
+    record_peak_value = record_step(record_buffer, record_index, record_peak_value);
+    record_index = record_index + 1;
   }
-} return int rc_pk;
+} return int record_peak_value;
 given idstd_audio_fixture_new {
   given idstd_audio_fixture_make_input ([3, -8, 5, 1], 2) ((import idstd_audio_fixture_input_address), 4):(8)
   given idstd_audio_fixture_make_input ([3, -8], 2) ((import idstd_audio_fixture_input_address), 0):(0)
 }
 
-// The larger of rc_pk and the absolute value of sample rc_i at record_buffer.
-record_step(word record_buffer, int rc_i, int rc_pk) {
-  int rc_s = aud_s16_at(record_buffer, rc_i);
-  int rc_a = fixed_point_absolute(rc_s);
-  int rc_m = fixed_point_maximum(rc_pk, rc_a);
-} return int rc_m;
+// The larger of record_peak_value and the absolute value of sample record_index at record_buffer.
+record_step(word record_buffer, int record_index, int record_peak_value) {
+  int record_sample = aud_s16_at(record_buffer, record_index);
+  int record_absolute = fixed_point_absolute(record_sample);
+  int record_maximum = fixed_point_maximum(record_peak_value, record_absolute);
+} return int record_maximum;
 given idstd_audio_fixture_new {
   given idstd_audio_fixture_make_input ([-5], 2) ((import idstd_audio_fixture_input_address), 0, 3):(5)
   given idstd_audio_fixture_make_input ([-5], 2) ((import idstd_audio_fixture_input_address), 0, 9):(9)

@@ -16,19 +16,19 @@ log_top_close(string line) {
 log_top_request(string line) {
   int a = string_find(line, "\"");
   int b = log_top_close(line);
-  string req = "";
+  string request_text = "";
 } chain (string line) {
   if (b > a) {
-    req = str_sub(line, a + 1, b - a - 1);
+    request_text = str_sub(line, a + 1, b - a - 1);
   }
-} return string req;
+} return string request_text;
 ("x \"GET /a HTTP/1.1\" 200"):("GET /a HTTP/1.1")
 ("x \"\" 200"):("")
 ("nothing"):("")
 
 log_top_path(string line) {
-  string req = log_top_request(line);
-  string[] parts = string_split(req, " ");
+  string request_text = log_top_request(line);
+  string[] parts = string_split(request_text, " ");
   string path = list_string_get_or(parts, 1, "");
 } chain (string line) {
   int q = string_find(path, "?");

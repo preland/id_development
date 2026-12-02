@@ -1,25 +1,25 @@
 main(int argc, string[] argv) {
-  int rc = 2;
+  int return_code = 2;
   if (argc == 2) {
-    rc = repository_statistics_run(argv[1]);
+    return_code = repository_statistics_run(argv[1]);
   } else {
     eprint("usage: repostat REPO");
   }
-} return int rc;
+} return int return_code;
 (1, ["repostat"]):(2) then eprints:("usage: repostat REPO\n")
 (2, ["repostat", "/no/such/repo_rs"]):(1) then eprints:("repostat: git log failed in /no/such/repo_rs (status 128); is it a git repository?\n")
 
 repository_statistics_run(string repository) {
   int[] code = [0];
   string text = exec_out(string_join_around_middle("git\n-C\n", repository, "\nlog\n--date=short\n--pretty=format:%an%x09%ad%x09%s\n"), code);
-  int rc = 1;
+  int return_code = 1;
 } chain (string repository) {
   if (code[0] == 0) {
-    rc = repository_statistics_report(repository, text);
+    return_code = repository_statistics_report(repository, text);
   } else {
     eprint("repostat: git log failed in " + repository + " (status " + code[0] + "); is it a git repository?");
   }
-} return int rc;
+} return int return_code;
 ("/no/such/repo_rs"):(1) then eprints:("repostat: git log failed in /no/such/repo_rs (status 128); is it a git repository?\n")
 given repository_statistics_test_repository ((import repository_statistics_test_directory)):(0) then prints:("commits: 3\nauthor Alice: 2\nauthor Bob: 1\nfirst: 2026-01-02\nlast: 2026-03-04\nlongest subject: add parser for config files\nfiles: 2 (3005 bytes)\nlargest: big.txt 3000\n")
 

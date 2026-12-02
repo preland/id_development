@@ -4,31 +4,31 @@
 duplicate_find_groups(string directory, string[] candidates) {
   string[][] groups = [];
   string[] keys = [];
-  int[] vals = [];
+  int[] table_values = [];
 } chain (string directory, string[] candidates) {
   int[] used = [];
-  int[] cnt = [];
-  hash_map_initialize(keys, vals, used, cnt);
+  int[] tallies = [];
+  hash_map_initialize(keys, table_values, used, tallies);
 } chain (string directory, string[] candidates) {
-  duplicate_find_fill(directory, candidates, groups, keys, vals, used, cnt);
+  duplicate_find_fill(directory, candidates, groups, keys, table_values, used, tallies);
 } return string[][] groups;
 given idstd_exec_fixture_tree ((import idstd_exec_root), ["a", "b", "c"]):([["a", "b"], ["c"]]) then idstd_exec_fixture_done:(1)
 ("/no/such/dir_df", []):([])
 
-duplicate_find_fill(string directory, string[] candidates, string[][] groups, string[] keys, int[] vals, int[] used, int[] cnt) {
+duplicate_find_fill(string directory, string[] candidates, string[][] groups, string[] keys, int[] table_values, int[] used, int[] tallies) {
   int i = 0;
   while (i < len(candidates)) {
-    duplicate_find_one(directory, candidates[i], groups, keys, vals, used, cnt);
+    duplicate_find_one(directory, candidates[i], groups, keys, table_values, used, tallies);
     i = i + 1;
   }
 } return void;
 given idstd_exec_fixture_tree given duplicate_find_test_tab ((import idstd_exec_root), ["a", "b"], [], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)):((import idstd_exec_root), ["a", "b"], [["a", "b"]], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)) then idstd_exec_fixture_done:(1)
 given idstd_exec_fixture_tree given duplicate_find_test_tab ((import idstd_exec_root), [], [], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)):((import idstd_exec_root), [], [], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)) then idstd_exec_fixture_done:(1)
 
-duplicate_find_one(string directory, string path, string[][] groups, string[] keys, int[] vals, int[] used, int[] cnt) {
+duplicate_find_one(string directory, string path, string[][] groups, string[] keys, int[] table_values, int[] used, int[] tallies) {
   string full = path_join(directory, path);
   string h = sha256_hash(fs_read_bytes(full));
-  duplicate_find_place(path, h, groups, keys, vals, used, cnt);
+  duplicate_find_place(path, h, groups, keys, table_values, used, tallies);
 } return void;
 given idstd_exec_fixture_tree given duplicate_find_test_tab ((import idstd_exec_root), "a", [], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)):((import idstd_exec_root), "a", [["a"]], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)) then idstd_exec_fixture_done:(1)
 given idstd_exec_fixture_tree given duplicate_find_test_tab given hash_map_put((import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", 0) ((import idstd_exec_root), "b", [["a"]], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)):((import idstd_exec_root), "b", [["a", "b"]], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)) then idstd_exec_fixture_done:(1)

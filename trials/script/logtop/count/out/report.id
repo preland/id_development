@@ -1,33 +1,33 @@
 log_top_report(string path, int n) {
   string[] lines = string_lines(fs_read_text(path));
-  string[] pk = [];
-  int[] pv = [];
+  string[] path_keys = [];
+  int[] path_values = [];
 } chain (string path, int n) {
-  log_top_pass(lines, log_top_path, pk, pv);
-  string[] sk = [];
-  int[] sv = [];
+  log_top_pass(lines, log_top_path, path_keys, path_values);
+  string[] status_keys = [];
+  int[] status_values = [];
 } chain (string path, int n) {
-  log_top_pass(lines, log_top_status, sk, sv);
+  log_top_pass(lines, log_top_status, status_keys, status_values);
   print("requests: " + len(lines));
-  log_top_show("status", sk, sv, 100);
+  log_top_show("status", status_keys, status_values, 100);
 } chain (string path, int n) {
-  log_top_show("path", pk, pv, n);
+  log_top_show("path", path_keys, path_values, n);
 } return int 0;
 given fs_temp_text("a \"GET /x HTTP/1.1\" 200 1\na \"GET /y?q=1 HTTP/1.1\" 200 1\na \"GET /x HTTP/1.1\" 404 1\n") ((import fs_temp_path), 1):(0) then prints:("requests: 3\nstatus 200: 2\nstatus 404: 1\npath /x: 2\n")
 given fs_temp_text("a \"GET /x HTTP/1.1\" 200 1\na \"GET /y?q=1 HTTP/1.1\" 200 1\nbad line\n") ((import fs_temp_path), 5):(0) then prints:("requests: 3\nstatus 200: 2\npath /x: 1\npath /y: 1\n")
 
-log_top_show(string label, string[] ks, int[] vs, int top) {
-  int[] ord = order_descending(vs);
-  int cut = fixed_point_minimum(top, len(ord));
-  log_top_lines(label, ks, vs, ord, cut);
+log_top_show(string label, string[] result_keys, int[] result_values, int top) {
+  int[] order = order_descending(result_values);
+  int cut = fixed_point_minimum(top, len(order));
+  log_top_lines(label, result_keys, result_values, order, cut);
 } return void;
 ("path", ["/a", "/b"], [1, 5], 1):("path", ["/a", "/b"], [1, 5], 1) then prints:("path /b: 5\n")
 ("s", ["x", "y"], [2, 2], 9):("s", ["x", "y"], [2, 2], 9) then prints:("s x: 2\ns y: 2\n")
 
-log_top_lines(string label, string[] ks, int[] vs, int[] ord, int cut) {
+log_top_lines(string label, string[] result_keys, int[] result_values, int[] order, int cut) {
   int i = 0;
   while (i < cut) {
-    print(label + " " + ks[ord[i]] + ": " + vs[ord[i]]);
+    print(label + " " + result_keys[order[i]] + ": " + result_values[order[i]]);
     i = i + 1;
   }
 } return void;

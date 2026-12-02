@@ -1,33 +1,33 @@
 // Compression: a run of the store to a gzip member, and a file to a gzip file.
 
-// Compresses gz_n bytes at gz_s as one gzip member at the given level (0 to 9). The member's address lands in gz_box[0] and the answer is its length, or -2 for a level zlib refuses.
-gz_deflate(word gz_s, int gz_n, word[] gz_box, int gz_lv) {
-  int gz_cap = zl_bound(gz_n, gz_lv);
-  int gz_m = 0 - 2;
+// Compresses gz_byte_count bytes at gz_store_address as one gzip member at the given level (0 to 9). The member's address lands in gz_box[0] and the answer is its length, or -2 for a level zlib refuses.
+gz_deflate(word gz_store_address, int gz_byte_count, word[] gz_box, int gz_level) {
+  int gz_cap = zl_bound(gz_byte_count, gz_level);
+  int gz_member_size = 0 - 2;
   gz_box[0] = alloc(gz_cap * (gz_cap > 0) + 1);
-} chain (word gz_s, int gz_n, word[] gz_box, int gz_lv) {
+} chain (word gz_store_address, int gz_byte_count, word[] gz_box, int gz_level) {
   if (gz_cap > 0) {
-    gz_m = zl_gzip(gz_s, gz_n, gz_box[0], gz_cap, gz_lv);
+    gz_member_size = zl_gzip(gz_store_address, gz_byte_count, gz_box[0], gz_cap, gz_level);
   }
-} return int gz_m;
-given gz_t_vec([104, 101, 108, 108, 111, 32, 104, 101, 108, 108, 111, 32, 104, 101, 108, 108, 111]) ((import gz_t_va), 17, (import gz_test_box), 6):(28)
-given gz_t_vec([104, 101, 108, 108, 111]) ((import gz_t_va), 5, (import gz_test_box), 0):(28)
-given gz_t_vec([104, 101, 108, 108, 111]) ((import gz_t_va), 5, (import gz_test_box), 99):(-2)
+} return int gz_member_size;
+given gz_test_vector([104, 101, 108, 108, 111, 32, 104, 101, 108, 108, 111, 32, 104, 101, 108, 108, 111]) ((import gz_test_vector_address), 17, (import gz_test_box), 6):(28)
+given gz_test_vector([104, 101, 108, 108, 111]) ((import gz_test_vector_address), 5, (import gz_test_box), 0):(28)
+given gz_test_vector([104, 101, 108, 108, 111]) ((import gz_test_vector_address), 5, (import gz_test_box), 99):(-2)
 
-// Compresses the file gz_fa into the gzip file gz_fb. Answers the bytes written, -1 when a file will not open, or -2 for a level zlib refuses.
-gz_deflate_file(string gz_fa, string gz_fb, int gz_lv) {
-  bytes gz_in = fs_load_bytes(gz_fa);
-  word[] gz_db = [0];
-  int gz_n = fs_size(gz_fa);
-} chain (string gz_fa, string gz_fb, int gz_lv) {
-  int gz_r = gz_n;
-  if (gz_n >= 0) {
-    gz_r = gz_deflate(memory_of_bytes(gz_in), gz_n, gz_db, gz_lv);
+// Compresses the file gz_source_file into the gzip file gz_target_file. Answers the bytes written, -1 when a file will not open, or -2 for a level zlib refuses.
+gz_deflate_file(string gz_source_file, string gz_target_file, int gz_level) {
+  bytes gz_in = fs_load_bytes(gz_source_file);
+  word[] gz_deflate_box = [0];
+  int gz_byte_count = fs_size(gz_source_file);
+} chain (string gz_source_file, string gz_target_file, int gz_level) {
+  int gz_result = gz_byte_count;
+  if (gz_byte_count >= 0) {
+    gz_result = gz_deflate(memory_of_bytes(gz_in), gz_byte_count, gz_deflate_box, gz_level);
   }
-  if (gz_r >= 0) {
-    gz_r = fs_save_bytes(gz_fb, bytes_of_memory(gz_db[0], gz_r));
+  if (gz_result >= 0) {
+    gz_result = fs_save_bytes(gz_target_file, bytes_of_memory(gz_deflate_box[0], gz_result));
   }
-} return int gz_r;
-given gz_test_put("hello hello hello") ((import gz_t_src), (import gz_t_dst), 6):(28) then gz_t_cli_dec:(1)
-given gz_test_put("hello") ((import gz_t_src), (import gz_t_dst), 99):(-2)
+} return int gz_result;
+given gz_test_put("hello hello hello") ((import gz_test_source), (import gz_test_destination), 6):(28) then gz_test_cli_decode:(1)
+given gz_test_put("hello") ((import gz_test_source), (import gz_test_destination), 99):(-2)
 ("/tmp/gz_t_no_such_file", "/tmp/gz_t_no_such_out", 6):(-1)

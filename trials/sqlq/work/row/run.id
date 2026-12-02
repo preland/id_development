@@ -8,7 +8,7 @@ query_rows(int sqq_st) {
     query_return_code = sq_step(sqq_st);
   }
 } return int query_return_code;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_prep("select 1 union all select 2") ((import sqq_t_st)):(101) then prints:("1\n2\n")
   given query_test_prep("select 1 where 0") ((import sqq_t_st)):(101) then prints:("")
 }
@@ -29,7 +29,7 @@ query_go(int query_database, int sqq_st, string[] query_arguments) {
 } chain (int query_database, int sqq_st, string[] query_arguments) {
   int sqq_res = 1 - query_ok;
 } return int sqq_res;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_prep("select ?, ?") ((import query_test_database), (import sqq_t_st), ["5", "five"]):(0) then prints:("5\tfive\n")
   given query_test_prep("select 1") ((import query_test_database), (import sqq_t_st), ["extra"]):(1) then eprints:("sqlq: column index out of range\n")
 }
@@ -46,7 +46,7 @@ query_run(int query_database, string sqq_sql, string[] query_arguments) {
     eprint("sqlq: " + sq_errmsg(query_database));
   }
 } return int query_return_code;
-given sqq_t_mem {
+given query_test_open_memory {
   ((import query_test_database), "select 1, 'a'", []):(0) then prints:("1\ta\n")
   ((import query_test_database), "selec 1", []):(1) then eprints:("sqlq: near \"selec\": syntax error\n")
 }

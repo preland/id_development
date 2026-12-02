@@ -1,39 +1,39 @@
 // What a play run prints, and the tone writer.
 
-// Prints the three lines a run ends with: the file, the stream (backend, ring, quantum, and pl_dl, the delay sampled during the run) and the counters (frames moved, xruns, frames lost).
-play_report(int pl_h, int[] play_info, int pl_dl) {
-  string[] pl_fmts = ["s16", "f32"];
-  string[] pl_bes = ["null", "pw"];
-  print("play: " + play_info[6] + " frames, " + play_info[3] + " Hz, " + play_info[2] + " ch, " + pl_fmts[play_info[1]]);
-} chain (int pl_h, int[] play_info, int pl_dl) {
-  int pl_ri = audio_info(pl_h, (import audio_i_ring));
-  int pl_q = audio_info(pl_h, (import audio_i_quantum));
-  int play_be = audio_info(pl_h, (import audio_i_back));
-} chain (int pl_h, int[] play_info, int pl_dl) {
-  print("play: backend " + pl_bes[play_be] + ", ring " + pl_ri + " frames, quantum " + pl_q + " frames, delay " + pl_dl + " frames");
-  int pl_mv = audio_moved(pl_h);
-  int pl_xr = audio_xruns(pl_h);
-} chain (int pl_h, int[] play_info, int pl_dl) {
-  int pl_lo = audio_info(pl_h, (import audio_i_lost));
-  print("play: moved " + pl_mv + " frames, " + pl_xr + " xruns, " + pl_lo + " frames lost");
+// Prints the three lines a run ends with: the file, the stream (backend, ring, quantum, and play_delay_sample, the delay sampled during the run) and the counters (frames moved, xruns, frames lost).
+play_report(int play_handle, int[] play_info, int play_delay_sample) {
+  string[] play_format_names = ["s16", "f32"];
+  string[] play_back_end_names = ["null", "pw"];
+  print("play: " + play_info[6] + " frames, " + play_info[3] + " Hz, " + play_info[2] + " ch, " + play_format_names[play_info[1]]);
+} chain (int play_handle, int[] play_info, int play_delay_sample) {
+  int play_ring_size = audio_info(play_handle, (import audio_i_ring));
+  int play_quantum = audio_info(play_handle, (import audio_i_quantum));
+  int play_be = audio_info(play_handle, (import audio_i_back));
+} chain (int play_handle, int[] play_info, int play_delay_sample) {
+  print("play: backend " + play_back_end_names[play_be] + ", ring " + play_ring_size + " frames, quantum " + play_quantum + " frames, delay " + play_delay_sample + " frames");
+  int play_moved_frames = audio_moved(play_handle);
+  int play_dropout_count = audio_xruns(play_handle);
+} chain (int play_handle, int[] play_info, int play_delay_sample) {
+  int play_lost_frames = audio_info(play_handle, (import audio_i_lost));
+  print("play: moved " + play_moved_frames + " frames, " + play_dropout_count + " xruns, " + play_lost_frames + " frames lost");
 } return void;
 given play_test_stream (800) {
-  ((import pl_t_h), (import play_test_info), 0):() then prints:("play: 800 frames, 8000 Hz, 1 ch, s16\nplay: backend null, ring 800 frames, quantum 0 frames, delay 0 frames\nplay: moved 0 frames, 0 xruns, 0 frames lost\n")
-  ((import pl_t_h), [0, 1, 2, 48000, 44, 80, 10], 7):() then prints:("play: 10 frames, 48000 Hz, 2 ch, f32\nplay: backend null, ring 800 frames, quantum 0 frames, delay 7 frames\nplay: moved 0 frames, 0 xruns, 0 frames lost\n")
+  ((import play_test_handle), (import play_test_info), 0):() then prints:("play: 800 frames, 8000 Hz, 1 ch, s16\nplay: backend null, ring 800 frames, quantum 0 frames, delay 0 frames\nplay: moved 0 frames, 0 xruns, 0 frames lost\n")
+  ((import play_test_handle), [0, 1, 2, 48000, 44, 80, 10], 7):() then prints:("play: 10 frames, 48000 Hz, 2 ch, f32\nplay: backend null, ring 800 frames, quantum 0 frames, delay 7 frames\nplay: moved 0 frames, 0 xruns, 0 frames lost\n")
 }
 
-// Writes SECONDS seconds of a mono 48000 Hz 16-bit sine of pl_hz hertz at pl_milli thousandths of full scale to the WAV file play_out and says how big it is. Answers 0, or 1 with a line on standard error when the file will not open.
-play_tone(string play_out, int pl_hz, int pl_milli, int play_secs) {
+// Writes SECONDS seconds of a mono 48000 Hz 16-bit sine of play_hertz hertz at play_thousandths thousandths of full scale to the WAV file play_out and says how big it is. Answers 0, or 1 with a line on standard error when the file will not open.
+play_tone(string play_out, int play_hertz, int play_thousandths, int play_secs) {
   int play_frames = 48000 * play_secs;
   word play_buffer = alloc(play_frames * 2 + 8);
-  int play_amp = pl_milli * 32767 / 1000;
-} chain (string play_out, int pl_hz, int pl_milli, int play_secs) {
-  int play_made = aud_sine_s16(play_buffer, play_frames, 1, pl_hz, 48000, play_amp);
+  int play_amp = play_thousandths * 32767 / 1000;
+} chain (string play_out, int play_hertz, int play_thousandths, int play_secs) {
+  int play_made = aud_sine_s16(play_buffer, play_frames, 1, play_hertz, 48000, play_amp);
   int play_size = wav_save(play_out, 0, 1, 48000, play_buffer, play_frames);
   int play_return_code = 1;
-} chain (string play_out, int pl_hz, int pl_milli, int play_secs) {
+} chain (string play_out, int play_hertz, int play_thousandths, int play_secs) {
   if (play_size >= 0) {
-    print("wrote " + play_size + " bytes: " + play_frames + " frames of " + pl_hz + " Hz, " + pl_milli + "/1000 of full scale, 48000 Hz mono 16-bit");
+    print("wrote " + play_size + " bytes: " + play_frames + " frames of " + play_hertz + " Hz, " + play_thousandths + "/1000 of full scale, 48000 Hz mono 16-bit");
     play_return_code = 0;
   }
   if (play_size < 0) {

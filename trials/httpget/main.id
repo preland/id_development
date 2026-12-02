@@ -1,25 +1,25 @@
 main(int argc, string[] argv) {
-  int rc = 2;
+  int http_get_return_code = 2;
   if(argc == 4) {
-    rc = http_get_fetch(argv[1], to_int(argv[2]), argv[3]);
+    http_get_return_code = http_get_fetch(argv[1], to_int(argv[2]), argv[3]);
   }
   if(argc != 4) {
     eprint("usage: httpget HOST PORT PATH");
   }
-} return int rc;
+} return int http_get_return_code;
 (1, ["httpget"]):(2) then eprints:("usage: httpget HOST PORT PATH\n")
 (4, ["httpget", "127.0.0.1", "1", "/"]):(1) then eprints:("httpget: cannot connect to 127.0.0.1:1 (error 111)\n")
 
 http_get_fetch(string host, int port, string path) {
-  int h = sock_tcp_connect(host, port, 3000);
-  int rc = 1;
-  if(h >= 0) {
-    rc = http_get_show(h, host, path, 5000);
+  int http_get_handle = sock_tcp_connect(host, port, 3000);
+  int http_get_return_code = 1;
+  if(http_get_handle >= 0) {
+    http_get_return_code = http_get_show(http_get_handle, host, path, 5000);
   }
 } chain (string host, int port, string path) {
-  if(h < 0) {
+  if(http_get_handle < 0) {
     eprint("httpget: cannot connect to " + host + ":" + port + " (error " + sock_error() + ")");
   }
-} return int rc;
+} return int http_get_return_code;
 ("127.0.0.1", 1, "/"):(1) then eprints:("httpget: cannot connect to 127.0.0.1:1 (error 111)\n")
 ("127.0.0.1", 0, "/"):(1) then eprints:("httpget: cannot connect to 127.0.0.1:0 (error 22)\n")

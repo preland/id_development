@@ -10,10 +10,10 @@ repository_statistics_report(string repository, string text) {
 ("/no/such/repo_rs", "Al\t2026-01-02\tinit\nBo\t2026-01-03\tmore\n"):(0) then prints:("commits: 2\nauthor Al: 1\nauthor Bo: 1\nfirst: 2026-01-02\nlast: 2026-01-03\nlongest subject: init\nfiles: 0 (0 bytes)\n")
 ("/no/such/repo_rs", ""):(0) then prints:("commits: 0\nfiles: 0 (0 bytes)\n")
 
-repository_statistics_lines(string[] ks, int[] vs, int[] ord) {
+repository_statistics_lines(string[] item_keys, int[] item_values, int[] order) {
   int i = 0;
-  while (i < len(ord)) {
-    print("author " + ks[ord[i]] + ": " + vs[ord[i]]);
+  while (i < len(order)) {
+    print("author " + item_keys[order[i]] + ": " + item_values[order[i]]);
     i = i + 1;
   }
 } return void;
@@ -26,7 +26,7 @@ repository_statistics_files(string repository) {
   string[] names = [];
 } chain (string repository) {
   int[] sizes = [];
-  rs_ls(text, names, sizes);
+  repository_statistics_listing(text, names, sizes);
   print("files: " + len(names) + " (" + list_sum(sizes) + " bytes)");
 } chain (string repository) {
   repository_statistics_big(names, sizes);

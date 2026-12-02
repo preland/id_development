@@ -16,7 +16,7 @@ query_cell(int sqq_st, int sqq_c) {
     sqq_s = "" + sq_cint(sqq_st, sqq_c);
   }
 } return string sqq_s;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_row("select 'hi', null, x'0aff', 2.5, 42") ((import sqq_t_st), 0):("hi")
   given query_test_row("select 'hi', null, x'0aff', 2.5, 42") ((import sqq_t_st), 1):("NULL")
   given query_test_row("select 'hi', null, x'0aff', 2.5, 42") ((import sqq_t_st), 2):("blob(2)")
@@ -36,7 +36,7 @@ query_row(int sqq_st) {
   }
   string query_line = string_join(query_cells, "\t");
 } return string query_line;
-given sqq_t_mem {
+given query_test_open_memory {
   given query_test_row("select 'hi', null, x'0aff', 2.5, 42") ((import sqq_t_st)):("hi\tNULL\tblob(2)\t2.5\t42")
   given query_test_row("select 7") ((import sqq_t_st)):("7")
 }
@@ -48,7 +48,7 @@ query_why(int query_database, int query_return_code) {
     query_message = sq_errmsg(query_database);
   }
 } return string query_message;
-given sqq_t_mem {
-  given sqq_t_sql("create table t(a)") given sqq_t_sql("create table t(a)") ((import query_test_database), 1):("table t already exists")
+given query_test_open_memory {
+  given query_test_run_statement("create table t(a)") given query_test_run_statement("create table t(a)") ((import query_test_database), 1):("table t already exists")
   ((import query_test_database), -1):("cannot read the file named by an @ argument")
 }

@@ -1,14 +1,14 @@
-json_fetch_why(int[] st) {
+json_fetch_why(int[] http_status) {
   string m = "";
-  if (st[0] == 0 - 1) {
-    m = "cannot connect (error " + st[1] + ")";
+  if (http_status[0] == 0 - 1) {
+    m = "cannot connect (error " + http_status[1] + ")";
   }
-  if (st[0] == 0 - 2) {
+  if (http_status[0] == 0 - 2) {
     m = "chunked responses are not supported";
   }
-} chain (int[] st) {
-  if (st[0] > 0 && st[0] != 200) {
-    m = "server answered " + st[0] + " (expected 200)";
+} chain (int[] http_status) {
+  if (http_status[0] > 0 && http_status[0] != 200) {
+    m = "server answered " + http_status[0] + " (expected 200)";
   }
 } return string m;
 ([200, 0]):("")
@@ -18,15 +18,15 @@ json_fetch_why(int[] st) {
 
 json_fetch_report(string body) {
   int n = json_count(body, "users");
-  int rc = 0;
+  int return_code = 0;
   if (n < 0) {
     eprint("jsonfetch: the response has no \"users\" array");
-    rc = 1;
+    return_code = 1;
   }
 } chain (string body) {
   if (n >= 0) {
     json_fetch_list(body, n);
   }
-} return int rc;
+} return int return_code;
 ("{\"users\": [{\"name\": \"a\", \"score\": 3}]}"):(0) then prints:("users: 1\ntotal score: 3\n1. a 3 (0 tags)\n")
 ("{\"people\": []}"):(1) then eprints:("jsonfetch: the response has no \"users\" array\n")

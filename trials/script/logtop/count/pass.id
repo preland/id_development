@@ -2,26 +2,26 @@
 // their counts alongside. key is the extractor (path or status); "" means the
 // line has no such field and is not counted.
 
-log_top_pass(string[] lines, func(string) return string key, string[] ks, int[] vs) {
+log_top_pass(string[] lines, func(string) return string key, string[] result_keys, int[] result_values) {
   string[] keys = [];
-  int[] vals = [];
+  int[] table_values = [];
   int[] used = [];
-} chain (string[] lines, func(string) return string key, string[] ks, int[] vs) {
-  int[] cnt = [];
-  hash_map_initialize(keys, vals, used, cnt);
-  log_top_feed(lines, key, keys, vals, used, cnt);
-} chain (string[] lines, func(string) return string key, string[] ks, int[] vs) {
-  hash_map_items(keys, vals, used, ks, vs);
+} chain (string[] lines, func(string) return string key, string[] result_keys, int[] result_values) {
+  int[] tallies = [];
+  hash_map_initialize(keys, table_values, used, tallies);
+  log_top_feed(lines, key, keys, table_values, used, tallies);
+} chain (string[] lines, func(string) return string key, string[] result_keys, int[] result_values) {
+  hash_map_items(keys, table_values, used, result_keys, result_values);
 } return void;
 (["a \"GET /x HTTP/1.1\" 200", "a \"GET /y HTTP/1.1\" 200", "a \"GET /x HTTP/1.1\" 404"], log_top_path, [], []):(["a \"GET /x HTTP/1.1\" 200", "a \"GET /y HTTP/1.1\" 200", "a \"GET /x HTTP/1.1\" 404"], log_top_path, ["/x", "/y"], [2, 1])
 (["a \"GET /x HTTP/1.1\" 200", "a \"GET /y HTTP/1.1\" 200", "a \"GET /x HTTP/1.1\" 404"], log_top_status, [], []):(["a \"GET /x HTTP/1.1\" 200", "a \"GET /y HTTP/1.1\" 200", "a \"GET /x HTTP/1.1\" 404"], log_top_status, ["200", "404"], [2, 1])
 
-log_top_feed(string[] lines, func(string) return string key, string[] keys, int[] vals, int[] used, int[] cnt) {
+log_top_feed(string[] lines, func(string) return string key, string[] keys, int[] table_values, int[] used, int[] tallies) {
   int i = 0;
   while (i < len(lines)) {
     string k = key(lines[i]);
     if (k != "") {
-      hash_map_bump(keys, vals, used, cnt, k);
+      hash_map_bump(keys, table_values, used, tallies, k);
     }
     i = i + 1;
   }

@@ -1,34 +1,34 @@
 // Whole-file comparisons by the system's own tools, so the program is held to gzip and cmp rather than to itself: each answers 1 when the files agree.
 
-// 1 when `gzip -dc` of (import gz_t_dst) is exactly (import gz_t_src).
-gz_t_cli_dec() {
-  string gz_tc = "gzip -dc " + (import gz_t_dst) + " 2>/dev/null | cmp -s - " + (import gz_t_src);
-  int gz_tr = fs_run(gz_tc);
-  int gz_tk = gz_tr == 0;
-} return int gz_tk;
+// 1 when `gzip -dc` of (import gz_test_destination) is exactly (import gz_test_source).
+gz_test_cli_decode() {
+  string gz_test_command = "gzip -dc " + (import gz_test_destination) + " 2>/dev/null | cmp -s - " + (import gz_test_source);
+  int gz_test_run_status = fs_run(gz_test_command);
+  int gz_test_check = gz_test_run_status == 0;
+} return int gz_test_check;
 given gz_test_put("abc") {
-  given gz_t_cli_enc ():(1)
+  given gz_test_cli_encode ():(1)
   ():(0)
 }
 
-// 1 when (import gz_test_out) is exactly (import gz_t_src).
+// 1 when (import gz_test_out) is exactly (import gz_test_source).
 gz_test_same() {
-  string gz_tc = "cmp -s " + (import gz_test_out) + " " + (import gz_t_src);
-  int gz_tr = fs_run(gz_tc);
-  int gz_tk = gz_tr == 0;
-} return int gz_tk;
+  string gz_test_command = "cmp -s " + (import gz_test_out) + " " + (import gz_test_source);
+  int gz_test_run_status = fs_run(gz_test_command);
+  int gz_test_check = gz_test_run_status == 0;
+} return int gz_test_check;
 given gz_test_put("abc") {
-  given gz_t_wr((import gz_test_out), "abc") ():(1)
-  given gz_t_wr((import gz_test_out), "abd") ():(0)
+  given gz_test_write((import gz_test_out), "abc") ():(1)
+  given gz_test_write((import gz_test_out), "abd") ():(0)
 }
 
-// 1 when (import gz_test_out) is (import gz_t_src) twice over.
+// 1 when (import gz_test_out) is (import gz_test_source) twice over.
 gz_test_twice() {
-  string gz_tc = "cat " + (import gz_t_src) + " " + (import gz_t_src) + " | cmp -s - " + (import gz_test_out);
-  int gz_tr = fs_run(gz_tc);
-  int gz_tk = gz_tr == 0;
-} return int gz_tk;
+  string gz_test_command = "cat " + (import gz_test_source) + " " + (import gz_test_source) + " | cmp -s - " + (import gz_test_out);
+  int gz_test_run_status = fs_run(gz_test_command);
+  int gz_test_check = gz_test_run_status == 0;
+} return int gz_test_check;
 given gz_test_put("ab") {
-  given gz_t_wr((import gz_test_out), "abab") ():(1)
-  given gz_t_wr((import gz_test_out), "ab") ():(0)
+  given gz_test_write((import gz_test_out), "abab") ():(1)
+  given gz_test_write((import gz_test_out), "ab") ():(0)
 }

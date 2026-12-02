@@ -4,7 +4,7 @@
 
 repository_statistics_test_repository() {
   export string repository_statistics_test_directory = fs_mktemp("rs_", 1);
-  int reg = fs_drop_exit((import repository_statistics_test_directory));
+  int drop_status = fs_drop_exit((import repository_statistics_test_directory));
   repository_statistics_test_git("init\n-q");
 } chain () {
   exec_file_put((import repository_statistics_test_directory) + "/a.txt", "hello", 420);
@@ -17,19 +17,19 @@ repository_statistics_test_repository() {
 ():() then repository_statistics_test_count:(3)
 ():() then repository_statistics_test_big:(3000)
 
-repository_statistics_test_commit(string name, string date, string msg) {
+repository_statistics_test_commit(string name, string date, string message) {
   environment_put("GIT_AUTHOR_DATE", date + "T12:00:00 +0000");
   environment_put("GIT_COMMITTER_DATE", date + "T12:00:00 +0000");
   repository_statistics_test_git("add\n-A");
-} chain (string name, string date, string msg) {
-  repository_statistics_test_git("-c\nuser.name=" + name + "\n-c\nuser.email=a@x\ncommit\n--allow-empty\n-q\n-m\n" + msg);
+} chain (string name, string date, string message) {
+  repository_statistics_test_git("-c\nuser.name=" + name + "\n-c\nuser.email=a@x\ncommit\n--allow-empty\n-q\n-m\n" + message);
 } return void;
 given repository_statistics_test_repository ("Zed", "2026-04-05", "late"):("Zed", "2026-04-05", "late") then repository_statistics_test_count:(4)
 given repository_statistics_test_repository ("Amy", "2026-04-06", "later"):("Amy", "2026-04-06", "later") then repository_statistics_test_count:(4)
 
-repository_statistics_test_git(string args) {
+repository_statistics_test_git(string arguments) {
   int[] code = [0];
-  exec_out("git\n-C\n" + (import repository_statistics_test_directory) + "\n" + args + "\n", code);
+  exec_out("git\n-C\n" + (import repository_statistics_test_directory) + "\n" + arguments + "\n", code);
 } return void;
 given repository_statistics_test_repository ("status\n-s"):("status\n-s") then repository_statistics_test_count:(3)
 given repository_statistics_test_repository ("tag\nv1"):("tag\nv1") then repository_statistics_test_count:(3)

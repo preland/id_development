@@ -2,21 +2,21 @@
 
 // A scratch file (random name, removed at exit, its path in fs_temp_path) holding a WAV of 800 frames: a 440 Hz sine at 8000 Hz, mono, int16, amplitude 1000.
 play_test_wav() {
-  word pl_tb = alloc(1700);
-  int pl_tn = aud_sine_s16(pl_tb, 800, 1, 440, 8000, 1000);
+  word play_test_buffer = alloc(1700);
+  int play_test_frame_count = aud_sine_s16(play_test_buffer, 800, 1, 440, 8000, 1000);
   fs_temp_text("x");
 } chain () {
-  int pl_ts = wav_save((import fs_temp_path), 0, 1, 8000, pl_tb, 800);
+  int play_test_save_status = wav_save((import fs_temp_path), 0, 1, 8000, play_test_buffer, 800);
 } return void;
 ():() then play_test_frames:(800)
 ():() then idstd_audio_fixture_file_words:(411)
 
 // The frames the WAV in fs_temp_path says it holds.
 play_test_frames() {
-  bytes pl_tfile = fs_load_bytes((import fs_temp_path));
-  int[] play_tin = wav_info_bytes(pl_tfile);
-  int pl_tf = play_tin[6];
-} return int pl_tf;
+  bytes play_test_file_bytes = fs_load_bytes((import fs_temp_path));
+  int[] play_tin = wav_info_bytes(play_test_file_bytes);
+  int play_test_frames_in_file = play_tin[6];
+} return int play_test_frames_in_file;
 given play_test_wav ():(800)
 given fs_temp_text ("x") ():(0)
 

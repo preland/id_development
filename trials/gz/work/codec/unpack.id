@@ -1,21 +1,21 @@
 // Decompression of a gzip file into a file.
 
-// Decompresses the gzip file gz_fa into the file gz_fb. Answers the bytes written, -1 when a file will not open, or the negative gz_inflate gives for bad input.
-gz_inflate_file(string gz_fa, string gz_fb) {
-  bytes gz_in = fs_load_bytes(gz_fa);
-  word[] gz_db = [0];
-  int gz_n = fs_size(gz_fa);
-} chain (string gz_fa, string gz_fb) {
-  int gz_r = gz_n;
-  if (gz_n >= 0) {
-    gz_r = gz_inflate(memory_of_bytes(gz_in), gz_n, gz_db);
+// Decompresses the gzip file gz_source_file into the file gz_target_file. Answers the bytes written, -1 when a file will not open, or the negative gz_inflate gives for bad input.
+gz_inflate_file(string gz_source_file, string gz_target_file) {
+  bytes gz_in = fs_load_bytes(gz_source_file);
+  word[] gz_deflate_box = [0];
+  int gz_byte_count = fs_size(gz_source_file);
+} chain (string gz_source_file, string gz_target_file) {
+  int gz_result = gz_byte_count;
+  if (gz_byte_count >= 0) {
+    gz_result = gz_inflate(memory_of_bytes(gz_in), gz_byte_count, gz_deflate_box);
   }
-  if (gz_r >= 0) {
-    gz_r = fs_save_bytes(gz_fb, bytes_of_memory(gz_db[0], gz_r));
+  if (gz_result >= 0) {
+    gz_result = fs_save_bytes(gz_target_file, bytes_of_memory(gz_deflate_box[0], gz_result));
   }
-} return int gz_r;
-given gz_test_put("hello\n") given gz_t_cli_enc ((import gz_t_dst), (import gz_test_out)):(6) then gz_test_same:(1)
-given gz_test_put("ab") given gz_test_cli_cat ((import gz_t_dst), (import gz_test_out)):(4) then gz_test_twice:(1)
-given gz_test_put("hello hello hello") given gz_t_cli_enc given gz_test_cut ((import gz_t_dst), (import gz_test_out)):(-101)
-given gz_test_put("not gzip at all.") ((import gz_t_src), (import gz_test_out)):(-3)
+} return int gz_result;
+given gz_test_put("hello\n") given gz_test_cli_encode ((import gz_test_destination), (import gz_test_out)):(6) then gz_test_same:(1)
+given gz_test_put("ab") given gz_test_cli_cat ((import gz_test_destination), (import gz_test_out)):(4) then gz_test_twice:(1)
+given gz_test_put("hello hello hello") given gz_test_cli_encode given gz_test_cut ((import gz_test_destination), (import gz_test_out)):(-101)
+given gz_test_put("not gzip at all.") ((import gz_test_source), (import gz_test_out)):(-3)
 ("/tmp/gz_t_no_such_file", "/tmp/gz_t_no_such_out"):(-1)
