@@ -1,16 +1,16 @@
-gc_show(int h, string host, string path, int ms) {
-  string req = gc_request(host, path);
+http_get_show(int h, string host, string path, int ms) {
+  string req = http_get_request(host, path);
   int sent = sock_put(h, req, ms);
-  string all = gc_slurp(h, ms);
+  string all = http_get_slurp(h, ms);
 } chain (int h, string host, string path, int ms) {
   print(all);
   sock_close(h);
   int rc = (len(all) == 0);
 } return int rc;
 (-1, "h", "/", 10):(1) then prints:("\n")
-given gc_served ((import idstd_sock_fixture_client_handle), "h", "/", 100):(0) then prints:("hi\n") then idstd_sock_fixture_done:(0)
+given http_get_served ((import idstd_sock_fixture_client_handle), "h", "/", 100):(0) then prints:("hi\n") then idstd_sock_fixture_done:(0)
 
-gc_slurp(int h, int ms) {
+http_get_slurp(int h, int ms) {
   word ad = alloc(4096);
   string all = "";
   int n = 1;
@@ -21,9 +21,9 @@ gc_slurp(int h, int ms) {
   }
 } return string all;
 (-1, 10):("")
-given gc_served ((import idstd_sock_fixture_client_handle), 100):("hi") then idstd_sock_fixture_done:(1)
+given http_get_served ((import idstd_sock_fixture_client_handle), 100):("hi") then idstd_sock_fixture_done:(1)
 
-gc_request(string host, string path) {
+http_get_request(string host, string path) {
   string req = "GET " + path + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
 } return string req;
 ("h", "/"):("GET / HTTP/1.1\r\nHost: h\r\nConnection: close\r\n\r\n")

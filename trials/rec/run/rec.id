@@ -1,48 +1,48 @@
 // Recording: open a capture stream, read the frames, write the WAV.
 
-// Records rc_secs seconds into rc_out on rc_bk. Answers 2 for a length outside 1 to 60 seconds, otherwise what rc_open answers.
-rc_rec(string rc_out, int rc_secs, string rc_bk) {
-  int rc_rc = 2;
-  if ((rc_secs >= 1) && (rc_secs <= 60)) {
-    rc_rc = rc_open(rc_out, rc_secs, rc_bk);
+// Records record_secs seconds into record_out on rc_bk. Answers 2 for a length outside 1 to 60 seconds, otherwise what record_open answers.
+record_record(string record_out, int record_secs, string rc_bk) {
+  int record_return_code = 2;
+  if ((record_secs >= 1) && (record_secs <= 60)) {
+    record_return_code = record_open(record_out, record_secs, rc_bk);
   }
-} return int rc_rc;
+} return int record_return_code;
 ("x.wav", 0, "null"):(2)
 given fs_temp_text ("x") ((import fs_temp_path), 1, "null"):(0) then prints:("rec: 48000 of 48000 frames, 48000 Hz, 2 ch, s16\nrec: backend null, ring 48000 frames, quantum 48000 frames\nrec: 0 xruns, 0 frames lost, peak 0 of 32767\n") then idstd_audio_fixture_file_words:(48011)
 
-// Opens the capture stream (a null one gets a ring as big as the recording, because only rc_take lets its device run) and records on it. Answers 1 with a line on standard error when the stream will not open.
-rc_open(string rc_out, int rc_secs, string rc_bk) {
-  int rc_frames = 48000 * rc_secs;
-  int rc_ring = (rc_bk == "null") * rc_frames;
-  int rc_h = audio_open(rc_bk, "id-rec", (import audio_dir_capt), 48000, 2, 0, rc_ring);
-} chain (string rc_out, int rc_secs, string rc_bk) {
-  int rc_rc = 1;
+// Opens the capture stream (a null one gets a ring as big as the recording, because only record_take lets its device run) and records on it. Answers 1 with a line on standard error when the stream will not open.
+record_open(string record_out, int record_secs, string rc_bk) {
+  int record_frames = 48000 * record_secs;
+  int record_ring = (rc_bk == "null") * record_frames;
+  int rc_h = audio_open(rc_bk, "id-rec", (import audio_dir_capt), 48000, 2, 0, record_ring);
+} chain (string record_out, int record_secs, string rc_bk) {
+  int record_return_code = 1;
   if (rc_h >= 0) {
-    rc_rc = rc_take(rc_h, rc_out, rc_frames);
+    record_return_code = record_take(rc_h, record_out, record_frames);
   }
   if (rc_h < 0) {
     eprint("rec: " + audio_error());
   }
-} return int rc_rc;
+} return int record_return_code;
 ("x.wav", 1, "bogus"):(1) then eprints:("rec: backend must be \"null\", \"pw\" or \"\" (the default: pw, or null when ID_AUDIO=null)\n")
 given fs_temp_text ("x") ((import fs_temp_path), 2, "null"):(0) then idstd_audio_fixture_file_words:(96011)
 
-// Reads rc_frames frames from the open stream rc_h, writes them to rc_out, reports and closes. Answers 0 when every frame arrived and the file was written.
-rc_take(int rc_h, string rc_out, int rc_frames) {
-  word rc_buf = alloc(rc_frames * 4 + 8);
-  int rc_pm = audio_run_null(rc_h, rc_frames);
-  int rc_n = audio_move_all(rc_h, rc_buf, rc_frames, 3000);
-} chain (int rc_h, string rc_out, int rc_frames) {
-  int rc_sz = wav_save(rc_out, 0, 2, 48000, rc_buf, rc_n);
-  rc_report(rc_h, rc_buf, rc_n, rc_frames);
+// Reads record_frames frames from the open stream rc_h, writes them to record_out, reports and closes. Answers 0 when every frame arrived and the file was written.
+record_take(int rc_h, string record_out, int record_frames) {
+  word record_buffer = alloc(record_frames * 4 + 8);
+  int rc_pm = audio_run_null(rc_h, record_frames);
+  int rc_n = audio_move_all(rc_h, record_buffer, record_frames, 3000);
+} chain (int rc_h, string record_out, int record_frames) {
+  int rc_sz = wav_save(record_out, 0, 2, 48000, record_buffer, rc_n);
+  record_report(rc_h, record_buffer, rc_n, record_frames);
   int rc_cl = audio_close(rc_h);
-} chain (int rc_h, string rc_out, int rc_frames) {
+} chain (int rc_h, string record_out, int record_frames) {
   if (rc_sz < 0) {
-    eprint("rec: cannot write " + rc_out + ": check that its directory exists and is writable");
+    eprint("rec: cannot write " + record_out + ": check that its directory exists and is writable");
   }
-  int rc_ok = (rc_n == rc_frames) && (rc_sz >= 0);
-  int rc_rc = 1 - rc_ok;
-} return int rc_rc;
+  int record_ok = (rc_n == record_frames) && (rc_sz >= 0);
+  int record_return_code = 1 - record_ok;
+} return int record_return_code;
 given idstd_audio_fixture_new {
   given idstd_audio_fixture_open (1, 4) given fs_temp_text ("x") ((import idstd_audio_fixture_handle), (import fs_temp_path), 4):(0) then prints:("rec: 4 of 4 frames, 48000 Hz, 2 ch, s16\nrec: backend null, ring 4 frames, quantum 4 frames\nrec: 0 xruns, 0 frames lost, peak 0 of 32767\n") then idstd_audio_fixture_file_words:(15)
   given idstd_audio_fixture_open (1, 4) ((import idstd_audio_fixture_handle), "/nonexistent/rec_no_dir/x.wav", 4):(1) then prints:("rec: 4 of 4 frames, 48000 Hz, 2 ch, s16\nrec: backend null, ring 4 frames, quantum 4 frames\nrec: 0 xruns, 0 frames lost, peak 0 of 32767\n") then eprints:("rec: cannot write /nonexistent/rec_no_dir/x.wav: check that its directory exists and is writable\n")

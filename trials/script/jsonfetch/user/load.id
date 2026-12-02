@@ -1,19 +1,19 @@
-jf_list(string body, int n) {
+json_fetch_list(string body, int n) {
   string[] names = [];
   int[] scores = [];
   int[] tags = [];
 } chain (string body, int n) {
-  jf_load(body, n, names, scores, tags);
-  jf_show(n, names, scores, tags);
+  json_fetch_load(body, n, names, scores, tags);
+  json_fetch_show(n, names, scores, tags);
 } return void;
 ("{\"users\": [{\"name\": \"a\", \"score\": 3, \"tags\": [\"x\", \"y\"]}, {\"name\": \"b\", \"score\": 9}]}", 2):("{\"users\": [{\"name\": \"a\", \"score\": 3, \"tags\": [\"x\", \"y\"]}, {\"name\": \"b\", \"score\": 9}]}", 2) then prints:("users: 2\ntotal score: 12\n1. b 9 (0 tags)\n2. a 3 (2 tags)\n")
 ("{\"users\": []}", 0):("{\"users\": []}", 0) then prints:("users: 0\ntotal score: 0\n")
 
-jf_load(string body, int n, string[] names, int[] scores, int[] tags) {
+json_fetch_load(string body, int n, string[] names, int[] scores, int[] tags) {
   int p = json_find(body, "users.0");
   int i = 0;
   while (i < n) {
-    jf_user(body, p, names, scores, tags);
+    json_fetch_user(body, p, names, scores, tags);
     p = json_next(body, p);
     i = i + 1;
   }
@@ -21,7 +21,7 @@ jf_load(string body, int n, string[] names, int[] scores, int[] tags) {
 ("{\"users\": [{\"name\": \"a\", \"score\": 3}, {\"name\": \"b\", \"score\": 4, \"tags\": [1]}]}", 2, [], [], []):("{\"users\": [{\"name\": \"a\", \"score\": 3}, {\"name\": \"b\", \"score\": 4, \"tags\": [1]}]}", 2, ["a", "b"], [3, 4], [0, 1])
 ("{\"users\": []}", 0, [], [], []):("{\"users\": []}", 0, [], [], [])
 
-jf_user(string body, int pos, string[] names, int[] scores, int[] tags) {
+json_fetch_user(string body, int pos, string[] names, int[] scores, int[] tags) {
   string name = json_string(body, json_from(body, pos, "name"));
   string score = json_string(body, json_from(body, pos, "score"));
   int ntags = json_array_extent(body, json_from(body, pos, "tags"));

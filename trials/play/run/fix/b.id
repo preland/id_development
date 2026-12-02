@@ -1,40 +1,40 @@
 // Fixtures for the cases of play: the scratch WAV loaded, and played on a null stream.
 
-// Makes the scratch WAV, loads it, and exports the load as pl_t_box (the address of the file) and pl_t_info (wav_info's list).
-pl_t_load() {
-  pl_t_wav();
+// Makes the scratch WAV, loads it, and exports the load as play_test_box (the address of the file) and play_test_info (wav_info's list).
+play_test_load() {
+  play_test_wav();
   bytes pl_tfile = fs_load_bytes((import fs_temp_path));
   word[] pl_tbx = [0];
 } chain () {
-  int[] pl_tin = wav_info_bytes(pl_tfile);
+  int[] play_tin = wav_info_bytes(pl_tfile);
   pl_tbx[0] = memory_of_bytes(pl_tfile);
-  export word[] pl_t_box = pl_tbx;
+  export word[] play_test_box = pl_tbx;
 } chain () {
-  export int[] pl_t_info = pl_tin;
+  export int[] play_test_info = play_tin;
 } return void;
-():() then pl_t_frames:(800)
+():() then play_test_frames:(800)
 ():() then idstd_audio_fixture_file_words:(411)
 
-// pl_t_load, then a null playback stream with a ring of pl_tring frames, exported as pl_t_h, and the address of the samples as pl_t_data.
-pl_t_stream(int pl_tring) {
-  pl_t_load();
-  int[] pl_tin = (import pl_t_info);
-  word[] pl_tbx = (import pl_t_box);
+// play_test_load, then a null playback stream with a ring of pl_tring frames, exported as pl_t_h, and the address of the samples as play_test_data.
+play_test_stream(int pl_tring) {
+  play_test_load();
+  int[] play_tin = (import play_test_info);
+  word[] pl_tbx = (import play_test_box);
 } chain (int pl_tring) {
-  int pl_th = audio_open("null", "pl-test", 0, pl_tin[3], pl_tin[2], pl_tin[1], pl_tring);
-  word pl_td = pl_tbx[0] + pl_tin[4];
+  int pl_th = audio_open("null", "pl-test", 0, play_tin[3], play_tin[2], play_tin[1], pl_tring);
+  word pl_td = pl_tbx[0] + play_tin[4];
   export int pl_t_h = pl_th;
 } chain (int pl_tring) {
-  export word pl_t_data = pl_td;
+  export word play_test_data = pl_td;
 } return void;
-(800):() then pl_t_ring:(800)
-(400):() then pl_t_ring:(400)
+(800):() then play_test_ring:(800)
+(400):() then play_test_ring:(400)
 
 // Writes pl_tn frames of the file to the stream pl_th.
-pl_t_write(int pl_th, int pl_tn) {
-  int pl_tk = audio_write(pl_th, (import pl_t_data), pl_tn);
+play_test_write(int pl_th, int pl_tn) {
+  int pl_tk = audio_write(pl_th, (import play_test_data), pl_tn);
 } return void;
-given pl_t_stream (800) {
-  ((import pl_t_h), 800):() then pl_t_queued:(800)
-  ((import pl_t_h), 300):() then pl_t_queued:(300)
+given play_test_stream (800) {
+  ((import pl_t_h), 800):() then play_test_queued:(800)
+  ((import pl_t_h), 300):() then play_test_queued:(300)
 }

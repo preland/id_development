@@ -1,52 +1,52 @@
 // Running one statement: step it, print its rows, and say why when it did not finish.
 
-// Steps sqq_st to its end, printing each row as sqq_row gives it. Answers the code that ended it: 101 when it finished, anything else is an error.
-sqq_rows(int sqq_st) {
-  int sqq_rc = sq_step(sqq_st);
-  while (sqq_rc == 100) {
-    print(sqq_row(sqq_st));
-    sqq_rc = sq_step(sqq_st);
+// Steps sqq_st to its end, printing each row as query_row gives it. Answers the code that ended it: 101 when it finished, anything else is an error.
+query_rows(int sqq_st) {
+  int query_return_code = sq_step(sqq_st);
+  while (query_return_code == 100) {
+    print(query_row(sqq_st));
+    query_return_code = sq_step(sqq_st);
   }
-} return int sqq_rc;
+} return int query_return_code;
 given sqq_t_mem {
-  given sqq_t_prep("select 1 union all select 2") ((import sqq_t_st)):(101) then prints:("1\n2\n")
-  given sqq_t_prep("select 1 where 0") ((import sqq_t_st)):(101) then prints:("")
+  given query_test_prep("select 1 union all select 2") ((import sqq_t_st)):(101) then prints:("1\n2\n")
+  given query_test_prep("select 1 where 0") ((import sqq_t_st)):(101) then prints:("")
 }
 
-// Runs the statement sqq_st that sqq_db prepared: binds sqq_args to its ? parameters, prints its rows, finalizes it. Answers 0 when it finished, 1 after a message on standard error.
-sqq_go(int sqq_db, int sqq_st, string[] sqq_args) {
-  int sqq_rc = sqq_bind(sqq_st, sqq_args);
-  if (sqq_rc == 0) {
-    sqq_rc = sqq_rows(sqq_st);
+// Runs the statement sqq_st that query_database prepared: binds query_arguments to its ? parameters, prints its rows, finalizes it. Answers 0 when it finished, 1 after a message on standard error.
+query_go(int query_database, int sqq_st, string[] query_arguments) {
+  int query_return_code = query_bind(sqq_st, query_arguments);
+  if (query_return_code == 0) {
+    query_return_code = query_rows(sqq_st);
   }
-  string sqq_msg = sqq_why(sqq_db, sqq_rc);
-} chain (int sqq_db, int sqq_st, string[] sqq_args) {
-  int sqq_ok = sqq_rc == 101;
-  int sqq_fin = sq_finalize(sqq_st);
-  if (sqq_ok == 0) {
-    eprint("sqlq: " + sqq_msg);
+  string query_message = query_why(query_database, query_return_code);
+} chain (int query_database, int sqq_st, string[] query_arguments) {
+  int query_ok = query_return_code == 101;
+  int query_fin = sq_finalize(sqq_st);
+  if (query_ok == 0) {
+    eprint("sqlq: " + query_message);
   }
-} chain (int sqq_db, int sqq_st, string[] sqq_args) {
-  int sqq_res = 1 - sqq_ok;
+} chain (int query_database, int sqq_st, string[] query_arguments) {
+  int sqq_res = 1 - query_ok;
 } return int sqq_res;
 given sqq_t_mem {
-  given sqq_t_prep("select ?, ?") ((import sqq_t_db), (import sqq_t_st), ["5", "five"]):(0) then prints:("5\tfive\n")
-  given sqq_t_prep("select 1") ((import sqq_t_db), (import sqq_t_st), ["extra"]):(1) then eprints:("sqlq: column index out of range\n")
+  given query_test_prep("select ?, ?") ((import query_test_database), (import sqq_t_st), ["5", "five"]):(0) then prints:("5\tfive\n")
+  given query_test_prep("select 1") ((import query_test_database), (import sqq_t_st), ["extra"]):(1) then eprints:("sqlq: column index out of range\n")
 }
 
-// Prepares the first statement of sqq_sql on sqq_db and runs it as sqq_go does. Answers 0 when it finished, 1 after a message on standard error, which a statement sqlite would not even prepare gets too.
-sqq_run(int sqq_db, string sqq_sql, string[] sqq_args) {
-  int sqq_st = sq_prepare(sqq_db, sqq_sql);
-  int sqq_rc = 1;
+// Prepares the first statement of sqq_sql on query_database and runs it as query_go does. Answers 0 when it finished, 1 after a message on standard error, which a statement sqlite would not even prepare gets too.
+query_run(int query_database, string sqq_sql, string[] query_arguments) {
+  int sqq_st = sq_prepare(query_database, sqq_sql);
+  int query_return_code = 1;
   if (sqq_st > 0) {
-    sqq_rc = sqq_go(sqq_db, sqq_st, sqq_args);
+    query_return_code = query_go(query_database, sqq_st, query_arguments);
   }
-} chain (int sqq_db, string sqq_sql, string[] sqq_args) {
+} chain (int query_database, string sqq_sql, string[] query_arguments) {
   if (sqq_st < 0) {
-    eprint("sqlq: " + sq_errmsg(sqq_db));
+    eprint("sqlq: " + sq_errmsg(query_database));
   }
-} return int sqq_rc;
+} return int query_return_code;
 given sqq_t_mem {
-  ((import sqq_t_db), "select 1, 'a'", []):(0) then prints:("1\ta\n")
-  ((import sqq_t_db), "selec 1", []):(1) then eprints:("sqlq: near \"selec\": syntax error\n")
+  ((import query_test_database), "select 1, 'a'", []):(0) then prints:("1\ta\n")
+  ((import query_test_database), "selec 1", []):(1) then eprints:("sqlq: near \"selec\": syntax error\n")
 }

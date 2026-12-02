@@ -2,7 +2,7 @@
 // The request is the text between the first pair of double quotes; the status is
 // the three characters two past the closing one. A line that does not fit gives "".
 
-lt_close(string line) {
+log_top_close(string line) {
   int a = string_find(line, "\"");
   int b = 0 - 1;
   if (a >= 0) {
@@ -13,9 +13,9 @@ lt_close(string line) {
 ("no quotes"):(-1)
 ("one \" only"):(-1)
 
-lt_req(string line) {
+log_top_request(string line) {
   int a = string_find(line, "\"");
-  int b = lt_close(line);
+  int b = log_top_close(line);
   string req = "";
 } chain (string line) {
   if (b > a) {
@@ -26,8 +26,8 @@ lt_req(string line) {
 ("x \"\" 200"):("")
 ("nothing"):("")
 
-lt_path(string line) {
-  string req = lt_req(line);
+log_top_path(string line) {
+  string req = log_top_request(line);
   string[] parts = string_split(req, " ");
   string path = list_string_get_or(parts, 1, "");
 } chain (string line) {

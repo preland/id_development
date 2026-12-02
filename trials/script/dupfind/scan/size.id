@@ -2,11 +2,11 @@
 // where a hash is a read of the whole file, so only files that share a size with
 // another are hashed.
 
-df_sizes(string dir, string[] files) {
+duplicate_find_sizes(string directory, string[] files) {
   int[] sizes = [];
   int i = 0;
   while (i < len(files)) {
-    string full = path_join(dir, files[i]);
+    string full = path_join(directory, files[i]);
     push(sizes, fs_size(full));
     i = i + 1;
   }
@@ -14,26 +14,26 @@ df_sizes(string dir, string[] files) {
 given idstd_exec_fixture_tree ((import idstd_exec_root), ["a", "d/e"]):([3, 1]) then idstd_exec_fixture_done:(1)
 ("/no/such/dir_df", ["x"]):([-1])
 
-df_cands(string[] files, int[] sizes) {
+duplicate_find_candidates(string[] files, int[] sizes) {
   string[] keys = [];
   int[] vals = [];
   int[] used = [];
 } chain (string[] files, int[] sizes) {
   int[] cnt = [];
   hash_map_initialize(keys, vals, used, cnt);
-  df_count(sizes, keys, vals, used, cnt);
+  duplicate_find_count(sizes, keys, vals, used, cnt);
 } chain (string[] files, int[] sizes) {
-  string[] cands = df_twice(files, sizes, keys, vals, used);
-} return string[] cands;
+  string[] candidates = duplicate_find_twice(files, sizes, keys, vals, used);
+} return string[] candidates;
 (["a", "b", "c", "d"], [3, 3, 5, 3]):(["a", "b", "d"])
 (["a", "b"], [1, 2]):([])
 
-df_count(int[] sizes, string[] keys, int[] vals, int[] used, int[] cnt) {
+duplicate_find_count(int[] sizes, string[] keys, int[] vals, int[] used, int[] cnt) {
   int i = 0;
   while (i < len(sizes)) {
     hash_map_bump(keys, vals, used, cnt, "" + sizes[i]);
     i = i + 1;
   }
 } return void;
-given df_t_tab ([4, 4, 9], (import df_tk), (import df_tv), (import df_tu), (import df_tc)):([4, 4, 9], (import df_tk), (import df_tv), (import df_tu), (import df_tc)) then df_t_four:(2)
-given df_t_tab ([], (import df_tk), (import df_tv), (import df_tu), (import df_tc)):([], (import df_tk), (import df_tv), (import df_tu), (import df_tc)) then df_t_four:(0)
+given duplicate_find_test_tab ([4, 4, 9], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)):([4, 4, 9], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)) then duplicate_find_test_four:(2)
+given duplicate_find_test_tab ([], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)):([], (import duplicate_find_table_keys), (import duplicate_find_table_values), (import duplicate_find_table_used), (import duplicate_find_table_count)) then duplicate_find_test_four:(0)

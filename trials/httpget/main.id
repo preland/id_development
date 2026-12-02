@@ -1,7 +1,7 @@
 main(int argc, string[] argv) {
   int rc = 2;
   if(argc == 4) {
-    rc = gc_fetch(argv[1], to_int(argv[2]), argv[3]);
+    rc = http_get_fetch(argv[1], to_int(argv[2]), argv[3]);
   }
   if(argc != 4) {
     eprint("usage: httpget HOST PORT PATH");
@@ -10,11 +10,11 @@ main(int argc, string[] argv) {
 (1, ["httpget"]):(2) then eprints:("usage: httpget HOST PORT PATH\n")
 (4, ["httpget", "127.0.0.1", "1", "/"]):(1) then eprints:("httpget: cannot connect to 127.0.0.1:1 (error 111)\n")
 
-gc_fetch(string host, int port, string path) {
+http_get_fetch(string host, int port, string path) {
   int h = sock_tcp_connect(host, port, 3000);
   int rc = 1;
   if(h >= 0) {
-    rc = gc_show(h, host, path, 5000);
+    rc = http_get_show(h, host, path, 5000);
   }
 } chain (string host, int port, string path) {
   if(h < 0) {

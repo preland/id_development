@@ -1,7 +1,7 @@
 main(int argc, string[] argv) {
   int rc = 2;
   if (argc == 4) {
-    rc = jf_run(argv[1], to_int(argv[2]), argv[3]);
+    rc = json_fetch_run(argv[1], to_int(argv[2]), argv[3]);
   } else {
     eprint("usage: jsonfetch HOST PORT PATH");
   }
@@ -9,19 +9,19 @@ main(int argc, string[] argv) {
 (1, ["jsonfetch"]):(2) then eprints:("usage: jsonfetch HOST PORT PATH\n")
 (4, ["jsonfetch", "127.0.0.1", "1", "/users.json"]):(1) then eprints:("jsonfetch: cannot connect (error 111)\n")
 
-jf_run(string host, int port, string path) {
+json_fetch_run(string host, int port, string path) {
   int[] st = [0, 0];
   string body = http_get(host, port, path, st);
-  int rc = jf_got(st, body);
+  int rc = json_fetch_got(st, body);
 } return int rc;
 ("127.0.0.1", 1, "/"):(1) then eprints:("jsonfetch: cannot connect (error 111)\n")
 ("127.0.0.1", 0, "/"):(1) then eprints:("jsonfetch: cannot connect (error 22)\n")
 
-jf_got(int[] st, string body) {
-  string why = jf_why(st);
+json_fetch_got(int[] st, string body) {
+  string why = json_fetch_why(st);
   int rc = 1;
   if (why == "") {
-    rc = jf_report(body);
+    rc = json_fetch_report(body);
   }
 } chain (int[] st, string body) {
   if (why != "") {

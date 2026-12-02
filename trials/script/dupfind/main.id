@@ -1,7 +1,7 @@
 main(int argc, string[] argv) {
   int rc = 2;
   if (argc == 2) {
-    rc = df_run(argv[1]);
+    rc = duplicate_find_run(argv[1]);
   } else {
     eprint("usage: dupfind DIR");
   }
@@ -9,24 +9,24 @@ main(int argc, string[] argv) {
 (1, ["dupfind"]):(2) then eprints:("usage: dupfind DIR\n")
 (2, ["dupfind", "/no/such/dir_df"]):(1) then eprints:("dupfind: not a directory: /no/such/dir_df\n")
 
-df_run(string dir) {
+duplicate_find_run(string directory) {
   int rc = 1;
-  if (fs_is_directory(dir) == 1) {
-    rc = df_report(dir);
+  if (fs_is_directory(directory) == 1) {
+    rc = duplicate_find_report(directory);
   } else {
-    eprint("dupfind: not a directory: " + dir);
+    eprint("dupfind: not a directory: " + directory);
   }
 } return int rc;
 ("/no/such/dir_df"):(1) then eprints:("dupfind: not a directory: /no/such/dir_df\n")
 given idstd_exec_fixture_tree ((import idstd_exec_root)):(0) then prints:("2 files, 3 bytes each:\n  a\n  b\n") then idstd_exec_fixture_done:(1)
 
-df_report(string dir) {
-  string[] files = path_files(dir);
-  int[] sizes = df_sizes(dir, files);
-  string[] cands = df_cands(files, sizes);
-} chain (string dir) {
-  string[][] groups = df_groups(dir, cands);
-  df_show(dir, groups);
+duplicate_find_report(string directory) {
+  string[] files = path_files(directory);
+  int[] sizes = duplicate_find_sizes(directory, files);
+  string[] candidates = duplicate_find_candidates(files, sizes);
+} chain (string directory) {
+  string[][] groups = duplicate_find_groups(directory, candidates);
+  duplicate_find_show(directory, groups);
 } return int 0;
 ("/no/such/dir_df"):(0)
 given idstd_exec_fixture_tree ((import idstd_exec_root)):(0) then prints:("2 files, 3 bytes each:\n  a\n  b\n") then idstd_exec_fixture_done:(1)

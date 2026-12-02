@@ -1,25 +1,25 @@
-// The database the cases of this program work on. A case that needs one names sqq_t_mem and finds a connection to a private in-memory database in (import sqq_t_db).
+// The database the cases of this program work on. A case that needs one names sqq_t_mem and finds a connection to a private in-memory database in (import query_test_database).
 
 // Opens a private in-memory database. Nothing closes it: the process ends with the case.
 sqq_t_mem() {
-  export int sqq_t_db = sq_open(":memory:");
+  export int query_test_database = sq_open(":memory:");
 } return void;
 ():() then sqq_t_n:(-1)
-():() then sqq_t_ok:(1)
+():() then query_test_ok:(1)
 
-// Runs the statement sqq_tq on (import sqq_t_db) and ignores what it answers.
+// Runs the statement sqq_tq on (import query_test_database) and ignores what it answers.
 sqq_t_sql(string sqq_tq) {
   string[] sqq_tl = [];
-  int sqq_tr = sqq_run((import sqq_t_db), sqq_tq, sqq_tl);
+  int sqq_tr = query_run((import query_test_database), sqq_tq, sqq_tl);
 } return void;
 given sqq_t_mem {
   ("create table t(a)"):() then sqq_t_n:(0)
   ("select 1"):() then sqq_t_n:(-1)
 }
 
-// The number of rows of t in (import sqq_t_db), -1 when there is no table t.
+// The number of rows of t in (import query_test_database), -1 when there is no table t.
 sqq_t_n() {
-  int sqq_tp = sq_prepare((import sqq_t_db), "select count(*) from t");
+  int sqq_tp = sq_prepare((import query_test_database), "select count(*) from t");
   int sqq_tc = 0 - 1;
   int sqq_ts = sq_step(sqq_tp);
 } chain () {
