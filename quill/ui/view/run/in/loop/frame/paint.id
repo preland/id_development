@@ -1,18 +1,18 @@
 // Paints the window when the picture is stale and there is no quit pending (vwi_q is 0), and shows it: the whole of it when it is stale in whole (1), only what the band of rows asked for needs when it is stale in part (2, cv_part), except that a menu, a colour grid or a combo box list of the ribbon lies over the page and a band painted alone would paint the page over it, so while one is open a stale part is painted as a whole; when the window did not take the picture the state stays stale in whole so the next frame paints again.
 view_input_frame_paint(View view_input_paint_view, int view_input_paint_quit_pending) {
   int[] view_input_paint_viewer_state = (import view_state);
-  int view_input_paint_stale_level = view_input_paint_viewer_state[(import vw_s_d)];
+  int view_input_paint_stale_level = view_input_paint_viewer_state[(import viewer_state_stale)];
   if(view_input_paint_stale_level == 2 && rib_open((import view_ribbon)) == 1) {
     view_input_paint_stale_level = 1;
   }
 } chain (View view_input_paint_view, int view_input_paint_quit_pending) {
   if(view_input_paint_stale_level == 1 && view_input_paint_quit_pending == 0) {
     view_input_window_draw(view_input_paint_view);
-    integer_list_set(view_input_paint_viewer_state, (import vw_s_d), 1 - graphics_present((import surface_pixels)));
+    integer_list_set(view_input_paint_viewer_state, (import viewer_state_stale), 1 - graphics_present((import surface_pixels)));
   }
   if(view_input_paint_stale_level == 2 && view_input_paint_quit_pending == 0) {
     view_flow_paint_part(view_input_paint_view);
-    integer_list_set(view_input_paint_viewer_state, (import vw_s_d), 1 - graphics_present((import surface_pixels)));
+    integer_list_set(view_input_paint_viewer_state, (import viewer_state_stale), 1 - graphics_present((import surface_pixels)));
   }
 } return void;
 given view_input_test_boot("/nonexistent/x.odt", 400, 300) given integer_list_set((import view_state), 3, 0) given view_input_mark_rows_stale(178, 188) given surface_fill_rectangle(0, 156, 384, 122, 255) given view_test_remember_pixel(5, 183) ((import view_input_viewer_view), 0):() then view_test_pixel_color:(13619151)

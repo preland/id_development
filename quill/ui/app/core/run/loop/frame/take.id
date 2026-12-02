@@ -25,7 +25,7 @@ given cli_test_boot_app given app_dialog_show("T", ["hi"], ["OK"], 4) given surf
 // Paints the window when the picture is stale: the page and the chrome (vw_paint), and over them the dialog when one is open, which is painted whole, never as a band, so that a band does not paint the page over it. Nothing is painted when the app is closing (wai_q is 1).
 app_window_paint(App app_paint_application, int app_paint_quit) {
   int app_paint_dialog = (import cli_state_list)[(import shell_state_dialog)];
-  int app_paint_stale = (import view_state)[(import vw_s_d)];
+  int app_paint_stale = (import view_state)[(import viewer_state_stale)];
   if(app_paint_dialog == (import shell_dialog_none)) {
     view_input_frame_paint(app_paint_application.ui.view, app_paint_quit);
   }
@@ -33,7 +33,7 @@ app_window_paint(App app_paint_application, int app_paint_quit) {
   if(app_paint_dialog != (import shell_dialog_none) && app_paint_stale != 0 && app_paint_quit == 0) {
     view_input_window_draw(app_paint_application.ui.view);
     app_dialog_paint();
-    integer_list_set((import view_state), (import vw_s_d), 1 - graphics_present((import surface_pixels)));
+    integer_list_set((import view_state), (import viewer_state_stale), 1 - graphics_present((import surface_pixels)));
   }
 } return void;
 given cli_test_boot_app given app_dialog_show("T", ["hi"], ["OK"], 4) given view_test_remember_pixel(200, 150) ((import cli_application), 0):() then view_test_pixel_color:(16777215)

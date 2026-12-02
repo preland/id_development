@@ -1,4 +1,4 @@
-// Adds to cvl_f what the selection says about each flag command of cv_f_cmd, in its order: 0 none of it has the flag, 1 all of it, 2 part of it (sel_state; with nothing selected, the text typed next).
+// Adds to cvl_f what the selection says about each flag command of canvas_format_command, in its order: 0 none of it has the flag, 1 all of it, 2 part of it (sel_state; with nothing selected, the text typed next).
 view_input_flags_collect(View view_input_flags_view, Controller view_input_flags_controller, int[] view_input_flags_list) {
   int view_input_flags_index = 0;
   while(view_input_flags_index < len((import canvas_format_bit))) {
@@ -9,11 +9,11 @@ view_input_flags_collect(View view_input_flags_view, Controller view_input_flags
 given view_flow_test_open_edit("AB") given editor_move((import layout_paragraph_test_document), (import view_input_controller), 1, 0, 1) given editor_toggle((import layout_paragraph_test_document), (import view_input_controller), 1) given editor_select_all((import layout_paragraph_test_document), (import view_input_controller)) ((import layout_paragraph_test_view), (import view_input_controller), [9]):((import layout_paragraph_test_view), (import view_input_controller), [9, 2, 0, 0, 0, 0, 0])
 given view_flow_test_open_edit("AB") ((import layout_paragraph_test_view), (import view_input_controller), []):((import layout_paragraph_test_view), (import view_input_controller), [0, 0, 0, 0, 0, 0])
 
-// Adds to cvl_a what the paragraphs of the selection say about each alignment command of cv_al_cmd, in its order: 1 for the alignment they all have, else 0.
+// Adds to cvl_a what the paragraphs of the selection say about each alignment command of canvas_align_command, in its order: 1 for the alignment they all have, else 0.
 view_input_alignments_collect(View view_input_alignments_view, Controller view_input_alignments_controller, int[] view_input_alignments_list) {
   int view_input_alignments_current = editor_selection_state(view_input_alignments_view.doc, view_input_alignments_controller, (import edit_selection_state_para) + (import quill_paragraph_alignment));
   int view_input_alignments_index = 0;
-  while(view_input_alignments_index < len((import cv_al_cmd))) {
+  while(view_input_alignments_index < len((import canvas_align_command))) {
     push(view_input_alignments_list, view_input_alignments_current == view_input_alignments_index);
     view_input_alignments_index = view_input_alignments_index + 1;
   }
@@ -21,7 +21,7 @@ view_input_alignments_collect(View view_input_alignments_view, Controller view_i
 given view_flow_test_open_edit("AB") ((import layout_paragraph_test_view), (import view_input_controller), []):((import layout_paragraph_test_view), (import view_input_controller), [1, 0, 0, 0])
 given view_flow_test_open_edit("AB") given view_input_argument_command((import layout_paragraph_test_view), 402, 0, "") ((import layout_paragraph_test_view), (import view_input_controller), []):((import layout_paragraph_test_view), (import view_input_controller), [0, 1, 0, 0])
 
-// Notes what the selection looks like, for the ribbon, in the list vw_lk (see cv_lk_dirty): the flags, the alignments, the font and the size; and when any of them is not as it was last noted, that the ribbon has to be told (vw_rib_look does it once a frame).
+// Notes what the selection looks like, for the ribbon, in the list vw_lk (see canvas_look_dirty): the flags, the alignments, the font and the size; and when any of them is not as it was last noted, that the ribbon has to be told (vw_rib_look does it once a frame).
 view_input_selection_look(View view_input_look_view) {
   Controller view_input_look_controller = (import view_input_controller);
   int[] view_input_look_noted = [];
@@ -31,11 +31,11 @@ view_input_selection_look(View view_input_look_view) {
   push(view_input_look_noted, editor_selection_state(view_input_look_view.doc, view_input_look_controller, (import quill_character_font)));
   push(view_input_look_noted, editor_selection_state(view_input_look_view.doc, view_input_look_controller, (import quill_character_size)));
 } chain (View view_input_look_view) {
-  push(view_input_look_noted, (import view_input_selection_look_list)[(import cv_lk_dirty)]);
+  push(view_input_look_noted, (import view_input_selection_look_list)[(import canvas_look_dirty)]);
   int view_input_look_changed = list_equal(view_input_look_noted, (import view_input_selection_look_list)) == 0;
   if(view_input_look_changed == 1) {
     list_splice((import view_input_selection_look_list), 0, len(view_input_look_noted), view_input_look_noted);
-    integer_list_set((import view_input_selection_look_list), (import cv_lk_dirty), 1);
+    integer_list_set((import view_input_selection_look_list), (import canvas_look_dirty), 1);
   }
 } return void;
 given view_flow_test_open_edit("AB") given integer_list_set((import view_input_selection_look_list), 12, 0) ((import layout_paragraph_test_view)):() then view_flow_test_look_text:("lk 0,0,0,0,0,0,1,0,0,0,0,24,0,")

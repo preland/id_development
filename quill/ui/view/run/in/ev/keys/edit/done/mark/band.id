@@ -2,19 +2,19 @@
 view_input_mark_rows_stale(int view_input_rows_first, int view_input_rows_end) {
   int[] view_input_rows_edit_state = (import view_input_edit_state);
   int[] view_input_rows_viewer_state = (import view_state);
-  int view_input_rows_waiting = view_input_rows_edit_state[(import cv_e_y1)] >= 0;
+  int view_input_rows_waiting = view_input_rows_edit_state[(import canvas_edit_repaint_bottom)] >= 0;
 } chain (int view_input_rows_first, int view_input_rows_end) {
   int view_input_rows_joined_first = view_input_rows_first;
   int view_input_rows_joined_end = view_input_rows_end;
   if(view_input_rows_waiting == 1) {
-    view_input_rows_joined_first = fixed_point_minimum(view_input_rows_first, view_input_rows_edit_state[(import cv_e_y0)]);
-    view_input_rows_joined_end = fixed_point_maximum(view_input_rows_end, view_input_rows_edit_state[(import cv_e_y1)]);
+    view_input_rows_joined_first = fixed_point_minimum(view_input_rows_first, view_input_rows_edit_state[(import canvas_edit_repaint_top)]);
+    view_input_rows_joined_end = fixed_point_maximum(view_input_rows_end, view_input_rows_edit_state[(import canvas_edit_repaint_bottom)]);
   }
 } chain (int view_input_rows_first, int view_input_rows_end) {
-  integer_list_set(view_input_rows_edit_state, (import cv_e_y0), view_input_rows_joined_first);
-  integer_list_set(view_input_rows_edit_state, (import cv_e_y1), view_input_rows_joined_end);
-  if(view_input_rows_viewer_state[(import vw_s_d)] == 0) {
-    integer_list_set(view_input_rows_viewer_state, (import vw_s_d), 2);
+  integer_list_set(view_input_rows_edit_state, (import canvas_edit_repaint_top), view_input_rows_joined_first);
+  integer_list_set(view_input_rows_edit_state, (import canvas_edit_repaint_bottom), view_input_rows_joined_end);
+  if(view_input_rows_viewer_state[(import viewer_state_stale)] == 0) {
+    integer_list_set(view_input_rows_viewer_state, (import viewer_state_stale), 2);
   }
 } return void;
 given view_flow_test_open_edit("AB") (10, 20):() then view_flow_test_edit_states_text:("eds 0,0,0,0,0,-1,10,20,") then view_test_state_dump:("sts 0,0,100,2,")

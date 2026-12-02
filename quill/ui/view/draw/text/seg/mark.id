@@ -1,17 +1,17 @@
 // The screen x in pixels of a pen position (lu from the left edge of the text area) on the page whose geometry is vwl_g: the sheet's left, the margin and the pen, at the page's zoom.
 // By hand: with the sheet at x 10, a 6144 lu margin (96 px) and a pen of 683 lu at 100 percent, 10 + (6144 + 683) * 100 / 6400 = 10 + 106 = 116.
 view_mark_screen_column(int[] view_mark_screen_column_geometry, int view_mark_screen_column_pen) {
-  int view_mark_screen_column_result = view_mark_screen_column_geometry[(import viewer_geometry_x)] + view_units_pixels(view_mark_screen_column_geometry[(import vw_g_l)] + view_mark_screen_column_pen, view_mark_screen_column_geometry[(import viewer_geometry_z)]);
+  int view_mark_screen_column_result = view_mark_screen_column_geometry[(import viewer_geometry_x)] + view_units_pixels(view_mark_screen_column_geometry[(import viewer_geometry_left)] + view_mark_screen_column_pen, view_mark_screen_column_geometry[(import viewer_geometry_z)]);
 } return int view_mark_screen_column_result;
 ([10, 0, 100, 6144, 0], 683):(116)
 ([10, 0, 200, 0, 0], 683):(31)
 
 // The highlight of a run segment: a rectangle of the highlight colour from vwi_x0 to vwi_x1, as tall as the face (its ascent above the baseline vwi_b, its descent below). Nothing when the look has no highlight.
 view_mark_highlight(int[] view_mark_highlight_look, int view_mark_highlight_left, int view_mark_highlight_right, int view_mark_highlight_baseline) {
-  int view_mark_highlight_color = view_mark_highlight_look[(import vw_q_hl)];
-  int view_mark_highlight_ascent = view_mark_highlight_look[(import vw_q_asc)];
+  int view_mark_highlight_color = view_mark_highlight_look[(import viewer_look_highlight)];
+  int view_mark_highlight_ascent = view_mark_highlight_look[(import viewer_look_ascent)];
   if(view_mark_highlight_color >= 0) {
-    surface_fill_rectangle(view_mark_highlight_left, view_mark_highlight_baseline - view_mark_highlight_ascent, view_mark_highlight_right - view_mark_highlight_left, view_mark_highlight_ascent + view_mark_highlight_look[(import vw_q_desc)], view_mark_highlight_color);
+    surface_fill_rectangle(view_mark_highlight_left, view_mark_highlight_baseline - view_mark_highlight_ascent, view_mark_highlight_right - view_mark_highlight_left, view_mark_highlight_ascent + view_mark_highlight_look[(import viewer_look_descent)], view_mark_highlight_color);
   }
 } return void;
 given surface_create(30, 30) given view_test_remember_pixel(10, 12) ([0, 0, 255, 0, 10, 4], 5, 15, 20):() then view_test_pixel_color:(255)
@@ -20,8 +20,8 @@ given surface_create(30, 30) given view_test_remember_pixel(10, 25) ([0, 0, 255,
 
 // A horizontal rule of the look's colour from vwi_x0 to vwi_x1 at vwi_y, as thick as the face is tall over eighteen, at least one pixel: an underline or a strike.
 view_mark_rule(int[] view_mark_rule_look, int view_mark_rule_left, int view_mark_rule_right, int view_mark_rule_row) {
-  int view_mark_rule_thickness = fixed_point_maximum(1, (view_mark_rule_look[(import vw_q_asc)] + view_mark_rule_look[(import vw_q_desc)]) / 18);
-  surface_fill_rectangle(view_mark_rule_left, view_mark_rule_row, view_mark_rule_right - view_mark_rule_left, view_mark_rule_thickness, view_mark_rule_look[(import vw_q_col)]);
+  int view_mark_rule_thickness = fixed_point_maximum(1, (view_mark_rule_look[(import viewer_look_ascent)] + view_mark_rule_look[(import viewer_look_descent)]) / 18);
+  surface_fill_rectangle(view_mark_rule_left, view_mark_rule_row, view_mark_rule_right - view_mark_rule_left, view_mark_rule_thickness, view_mark_rule_look[(import viewer_look_color)]);
 } return void;
 given surface_create(30, 30) given view_test_remember_pixel(10, 20) ([0, 255, -1, 0, 14, 4], 5, 15, 20):() then view_test_pixel_color:(255)
 given surface_create(30, 40) given view_test_remember_pixel(10, 21) ([0, 255, -1, 0, 36, 0], 5, 15, 20):() then view_test_pixel_color:(255)

@@ -1,7 +1,7 @@
-// Paints the page area in the band of rows its area list names: cvl_r is [x, y, width, height] of the page area and, after them, the first row of the band and the row after its last (cv_a_y0, cv_a_y1). The desk is laid over the band first and then the sheets that reach into it, all cut to the band.
+// Paints the page area in the band of rows its area list names: cvl_r is [x, y, width, height] of the page area and, after them, the first row of the band and the row after its last (canvas_area_band_top, canvas_area_band_bottom). The desk is laid over the band first and then the sheets that reach into it, all cut to the band.
 view_flow_paint_area(View view_flow_area_view, int[] view_flow_area_list) {
-  int view_flow_area_top = view_flow_area_list[(import cv_a_y0)];
-  int view_flow_area_height = view_flow_area_list[(import cv_a_y1)] - view_flow_area_top;
+  int view_flow_area_top = view_flow_area_list[(import canvas_area_band_top)];
+  int view_flow_area_height = view_flow_area_list[(import canvas_area_band_bottom)] - view_flow_area_top;
   surface_clip_push(view_flow_area_list[0], view_flow_area_top, view_flow_area_list[2], view_flow_area_height);
 } chain (View view_flow_area_view, int[] view_flow_area_list) {
   surface_fill_rectangle(view_flow_area_list[0], view_flow_area_top, view_flow_area_list[2], view_flow_area_height, (import viewer_color_desk));
@@ -36,13 +36,13 @@ given view_test_two_pages given view_test_fit_chrome(400, 300) (200, 400, [9, 9,
 view_flow_paint_part(View view_flow_part_view) {
   int[] view_flow_part_edit_states = (import view_input_edit_state);
   int[] view_flow_part_area = [0, 0, 0, 0, 0, 0];
-  view_flow_set_area_rows(view_flow_part_edit_states[(import cv_e_y0)], view_flow_part_edit_states[(import cv_e_y1)], view_flow_part_area);
+  view_flow_set_area_rows(view_flow_part_edit_states[(import canvas_edit_repaint_top)], view_flow_part_edit_states[(import canvas_edit_repaint_bottom)], view_flow_part_area);
 } chain (View view_flow_part_view) {
   view_flow_paint_area(view_flow_part_view, view_flow_part_area);
   view_status_paint(view_flow_part_view);
-  integer_list_set(view_flow_part_edit_states, (import cv_e_y0), 0 - 1);
+  integer_list_set(view_flow_part_edit_states, (import canvas_edit_repaint_top), 0 - 1);
 } chain (View view_flow_part_view) {
-  integer_list_set(view_flow_part_edit_states, (import cv_e_y1), 0 - 1);
+  integer_list_set(view_flow_part_edit_states, (import canvas_edit_repaint_bottom), 0 - 1);
 } return void;
 given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given ribbon_faces_set(1, 1, 1) given surface_fill_rectangle(0, 156, 384, 122, 255) given view_input_mark_rows_stale(178, 188) given view_test_remember_pixel(5, 183) ((import layout_paragraph_test_view)):() then view_test_pixel_color:(13619151) then view_flow_test_edit_states_text:("eds 0,0,0,0,0,-1,-1,-1,")
 given view_flow_test_open_edit("A|A|A|A|A|A|A|A") given ribbon_faces_set(1, 1, 1) given surface_fill_rectangle(0, 156, 384, 122, 255) given view_input_mark_rows_stale(178, 188) given view_test_remember_pixel(5, 168) ((import layout_paragraph_test_view)):() then view_test_pixel_color:(255)

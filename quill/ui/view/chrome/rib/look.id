@@ -1,17 +1,17 @@
 // Tells the ribbon what the selection looks like, once whenever the canvas noted a change (the last cell of vw_lk): which flag and alignment buttons are on, and the family and the size the selection has. Answers 1 when it did, so that the picture is made again.
 view_ribbon_sync_look() {
   int[] view_ribbon_sync_look_states = (import view_input_selection_look_list);
-  int view_ribbon_sync_look_dirty = view_ribbon_sync_look_states[(import cv_lk_dirty)];
+  int view_ribbon_sync_look_dirty = view_ribbon_sync_look_states[(import canvas_look_dirty)];
   if(view_ribbon_sync_look_dirty == 1) {
     view_ribbon_put_states(view_ribbon_sync_look_states);
     view_ribbon_put_fields((import view_input_viewer_view), view_ribbon_sync_look_states);
-    integer_list_set(view_ribbon_sync_look_states, (import cv_lk_dirty), 0);
+    integer_list_set(view_ribbon_sync_look_states, (import canvas_look_dirty), 0);
   }
 } return int view_ribbon_sync_look_dirty;
 given layout_paragraph_test_font given view_test_fit_chrome(400, 300) given ribbon_faces_set(1, 1, 1) given view_ribbon_make given view_ribbon_fit given view_flow_test_make_view("AB") given view_input_editing_start((import layout_paragraph_test_view)) ():(1)
 given layout_paragraph_test_font given view_test_fit_chrome(400, 300) given ribbon_faces_set(1, 1, 1) given view_ribbon_make given view_ribbon_fit given view_flow_test_make_view("AB") given view_input_editing_start((import layout_paragraph_test_view)) given integer_list_set((import view_input_selection_look_list), 12, 0) ():(0)
 
-// Gives the ribbon the state of every flag command of cv_f_cmd and every alignment command of cv_al_cmd, as the list vwl_k says: the flags 0 off, 1 on, 2 mixed, then 1 for the alignment the paragraphs have, which the ribbon shows as on.
+// Gives the ribbon the state of every flag command of canvas_format_command and every alignment command of canvas_align_command, as the list vwl_k says: the flags 0 off, 1 on, 2 mixed, then 1 for the alignment the paragraphs have, which the ribbon shows as on.
 view_ribbon_put_states(int[] view_ribbon_put_states_list) {
   int view_ribbon_put_states_index = 0;
   while(view_ribbon_put_states_index < len((import canvas_format_command))) {
@@ -20,8 +20,8 @@ view_ribbon_put_states(int[] view_ribbon_put_states_list) {
   }
   view_ribbon_put_states_index = 0;
 } chain (int[] view_ribbon_put_states_list) {
-  while(view_ribbon_put_states_index < len((import cv_al_cmd))) {
-    rib_put((import view_ribbon), (import cv_al_cmd)[view_ribbon_put_states_index], view_ribbon_put_states_list[len((import canvas_format_command)) + view_ribbon_put_states_index]);
+  while(view_ribbon_put_states_index < len((import canvas_align_command))) {
+    rib_put((import view_ribbon), (import canvas_align_command)[view_ribbon_put_states_index], view_ribbon_put_states_list[len((import canvas_format_command)) + view_ribbon_put_states_index]);
     view_ribbon_put_states_index = view_ribbon_put_states_index + 1;
   }
 } return void;
@@ -30,15 +30,15 @@ given layout_paragraph_test_font given view_test_fit_chrome(400, 300) given ribb
 
 // Shows the family and the size the list vwl_k says the selection has in the ribbon's two combo boxes: the family is the one the document's list of fonts has at the number the list gives, the size in points with ".5" for an odd number of half-points; a selection that mixes them, or has none, shows an empty box.
 view_ribbon_put_fields(View view_ribbon_put_fields_viewer, int[] view_ribbon_put_fields_states) {
-  int view_ribbon_put_fields_font_index = view_ribbon_put_fields_states[(import cv_lk_font)];
+  int view_ribbon_put_fields_font_index = view_ribbon_put_fields_states[(import canvas_look_font)];
   string view_ribbon_put_fields_family = "";
   if(view_ribbon_put_fields_font_index >= 0 && view_ribbon_put_fields_font_index < len(view_ribbon_put_fields_viewer.doc.ext.fonts)) {
     view_ribbon_put_fields_family = view_ribbon_put_fields_viewer.doc.ext.fonts[view_ribbon_put_fields_font_index];
   }
 } chain (View view_ribbon_put_fields_viewer, int[] view_ribbon_put_fields_states) {
   string view_ribbon_put_fields_size = "";
-  if(view_ribbon_put_fields_states[(import cv_lk_size)] > 0) {
-    view_ribbon_put_fields_size = odt_write_points(view_ribbon_put_fields_states[(import cv_lk_size)]);
+  if(view_ribbon_put_fields_states[(import canvas_look_size)] > 0) {
+    view_ribbon_put_fields_size = odt_write_points(view_ribbon_put_fields_states[(import canvas_look_size)]);
     view_ribbon_put_fields_size = str_sub(view_ribbon_put_fields_size, 0, len(view_ribbon_put_fields_size) - 2);
   }
   rib_text((import view_ribbon), (import command_font_family), view_ribbon_put_fields_family);
