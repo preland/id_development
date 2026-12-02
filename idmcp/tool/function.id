@@ -4,12 +4,12 @@
 
 tool_view_members(string view_name, string[] view_parts, string view_root) {
   string[] view_lines = string_split(fs_read_text(view_parts[0]), "\n");
-  int view_sig = to_int(view_parts[1]) - 1;
-  int view_first = tool_doc_start(view_lines, view_sig);
+  int view_signature_line = to_int(view_parts[1]) - 1;
+  int view_first = tool_doc_start(view_lines, view_signature_line);
 } chain (string view_name, string[] view_parts, string view_root) {
-  int view_stop = tool_end_line(view_lines, view_sig);
+  int view_stop = tool_end_line(view_lines, view_signature_line);
   string view_text = tool_slice(view_lines, view_first, view_stop);
-  string view_doc = tool_sentence(tool_slice(view_lines, view_first, view_sig));
+  string view_doc = tool_sentence(tool_slice(view_lines, view_first, view_signature_line));
 } chain (string view_name, string[] view_parts, string view_root) {
   string view_file = tool_display(view_root, view_parts[0]);
   string view_origin = "std";
@@ -17,7 +17,7 @@ tool_view_members(string view_name, string[] view_parts, string view_root) {
     view_origin = "project";
   }
 } chain (string view_name, string[] view_parts, string view_root) {
-  string[] view_fields = [tool_label("name", view_name), tool_label("origin", view_origin), tool_label("file", view_file), tool_number("line", view_sig + 1), tool_number("first_line", view_first + 1), tool_label("signature", view_parts[2]), tool_label("doc", view_doc), tool_label("text", view_text)];
+  string[] view_fields = [tool_label("name", view_name), tool_label("origin", view_origin), tool_label("file", view_file), tool_number("line", view_signature_line + 1), tool_number("first_line", view_first + 1), tool_label("signature", view_parts[2]), tool_label("doc", view_doc), tool_label("text", view_text)];
   string view_members = string_join(view_fields, ",");
 } return string view_members;
 ("sample_clamp", ["sample/math/count.id", "15", "sample_clamp(int sample_value, int sample_top) -> int"], "sample"):("\"name\":\"sample_clamp\",\"origin\":\"project\",\"file\":\"math/count.id\",\"line\":15,\"first_line\":14,\"signature\":\"sample_clamp(int sample_value, int sample_top) -> int\",\"doc\":\"Keeps a value at or under a top.\",\"text\":\"// Keeps a value at or under a top. Anything lower stays as it is.\\nsample_clamp(int sample_value, int sample_top) {\\n  int sample_kept = sample_value;\\n  if (sample_value > sample_top) {\\n    sample_kept = sample_top;\\n  }\\n} return int sample_kept;\\n(9, 5):(5)\\n(3, 5):(3)\"")
@@ -32,5 +32,5 @@ tool_function_view(string view_name, string view_scope, string view_root) {
     view_members = tool_view_members(view_name, view_parts, view_root);
   }
 } return string view_members;
-given tool_t_session ("sample_clamp", "sample", "sample"):("\"name\":\"sample_clamp\",\"origin\":\"project\",\"file\":\"math/count.id\",\"line\":15,\"first_line\":14,\"signature\":\"sample_clamp(int sample_value, int sample_top) -> int\",\"doc\":\"Keeps a value at or under a top.\",\"text\":\"// Keeps a value at or under a top. Anything lower stays as it is.\\nsample_clamp(int sample_value, int sample_top) {\\n  int sample_kept = sample_value;\\n  if (sample_value > sample_top) {\\n    sample_kept = sample_top;\\n  }\\n} return int sample_kept;\\n(9, 5):(5)\\n(3, 5):(3)\"")
-given tool_t_session ("zzz_not_a_function", "sample", "sample"):("")
+given tool_test_session ("sample_clamp", "sample", "sample"):("\"name\":\"sample_clamp\",\"origin\":\"project\",\"file\":\"math/count.id\",\"line\":15,\"first_line\":14,\"signature\":\"sample_clamp(int sample_value, int sample_top) -> int\",\"doc\":\"Keeps a value at or under a top.\",\"text\":\"// Keeps a value at or under a top. Anything lower stays as it is.\\nsample_clamp(int sample_value, int sample_top) {\\n  int sample_kept = sample_value;\\n  if (sample_value > sample_top) {\\n    sample_kept = sample_top;\\n  }\\n} return int sample_kept;\\n(9, 5):(5)\\n(3, 5):(3)\"")
+given tool_test_session ("zzz_not_a_function", "sample", "sample"):("")
