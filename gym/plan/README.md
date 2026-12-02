@@ -79,7 +79,7 @@ and dice practised, 3 adds odds and a seen transfer item, 4 everything mastered,
 Everything below applies only to a pack with a `part:` line on some concept (`pack_has_parts`); a version 1 pack
 is planned exactly as above. `plan_for_log` runs two steps after `plan_build_session`:
 
-1. **`plan_adjust`** (`retarget.id`, `row.id`, `order.id`, `order_put.id`). For each concept it reads the
+1. **`plan_adjust`** (`target_score.id`, `row.id`, `order.id`, `order_put.id`). For each concept it reads the
    learner's history (`tally.id`: attempts, misses, clean answers, sure errors, whether the latest answer was
    fluent) and sets a level (`kinds.id`): *novice* (fewer than 2 attempts, or more misses than hits), *strong*
    (at least 2 clean answers and at most a third missed) or *learning*. A main-set item may be swapped for

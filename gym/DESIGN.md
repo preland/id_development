@@ -44,6 +44,6 @@ product: anything id or idstd makes awkward is written down in `TRIAL.md` as it 
 `collection.id`, `pending.id`), `gym/log/` (the `graded` line and the replay-time settling of pending attempts:
 `graded.id`, `settle.id`), `gym/session/` (`grade.id`, `take.id`, `marks.id`, `present.id`, `show.id`: free
 answers, self-grading, what to show with a result), `gym/plan/` (`present*.id`, `match.id`, `fade.id`,
-`tally.id`, `kinds.id`, `retarget.id`, `row.id`, `order*.id`, `synthesis*.id`: the presentation policy, kind
+`tally.id`, `kinds.id`, `target_score.id`, `row.id`, `order*.id`, `synthesis*.id`: the presentation policy, kind
 ordering and synthesis) and `gym/score/synthesis.id` (the sixth number). Every choice the engine makes from
 behaviour carries a reason line that `gym why` prints.

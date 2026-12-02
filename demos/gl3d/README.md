@@ -38,7 +38,7 @@ modelview(int t) {
 
 No float ever appears on the `id` side: every "degrees" or "unit" value is an
 integer scaled by 1000 ("milli-units" -- the same packing trick
-`demos/gfxdemo/fb/color.id`'s `rgb(r,g,b)` uses for pixels), and every
+`demos/gfxdemo/frame_buffer/color.id`'s `rgb(r,g,b)` uses for pixels), and every
 `gl_mat_*` call returns a handle (a small int index into a native matrix pool)
 instead of a matrix. `id` composes the scene by threading handles through
 `gl_mat_mul`, never by touching a float.
