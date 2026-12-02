@@ -2,35 +2,35 @@
 
 // The name box, in a 16 pixel sans-serif with a hint, put in its cell. The font layer must be started.
 about_field() {
-  int ab_f = gui_font_open("sans-serif", 16);
-  export GuiTextBox ab_tb = gui_textbox_new("", "Type a name", ab_f, 40);
+  int name_box_font = gui_font_open("sans-serif", 16);
+  export GuiTextBox about_textbox = gui_textbox_new("", "Type a name", name_box_font, 40);
   about_place();
 } return void;
 given about_doc {
-  given gui_font_state_create ():() then gui_textbox_cell((import ab_tb), 3):(28)
-  given gui_font_state_create ():() then gui_textbox_cell((import ab_tb), 0):(115)
+  given gui_font_state_create ():() then gui_textbox_cell((import about_textbox), 3):(28)
+  given gui_font_state_create ():() then gui_textbox_cell((import about_textbox), 0):(115)
 }
 
 // Put the name box in its cell: the cell's width, 28 pixels tall and centred in the cell's height. The
 // page calls this after every layout, so the box follows the window.
 about_place() {
-  int ab_px = about_box("field", 0);
-  int ab_py = about_box("field", 1);
-  int ab_pw = about_box("field", 2);
+  int field_left = about_box("field", 0);
+  int field_top = about_box("field", 1);
+  int field_width = about_box("field", 2);
 } chain () {
-  int ab_ph = about_box("field", 3);
-  gui_textbox_place((import ab_tb), ab_px, ab_py + (ab_ph - 28) / 2, ab_pw, 28);
+  int field_height = about_box("field", 3);
+  gui_textbox_place((import about_textbox), field_left, field_top + (field_height - 28) / 2, field_width, 28);
 } return void;
-given ab_fx {
-  given gui_layout((import ab_t), (import ab_rc), 1000, 600) ():() then gui_textbox_cell((import ab_tb), 0):(180)
-  ():() then gui_textbox_cell((import ab_tb), 3):(28)
+given about_fixture {
+  given gui_layout((import about_tape), (import about_rectangles), 1000, 600) ():() then gui_textbox_cell((import about_textbox), 0):(180)
+  ():() then gui_textbox_cell((import about_textbox), 3):(28)
 }
 
 // The text the canvas shows from now on: whatever the model cell name holds (about_name copies the box into it).
 about_tell() {
-  gui_set_text((import ab_bd), "say", gui_text((import ab_bd), "name"));
+  gui_set_text((import about_board), "say", gui_text((import about_board), "name"));
 } return void;
-given ab_fx {
-  ():() then gui_text((import ab_bd), "say"):("")
-  given gui_textbox_set((import ab_tb), "Ada") given about_name ():() then gui_text((import ab_bd), "say"):("Ada")
+given about_fixture {
+  ():() then gui_text((import about_board), "say"):("")
+  given gui_textbox_set((import about_textbox), "Ada") given about_name ():() then gui_text((import about_board), "say"):("Ada")
 }

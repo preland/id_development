@@ -2,27 +2,27 @@
 // current: the page was shown, or there was nothing to show (no change, or a
 // quit), and 0 when the page was painted but the window refused it because its
 // size moved again, in which case the next frame must paint again.
-about_draw(int k, int d) {
+about_draw(int click_count, int stale_flag) {
   int shown = 1;
-  if(d == 1 && k >= 0) {
-    shown = about_show(k);
+  if(stale_flag == 1 && click_count >= 0) {
+    shown = about_show(click_count);
   }
 } return int shown;
-given ab_fx {
+given about_fixture {
   (0, 0):(1) then about_pixel(370, 140):(0)
   (0, 1):(0) then about_pixel(370, 140):(3433963)
 }
 
 // Lay the document out again at the surface's size when the surface changed (ch is 1), and put the name box
 // back in its cell. The layout list is refilled in place, so a drag costs no memory.
-ab_relayout(int ch) {
-  if(ch == 1) {
-    gui_layout((import ab_t), (import ab_rc), (import pixel_surface_width), (import pixel_surface_height));
+about_layout_again(int layout_changed) {
+  if(layout_changed == 1) {
+    gui_layout((import about_tape), (import about_rectangles), (import pixel_surface_width), (import pixel_surface_height));
     about_place();
   }
 } return void;
-given ab_fx {
+given about_fixture {
   given surface_create(1000, 600) (1):() then about_box("btn", 2):(280)
-  given surface_create(1000, 600) (1):() then gui_textbox_cell((import ab_tb), 0):(180)
-  given surface_create(1000, 600) (0):() then gui_textbox_cell((import ab_tb), 0):(115)
+  given surface_create(1000, 600) (1):() then gui_textbox_cell((import about_textbox), 0):(180)
+  given surface_create(1000, 600) (0):() then gui_textbox_cell((import about_textbox), 0):(115)
 }

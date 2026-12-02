@@ -1,15 +1,15 @@
 // Block i: a 30x30 square on a 36-pixel grid that fills the area row by row
 // and wraps back to the top, coloured by stepping through the RGB cube.
-about_block(int i, int x, int y, int w, int h) {
-  int cols = fixed_point_maximum(1, (w - 8) / 36);
-  int rows = fixed_point_maximum(1, (h - 8) / 36);
-  int col = pack_color_channels((i * 67) % 256, (i * 141) % 256, 255 - (i * 29) % 256);
-} chain (int i, int x, int y, int w, int h) {
-  int px = x + 8 + (i % cols) * 36;
-  int py = y + 4 + ((i / cols) % rows) * 36;
-  surface_fill_rectangle(px, py, 30, 30, col);
+about_block(int block_index, int area_left, int area_top, int area_width, int area_height) {
+  int column_count = fixed_point_maximum(1, (area_width - 8) / 36);
+  int rows = fixed_point_maximum(1, (area_height - 8) / 36);
+  int block_color = pack_color_channels((block_index * 67) % 256, (block_index * 141) % 256, 255 - (block_index * 29) % 256);
+} chain (int block_index, int area_left, int area_top, int area_width, int area_height) {
+  int block_left = area_left + 8 + (block_index % column_count) * 36;
+  int block_top = area_top + 4 + ((block_index / column_count) % rows) * 36;
+  surface_fill_rectangle(block_left, block_top, 30, 30, block_color);
 } return void;
-given ab_fx {
+given about_fixture {
   (0, 16, 215, 608, 189):() then about_pixel(30, 225):(255)
   (1, 16, 215, 608, 189):() then about_pixel(30, 225):(0)
   (3, 22, 221, 20, 20):() then about_pixel(30, 225):(13215656)
@@ -17,14 +17,14 @@ given ab_fx {
 
 // 1 when any pixel of the whole surface is not black.
 about_pixel_any() {
-  int i = 0;
+  int pixel_index = 0;
   int hit = 0;
-  while(i < 268800 && hit == 0) {
-    hit = (import surface_pixels)[i] != 0;
-    i = i + 1;
+  while(pixel_index < 268800 && hit == 0) {
+    hit = (import surface_pixels)[pixel_index] != 0;
+    pixel_index = pixel_index + 1;
   }
 } return int hit;
-given ab_fx {
+given about_fixture {
   ():(0)
   given about_hint ():(1)
 }

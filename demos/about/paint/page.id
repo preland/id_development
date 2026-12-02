@@ -1,27 +1,27 @@
 // Paint the page for click count k and show it: 1 if the window took the frame,
 // 0 if its size had moved since the surface was fitted (gfx_present).
-about_show(int k) {
-  about_paint(k);
+about_show(int click_count) {
+  about_paint(click_count);
   int shown = graphics_present((import surface_pixels));
 } return int shown;
-given ab_fx {
+given about_fixture {
   (0):(0) then about_pixel(370, 140):(3433963)
   (1):(0) then about_pixel(30, 225):(255)
 }
 
 // The whole page, over the whole surface: background, heading, button, canvas and name box.
-about_paint(int k) {
-  int bg = (import theme_l_window);
-  surface_fill_rectangle(0, 0, (import pixel_surface_width), (import pixel_surface_height), bg);
+about_paint(int click_count) {
+  int background_color = (import theme_l_window);
+  surface_fill_rectangle(0, 0, (import pixel_surface_width), (import pixel_surface_height), background_color);
   about_head();
-} chain (int k) {
+} chain (int click_count) {
   about_button();
-  about_canvas(k);
+  about_canvas(click_count);
   about_entry();
-} chain (int k) {
+} chain (int click_count) {
   about_hint();
 } return void;
-given ab_fx {
+given about_fixture {
   (0):() then about_pixel(30, 225):(14870256)
   (2):() then about_pixel(30, 225):(255)
 }
@@ -30,25 +30,25 @@ given ab_fx {
 // height: each is centred in the height its rectangle was given, and the second line sits one line
 // and six pixels under the first.
 about_head() {
-  int tx = about_box("title", 0);
-  int ty = about_box("title", 1);
-  int tf = gui_font_open("sans-serif", 28);
+  int title_left = about_box("title", 0);
+  int title_top = about_box("title", 1);
+  int title_font = gui_font_open("sans-serif", 28);
 } chain () {
-  int th = about_box("title", 3);
-  int tl = gui_font_line(tf);
-  gui_text_draw(tf, tx + 24, ty + (th - tl) / 2, "About this app", (import theme_l_label));
+  int title_height = about_box("title", 3);
+  int title_line = gui_font_line(title_font);
+  gui_text_draw(title_font, title_left + 24, title_top + (title_height - title_line) / 2, "About this app", (import theme_l_label));
 } chain () {
   int by = about_box("body", 1);
-  int bh = about_box("body", 3);
-  int bf = gui_font_open("sans-serif", 15);
+  int body_height = about_box("body", 3);
+  int body_font = gui_font_open("sans-serif", 15);
 } chain () {
-  int bl = gui_font_line(bf);
-  int y0 = by + (bh - 2 * bl - 6) / 2;
-  gui_text_draw(bf, tx + 24, y0, "A small page built on id's standard GUI toolkit (idstd kit/ui).", (import theme_l_label_secondary));
+  int body_line = gui_font_line(body_font);
+  int first_line_top = by + (body_height - 2 * body_line - 6) / 2;
+  gui_text_draw(body_font, title_left + 24, first_line_top, "A small page built on id's standard GUI toolkit (idstd kit/ui).", (import theme_l_label_secondary));
 } chain () {
-  gui_text_draw(bf, tx + 24, y0 + bl + 6, "Its layout is read from about.idml at start-up. Click the button.", (import theme_l_label_secondary));
+  gui_text_draw(body_font, title_left + 24, first_line_top + body_line + 6, "Its layout is read from about.idml at start-up. Click the button.", (import theme_l_label_secondary));
 } return void;
-given ab_fx {
+given about_fixture {
   ():() then about_pixel_title:(1)
   ():() then about_pixel(370, 140):(0)
 }

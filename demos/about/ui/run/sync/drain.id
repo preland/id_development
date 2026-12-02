@@ -4,38 +4,38 @@
 // The click count after reading the queue: one more for every draw that fired, with the name box first
 // copied into the model cell name (about_name). When the count moved, the canvas text is taken from the cell
 // (about_tell) and the page is told (about_publish). The queue is empty afterwards.
-about_drain(int k) {
+about_drain(int click_count) {
   about_name();
-  int nk = k;
-  int i = 0;
-} chain (int k) {
-  while(i < gui_fired((import ab_bd))) {
-    nk = nk + (gui_fired_name((import ab_bd), i) == "draw");
-    i = i + 1;
+  int next_click_count = click_count;
+  int queue_index = 0;
+} chain (int click_count) {
+  while(queue_index < gui_fired((import about_board))) {
+    next_click_count = next_click_count + (gui_fired_name((import about_board), queue_index) == "draw");
+    queue_index = queue_index + 1;
   }
-  gui_fired_clear((import ab_bd));
-  if(nk != k) {
+  gui_fired_clear((import about_board));
+  if(next_click_count != click_count) {
     about_tell();
-    about_publish(nk);
+    about_publish(next_click_count);
   }
-} return int nk;
-given ab_fx {
-  given gui_textbox_set((import ab_tb), "Bo") given gui_fire((import ab_bd), "draw", 0) (3):(4) then gui_text((import ab_bd), "say"):("Bo")
-  given gui_fire((import ab_bd), "other", 0) (3):(3) then gui_fired((import ab_bd)):(0)
-  given gui_fire((import ab_bd), "draw", 0) given gui_fire((import ab_bd), "draw", 0) (3):(5) then about_box("hint", 2):(0)
+} return int next_click_count;
+given about_fixture {
+  given gui_textbox_set((import about_textbox), "Bo") given gui_fire((import about_board), "draw", 0) (3):(4) then gui_text((import about_board), "say"):("Bo")
+  given gui_fire((import about_board), "other", 0) (3):(3) then gui_fired((import about_board)):(0)
+  given gui_fire((import about_board), "draw", 0) given gui_fire((import about_board), "draw", 0) (3):(5) then about_box("hint", 2):(0)
 }
 
 // Tell the page how many blocks there are: write blocks, and fresh (the hint's gate, on until the first
 // block), bind them into the layout and tile the page again at the surface's size.
-about_publish(int k) {
-  gui_set_num((import ab_bd), "blocks", k);
-  gui_set_num((import ab_bd), "fresh", k == 0);
-  gui_bind((import ab_t), (import ab_s), (import ab_bd));
-} chain (int k) {
-  gui_layout((import ab_t), (import ab_rc), (import pixel_surface_width), (import pixel_surface_height));
+about_publish(int click_count) {
+  gui_set_num((import about_board), "blocks", click_count);
+  gui_set_num((import about_board), "fresh", click_count == 0);
+  gui_bind((import about_tape), (import about_strings), (import about_board));
+} chain (int click_count) {
+  gui_layout((import about_tape), (import about_rectangles), (import pixel_surface_width), (import pixel_surface_height));
   about_place();
 } return void;
-given ab_fx {
+given about_fixture {
   (0):() then about_box("hint", 2):(115)
   (1):() then about_box("hint", 2):(0)
 }

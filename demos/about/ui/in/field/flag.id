@@ -3,9 +3,9 @@
 
 // Record that the page has changed when the answer of gui_textbox_event or gui_textbox_tick has its
 // "redraw" bit (1) set.
-about_mark(int ab_r) {
+about_mark(int redraw_bits) {
   int[] about_cell = (import about_flag);
-  if(ab_r % 2 == 1) {
+  if(redraw_bits % 2 == 1) {
     about_cell[0] = 1;
   }
 } return void;
@@ -28,11 +28,11 @@ given about_doc {
 // The name box's once-a-frame work: auto-scroll a drag that rests past an edge, set the pointer's shape,
 // and note that the page changed if the box wants redrawing (its caret blinked).
 about_idle() {
-  int ab_r = gui_textbox_tick((import ab_tb));
-  int ab_h = gui_textbox_hover((import ab_tb), graphics_mouse_x(), graphics_mouse_y());
-  about_mark(ab_r);
+  int redraw_bits = gui_textbox_tick((import about_textbox));
+  int hover_result = gui_textbox_hover((import about_textbox), graphics_mouse_x(), graphics_mouse_y());
+  about_mark(redraw_bits);
 } return void;
-given ab_fx {
-  given gui_textbox_focus((import ab_tb), 1) ():() then about_take:(1)
-  given gui_textbox_draw((import ab_tb)) ():() then about_take:(0)
+given about_fixture {
+  given gui_textbox_focus((import about_textbox), 1) ():() then about_take:(1)
+  given gui_textbox_draw((import about_textbox)) ():() then about_take:(0)
 }

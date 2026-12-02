@@ -1,36 +1,36 @@
 // The canvas panel, a count line, the k blocks drawn so far on its left three fifths, and on the rest the
 // name the box held when the button was last pressed, drawn large.
-about_canvas(int k) {
-  int cx = about_box("canvas", 0);
-  int cy = about_box("canvas", 1);
-  int cw = about_box("canvas", 2);
-} chain (int k) {
-  int ch = about_box("canvas", 3);
+about_canvas(int click_count) {
+  int canvas_left = about_box("canvas", 0);
+  int canvas_top = about_box("canvas", 1);
+  int canvas_width = about_box("canvas", 2);
+} chain (int click_count) {
+  int canvas_height = about_box("canvas", 3);
   int panel = pack_color_channels(226, 230, 240);
-  surface_fill_rectangle(cx + 16, cy, cw - 32, ch - 16, panel);
-} chain (int k) {
-  string msg = "blocks drawn: " + k;
-  int mf = gui_font_open("sans-serif", 14);
-  gui_text_draw(mf, cx + 28, cy + 4, msg, (import theme_l_label_secondary));
-} chain (int k) {
-  int bw = (cw - 32) * 3 / 5;
-  about_blocks(k, cx + 16, cy + 26, bw, ch - 42);
-  about_note(cx + 16 + bw + 12, cy + 26, cw - 32 - bw - 12, ch - 42);
+  surface_fill_rectangle(canvas_left + 16, canvas_top, canvas_width - 32, canvas_height - 16, panel);
+} chain (int click_count) {
+  string count_text = "blocks drawn: " + click_count;
+  int count_font = gui_font_open("sans-serif", 14);
+  gui_text_draw(count_font, canvas_left + 28, canvas_top + 4, count_text, (import theme_l_label_secondary));
+} chain (int click_count) {
+  int blocks_width = (canvas_width - 32) * 3 / 5;
+  about_blocks(click_count, canvas_left + 16, canvas_top + 26, blocks_width, canvas_height - 42);
+  about_note(canvas_left + 16 + blocks_width + 12, canvas_top + 26, canvas_width - 32 - blocks_width - 12, canvas_height - 42);
 } return void;
-given ab_fx {
+given about_fixture {
   (0):() then about_pixel(30, 225):(14870256)
   (1):() then about_pixel(30, 225):(255)
 }
 
 // Blocks 0 to k-1.
-about_blocks(int k, int x, int y, int w, int h) {
-  int i = 0;
-  while(i < k) {
-    about_block(i, x, y, w, h);
-    i = i + 1;
+about_blocks(int click_count, int area_left, int area_top, int area_width, int area_height) {
+  int drawn_index = 0;
+  while(drawn_index < click_count) {
+    about_block(drawn_index, area_left, area_top, area_width, area_height);
+    drawn_index = drawn_index + 1;
   }
 } return void;
-given ab_fx {
+given about_fixture {
   (1, 16, 215, 608, 189):() then about_pixel(30, 225):(255)
   (0, 16, 215, 608, 189):() then about_pixel(30, 225):(0)
 }
@@ -38,24 +38,24 @@ given ab_fx {
 // The text the box held when the button was last pressed, in the system sans-serif at 40 pixels and the
 // button's blue, in the w by h area at (x, y), cut off at its edge. With nothing to show, a quiet line says
 // where it comes from.
-about_note(int x, int y, int w, int h) {
-  string t = gui_text((import ab_bd), "say");
-  int f = gui_font_open("sans-serif", 40);
-  int col = (import theme_l_focus_ring);
-} chain (int x, int y, int w, int h) {
-  if(len(t) == 0) {
-    t = "Press the button";
-    f = gui_font_open("sans-serif", 15);
-    col = (import theme_l_label_tertiary);
+about_note(int area_left, int area_top, int area_width, int area_height) {
+  string note_text = gui_text((import about_board), "say");
+  int note_font = gui_font_open("sans-serif", 40);
+  int text_color = (import theme_l_focus_ring);
+} chain (int area_left, int area_top, int area_width, int area_height) {
+  if(len(note_text) == 0) {
+    note_text = "Press the button";
+    note_font = gui_font_open("sans-serif", 15);
+    text_color = (import theme_l_label_tertiary);
   }
-  int dy = (h - gui_font_line(f)) / 2;
-  surface_clip_push(x, y, w, h);
-} chain (int x, int y, int w, int h) {
-  gui_text_draw(f, x, y + dy, t, col);
+  int vertical_offset = (area_height - gui_font_line(note_font)) / 2;
+  surface_clip_push(area_left, area_top, area_width, area_height);
+} chain (int area_left, int area_top, int area_width, int area_height) {
+  gui_text_draw(note_font, area_left, area_top + vertical_offset, note_text, text_color);
   surface_clip_pop();
 } return void;
-given ab_fx {
+given about_fixture {
   (300, 215, 100, 120):() then about_pixel_ink:(1)
-  given gui_textbox_set((import ab_tb), "Ada") given about_name given about_tell (300, 215, 100, 120):() then about_pixel_big:(1)
+  given gui_textbox_set((import about_textbox), "Ada") given about_name given about_tell (300, 215, 100, 120):() then about_pixel_big:(1)
   (300, 215, 100, 120):() then about_pixel_big:(0)
 }

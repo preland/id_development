@@ -1,10 +1,10 @@
 // 1 when lo <= v < lo + n.
-about_span(int v, int lo, int n) {
-  int r = 0;
-  if(v >= lo && v < lo + n) {
-    r = 1;
+about_span(int tested_value, int range_start, int range_length) {
+  int inside_flag = 0;
+  if(tested_value >= range_start && tested_value < range_start + range_length) {
+    inside_flag = 1;
   }
-} return int r;
+} return int inside_flag;
 (346, 346, 179):(1)
 (525, 346, 179):(0)
 
@@ -12,50 +12,50 @@ about_span(int v, int lo, int n) {
 // on the button queues the handler draw on the page's board on the press itself, so holding the button
 // down queues one, not one per frame, and Enter in the name box queues it as the button does; the count
 // itself changes when about_drain reads the queue.
-about_on(int kind, int[] ev, int k) {
-  int foc = gui_textbox_cell((import ab_tb), (import gui_tbw_o_focus));
-  int r = gui_textbox_event((import ab_tb), kind, ev);
-  int c = about_click(kind, ev) + r / 2 % 2;
-} chain (int kind, int[] ev, int k) {
-  int q = about_quit(kind, ev[1], foc);
-  int nk = k;
-  about_mark(r);
-} chain (int kind, int[] ev, int k) {
-  if(c > 0) {
-    gui_fire((import ab_bd), "draw", 0);
+about_on(int kind, int[] event_fields, int click_count) {
+  int box_focus = gui_textbox_cell((import about_textbox), (import gui_tbw_o_focus));
+  int event_bits = gui_textbox_event((import about_textbox), kind, event_fields);
+  int button_press = about_click(kind, event_fields) + event_bits / 2 % 2;
+} chain (int kind, int[] event_fields, int click_count) {
+  int quit_flag = about_quit(kind, event_fields[1], box_focus);
+  int next_click_count = click_count;
+  about_mark(event_bits);
+} chain (int kind, int[] event_fields, int click_count) {
+  if(button_press > 0) {
+    gui_fire((import about_board), "draw", 0);
   }
-  if(q == 1) {
-    nk = 0 - 1;
+  if(quit_flag == 1) {
+    next_click_count = 0 - 1;
   }
-} return int nk;
-given ab_fx {
-  (3, [3, 450, 150, 1, 1], 4):(4) then gui_fired((import ab_bd)):(1)
-  given gui_textbox_focus((import ab_tb), 1) given gui_textbox_set((import ab_tb), "Cy") (1, [1, 1009, 0, 0, 0], 4):(4) then gui_fired((import ab_bd)):(1)
-  (1, [1, 1011, 0, 0, 0], 4):(-1) then gui_fired((import ab_bd)):(0)
-  (6, [6, 800, 600, 0, 0], 4):(4) then gui_fired((import ab_bd)):(0)
-  given gui_textbox_focus((import ab_tb), 1) (1, [1, 1011, 0, 0, 0], 4):(4) then gui_fired((import ab_bd)):(0)
+} return int next_click_count;
+given about_fixture {
+  (3, [3, 450, 150, 1, 1], 4):(4) then gui_fired((import about_board)):(1)
+  given gui_textbox_focus((import about_textbox), 1) given gui_textbox_set((import about_textbox), "Cy") (1, [1, 1009, 0, 0, 0], 4):(4) then gui_fired((import about_board)):(1)
+  (1, [1, 1011, 0, 0, 0], 4):(-1) then gui_fired((import about_board)):(0)
+  (6, [6, 800, 600, 0, 0], 4):(4) then gui_fired((import about_board)):(0)
+  given gui_textbox_focus((import about_textbox), 1) (1, [1, 1011, 0, 0, 0], 4):(4) then gui_fired((import about_board)):(0)
 }
 
 // The click count after every event the window has queued, or -1 when one of them quit, then the name box's
 // once-a-frame work and, unless the window is closing, the handlers the events queued (about_drain). It stops at
 // the first quit rather than reading on.
-about_events(int k) {
-  int[] ev = [0, 0, 0, 0, 0];
-  int kind = graphics_event(ev);
-  int nk = k;
-} chain (int k) {
-  while(kind != 0 && nk >= 0) {
-    nk = about_on(kind, ev, nk);
-    kind = graphics_event(ev);
+about_events(int click_count) {
+  int[] event_fields = [0, 0, 0, 0, 0];
+  int kind = graphics_event(event_fields);
+  int next_click_count = click_count;
+} chain (int click_count) {
+  while(kind != 0 && next_click_count >= 0) {
+    next_click_count = about_on(kind, event_fields, next_click_count);
+    kind = graphics_event(event_fields);
   }
   about_idle();
-  if(nk >= 0) {
-    nk = about_drain(nk);
+  if(next_click_count >= 0) {
+    next_click_count = about_drain(next_click_count);
   }
-} return int nk;
-given ab_fx {
-  given gui_fire((import ab_bd), "draw", 0) (3):(4)
-  given gui_fire((import ab_bd), "draw", 0) (0):(1)
+} return int next_click_count;
+given about_fixture {
+  given gui_fire((import about_board), "draw", 0) (3):(4)
+  given gui_fire((import about_board), "draw", 0) (0):(1)
   (3):(3)
   (-1):(-1)
 }

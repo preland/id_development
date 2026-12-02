@@ -1,27 +1,27 @@
 // 1 when the event is a left press and the pointer was over the button.
-about_click(int kind, int[] ev) {
-  int h = 0;
-  if(kind == 3 && ev[3] == 1) {
-    h = about_in("btn", ev[1], ev[2]);
+about_click(int kind, int[] event_fields) {
+  int hit_button = 0;
+  if(kind == 3 && event_fields[3] == 1) {
+    hit_button = about_in("btn", event_fields[1], event_fields[2]);
   }
-} return int h;
+} return int hit_button;
 given about_doc {
   (3, [3, 450, 150, 1, 1]):(1)
   (3, [3, 450, 150, 3, 1]):(0)
 }
 
 // 1 when (x, y) is inside the rectangle of class cls.
-about_in(string cls, int x, int y) {
-  int bx = about_box(cls, 0);
-  int by = about_box(cls, 1);
-  int bw = about_box(cls, 2);
-} chain (string cls, int x, int y) {
-  int bh = about_box(cls, 3);
-  int ix = about_span(x, bx, bw);
-  int iy = about_span(y, by, bh);
-} chain (string cls, int x, int y) {
-  int h = ix * iy;
-} return int h;
+about_in(string tested_class, int point_x, int point_y) {
+  int box_left = about_box(tested_class, 0);
+  int by = about_box(tested_class, 1);
+  int box_width = about_box(tested_class, 2);
+} chain (string tested_class, int point_x, int point_y) {
+  int box_height = about_box(tested_class, 3);
+  int x_inside = about_span(point_x, box_left, box_width);
+  int y_inside = about_span(point_y, by, box_height);
+} chain (string tested_class, int point_x, int point_y) {
+  int inside_both = x_inside * y_inside;
+} return int inside_both;
 given about_doc {
   ("btn", 450, 150):(1)
   ("btn", 450, 189):(0)
@@ -30,12 +30,12 @@ given about_doc {
 // 1 when the event asks to quit: the window closing (kind 7), or Esc (1011) or q (113) pressed as a key
 // (kind 1) while the name box does not have the keyboard (foc is 0). A text or mouse event carrying 113
 // does not, and with the keyboard in the box Esc only lets go of it and q is a letter to type.
-about_quit(int kind, int key, int foc) {
-  int q = 0;
-  if(kind == 7 || (kind == 1 && foc == 0 && (key == 1011 || key == 113))) {
-    q = 1;
+about_quit(int kind, int key, int keyboard_focus) {
+  int quit_answer = 0;
+  if(kind == 7 || (kind == 1 && keyboard_focus == 0 && (key == 1011 || key == 113))) {
+    quit_answer = 1;
   }
-} return int q;
+} return int quit_answer;
 (1, 113, 0):(1)
 (2, 113, 0):(0)
 (7, 0, 1):(1)
