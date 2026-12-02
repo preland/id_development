@@ -1,33 +1,33 @@
-br_t_status() {
+bench_test_status() {
   string txt = fs_read_text((import br_tl));
   string[] ls = string_split(string_trim(txt), "\n");
   string[] fs = string_split(list_string_last(ls), "\t");
 } chain () {
   string stat_s = list_string_last(fs);
 } return string stat_s;
-given br_t_work {
-  given br_t_row("B\tx\ty\t1\t2\t3\n") ():("3")
+given bench_test_work {
+  given bench_test_row("B\tx\ty\t1\t2\t3\n") ():("3")
   ():("")
 }
 
-br_t_exe(string body, int tc, string name) {
-  string path = br_bin((import br_tw), tc, name);
+bench_test_executable(string body, int tc, string name) {
+  string path = bench_bin((import br_tw), tc, name);
   int mk = fs_mkdir_path(fs_directory_of(path));
-  int ok = br_append(path, "#!/bin/sh\n" + body + "\n");
+  int ok = bench_append(path, "#!/bin/sh\n" + body + "\n");
 } chain (string body, int tc, string name) {
-  int rc = br_sh("chmod +x " + path);
+  int rc = bench_shell("chmod +x " + path);
 } return void;
-given br_t_work {
-  ("exit 0", 0, "x"):() then br_t_count:(0)
-  ("exit 1", 5, "y"):() then br_t_count:(0)
+given bench_test_work {
+  ("exit 0", 0, "x"):() then bench_test_count:(0)
+  ("exit 1", 5, "y"):() then bench_test_count:(0)
 }
 
-br_t_out(int tc, string name, string text) {
+bench_test_out(int tc, string name, string text) {
   string path = br_outp((import br_tw), tc, name);
   int mk = fs_mkdir_path(fs_directory_of(path));
-  int ok = br_append(path, text);
+  int ok = bench_append(path, text);
 } return void;
-given br_t_work {
-  (0, "x", "hi"):() then br_t_count:(0)
-  (5, "y", "ho"):() then br_t_count:(0)
+given bench_test_work {
+  (0, "x", "hi"):() then bench_test_count:(0)
+  (5, "y", "ho"):() then bench_test_count:(0)
 }

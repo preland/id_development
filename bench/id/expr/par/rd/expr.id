@@ -1,19 +1,19 @@
-ex_factor(string text, int[] cur) {
+expression_factor(string text, int[] cur) {
   int v = 0;
-  if(ex_peek(text, cur) == 40) {
+  if(expression_peek(text, cur) == 40) {
     cur[0] = cur[0] + 1;
     v = ex_expr(text, cur);
     cur[0] = cur[0] + 1;
   } else {
-    v = ex_num(text, cur);
+    v = expression_number(text, cur);
   }
 } return int v;
 ("(2+3)", [0]):(5)
 ("42", [0]):(42)
 
-ex_term(string text, int[] cur) {
-  int f = ex_factor(text, cur);
-  while(ex_is_op(ex_peek(text, cur), 42, 47) == 1) {
+expression_term(string text, int[] cur) {
+  int f = expression_factor(text, cur);
+  while(expression_is_operator(expression_peek(text, cur), 42, 47) == 1) {
     f = ex_tail_t(text, cur, f);
   }
 } return int f;
@@ -22,8 +22,8 @@ ex_term(string text, int[] cur) {
 ("5/0", [0]):(0)
 
 ex_expr(string text, int[] cur) {
-  int t = ex_term(text, cur);
-  while(ex_is_op(ex_peek(text, cur), 43, 45) == 1) {
+  int t = expression_term(text, cur);
+  while(expression_is_operator(expression_peek(text, cur), 43, 45) == 1) {
     t = ex_tail_e(text, cur, t);
   }
 } return int t;

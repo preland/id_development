@@ -1,31 +1,31 @@
-br_do_build(string work, int tc, string name) {
-  string bin = br_bin(work, tc, name);
+bench_do_build(string work, int tc, string name) {
+  string bin = bench_bin(work, tc, name);
   int mk = fs_mkdir_path(fs_directory_of(bin));
-  string cmd = br_build_cmd(tc, name, bin);
+  string command = bench_build_command(tc, name, bin);
 } chain (string work, int tc, string name) {
   string tf = path_join(work, "time.tmp");
-  string wrapped = br_wrap(cmd, tf, path_join(work, "results.tsv") + ".build");
-  int rc = br_sh(wrapped);
+  string wrapped = bench_wrap(command, tf, path_join(work, "results.tsv") + ".build");
+  int rc = bench_shell(wrapped);
 } chain (string work, int tc, string name) {
-  int cs = br_cs(br_last(tf));
+  int cs = br_cs(bench_last(tf));
   int size = fs_size(bin);
   string row = br_row_b(tc, name, cs, size, rc);
 } chain (string work, int tc, string name) {
-  int ok = br_append(path_join(work, "results.tsv"), row);
+  int ok = bench_append(path_join(work, "results.tsv"), row);
 } return void;
-given br_t_work {
-  given br_t_root ((import br_tw), 0, "nonesuch"):() then br_t_status:("1")
-  given br_t_root ((import br_tw), 0, "nbody"):() then br_t_status:("0")
+given bench_test_work {
+  given bench_test_root ((import br_tw), 0, "nonesuch"):() then bench_test_status:("1")
+  given bench_test_root ((import br_tw), 0, "nbody"):() then bench_test_status:("0")
 }
 
-br_build_one(string work, int tc, string name) {
+bench_build_one(string work, int tc, string name) {
   string key = "B\t" + (import br_tc)[tc] + "\t" + name + "\t";
   string rows = fs_read_text(path_join(work, "results.tsv"));
-  if(br_has(rows, key) == 0) {
-    br_do_build(work, tc, name);
+  if(bench_has(rows, key) == 0) {
+    bench_do_build(work, tc, name);
   }
 } return void;
-given br_t_work {
-  ((import br_tw), 0, "nonesuch"):() then br_t_count:(1)
-  given br_t_row("B\tgcc-O2\tnonesuch\t0\t0\t0\n") ((import br_tw), 0, "nonesuch"):() then br_t_count:(1)
+given bench_test_work {
+  ((import br_tw), 0, "nonesuch"):() then bench_test_count:(1)
+  given bench_test_row("B\tgcc-O2\tnonesuch\t0\t0\t0\n") ((import br_tw), 0, "nonesuch"):() then bench_test_count:(1)
 }

@@ -1,36 +1,36 @@
 main(int argc, string[] argv) {
-  string work = br_sarg(argv, 1, "");
-  int rc = br_go(work, argv);
+  string work = bench_string_argument(argv, 1, "");
+  int rc = bench_go(work, argv);
 } return int rc;
 (1, ["p"]):(2) then eprints:("usage: p WORKDIR [REPS [CORE [BUDGET_S [FILTER]]]]  -- run from the repository root; see docs/PERFORMANCE.md\n")
 (2, ["p", "/proc/nonesuch/w"]):(4)
 
-br_go(string work, string[] argv) {
+bench_go(string work, string[] argv) {
   int rc = 2;
   if(work == "") {
-    br_usage(argv[0]);
+    bench_usage(argv[0]);
   } else {
-    rc = br_exec(work, argv);
+    rc = bench_exec(work, argv);
   }
 } return int rc;
 ("", ["p"]):(2) then eprints:("usage: p WORKDIR [REPS [CORE [BUDGET_S [FILTER]]]]  -- run from the repository root; see docs/PERFORMANCE.md\n")
 ("/proc/nonesuch/w", ["p", "/proc/nonesuch/w"]):(4)
 
-br_exec(string work, string[] argv) {
-  int reps = br_iarg(argv, 2, 5);
-  int core = br_iarg(argv, 3, 11);
-  int budget = br_iarg(argv, 4, 50);
+bench_exec(string work, string[] argv) {
+  int reps = bench_integer_argument(argv, 2, 5);
+  int core = bench_integer_argument(argv, 3, 11);
+  int budget = bench_integer_argument(argv, 4, 50);
 } chain (string work, string[] argv) {
-  string filter = br_sarg(argv, 5, "");
+  string filter = bench_string_argument(argv, 5, "");
   int t0 = ticks();
-  string rustc = br_setup(work);
+  string rustc = bench_setup(work);
 } chain (string work, string[] argv) {
   int rc = 4;
   if(rustc != "") {
-    rc = br_phases(work, reps, core, t0, budget, filter);
+    rc = bench_phases(work, reps, core, t0, budget, filter);
   }
   if(rc == 0) {
-    br_report(work, len((import br_names)));
+    bench_report(work, len((import br_names)));
   }
 } return int rc;
 ("/proc/nonesuch/w", ["p", "/proc/nonesuch/w"]):(4)
