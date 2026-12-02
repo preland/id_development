@@ -1,22 +1,22 @@
 // multiplicative: unary (('*' | '/' | '%') unary)*
 
-parse_mul(int[] pos) {
+parse_multiplicative(int[] pos) {
   int left = parse_unary(pos);
   while(is_mulop_at(pos)) {
-    left = fold_mul(pos, left);
+    left = fold_multiplicative(pos, left);
   }
 } return int left;
-given tok_setup {
+given token_setup {
   ([2]):(2)
   ([0]):(0)
 }
 
-fold_mul(int[] pos, int left) {
-  string op = cur_text(pos);
+fold_multiplicative(int[] pos, int left) {
+  string op = cursor_text(pos);
   advance(pos);
-  int ret_i = fold_mul_tail(pos, left, op);
+  int ret_i = fold_multiplicative_tail(pos, left, op);
 } return int ret_i;
-given tok_setup {
+given token_setup {
   ([3], 0):(1)
   ([3], 5):(1)
 }
@@ -24,13 +24,13 @@ given tok_setup {
 // unary: '-' unary | primary
 parse_unary(int[] pos) {
   int node = 0;
-  if(cur_text(pos) == "-") {
-    node = parse_neg(pos);
+  if(cursor_text(pos) == "-") {
+    node = parse_negation(pos);
   } else {
     node = parse_primary(pos);
   }
 } return int node;
-given tok_setup {
+given token_setup {
   ([0]):(0)
   ([5]):(1)
 }

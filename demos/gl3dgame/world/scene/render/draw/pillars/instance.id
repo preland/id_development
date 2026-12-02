@@ -5,9 +5,9 @@
 draw_one_pillar(int view, int i) {
   int mv = pillar_mv(view, i);
   gl_set_modelview(mv);
-  gl_draw_tris((import pillar_verts), (import pillar_colors), 12);
+  gl_draw_tris((import pillar_vertices), (import pillar_colors), 12);
 } return void;
-given world_init {
+given world_initialize {
   (3, 0):() then calls pillar_mv:(3, 0)
   (4, 7):() then calls pillar_mv:(4, 7)
   (0, 0):()
@@ -15,19 +15,19 @@ given world_init {
 }
 
 pillar_mv(int view, int i) {
-  int dx = ((import pillar_x)[i] - (import mb)[0]) * 1600;
-  int dz = ((import pillar_z)[i] - (import mb)[1]) * 1600;
-  int ret_i = pillar_compose(view, dx, dz);
+  int delta_x = ((import pillar_x)[i] - (import mb)[0]) * 1600;
+  int delta_z = ((import pillar_z)[i] - (import mb)[1]) * 1600;
+  int ret_i = pillar_compose(view, delta_x, delta_z);
 } return int ret_i;
-given world_init {
+given world_initialize {
   (0, 0):(1)
   (0, 7):(1)
 }
 
 // gl_mat_*'s return is an opaque matrix-pool slot, not a computed value --
 // see demos/gl3d/scene/render/frame.id's note on the same shape.
-pillar_compose(int view, int dx, int dz) {
-  int gl_mat_translate_v = gl_mat_translate(dx, 0, dz);
+pillar_compose(int view, int delta_x, int delta_z) {
+  int gl_mat_translate_v = gl_mat_translate(delta_x, 0, delta_z);
   int ret_i = gl_mat_mul(view, gl_mat_translate_v);
 } return int ret_i;
 (0, 0, 0):(1)

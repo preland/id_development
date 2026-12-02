@@ -1,5 +1,5 @@
 // 1 when lo <= v < lo + n.
-ab_span(int v, int lo, int n) {
+about_span(int v, int lo, int n) {
   int r = 0;
   if(v >= lo && v < lo + n) {
     r = 1;
@@ -11,15 +11,15 @@ ab_span(int v, int lo, int n) {
 // The click count after one event, or -1 when it asks to quit. The name box sees the event first. A click
 // on the button queues the handler draw on the page's board on the press itself, so holding the button
 // down queues one, not one per frame, and Enter in the name box queues it as the button does; the count
-// itself changes when ab_drain reads the queue.
-ab_on(int kind, int[] ev, int k) {
+// itself changes when about_drain reads the queue.
+about_on(int kind, int[] ev, int k) {
   int foc = gui_textbox_cell((import ab_tb), (import gui_tbw_o_focus));
   int r = gui_textbox_event((import ab_tb), kind, ev);
-  int c = ab_click(kind, ev) + r / 2 % 2;
+  int c = about_click(kind, ev) + r / 2 % 2;
 } chain (int kind, int[] ev, int k) {
-  int q = ab_quit(kind, ev[1], foc);
+  int q = about_quit(kind, ev[1], foc);
   int nk = k;
-  ab_mark(r);
+  about_mark(r);
 } chain (int kind, int[] ev, int k) {
   if(c > 0) {
     gui_fire((import ab_bd), "draw", 0);
@@ -37,20 +37,20 @@ given ab_fx {
 }
 
 // The click count after every event the window has queued, or -1 when one of them quit, then the name box's
-// once-a-frame work and, unless the window is closing, the handlers the events queued (ab_drain). It stops at
+// once-a-frame work and, unless the window is closing, the handlers the events queued (about_drain). It stops at
 // the first quit rather than reading on.
-ab_events(int k) {
+about_events(int k) {
   int[] ev = [0, 0, 0, 0, 0];
   int kind = graphics_event(ev);
   int nk = k;
 } chain (int k) {
   while(kind != 0 && nk >= 0) {
-    nk = ab_on(kind, ev, nk);
+    nk = about_on(kind, ev, nk);
     kind = graphics_event(ev);
   }
-  ab_idle();
+  about_idle();
   if(nk >= 0) {
-    nk = ab_drain(nk);
+    nk = about_drain(nk);
   }
 } return int nk;
 given ab_fx {

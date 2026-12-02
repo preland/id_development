@@ -3,31 +3,31 @@
 // (the camera follows it, see world/scene/render), the scene looks the same
 // wherever the player wanders.
 
-move_player(int dx, int dz) {
+move_player(int delta_x, int delta_z) {
   int gs_get_v = (import mb)[0];
-  integer_list_set((import mb), 0, gs_get_v + dx);
-  move_z(dz);
+  integer_list_set((import mb), 0, gs_get_v + delta_x);
+  move_z(delta_z);
 } return void;
-given state_init {
+given state_initialize {
   (1, 2):() then mb_state:("1,2,3,3,0")
   (-1, 0):() then mb_state:("-1,0,3,3,0")
 }
 
-move_z(int dz) {
+move_z(int delta_z) {
   int gs_get_v2 = (import mb)[1];
-  integer_list_set((import mb), 1, gs_get_v2 + dz);
+  integer_list_set((import mb), 1, gs_get_v2 + delta_z);
 } return void;
-given state_init {
+given state_initialize {
   (2):() then mb_state:("0,2,3,3,0")
   (-3):() then mb_state:("0,-3,3,3,0")
 }
 
 apply_key(int ev) {
-  int dx = key_dx(ev);
-  int dz = key_dz(ev);
-  move_player(dx, dz);
+  int delta_x = key_delta_x(ev);
+  int delta_z = key_delta_z(ev);
+  move_player(delta_x, delta_z);
 } return void;
-given state_init {
+given state_initialize {
   (100):() then mb_state:("1,0,3,3,0")
   (119):() then mb_state:("0,-1,3,3,0")
 }
