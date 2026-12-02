@@ -8,9 +8,9 @@ fodt_nest(int[] walk_state, int slot, int opened, int closed) {
 
 // Tracks the list, table and frame depth a line leaves behind.
 fodt_depth(string line, int[] walk_state) {
-  fodt_nest(walk_state, (import s_list), fodt_opens(line, "<text:list"), string_find(line, "</text:list>"));
-  fodt_nest(walk_state, (import s_table), fodt_opens(line, "<table:table"), string_find(line, "</table:table>"));
-  fodt_nest(walk_state, (import s_frame), string_find(line, "<draw:frame ") >= 0, string_find(line, "</draw:frame>"));
+  fodt_nest(walk_state, (import state_slot_list), fodt_opens(line, "<text:list"), string_find(line, "</text:list>"));
+  fodt_nest(walk_state, (import state_slot_table), fodt_opens(line, "<table:table"), string_find(line, "</table:table>"));
+  fodt_nest(walk_state, (import state_slot_frame), string_find(line, "<draw:frame ") >= 0, string_find(line, "</draw:frame>"));
 } return void;
 ("<text:list text:style-name=\"L1\">", [1, 0, 0, 0]):("<text:list text:style-name=\"L1\">", [1, 1, 0, 0])
 ("</text:list>", [1, 2, 0, 0]):("</text:list>", [1, 1, 0, 0])
@@ -20,7 +20,7 @@ fodt_depth(string line, int[] walk_state) {
 
 // 1 when a line is live: inside the body and outside every table and frame.
 fodt_live(int[] walk_state) {
-  int live = walk_state[(import s_body)] == 1 && walk_state[(import s_table)] == 0 && walk_state[(import s_frame)] == 0;
+  int live = walk_state[(import state_slot_body)] == 1 && walk_state[(import state_slot_table)] == 0 && walk_state[(import state_slot_frame)] == 0;
 } return int live;
 ([1, 0, 0, 0]):(1)
 ([1, 3, 0, 0]):(1)

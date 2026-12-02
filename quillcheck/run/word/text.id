@@ -4,7 +4,7 @@ quill_lane_text(string quill_binary_path, string root, string source_path, strin
   int code = quill_lane_exec(quill_binary_path, (import text_mode), source_path, output_bytes);
   string said = exec_text(output_bytes);
 } chain (string quill_binary_path, string root, string source_path, string stem) {
-  string norm = fodt_norm_file(lane_out(root, stem, (import r_fodt)));
+  string norm = fodt_norm_file(lane_out(root, stem, (import result_slot_fodt)));
   string wanted = fodt_lines(norm);
   int verdict = quill_lane_compare(code, said, wanted);
 } chain (string quill_binary_path, string root, string source_path, string stem) {
@@ -27,7 +27,7 @@ quill_lane_exec(string quill_binary_path, string lane_mode, string source_path, 
 ("echo", "-n", "x.odt", []):(0)
 ("/nonexistent/word", "--text", "x.odt", []):(127)
 
-// The --pages lane: runs the quill binary with --pages on the fixture and compares the page count on its first line with want, the page count of soffice's pdf of the same file, within pages_tol pages (lane_pages_cmp): 1 within, 0 not, with the printed line on stderr, 2 when the binary does not exist, 3 for a fixture the model cannot lay out as soffice does yet.
+// The --pages lane: runs the quill binary with --pages on the fixture and compares the page count on its first line with want, the page count of soffice's pdf of the same file, within pages_tolerance pages (lane_pages_cmp): 1 within, 0 not, with the printed line on stderr, 2 when the binary does not exist, 3 for a fixture the model cannot lay out as soffice does yet.
 quill_lane_pages(string quill_binary_path, string source_path, int want, int fixture_number) {
   int[] output_bytes = [];
   int code = quill_lane_exec(quill_binary_path, (import pages_mode), source_path, output_bytes);
@@ -38,7 +38,7 @@ quill_lane_pages(string quill_binary_path, string source_path, int want, int fix
   string first = str_sub(said, 0, printed_line_end);
 } chain (string quill_binary_path, string source_path, int want, int fixture_number) {
   if (verdict == (import lane_fail)) {
-    eprint("quillcheck: quill --pages (exit " + code + ") printed '" + first + "', soffice's pdf has " + want + " pages, more than " + (import pages_tol) + " apart; fix the layout in quill/core/lay (line height, margins, page breaks), or the page count read by quillcheck/oracle/pdf when the pdf is the one that is wrong");
+    eprint("quillcheck: quill --pages (exit " + code + ") printed '" + first + "', soffice's pdf has " + want + " pages, more than " + (import pages_tolerance) + " apart; fix the layout in quill/core/lay (line height, margins, page breaks), or the page count read by quillcheck/oracle/pdf when the pdf is the one that is wrong");
   }
 } return int verdict;
 given quill_lane_test_script("echo 'pages 20'") ((import wl_script), "x.odt", 20, 8):(1) then fs_remove((import wl_script)):(0)

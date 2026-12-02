@@ -1,12 +1,12 @@
 // The soffice lanes of a result as "txt=OK fodt=OK pdf=OK(3 pages) cross=OK(0 missing)".
 report_office(int[] lane_results) {
-  string plain_report = report_verdict(lane_results[(import r_txt)]);
-  string fodt_report = report_verdict(lane_results[(import r_fodt)]);
-  string pdf_report = report_verdict(lane_results[(import r_pdf)]);
+  string plain_report = report_verdict(lane_results[(import result_slot_text)]);
+  string fodt_report = report_verdict(lane_results[(import result_slot_fodt)]);
+  string pdf_report = report_verdict(lane_results[(import result_slot_pdf)]);
 } chain (int[] lane_results) {
-  int cross_clean = lane_results[(import r_cross)] == 0;
+  int cross_clean = lane_results[(import result_slot_cross)] == 0;
   string cross_report = report_verdict(cross_clean);
-  string line = "txt=" + plain_report + " fodt=" + fodt_report + " pdf=" + pdf_report + "(" + lane_results[(import r_pages)] + " pages) cross=" + cross_report + "(" + lane_results[(import r_cross)] + " missing)";
+  string line = "txt=" + plain_report + " fodt=" + fodt_report + " pdf=" + pdf_report + "(" + lane_results[(import result_slot_pages)] + " pages) cross=" + cross_report + "(" + lane_results[(import result_slot_cross)] + " missing)";
 } return string line;
 ([1, 1, 1, 3, 0]):("txt=OK fodt=OK pdf=OK(3 pages) cross=OK(0 missing)")
 ([0, 1, 0, 0, -1]):("txt=FAIL fodt=OK pdf=FAIL(0 pages) cross=FAIL(-1 missing)")

@@ -25,7 +25,7 @@ lane_all(string bin, string root, string source_path, string stem, int fixture_n
 ("true", "../quillcorpus/oracle", "x.odt", "07_pages", 99):([1, 1, 0, 3, 0])
 ("false", "../quillcorpus/oracle", "x.odt", "07_pages", 7):([0, 0, 0, 0, 0])
 
-// The verdict of the --pages lane from what the quill binary did: its exit status code, what it printed (said, whose first line is "pages N"), the page count want of soffice's pdf, and the fixture number n. Unavailable (2) when the binary does not exist; skipped (3) for a fixture in pages_gap; ok (1) when it exited 0 and N is within pages_tol of want; failed (0) otherwise, including a first line that is not "pages N".
+// The verdict of the --pages lane from what the quill binary did: its exit status code, what it printed (said, whose first line is "pages N"), the page count want of soffice's pdf, and the fixture number n. Unavailable (2) when the binary does not exist; skipped (3) for a fixture in pages_gap; ok (1) when it exited 0 and N is within pages_tolerance of want; failed (0) otherwise, including a first line that is not "pages N".
 lane_pages_compare(int code, string said, int want, int fixture_number) {
   int got = 0 - 1;
   int said_line_end = string_end_of_line(said, 0);
@@ -38,7 +38,7 @@ lane_pages_compare(int code, string said, int want, int fixture_number) {
   if (code == 127 || code == 0 - 1) {
     verdict = (import lane_unavailable);
   }
-  if (code == 0 && fixed_point_absolute(got - want) <= (import pages_tol)) {
+  if (code == 0 && fixed_point_absolute(got - want) <= (import pages_tolerance)) {
     verdict = (import lane_ok);
   }
 } chain (int code, string said, int want, int fixture_number) {

@@ -1,6 +1,6 @@
 // Runs every lane for fixture stem in a throwaway root under /tmp, prints its line, and removes the root, soffice's profile with it; the exit status of rep_exit.
 check_fixture(string bin, int fixture_number, string assets, string stem) {
-  string root = fs_mktemp((import tmp_prefix), 1);
+  string root = fs_mktemp((import temporary_prefix), 1);
   fs_drop_exit(root);
   int made = fs_mkdir(root + "/" + (import out_sub));
 } chain (string bin, int fixture_number, string assets, string stem) {
@@ -8,7 +8,7 @@ check_fixture(string bin, int fixture_number, string assets, string stem) {
   int[] lane_results = lane_all(bin, root, source_path, stem, fixture_number);
   int quill_text_verdict = quill_lane_text((import quill_binary), root, source_path, stem);
 } chain (string bin, int fixture_number, string assets, string stem) {
-  int quill_pages_verdict = quill_lane_pages((import quill_binary), source_path, lane_results[(import r_pages)], fixture_number);
+  int quill_pages_verdict = quill_lane_pages((import quill_binary), source_path, lane_results[(import result_slot_pages)], fixture_number);
   int[] quill_verdicts = [quill_text_verdict, quill_pages_verdict];
   string[] modes = (import quill_modes);
 } chain (string bin, int fixture_number, string assets, string stem) {

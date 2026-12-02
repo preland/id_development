@@ -22,12 +22,12 @@ dump_report(string binary_path, string dump_source, string fixture_stem, int fix
 // Converts fixture n with soffice into a throwaway root, runs the comparison on it and removes the root; the exit status of dump_report.
 dump_run(string office_binary, string binary_path, int fixture_number, string assets_directory) {
   string fixture_stem = fixture_name(assets_directory + "/" + (import odt_sub), fixture_number);
-  string work_root = fs_mktemp((import tmp_prefix), 1);
+  string work_root = fs_mktemp((import temporary_prefix), 1);
   fs_drop_exit(work_root);
 } chain (string office_binary, string binary_path, int fixture_number, string assets_directory) {
   int directory_made = fs_mkdir(work_root + "/" + (import out_sub));
   string dump_source = assets_directory + "/" + (import odt_sub) + "/" + fixture_stem + ".odt";
-  int exit_status = lane_office(office_binary, work_root, (import r_fodt), dump_source);
+  int exit_status = lane_office(office_binary, work_root, (import result_slot_fodt), dump_source);
 } chain (string office_binary, string binary_path, int fixture_number, string assets_directory) {
   string their_dump = fodt_dump_theirs(work_root, fixture_stem);
   int dump_exit = dump_report(binary_path, dump_source, fixture_stem, fixture_number, their_dump);
