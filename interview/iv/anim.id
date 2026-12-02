@@ -3,16 +3,16 @@
 // how high a thinking dot hops. The mockup's durations are the arguments: 22 ms per glyph, 1400 ms and
 // 1200 ms ring pulses, a 900 ms hop.
 
-screen_interview_glyphs(int gb_ms, int screen_interview_glyphs_total) {
-  int screen_interview_glyphs_count = fixed_point_clamp(gb_ms / 22, 0, screen_interview_glyphs_total);
+screen_interview_glyphs(int screen_interview_glyphs_milliseconds, int screen_interview_glyphs_total) {
+  int screen_interview_glyphs_count = fixed_point_clamp(screen_interview_glyphs_milliseconds / 22, 0, screen_interview_glyphs_total);
 } return int screen_interview_glyphs_count;
 (0, 40):(0)
 (220, 40):(10)
 (5000, 40):(40)
 (-5, 40):(0)
 
-screen_interview_pulse(int gb_ms, int screen_interview_pulse_period, int screen_interview_pulse_peak) {
-  int screen_interview_pulse_phase = (gb_ms % screen_interview_pulse_period + screen_interview_pulse_period) % screen_interview_pulse_period;
+screen_interview_pulse(int screen_interview_pulse_milliseconds, int screen_interview_pulse_period, int screen_interview_pulse_peak) {
+  int screen_interview_pulse_phase = (screen_interview_pulse_milliseconds % screen_interview_pulse_period + screen_interview_pulse_period) % screen_interview_pulse_period;
   int screen_interview_pulse_rise = fixed_point_minimum(screen_interview_pulse_phase, screen_interview_pulse_period - screen_interview_pulse_phase);
   int screen_interview_pulse_level = screen_interview_pulse_rise * 2 * screen_interview_pulse_peak / screen_interview_pulse_period;
 } return int screen_interview_pulse_level;
@@ -21,8 +21,8 @@ screen_interview_pulse(int gb_ms, int screen_interview_pulse_period, int screen_
 (350, 1400, 115):(57)
 (-700, 1400, 115):(115)
 
-screen_interview_hop(int gb_ms, int screen_interview_hop_delay) {
-  int screen_interview_hop_phase = (gb_ms - screen_interview_hop_delay + 9000) % 900;
+screen_interview_hop(int screen_interview_hop_milliseconds, int screen_interview_hop_delay) {
+  int screen_interview_hop_phase = (screen_interview_hop_milliseconds - screen_interview_hop_delay + 9000) % 900;
   int screen_interview_hop_lift = 4 - fixed_point_absolute(screen_interview_hop_phase - 135) * 4 / 135;
   int screen_interview_hop_height = (screen_interview_hop_phase < 270) * screen_interview_hop_lift;
 } return int screen_interview_hop_height;

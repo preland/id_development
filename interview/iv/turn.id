@@ -1,14 +1,14 @@
-// The interview screen's state and its turns. gb_ivs holds [question number, phase, typewriter start time,
-// done flag] (done: 0 running, 1 interview over, 2 the model failed), gb_ivx holds [question, typed
-// buffer, system prompt] and gb_ivt is the transcript the CLI loop also builds: the opening line, then
+// The interview screen's state and its turns. screen_interview_state holds [question number, phase, typewriter start time,
+// done flag] (done: 0 running, 1 interview over, 2 the model failed), screen_interview_text holds [question, typed
+// buffer, system prompt] and screen_interview_transcript is the transcript the CLI loop also builds: the opening line, then
 // interviewer and candidate turns. Sending an answer only sets phase 2; the blocking model call is made by
 // scr_iv_advance after that frame has been shown, so the "thinking" state is on screen while it waits.
 
-screen_interview_begin(string screen_interview_begin_system, int gb_ms) {
-  export int[] gb_ivs = [0, 2, gb_ms, 0, 0];
-  export string[] gb_ivx = ["", "", screen_interview_begin_system];
-  export string[] gb_ivt = ["Hello, I'm ready for the interview."];
-} chain (string screen_interview_begin_system, int gb_ms) {
+screen_interview_begin(string screen_interview_begin_system, int screen_interview_begin_milliseconds) {
+  export int[] screen_interview_state = [0, 2, screen_interview_begin_milliseconds, 0, 0];
+  export string[] screen_interview_text = ["", "", screen_interview_begin_system];
+  export string[] screen_interview_transcript = ["Hello, I'm ready for the interview."];
+} chain (string screen_interview_begin_system, int screen_interview_begin_milliseconds) {
   fixed_point_trig_initialize();
 } return void;
 
@@ -22,9 +22,9 @@ screen_interview_after_send(int[] screen_interview_after_send_cells, string[] sc
 } return void;
 
 screen_interview_send() {
-  string[] screen_interview_send_slots = (import gb_ivx);
-  string[] screen_interview_send_log = (import gb_ivt);
-  int[] screen_interview_send_cells = (import gb_ivs);
+  string[] screen_interview_send_slots = (import screen_interview_text);
+  string[] screen_interview_send_log = (import screen_interview_transcript);
+  int[] screen_interview_send_cells = (import screen_interview_state);
 } chain () {
   string screen_interview_send_said = string_trim(screen_interview_send_slots[1]);
   if (len(screen_interview_send_said) > 0) {

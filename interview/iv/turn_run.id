@@ -1,25 +1,25 @@
 // The window loop of the interview screen. scr_iv_run(system) opens the window, asks for the first
 // question and runs frames until the done flag is set (answers it: 1 over, 2 the model failed) or the
-// window is closed (answers 9). The transcript is left in gb_ivt for the grade step.
+// window is closed (answers 9). The transcript is left in screen_interview_transcript for the grade step.
 
 screen_interview_tick() {
-  int gb_ms = ticks();
+  int screen_interview_tick_milliseconds = ticks();
   int screen_interview_tick_quit = screen_interview_poll();
-  screen_interview_frame(gb_ms, (import gb_ivs)[1]);
+  screen_interview_frame(screen_interview_tick_milliseconds, (import screen_interview_state)[1]);
 } chain () {
   int screen_interview_tick_shown = gui_pix_show();
-  screen_interview_advance(gb_ms);
+  screen_interview_advance(screen_interview_tick_milliseconds);
   sleep_ms(10);
 } return int screen_interview_tick_quit;
 
 screen_interview_run(string screen_interview_run_system) {
-  gui_pix_begin((import gx_palette)[0]);
+  gui_pix_begin((import gui_pix_palette)[0]);
   int screen_interview_run_open = graphics_open(gui_pix_size("ID_INTERVIEW_WIDTH", 1280), gui_pix_size("ID_INTERVIEW_HEIGHT", 800), "Interview");
   screen_interview_begin(screen_interview_run_system, ticks());
 } chain (string screen_interview_run_system) {
   int screen_interview_run_closed = 0;
-  while (screen_interview_run_closed == 0 && (import gb_ivs)[3] == 0) {
+  while (screen_interview_run_closed == 0 && (import screen_interview_state)[3] == 0) {
     screen_interview_run_closed = screen_interview_tick();
   }
-  int screen_interview_run_result = (import gb_ivs)[3] + 9 * screen_interview_run_closed;
+  int screen_interview_run_result = (import screen_interview_state)[3] + 9 * screen_interview_run_closed;
 } return int screen_interview_run_result;

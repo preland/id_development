@@ -4,44 +4,44 @@
 // The cue is then scaled to its RMS level and converted in place, so every cue is exactly its
 // bar count long and a looping cue ends on a bar line. The first five cues loop.
 
-music_wav_path(string mu_dir, int music_cue) {
+music_wav_path(string music_wav_path_directory, int music_cue) {
   string mu_nm = (import mu_names)[music_cue];
-  string music_path = mu_dir + "/" + mu_nm + ".wav";
+  string music_path = music_wav_path_directory + "/" + mu_nm + ".wav";
 } return string music_path;
 ("/tmp/x", 0):("/tmp/x/title.wav")
 ("a", 7):("a/nohire.wav")
 
-music_render(int music_cue, string mu_dir) {
+music_render(int music_cue, string music_render_directory) {
   int[] mu_cu = music_cue_copy(music_cue);
   int mu_n = mu_cu[1] * 16 * mu_cu[2];
   word mu_buf = alloc((mu_n + mu_cu[2] * 16) * 4);
-} chain (int music_cue, string mu_dir) {
+} chain (int music_cue, string music_render_directory) {
   int[] mu_st = music_state_new(32);
   music_chan_setup(mu_st, mu_cu);
   music_pass(mu_st, mu_cu, mu_buf);
-} chain (int music_cue, string mu_dir) {
+} chain (int music_cue, string music_render_directory) {
   int mu_tl = (music_cue < 5) * mu_cu[2] * 16;
   int mu_wr = music_wrap(mu_buf, mu_n, mu_tl);
   if (music_cue < 5) {
     mu_wr = music_demean(mu_buf, mu_n);
   }
-} chain (int music_cue, string mu_dir) {
+} chain (int music_cue, string music_render_directory) {
   int mu_rms = music_rms(mu_buf, mu_n);
   int mu_pk = music_peak(mu_buf, mu_n);
-  int mu_lv = music_level((import mu_ref_rms), mu_cu[3]);
-} chain (int music_cue, string mu_dir) {
-  int mu_tg = music_limit(mu_lv, mu_rms, mu_pk);
+  int music_render_level = music_level((import mu_ref_rms), mu_cu[3]);
+} chain (int music_cue, string music_render_directory) {
+  int mu_tg = music_limit(music_render_level, mu_rms, mu_pk);
   int music_done = music_scale(mu_buf, mu_n, mu_tg, mu_rms);
-  int mu_sz = wav_save(music_wav_path(mu_dir, music_cue), 0, 1, 22050, mu_buf, music_done);
+  int mu_sz = wav_save(music_wav_path(music_render_directory, music_cue), 0, 1, 22050, mu_buf, music_done);
 } return int mu_sz;
 (5, "/tmp"):(282284)
 (6, "/tmp"):(420044)
 
-music_range(int mu_lo, int music_hi, string mu_dir) {
+music_range(int mu_lo, int music_hi, string music_range_directory) {
   int music_tot = 0;
   for (int music_cue = mu_lo; music_cue < music_hi; music_cue = music_cue + 1) {
-    music_tot = music_tot + music_render(music_cue, mu_dir);
-    print(music_wav_path(mu_dir, music_cue));
+    music_tot = music_tot + music_render(music_cue, music_range_directory);
+    print(music_wav_path(music_range_directory, music_cue));
   }
 } return int music_tot;
 (5, 6, "/tmp"):(282284)

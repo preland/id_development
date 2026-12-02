@@ -2,9 +2,9 @@
 // caret, the Send button (dimmed and pressed while the interviewer is thinking) and, in the next file,
 // the status row.
 
-screen_interview_typed(int gb_ms, int screen_interview_typed_phase) {
-  string screen_interview_typed_caret = str_sub("| ", (gb_ms / 500 % 2 + 2) % 2 * (screen_interview_typed_phase < 2), 1);
-  string screen_interview_typed_whole = screen_interview_wrap((import gb_ivx)[1] + screen_interview_typed_caret, 16, 770);
+screen_interview_typed(int screen_interview_typed_milliseconds, int screen_interview_typed_phase) {
+  string screen_interview_typed_caret = str_sub("| ", (screen_interview_typed_milliseconds / 500 % 2 + 2) % 2 * (screen_interview_typed_phase < 2), 1);
+  string screen_interview_typed_whole = screen_interview_wrap((import screen_interview_text)[1] + screen_interview_typed_caret, 16, 770);
   screen_interview_lines(string_split(screen_interview_typed_whole, "\n"), 16, 420, 412, gui_pix_slot(4));
 } return void;
 
@@ -13,18 +13,18 @@ screen_interview_pill(int screen_interview_pill_phase) {
   gv_pill(1068, 544, 140, 48, "Send", gui_pix_slot(12), gui_pix_slot(13), screen_interview_pill_glow, screen_interview_pill_phase > 1);
 } return void;
 
-screen_interview_answer(int gb_ms, int screen_interview_answer_phase) {
+screen_interview_answer(int screen_interview_answer_milliseconds, int screen_interview_answer_phase) {
   gui_pix_box(380, 336, 852, 290, gui_pix_slot(1), gui_pix_slot(7));
   gui_pix_text(404, 352, "Your answer", 20, gui_pix_slot(4));
   int screen_interview_answer_ink = gui_pix_slot(7);
-} chain (int gb_ms, int screen_interview_answer_phase) {
+} chain (int screen_interview_answer_milliseconds, int screen_interview_answer_phase) {
   if (screen_interview_answer_phase < 2) {
     screen_interview_answer_ink = gui_pix_slot(2);
   }
   gui_pix_block(404, 396, 804, 130, gui_pix_slot(0), screen_interview_answer_ink);
-  screen_interview_typed(gb_ms, screen_interview_answer_phase);
-} chain (int gb_ms, int screen_interview_answer_phase) {
+  screen_interview_typed(screen_interview_answer_milliseconds, screen_interview_answer_phase);
+} chain (int screen_interview_answer_milliseconds, int screen_interview_answer_phase) {
   screen_interview_pill(screen_interview_answer_phase);
-  gui_pix_text(404, 594, screen_interview_hint((import gb_ivs)[4]), 16, gui_pix_slot(2));
-  screen_interview_status(gb_ms, screen_interview_answer_phase);
+  gui_pix_text(404, 594, screen_interview_hint((import screen_interview_state)[4]), 16, gui_pix_slot(2));
+  screen_interview_status(screen_interview_answer_milliseconds, screen_interview_answer_phase);
 } return void;

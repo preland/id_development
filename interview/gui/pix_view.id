@@ -1,12 +1,12 @@
 // Where the 640x400 picture sits in a window of any size: the largest whole scale that fits, centred, the
-// rest of the window left to the background colour. gx_lens holds scale, left and top in window pixels; the
+// rest of the window left to the background colour. gui_pix_lens holds scale, left and top in window pixels; the
 // same numbers turn a click back into 1280x800 design coordinates. A window smaller than the picture keeps
 // scale 1 and shows its top-left part. The window size is asked each frame (graphics_width follows a resize
 // at the top of a frame, as idem's system_sync does) and the frame is built at exactly that width.
 
 gui_pix_fit(int gx_w, int gx_h) {
   int gui_pix_fit_step = fixed_point_maximum(1, fixed_point_minimum(gx_w / 640, gx_h / 400));
-  int[] gx_vw = (import gx_lens);
+  int[] gx_vw = (import gui_pix_lens);
   gx_vw[0] = gui_pix_fit_step;
 } chain (int gx_w, int gx_h) {
   gx_vw[1] = fixed_point_maximum(0, (gx_w - 640 * gui_pix_fit_step) / 2);
@@ -20,7 +20,7 @@ given gui_pix_begin(0) (300, 200):(1)
 gui_pix_map(int gx_wx, int gx_o) {
   int gx_d = 0 - 1;
   if (gx_wx >= gx_o) {
-    gx_d = (gx_wx - gx_o) * 2 / (import gx_lens)[0];
+    gx_d = (gx_wx - gx_o) * 2 / (import gui_pix_lens)[0];
   }
 } return int gx_d;
 given gui_pix_begin(0) (100, 0):(100)

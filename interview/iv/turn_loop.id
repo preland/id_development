@@ -3,26 +3,26 @@
 // frame has been shown, which makes the blocking model call when the phase is 2 (thinking).
 
 screen_interview_log(string screen_interview_log_reply, int screen_interview_log_failed) {
-  string[] screen_interview_log_log = (import gb_ivt);
+  string[] screen_interview_log_log = (import screen_interview_transcript);
   if (screen_interview_log_failed == 0) {
     push(screen_interview_log_log, flow_strip_end(screen_interview_log_reply));
   }
 } return void;
 
-screen_interview_settle(int gb_ms) {
-  int[] screen_interview_settle_cells = (import gb_ivs);
-  int screen_interview_settle_total = len((import gb_ivx)[0]);
-  int screen_interview_settle_seen = screen_interview_glyphs(gb_ms - screen_interview_settle_cells[2], screen_interview_settle_total);
-} chain (int gb_ms) {
+screen_interview_settle(int screen_interview_settle_milliseconds) {
+  int[] screen_interview_settle_cells = (import screen_interview_state);
+  int screen_interview_settle_total = len((import screen_interview_text)[0]);
+  int screen_interview_settle_seen = screen_interview_glyphs(screen_interview_settle_milliseconds - screen_interview_settle_cells[2], screen_interview_settle_total);
+} chain (int screen_interview_settle_milliseconds) {
   if (screen_interview_settle_cells[1] == 0 && screen_interview_settle_seen >= screen_interview_settle_total) {
     screen_interview_settle_cells[1] = 1;
   }
 } return void;
 
-screen_interview_advance(int gb_ms) {
+screen_interview_advance(int screen_interview_advance_milliseconds) {
   screen_interview_voice_step();
-  screen_interview_settle(gb_ms);
-  if ((import gb_ivs)[1] == 2) {
-    screen_interview_ask(gb_ms);
+  screen_interview_settle(screen_interview_advance_milliseconds);
+  if ((import screen_interview_state)[1] == 2) {
+    screen_interview_ask(screen_interview_advance_milliseconds);
   }
 } return void;
