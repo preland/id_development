@@ -1,25 +1,25 @@
 // Starting a step on a channel: a pitch of 12 or more begins a pitched note, 0 silences it,
 // 1 (a tie) leaves it sounding, and on the noise channel 2 to 7 begins a drum.
 
-music_tone_load(int[] mu_st, int mu_c, int mu_val, int mu_len) {
-  int mu_b = mu_c * 8;
-  if (mu_val == 0) {
-    music_tone_stop(mu_st, mu_b);
+music_tone_load(int[] music_state, int music_channel, int music_sample_value, int music_note_length) {
+  int music_base_increment = music_channel * 8;
+  if (music_sample_value == 0) {
+    music_tone_stop(music_state, music_base_increment);
   }
-  if (mu_val >= 12) {
-    music_tone_note(mu_st, mu_b, mu_val, mu_len);
+  if (music_sample_value >= 12) {
+    music_tone_note(music_state, music_base_increment, music_sample_value, music_note_length);
   }
 } return void;
 ([0, 0, 0, 0, 0, 0, 0, 0], 0, 69, 1000):([20924, 0, 0, 1000, 0, 0, 0, 0])
 ([5, 6, 7, 8, 0, 0, 0, 0], 0, 0, 1000):([0, 6, 7, 0, 0, 0, 0, 0])
 ([5, 6, 7, 8, 0, 0, 0, 0], 0, 1, 1000):([5, 6, 7, 8, 0, 0, 0, 0])
 
-music_voice_load(int[] mu_st, int mu_c, int mu_val, int mu_len) {
-  if (mu_c < 3) {
-    music_tone_load(mu_st, mu_c, mu_val, mu_len);
+music_voice_load(int[] music_state, int music_channel, int music_sample_value, int music_note_length) {
+  if (music_channel < 3) {
+    music_tone_load(music_state, music_channel, music_sample_value, music_note_length);
   }
-  if (mu_c == 3 && mu_val >= 2) {
-    music_drum_start(mu_st, mu_val);
+  if (music_channel == 3 && music_sample_value >= 2) {
+    music_drum_start(music_state, music_sample_value);
   }
 } return void;
 ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], 0, 69, 1000):([20924,0,0,1000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1])

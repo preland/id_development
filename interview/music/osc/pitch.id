@@ -2,19 +2,19 @@
 // 22050 Hz (so 440 Hz steps 20924 a sample), and long notes get a slow vibrato so held
 // notes do not sit dead still.
 
-music_note_inc(int mu_m) {
-  int mu_o = mu_m / 12 - 1;
-  int mu_b = (import mu_inc16)[mu_m % 12];
-  int mu_r = (mu_b << mu_o) >> 4;
-} return int mu_r;
+music_note_inc(int music_midi_note) {
+  int music_note_inc_octave = music_midi_note / 12 - 1;
+  int music_base_increment = (import mu_inc16)[music_midi_note % 12];
+  int music_note_inc_step = (music_base_increment << music_note_inc_octave) >> 4;
+} return int music_note_inc_step;
 (69):(20924)
 (57):(10462)
 (21):(1307)
 
-music_vib(int music_inc, int music_age) {
-  int mu_lfo = music_tri((music_age * 256) & 1048575);
-  int mu_d = (music_inc * mu_lfo) >> 14;
-  int mu_r = music_inc + mu_d * (music_age > 6000);
-} return int mu_r;
+music_vibrato(int music_inc, int music_age) {
+  int music_vibrato_wave = music_triangle((music_age * 256) & 1048575);
+  int music_vibrato_delta = (music_inc * music_vibrato_wave) >> 14;
+  int music_vibrato_step = music_inc + music_vibrato_delta * (music_age > 6000);
+} return int music_vibrato_step;
 (20924, 100):(20924)
 (20924, 6144):(21086)

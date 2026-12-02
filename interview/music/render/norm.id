@@ -3,31 +3,31 @@
 // full scale), and convert it in place from 32-bit to 16-bit samples. The 16-bit write at 2j
 // never reaches a 32-bit sample at 4i not yet read, so one forward pass is enough.
 
-music_peak(word mu_buf, int mu_n) {
-  int mu_pk = 1;
-  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
-    int mu_pv = peek32s(mu_buf + mu_j * 4);
-    mu_pk = fixed_point_maximum(mu_pk, fixed_point_absolute(mu_pv));
+music_peak(word music_buffer, int music_sample_count) {
+  int music_peak_value = 1;
+  for (int music_index = 0; music_index < music_sample_count; music_index = music_index + 1) {
+    int music_peak_sample = peek32s(music_buffer + music_index * 4);
+    music_peak_value = fixed_point_maximum(music_peak_value, fixed_point_absolute(music_peak_sample));
   }
-} return int mu_pk;
-given music_t_new(4) given music_t_set(0, 100) given music_t_set(1, -900) given music_t_set(2, 500) given music_t_set(3, 20) ((import mu_tb), 4):(900)
-given music_t_new(4) given music_t_set(0, 0) given music_t_set(1, 0) ((import mu_tb), 2):(1)
-given music_t_new(4) given music_t_set(0, 100) given music_t_set(1, -900) given music_t_set(2, 500) given music_t_set(3, 20) ((import mu_tb), 1):(100)
+} return int music_peak_value;
+given music_test_buffer_new(4) given music_test_buffer_set(0, 100) given music_test_buffer_set(1, -900) given music_test_buffer_set(2, 500) given music_test_buffer_set(3, 20) ((import music_test_buffer), 4):(900)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 0) given music_test_buffer_set(1, 0) ((import music_test_buffer), 2):(1)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 100) given music_test_buffer_set(1, -900) given music_test_buffer_set(2, 500) given music_test_buffer_set(3, 20) ((import music_test_buffer), 1):(100)
 
-music_gain(int mu_val, int music_target, int music_gain_peak) {
-  word mu_wd = mu_val;
-  word mu_wq = mu_wd * music_target / music_gain_peak;
-  int mu_g = mu_wq;
-} return int mu_g;
+music_gain(int music_sample_value, int music_target, int music_gain_peak) {
+  word music_value_word = music_sample_value;
+  word music_scaled_word = music_value_word * music_target / music_gain_peak;
+  int music_global_step = music_scaled_word;
+} return int music_global_step;
 (1000, 100, 1000):(100)
 (-500, 100, 1000):(-50)
 (130000, 26000, 130000):(26000)
 
-music_scale(word mu_buf, int mu_n, int music_target, int music_scale_peak) {
-  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
-    int mu_a = peek32s(mu_buf + mu_j * 4);
-    poke16(mu_buf + mu_j * 2, music_gain(mu_a, music_target, music_scale_peak));
+music_scale(word music_buffer, int music_sample_count, int music_target, int music_scale_peak) {
+  for (int music_index = 0; music_index < music_sample_count; music_index = music_index + 1) {
+    int music_scale_sample = peek32s(music_buffer + music_index * 4);
+    poke16(music_buffer + music_index * 2, music_gain(music_scale_sample, music_target, music_scale_peak));
   }
-} return int mu_n;
-given music_t_new(4) given music_t_set(0, 100) given music_t_set(1, -900) given music_t_set(2, 500) given music_t_set(3, 20) ((import mu_tb), 4, 450, 900):(4) then music_t_at16(1):(-450)
-given music_t_new(4) given music_t_set(0, 100) given music_t_set(1, -900) given music_t_set(2, 500) given music_t_set(3, 20) ((import mu_tb), 4, 450, 900):(4) then music_t_at16(2):(250)
+} return int music_sample_count;
+given music_test_buffer_new(4) given music_test_buffer_set(0, 100) given music_test_buffer_set(1, -900) given music_test_buffer_set(2, 500) given music_test_buffer_set(3, 20) ((import music_test_buffer), 4, 450, 900):(4) then music_test_buffer_at_sixteen(1):(-450)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 100) given music_test_buffer_set(1, -900) given music_test_buffer_set(2, 500) given music_test_buffer_set(3, 20) ((import music_test_buffer), 4, 450, 900):(4) then music_test_buffer_at_sixteen(2):(250)

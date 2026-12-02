@@ -4,17 +4,17 @@
 // program that is not installed, so the caller can tell the user which helper
 // to get; voice_fail is the one place that wording lives.
 
-voice_run(string voice_run_argv, string voice_run_stdin, int[] voice_run_out) {
-  int[] voice_run_in = exec_bytes(voice_run_stdin);
-  int[] voice_run_err = [];
-  int voice_run_code = exec_run(voice_run_argv, 0, 0, voice_run_in, voice_run_out, voice_run_err, 180000);
+voice_run(string voice_run_argv, string voice_run_input_text, int[] voice_run_out) {
+  int[] voice_run_in = exec_bytes(voice_run_input_text);
+  int[] voice_run_error_output = [];
+  int voice_run_code = exec_run(voice_run_argv, 0, 0, voice_run_in, voice_run_out, voice_run_error_output, 180000);
 } return int voice_run_code;
 ("sh\n-c\necho hi\n", "", []):(0)
 ("voice_no_such_helper\n", "", []):(127)
 
-voice_run_quiet(string voice_quiet_argv, string voice_quiet_stdin) {
+voice_run_quiet(string voice_quiet_argv, string voice_quiet_input_text) {
   int[] voice_quiet_out = [];
-  int voice_quiet_code = voice_run(voice_quiet_argv, voice_quiet_stdin, voice_quiet_out);
+  int voice_quiet_code = voice_run(voice_quiet_argv, voice_quiet_input_text, voice_quiet_out);
 } return int voice_quiet_code;
 ("cat\n", "spoken words"):(0)
 ("voice_no_such_helper\n", "x"):(127)

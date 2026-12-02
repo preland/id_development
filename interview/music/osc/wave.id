@@ -2,30 +2,30 @@
 // (index 0 is 12.5 percent, 1 is 25, 2 is 50), a triangle, and the 15-bit noise shift register
 // whose short mode taps bit 6 for the metallic hat.
 
-music_pulse(int mu_ph, int music_duty) {
-  int mu_th = (import mu_duty_thr)[music_duty];
-  int music_top = mu_ph >> 12;
-  int mu_w = (music_top < mu_th) * 254 - 127;
-} return int mu_w;
+music_pulse(int music_phase, int music_duty) {
+  int music_duty_threshold = (import mu_duty_thr)[music_duty];
+  int music_top = music_phase >> 12;
+  int music_wave_sample = (music_top < music_duty_threshold) * 254 - 127;
+} return int music_wave_sample;
 (0, 1):(127)
 (500000, 1):(-127)
 (500000, 2):(127)
 (600000, 2):(-127)
 
-music_tri(int mu_ph) {
-  int music_top = mu_ph >> 12;
-  int mu_a = music_top * 2 + (music_top > 127) * (510 - 4 * music_top);
-  int mu_w = mu_a - 127;
-} return int mu_w;
+music_triangle(int music_phase) {
+  int music_top = music_phase >> 12;
+  int music_triangle_unfolded = music_top * 2 + (music_top > 127) * (510 - 4 * music_top);
+  int music_wave_sample = music_triangle_unfolded - 127;
+} return int music_wave_sample;
 (0):(-127)
 (524288):(127)
 (1048575):(-127)
 (262144):(1)
 
-music_lfsr(int mu_l, int music_mode) {
-  int mu_fb = (mu_l ^ (mu_l >> (1 + 5 * music_mode))) & 1;
-  int mu_nx = (mu_l >> 1) | (mu_fb << 14);
-} return int mu_nx;
+music_shift_register_step(int music_shift_register, int music_mode) {
+  int music_feedback_bit = (music_shift_register ^ (music_shift_register >> (1 + 5 * music_mode))) & 1;
+  int music_next_register = (music_shift_register >> 1) | (music_feedback_bit << 14);
+} return int music_next_register;
 (1, 0):(16384)
 (16384, 0):(8192)
 (1, 1):(16384)

@@ -3,37 +3,37 @@
 // its target is the title's RMS lowered by the cue's dB drop from a table of factors out of
 // 4096, and the target is lowered again if reaching it would push the peak past the ceiling.
 
-music_rms(word mu_buf, int mu_n) {
-  word mu_acc = 0;
-  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
-    mu_acc = mu_acc + peek32s(mu_buf + mu_j * 4) / 4 * (peek32s(mu_buf + mu_j * 4) / 4);
+music_loudness(word music_buffer, int music_sample_count) {
+  word music_square_sum = 0;
+  for (int music_index = 0; music_index < music_sample_count; music_index = music_index + 1) {
+    music_square_sum = music_square_sum + peek32s(music_buffer + music_index * 4) / 4 * (peek32s(music_buffer + music_index * 4) / 4);
   }
-  int mu_ms = mu_acc / mu_n;
-} chain (word mu_buf, int mu_n) {
-  int mu_r = fixed_point_maximum(fixed_point_square_root(mu_ms) * 4, 1);
-} return int mu_r;
-given music_t_new(4) given music_t_set(0, 400) given music_t_set(1, -400) given music_t_set(2, 400) given music_t_set(3, -400) ((import mu_tb), 4):(400)
-given music_t_new(4) given music_t_set(0, 0) given music_t_set(1, 0) given music_t_set(2, 0) given music_t_set(3, 2000) ((import mu_tb), 4):(1000)
+  int music_mean_square = music_square_sum / music_sample_count;
+} chain (word music_buffer, int music_sample_count) {
+  int music_loudness_result = fixed_point_maximum(fixed_point_square_root(music_mean_square) * 4, 1);
+} return int music_loudness_result;
+given music_test_buffer_new(4) given music_test_buffer_set(0, 400) given music_test_buffer_set(1, -400) given music_test_buffer_set(2, 400) given music_test_buffer_set(3, -400) ((import music_test_buffer), 4):(400)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 0) given music_test_buffer_set(1, 0) given music_test_buffer_set(2, 0) given music_test_buffer_set(3, 2000) ((import music_test_buffer), 4):(1000)
 
-music_level(int mu_ref, int mu_db) {
-  int mu_fac = (import mu_db_fac)[mu_db];
-  int mu_t = mu_ref * mu_fac / 4096;
-} return int mu_t;
+music_level(int music_reference_loudness, int music_decibel_drop) {
+  int music_drop_factor = (import mu_db_fac)[music_decibel_drop];
+  int music_target_loudness = music_reference_loudness * music_drop_factor / 4096;
+} return int music_target_loudness;
 (7000, 0):(7000)
 (7000, 6):(3508)
 (7000, 14):(1396)
 
-music_limit(int music_target, int mu_rms, int mu_pk) {
-  word mu_wp = mu_pk;
-  word mu_ov = mu_wp * music_target / mu_rms;
-  int mu_t = music_target;
-} chain (int music_target, int mu_rms, int mu_pk) {
-  word mu_wc = (import music_peak_cap);
-  word mu_wx = mu_wc * mu_rms / mu_pk;
-  if (mu_ov > mu_wc) {
-    mu_t = mu_wx;
+music_limit(int music_target, int music_measured_loudness, int music_peak_value) {
+  word music_peak_word = music_peak_value;
+  word music_overshoot = music_peak_word * music_target / music_measured_loudness;
+  int music_target_loudness = music_target;
+} chain (int music_target, int music_measured_loudness, int music_peak_value) {
+  word music_peak_cap_word = (import music_peak_cap);
+  word music_capped_target = music_peak_cap_word * music_measured_loudness / music_peak_value;
+  if (music_overshoot > music_peak_cap_word) {
+    music_target_loudness = music_capped_target;
   }
-} return int mu_t;
+} return int music_target_loudness;
 (1000, 1000, 20000):(1000)
 (1000, 1000, 40000):(737)
 (1000, 1000, 29490):(1000)

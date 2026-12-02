@@ -2,40 +2,40 @@
 // takes the value at step g%16, counts how many steps the note lasts (itself plus the ties that
 // follow, never across the bar line) and starts it.
 
-music_run(int[] mu_pt, int mu_o, int mu_k) {
-  int mu_r = 1;
-  while (mu_k + mu_r < 16 && mu_pt[mu_o + mu_k + mu_r] == 1) {
-    mu_r = mu_r + 1;
+music_run(int[] music_pattern, int music_row_offset, int music_step_in_bar) {
+  int music_run_length = 1;
+  while (music_step_in_bar + music_run_length < 16 && music_pattern[music_row_offset + music_step_in_bar + music_run_length] == 1) {
+    music_run_length = music_run_length + 1;
   }
-} return int mu_r;
+} return int music_run_length;
 ([76,1,1,79,1,1,84,1,83,1,1,79,1,1,76,1], 0, 0):(3)
 ([76,1,1,79,1,1,84,1,83,1,1,79,1,1,76,1], 0, 14):(2)
 ([76,1,1,79,1,1,84,1,83,1,1,79,1,1,76,1], 0, 6):(2)
 ([76,1,1,79,1,1,84,1,83,1,1,79,1,1,76,1,0], 0, 15):(1)
 
-music_chan_load(int[] mu_st, int[] mu_cu, int mu_g, int mu_c) {
-  int mu_k = mu_g % 16;
-  int music_in = (mu_g / 16 < mu_cu[1]);
+music_channel_load(int[] music_state, int[] music_cue_row, int music_global_step, int music_channel) {
+  int music_step_in_bar = music_global_step % 16;
+  int music_in = (music_global_step / 16 < music_cue_row[1]);
   int music_pid = 0;
-} chain (int[] mu_st, int[] mu_cu, int mu_g, int mu_c) {
+} chain (int[] music_state, int[] music_cue_row, int music_global_step, int music_channel) {
   if (music_in == 1) {
-    music_pid = (import mu_seq)[mu_cu[0] + mu_c * mu_cu[1] + mu_g / 16];
+    music_pid = (import mu_seq)[music_cue_row[0] + music_channel * music_cue_row[1] + music_global_step / 16];
   }
-  int mu_o = music_pid * 16;
-  int[] mu_pt = (import music_pat);
-} chain (int[] mu_st, int[] mu_cu, int mu_g, int mu_c) {
-  int mu_val = mu_pt[mu_o + mu_k];
-  int mu_len = music_run(mu_pt, mu_o, mu_k) * mu_cu[2];
-  music_voice_load(mu_st, mu_c, mu_val, mu_len);
+  int music_row_offset = music_pid * 16;
+  int[] music_pattern = (import music_pat);
+} chain (int[] music_state, int[] music_cue_row, int music_global_step, int music_channel) {
+  int music_channel_pattern_value = music_pattern[music_row_offset + music_step_in_bar];
+  int music_note_length = music_run(music_pattern, music_row_offset, music_step_in_bar) * music_cue_row[2];
+  music_voice_load(music_state, music_channel, music_channel_pattern_value, music_note_length);
 } return void;
 ([0, 0, 0, 0, 0, 0, 0, 0], [0, 20, 2625, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 0, 0):([31350, 0, 0, 7875, 0, 0, 0, 0])
 ([0, 0, 0, 0, 0, 0, 0, 0], [0, 20, 2625, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 3, 0):([37282, 0, 0, 7875, 0, 0, 0, 0])
 ([0, 0, 0, 0, 0, 0, 0, 0], [0, 20, 2625, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 17, 0):([0, 0, 0, 0, 0, 0, 0, 0])
 ([0, 0, 0, 0, 0, 0, 0, 0], [0, 20, 2625, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 322, 0):([0, 0, 0, 0, 0, 0, 0, 0])
 
-music_step(int[] mu_st, int[] mu_cu, int mu_g) {
-  for (int mu_c = 0; mu_c < 4; mu_c = mu_c + 1) {
-    music_chan_load(mu_st, mu_cu, mu_g, mu_c);
+music_step(int[] music_state, int[] music_cue_row, int music_global_step) {
+  for (int music_channel = 0; music_channel < 4; music_channel = music_channel + 1) {
+    music_channel_load(music_state, music_cue_row, music_global_step, music_channel);
   }
 } return void;
 ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], [0, 20, 2625, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 0):([31350,0,0,7875,0,0,0,0,0,0,0,0,0,0,0,0,3110,0,0,5250,0,0,0,0,2,0,0,4400,0,0,0,0,1])

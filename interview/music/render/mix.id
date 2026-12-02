@@ -2,31 +2,31 @@
 // (the noise channel uses cells 24 to 28), then the noise shift register in cell 32, seeded
 // with 1 because an all-zero register never moves.
 
-music_sample(int[] mu_st) {
-  int mu_sa = music_tone(mu_st, 0);
-  int mu_sb = music_tone(mu_st, 1);
-  int mu_sc = music_tone(mu_st, 2);
-} chain (int[] mu_st) {
-  int mu_sd = music_noise(mu_st) + mu_sa + mu_sb + mu_sc;
-} return int mu_sd;
+music_sample(int[] music_state) {
+  int music_first_tone = music_tone(music_state, 0);
+  int music_second_tone = music_tone(music_state, 1);
+  int music_third_tone = music_tone(music_state, 2);
+} chain (int[] music_state) {
+  int music_mixed_sample = music_noise(music_state) + music_first_tone + music_second_tone + music_third_tone;
+} return int music_mixed_sample;
 ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]):(0)
 ([20924,0,500,1000,256,1,256,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]):(24384)
 ([20924,0,500,1000,256,1,256,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,4400,256,0,0,0,1]):(40576)
 
-music_state_new(int mu_n) {
-  int[] mu_st = [];
-  for (int mu_j = 0; mu_j < mu_n + 1; mu_j = mu_j + 1) {
-    push(mu_st, (mu_j == mu_n));
+music_state_new(int music_state_new_register_cell) {
+  int[] music_state = [];
+  for (int music_index = 0; music_index < music_state_new_register_cell + 1; music_index = music_index + 1) {
+    push(music_state, (music_index == music_state_new_register_cell));
   }
-} return int[] mu_st;
+} return int[] music_state;
 (2):([0, 0, 1])
 (0):([1])
 
-music_fill(int[] mu_st, word mu_buf, int mu_pos, int mu_n) {
-  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
-    int music_x = music_sample(mu_st);
-    poke32(mu_buf + (mu_pos + mu_j) * 4, music_x);
+music_fill(int[] music_state, word music_buffer, int music_position, int music_sample_count) {
+  for (int music_index = 0; music_index < music_sample_count; music_index = music_index + 1) {
+    int music_x = music_sample(music_state);
+    poke32(music_buffer + (music_position + music_index) * 4, music_x);
   }
 } return void;
-given music_t_new(8) given music_t_set(0, 9) ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], (import mu_tb), 0, 8):() then music_t_live(1):(0)
-given music_t_new(8) ([20924,0,500,1000,256,1,256,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], (import mu_tb), 0, 8):() then music_t_live(8):(1)
+given music_test_buffer_new(8) given music_test_buffer_set(0, 9) ([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], (import music_test_buffer), 0, 8):() then music_test_buffer_live(1):(0)
+given music_test_buffer_new(8) ([20924,0,500,1000,256,1,256,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], (import music_test_buffer), 0, 8):() then music_test_buffer_live(8):(1)

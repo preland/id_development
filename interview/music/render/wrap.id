@@ -3,31 +3,31 @@
 // would have sounded had the loop come round. The mean is then removed so a loop does not
 // carry a constant offset into the speaker.
 
-music_wrap(word mu_buf, int mu_n, int music_tail) {
-  for (int mu_j = 0; mu_j < music_tail; mu_j = mu_j + 1) {
-    int mu_b = peek32s(mu_buf + (mu_n + mu_j) * 4);
-    poke32(mu_buf + mu_j * 4, peek32s(mu_buf + mu_j * 4) + mu_b);
+music_wrap(word music_buffer, int music_sample_count, int music_tail) {
+  for (int music_index = 0; music_index < music_tail; music_index = music_index + 1) {
+    int music_base_increment = peek32s(music_buffer + (music_sample_count + music_index) * 4);
+    poke32(music_buffer + music_index * 4, peek32s(music_buffer + music_index * 4) + music_base_increment);
   }
 } return int music_tail;
-given music_t_new(4) given music_t_set(0, 10) given music_t_set(2, 5) ((import mu_tb), 2, 2):(2) then music_t_at(0):(15)
-given music_t_new(4) given music_t_set(1, -3) given music_t_set(3, 4) ((import mu_tb), 2, 2):(2) then music_t_at(1):(1)
-given music_t_new(4) given music_t_set(0, 10) given music_t_set(2, 5) ((import mu_tb), 2, 0):(0) then music_t_at(0):(10)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 10) given music_test_buffer_set(2, 5) ((import music_test_buffer), 2, 2):(2) then music_test_buffer_at(0):(15)
+given music_test_buffer_new(4) given music_test_buffer_set(1, -3) given music_test_buffer_set(3, 4) ((import music_test_buffer), 2, 2):(2) then music_test_buffer_at(1):(1)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 10) given music_test_buffer_set(2, 5) ((import music_test_buffer), 2, 0):(0) then music_test_buffer_at(0):(10)
 
-music_mean(word mu_buf, int mu_n) {
-  word mu_acc = 0;
-  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
-    mu_acc = mu_acc + peek32s(mu_buf + mu_j * 4);
+music_mean(word music_buffer, int music_sample_count) {
+  word music_square_sum = 0;
+  for (int music_index = 0; music_index < music_sample_count; music_index = music_index + 1) {
+    music_square_sum = music_square_sum + peek32s(music_buffer + music_index * 4);
   }
-  int mu_m = mu_acc / mu_n;
-} return int mu_m;
-given music_t_new(4) given music_t_set(0, 10) given music_t_set(1, 20) given music_t_set(2, 30) given music_t_set(3, 40) ((import mu_tb), 4):(25)
-given music_t_new(4) given music_t_set(0, 0) given music_t_set(1, 0) given music_t_set(2, 0) given music_t_set(3, -8) ((import mu_tb), 4):(-2)
+  int music_midi_note = music_square_sum / music_sample_count;
+} return int music_midi_note;
+given music_test_buffer_new(4) given music_test_buffer_set(0, 10) given music_test_buffer_set(1, 20) given music_test_buffer_set(2, 30) given music_test_buffer_set(3, 40) ((import music_test_buffer), 4):(25)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 0) given music_test_buffer_set(1, 0) given music_test_buffer_set(2, 0) given music_test_buffer_set(3, -8) ((import music_test_buffer), 4):(-2)
 
-music_demean(word mu_buf, int mu_n) {
-  int mu_m = music_mean(mu_buf, mu_n);
-  for (int mu_j = 0; mu_j < mu_n; mu_j = mu_j + 1) {
-    poke32(mu_buf + mu_j * 4, peek32s(mu_buf + mu_j * 4) - mu_m);
+music_demean(word music_buffer, int music_sample_count) {
+  int music_midi_note = music_mean(music_buffer, music_sample_count);
+  for (int music_index = 0; music_index < music_sample_count; music_index = music_index + 1) {
+    poke32(music_buffer + music_index * 4, peek32s(music_buffer + music_index * 4) - music_midi_note);
   }
-} return int mu_m;
-given music_t_new(4) given music_t_set(0, 10) given music_t_set(1, 20) given music_t_set(2, 30) given music_t_set(3, 40) ((import mu_tb), 4):(25) then music_t_at(0):(-15)
-given music_t_new(4) given music_t_set(0, 0) given music_t_set(1, 0) given music_t_set(2, 0) given music_t_set(3, 8) ((import mu_tb), 4):(2) then music_t_at(3):(6)
+} return int music_midi_note;
+given music_test_buffer_new(4) given music_test_buffer_set(0, 10) given music_test_buffer_set(1, 20) given music_test_buffer_set(2, 30) given music_test_buffer_set(3, 40) ((import music_test_buffer), 4):(25) then music_test_buffer_at(0):(-15)
+given music_test_buffer_new(4) given music_test_buffer_set(0, 0) given music_test_buffer_set(1, 0) given music_test_buffer_set(2, 0) given music_test_buffer_set(3, 8) ((import music_test_buffer), 4):(2) then music_test_buffer_at(3):(6)

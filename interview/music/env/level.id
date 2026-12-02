@@ -3,23 +3,23 @@
 // stops with a click. Levels run 0 to 256.
 
 music_ramp(int music_x, int music_span) {
-  int mu_sp = fixed_point_maximum(music_span, 1);
-  int mu_cl = fixed_point_clamp(music_x, 0, mu_sp);
-  int mu_r = mu_cl * 256 / mu_sp;
-} return int mu_r;
+  int music_ramp_safe_span = fixed_point_maximum(music_span, 1);
+  int music_ramp_clamped_age = fixed_point_clamp(music_x, 0, music_ramp_safe_span);
+  int music_ramp_level = music_ramp_clamped_age * 256 / music_ramp_safe_span;
+} return int music_ramp_level;
 (0, 40):(0)
 (20, 40):(128)
 (100, 40):(256)
 (-5, 40):(0)
 
-music_env(int music_age, int mu_len, int mu_sus, int mu_dec) {
-  int mu_att = music_ramp(music_age, 40);
-  int mu_rel = music_ramp(mu_len - music_age, 200);
-  int music_fall = music_ramp(music_age, mu_dec);
-} chain (int music_age, int mu_len, int mu_sus, int mu_dec) {
-  int mu_lvl = 256 - (256 - mu_sus) * music_fall / 256;
-  int mu_e = mu_att * mu_lvl / 256 * mu_rel / 256;
-} return int mu_e;
+music_envelope(int music_age, int music_note_length, int music_sustain_level, int music_decay_time) {
+  int music_attack_level = music_ramp(music_age, 40);
+  int music_release_level = music_ramp(music_note_length - music_age, 200);
+  int music_fall = music_ramp(music_age, music_decay_time);
+} chain (int music_age, int music_note_length, int music_sustain_level, int music_decay_time) {
+  int music_decayed_level = 256 - (256 - music_sustain_level) * music_fall / 256;
+  int music_envelope_level = music_attack_level * music_decayed_level / 256 * music_release_level / 256;
+} return int music_envelope_level;
 (500, 1000, 128, 500):(128)
 (0, 1000, 128, 500):(0)
 (1000, 1000, 128, 500):(0)
