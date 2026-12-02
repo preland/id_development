@@ -748,7 +748,7 @@ its own `id_list_free` traps, so a double free is a trap there as for a list.
 The same free is used wherever a deep-owned value is given back: the exit and
 the replaced value of an owned local (`esc_free_fn`), a fresh call passed
 straight to a callee that neither keeps it nor may break it (`esc_tmp_fn`, so
-`bt_check(bt_make(d))` frees the whole tree), and a discarded fresh call
+`tree_check(tree_make(d))` frees the whole tree), and a discarded fresh call
 (`esc_free_of`).
 
 **What is not done.** A struct reached only through a name the function did
@@ -1185,7 +1185,7 @@ control that differs from the treatment in one property (the compiler):
   alternating rounds, and compare the output md5 with `bench/ref/c`. The
   benchmarks that gain are those that build a list in a function and use it in
   another. btrees frees every node of a tree through `idfr_Tree` and csv
-  frees the lines `str_split` made when `cv_run` returns (not each row's
+  frees the lines `str_split` made when `csv_run` returns (not each row's
   pieces, one of which `hash_map_put` keeps); strbuild frees nothing it did not
   before. Peak resident set is the column to read for btrees; for csv the
   garbage is freed at the exit of the function that made it, after the peak.

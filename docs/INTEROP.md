@@ -759,7 +759,7 @@ What is still awkward, all of it measured or hit while writing the two programs:
 2. No destructor. A function that returns early leaves the handle open, and process exit does not close it. For `gzFile` that loses data: a program that called `zh_gzputs` on a file from `zh_gzopen` and exited without `zh_gzclose` left a 0-byte file (`gzip -dc`: "unexpected end of file"). The generated shims do not register an `atexit` close.
 3. Errors and handles share `int`. -1 means "full table", "refused call" and "stale handle" in `sq.c`, and SQLite's own positive codes (100, 101, 1 to 26) run through the same returns, so each native needs its own written convention; `sq_errmsg(db)` is the reason channel, a global last-error native.
 4. Tables are fixed at compile time (16 connections, 256 statements; 64 per tag in `hdr2id` output), and "table full" looks like "stale handle".
-5. A handle protocol is verbose under the action limit: running one statement is open, prepare, bind each, step in a loop, finalize, close, and `sqq_go` needs three `chain` segments for one statement.
+5. A handle protocol is verbose under the action limit: running one statement is open, prepare, bind each, step in a loop, finalize, close, and `query_go` needs three `chain` segments for one statement.
 6. `sq_close` also finalizes the connection's statements and makes their handles stale; the same rule for gz files and streams has to be written for every library by hand.
 
 ### 4. Mapping gaps
@@ -840,7 +840,7 @@ What the heuristics cost: the buffer length comes from parameter names, so a lib
 * There is no `handle` type, no destructor and no way to attach one: the generation and kind bits and the lack of automatic release are all in C, once per backend, written by hand or generated.
 * Natives count against the 3-per-file and 3-per-directory limits, so the 183 natives `hdr2id` maps for SQLite are a tree three directories deep; the file names have to pass the numbered-copy rule (`compress`, `compress2` cannot be siblings), which the tool avoids by naming each file for its first native with a fixed suffix.
 * A shim needs the runtime's `IdList` layout and two exported symbols, none of which is documented as an interface; `fs.h` and `gfx.h` and `sq.c` each carry a copy.
-* The unique-function rule refused four test checkers of this work that differ from a checker `idstd` already has only in which export they read (`gz_t_src_len` and `gz_t_dst_len` against `idstd_exec_fixture_len_a`, `gz_t_src_text` against `idstd_fs_t_got`, `gz_t_head` against `idstd_fs_fixture_peek`), and two list-building helpers (`pl_args`, `wr_weak`) whose loops have the shape of others. A `then CHECK` function takes no parameters, so a case that wants "this file's size" cannot share one function between two files; it checks something else instead.
+* The unique-function rule refused four test checkers of this work that differ from a checker `idstd` already has only in which export they read (`gz_t_src_len` and `gz_t_dst_len` against `idstd_exec_fixture_len_a`, `gz_t_src_text` against `idstd_fs_t_got`, `gz_t_head` against `idstd_fs_fixture_peek`), and two list-building helpers (`play_arguments`, `wr_weak`) whose loops have the shape of others. A `then CHECK` function takes no parameters, so a case that wants "this file's size" cannot share one function between two files; it checks something else instead.
 * The action limit makes every C-API call sequence a chain; a test fixture that opens, prepares and steps is four segments.
 * `native` parameters are checked against the C prototype nowhere: a wrong `int` for `word` in a declaration compiles, links and corrupts a store address. `hdr2id` generates both sides from one source, which is the only protection there is today.
 * A `backend.id` is skipped by the glob `*.id` of any shell command that deletes or lists a project's files; a `rm gp/*.id` in a scratch copy removed it and the next build said "not in an attached backend", which is accurate and not obvious.
@@ -987,13 +987,13 @@ cases per function are therefore a cost in *lines* (section 2.1) and in
 author time, not in the loop.
 
 What the cases bought while writing six scripts: they found one real defect
-(`lt_feed` counted a malformed line under the empty key; the case "a log with a
+(`log_top_feed` counted a malformed line under the empty key; the case "a log with a
 junk line" went red) and eight mistakes in my own expectations (a tie order, an
 off-by-one position in a JSON literal, a wrong help line). They also cost: about
 20 per cent of the lines of every script are case lines (19 to 20 in all six),
 and where a script touches files or processes up to a fifth of its functions are
 fixtures that exist only so a case can set something up or read something back
-(`lt_t_tab`, 3 of 15 functions in (a); `rs_t_repo` and its helpers, 5 of 23 in
+(`log_top_test_tab`, 3 of 15 functions in (a); `repository_statistics_test_repository` and its helpers, 5 of 23 in
 (e)). A script that
 reads files needs a fixture for every file it reads.
 
@@ -1247,9 +1247,9 @@ Run, each with its result in this section's tables:
   still called `path_walk`). This is the one case in the new `idstd` code that
   was vacuous as first written.
 - six mutations in the scripts and in `idrun`, five red on the first run: the
-  size filter in (c) (`df_twice(...) = ["a","b","c"]`), `-m` in (f), the tie
-  rule in (e) (`rs_widest(...) = 2, expected 1`), the status test in (d)
-  (`jf_why([200, 0]) = "server answered 200"`), and `sed` put back to `cat` in
+  size filter in (c) (`duplicate_find_twice(...) = ["a","b","c"]`), `-m` in (f), the tie
+  rule in (e) (`repository_statistics_widest(...) = 2, expected 1`), the status test in (d)
+  (`json_fetch_why([200, 0]) = "server answered 200"`), and `sed` put back to `cat` in
   `idrun` (the `dr_file` case). The sixth, the unmatched bucket in (b), came
   back green because the mutant was **equivalent**: it swapped one constant for
   another with the same value (0), so no case could tell. It was redone with a
