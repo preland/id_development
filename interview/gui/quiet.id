@@ -1,26 +1,26 @@
 // Ends the music when the --gui window closes, so no pw-play child outlives the program. A killed child stays a zombie until it is waited on, so every kill is followed by a wait and a close.
 
-gui_sound_stop(int[] ga_st) {
-  if (ga_st[7] >= 0) {
-    gui_play_reap(ga_st[7]);
-    ga_st[7] = 0 - 1;
+gui_sound_stop(int[] gui_state) {
+  if (gui_state[7] >= 0) {
+    gui_play_reap(gui_state[7]);
+    gui_state[7] = 0 - 1;
   }
 } return void;
 
-gui_sound_wake(int[] ga_st, string ga_name, int ga_idx) {
-  int[] ga_mc = (import gui_mute);
-  int ga_same = ga_idx == ga_st[10];
-  if (ga_mc[1] == 0) {
-    int ga_made = gui_play_render(flow_dir_path("."));
-    ga_mc[1] = 1;
+gui_sound_wake(int[] gui_state, string gui_name, int gui_index) {
+  int[] gui_mute_cell = (import gui_mute);
+  int gui_same = gui_index == gui_state[10];
+  if (gui_mute_cell[1] == 0) {
+    int gui_made = gui_play_render(flow_dir_path("."));
+    gui_mute_cell[1] = 1;
   }
-} chain (int[] ga_st, string ga_name, int ga_idx) {
-  ga_st[7] = gui_sound_next(ga_st[7], ga_name, ga_same, flow_dir_path("."));
-  ga_st[10] = ga_idx;
+} chain (int[] gui_state, string gui_name, int gui_index) {
+  gui_state[7] = gui_sound_next(gui_state[7], gui_name, gui_same, flow_dir_path("."));
+  gui_state[10] = gui_index;
 } return void;
 
-gui_play_reap(int gq_h) {
-  process_kill(gq_h);
-  process_wait(gq_h, 1000);
-  process_close(gq_h);
+gui_play_reap(int gui_reaped_handle) {
+  process_kill(gui_reaped_handle);
+  process_wait(gui_reaped_handle, 1000);
+  process_close(gui_reaped_handle);
 } return void;

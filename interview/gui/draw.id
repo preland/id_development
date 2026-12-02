@@ -2,39 +2,39 @@
 // faded and slid by the transition clock. State cells: 0 screen, 1 ms on it, 2 screen leaving to (-1
 // for none), 3 ms spent leaving, 4 last ticks, 5 quit.
 
-gui_paint_screen(int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int ga_left, int ga_total) {
+gui_paint_screen(int gui_screen_number, int gui_seed, int gui_elapsed, int gui_offset_column, int gui_opacity, int gui_time_left, int gui_total) {
   surface_fill_rectangle(0, 0, 640, 400, gui_pix_slot(0));
-  if (ga_screen == 0) {
-    screen_title_draw(ga_ox, ga_a);
+  if (gui_screen_number == 0) {
+    screen_title_draw(gui_offset_column, gui_opacity);
   }
-  if (ga_screen == 1) {
-    screen_post_draw(ga_seed, ga_ms, ga_ox, ga_a);
+  if (gui_screen_number == 1) {
+    screen_post_draw(gui_seed, gui_elapsed, gui_offset_column, gui_opacity);
   }
-} chain (int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int ga_left, int ga_total) {
-  if (ga_screen == 4) {
-    screen_review_draw(ga_ox, ga_a);
+} chain (int gui_screen_number, int gui_seed, int gui_elapsed, int gui_offset_column, int gui_opacity, int gui_time_left, int gui_total) {
+  if (gui_screen_number == 4) {
+    screen_review_draw(gui_offset_column, gui_opacity);
   }
-  if (ga_screen == 5) {
-    screen_grade_frame(ga_ms);
+  if (gui_screen_number == 5) {
+    screen_grade_frame(gui_elapsed);
     screen_offline_mark(40, 656, "OFFLINE PRACTICE: NOT A REAL GRADE");
   }
-  if (ga_screen == 2) {
-    screen_prep_draw(ga_seed, ga_left, ga_total, 180 + ga_ox, 250);
+  if (gui_screen_number == 2) {
+    screen_prep_draw(gui_seed, gui_time_left, gui_total, 180 + gui_offset_column, 250);
   }
-} chain (int ga_screen, int ga_seed, int ga_ms, int ga_ox, int ga_a, int ga_left, int ga_total) {
+} chain (int gui_screen_number, int gui_seed, int gui_elapsed, int gui_offset_column, int gui_opacity, int gui_time_left, int gui_total) {
   gui_mute_draw();
   gui_theme_draw();
-  if (ga_screen == 6) {
-    screen_oops_draw(ga_ox, ga_a);
+  if (gui_screen_number == 6) {
+    screen_oops_draw(gui_offset_column, gui_opacity);
   }
 } return void;
 
-gui_frame_paint(int[] ga_st, int ga_seed) {
-  int ga_ex = ga_st[2] >= 0;
-  int ga_ms = ga_st[1] + ga_ex * (ga_st[3] - ga_st[1]);
-  int ga_a = gui_alpha(ga_ex, ga_ms);
-} chain (int[] ga_st, int ga_seed) {
-  int ga_ox = gui_offset(ga_ex, ga_ms);
-  gui_paint_screen(ga_st[0], ga_seed, ga_st[1] + ga_ex * 10000, ga_ox, ga_a, ga_st[6], ga_st[9]);
-  gui_saved_draw(ga_st);
+gui_frame_paint(int[] gui_state, int gui_seed) {
+  int gui_exiting = gui_state[2] >= 0;
+  int gui_elapsed = gui_state[1] + gui_exiting * (gui_state[3] - gui_state[1]);
+  int gui_opacity = gui_alpha(gui_exiting, gui_elapsed);
+} chain (int[] gui_state, int gui_seed) {
+  int gui_offset_column = gui_offset(gui_exiting, gui_elapsed);
+  gui_paint_screen(gui_state[0], gui_seed, gui_state[1] + gui_exiting * 10000, gui_offset_column, gui_opacity, gui_state[6], gui_state[9]);
+  gui_saved_draw(gui_state);
 } return void;

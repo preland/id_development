@@ -4,12 +4,12 @@
 // On screen 5 the left argument is 1 for a HIRE verdict (state cell 6 holds it there) and anything else for NO HIRE.
 
 gui_play_pick(int gui_play_pick_screen, int gui_play_pick_left) {
-  int gm_i = fixed_point_clamp(gui_play_pick_screen, 0, 3);
-  gm_i = gm_i + gm_i / 3 + (gm_i == 2) * (gui_play_pick_left <= 60000);
-  int gm_s = fixed_point_clamp(gui_play_pick_screen, 3, 5);
+  int gui_music_index = fixed_point_clamp(gui_play_pick_screen, 0, 3);
+  gui_music_index = gui_music_index + gui_music_index / 3 + (gui_music_index == 2) * (gui_play_pick_left <= 60000);
+  int gui_music_screen = fixed_point_clamp(gui_play_pick_screen, 3, 5);
 } chain (int gui_play_pick_screen, int gui_play_pick_left) {
-  gm_i = gm_i + (gm_s - 3) + (gm_s == 5) * (gui_play_pick_left != 1);
-  string gui_play_pick_name = (import music_names)[gm_i];
+  gui_music_index = gui_music_index + (gui_music_screen - 3) + (gui_music_screen == 5) * (gui_play_pick_left != 1);
+  string gui_play_pick_name = (import music_names)[gui_music_index];
 } return string gui_play_pick_name;
 (0, 0):("title")
 (1, 5):("posting")
@@ -22,22 +22,22 @@ gui_play_pick(int gui_play_pick_screen, int gui_play_pick_left) {
 (5, 0):("nohire")
 (9, 10):("nohire")
 
-gui_play_cue(int gm_h, string gui_play_cue_name, string gm_dir) {
-  if (gm_h >= 0) {
-    gui_play_reap(gm_h);
+gui_play_cue(int gui_process_handle, string gui_play_cue_name, string gui_music_directory) {
+  if (gui_process_handle >= 0) {
+    gui_play_reap(gui_process_handle);
   }
-  int gui_play_cue_new = process_spawn_tied("pw-play\n" + gm_dir + "/" + gui_play_cue_name + ".wav\n");
+  int gui_play_cue_new = process_spawn_tied("pw-play\n" + gui_music_directory + "/" + gui_play_cue_name + ".wav\n");
 } return int gui_play_cue_new;
 
-gui_play_tick(int gm_h, string gui_play_tick_name, string gm_dir) {
-  int gm_r = 0;
-  if (gm_h >= 0) {
-    gm_r = process_wait(gm_h, 0);
+gui_play_tick(int gui_process_handle, string gui_play_tick_name, string gui_music_directory) {
+  int gui_wait = 0;
+  if (gui_process_handle >= 0) {
+    gui_wait = process_wait(gui_process_handle, 0);
   }
   int gui_play_tick_loops = list_string_index((import music_names), gui_play_tick_name) <= 4;
-} chain (int gm_h, string gui_play_tick_name, string gm_dir) {
-  if (gm_r != -1 && gui_play_tick_loops == 1) {
-    process_close(gm_h);
-    gm_h = gui_play_cue(-1, gui_play_tick_name, gm_dir);
+} chain (int gui_process_handle, string gui_play_tick_name, string gui_music_directory) {
+  if (gui_wait != -1 && gui_play_tick_loops == 1) {
+    process_close(gui_process_handle);
+    gui_process_handle = gui_play_cue(-1, gui_play_tick_name, gui_music_directory);
   }
-} return int gm_h;
+} return int gui_process_handle;

@@ -2,21 +2,21 @@
 // are 32-bit) and only while the preparation screen is showing and not already leaving; at zero it
 // starts the slide to the interview screen exactly as Enter does. State cell 6 is the ms left.
 
-gui_left_after(int ga_left, int ga_dt, int ga_on) {
-  int ga_next = ga_left - ga_on * fixed_point_minimum(ga_dt, ga_left);
+gui_left_after(int gui_time_left, int gui_delta_time, int ga_on) {
+  int ga_next = gui_time_left - ga_on * fixed_point_minimum(gui_delta_time, gui_time_left);
 } return int ga_next;
 (1000, 300, 1):(700)
 (1000, 300, 0):(1000)
 (200, 300, 1):(0)
 (0, 50, 1):(0)
 
-gui_timer_count(int[] ga_st, int ga_dt) {
-  int ga_on = (ga_st[0] == 2) && (ga_st[2] < 0);
-  ga_st[6] = gui_left_after(ga_st[6], ga_dt, ga_on);
-  int ga_zero = ga_st[6] <= 0;
-} chain (int[] ga_st, int ga_dt) {
-  ga_st[12] = gui_left_after(ga_st[12], ga_dt, 1);
-  if (ga_on == 1 && ga_zero == 1) {
-    gui_go(ga_st);
+gui_timer_count(int[] gui_state, int gui_delta_time) {
+  int ga_on = (gui_state[0] == 2) && (gui_state[2] < 0);
+  gui_state[6] = gui_left_after(gui_state[6], gui_delta_time, ga_on);
+  int gui_zero = gui_state[6] <= 0;
+} chain (int[] gui_state, int gui_delta_time) {
+  gui_state[12] = gui_left_after(gui_state[12], gui_delta_time, 1);
+  if (ga_on == 1 && gui_zero == 1) {
+    gui_go(gui_state);
   }
 } return void;

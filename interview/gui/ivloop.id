@@ -2,32 +2,32 @@
 // second one), and the autoplay level answers every question it is listening for. Starting the result screen
 // keeps the report and transcript where Save transcript can find them.
 
-gv_iv_loop(int[] ga_st, string ga_system) {
-  screen_interview_begin(ga_system, ticks());
-  int ga_closed = 0;
-  while (ga_closed == 0 && (import screen_interview_state)[3] == 0) {
-    ga_closed = screen_interview_tick();
-    gv_iv_auto(ga_st);
-    gui_sound_frame(ga_st);
+gui_interview_loop(int[] gui_state, string gui_system) {
+  screen_interview_begin(gui_system, ticks());
+  int gui_closed = 0;
+  while (gui_closed == 0 && (import screen_interview_state)[3] == 0) {
+    gui_closed = screen_interview_tick();
+    gui_interview_auto(gui_state);
+    gui_sound_frame(gui_state);
   }
-} chain (int[] ga_st, string ga_system) {
-  int ga_result = (import screen_interview_state)[3] + 9 * ga_closed;
-} return int ga_result;
+} chain (int[] gui_state, string gui_system) {
+  int gui_result = (import screen_interview_state)[3] + 9 * gui_closed;
+} return int gui_result;
 
-gv_iv_auto(int[] ga_st) {
-  int[] ga_cells = (import screen_interview_state);
-  string[] ga_slots = (import screen_interview_text);
-  if (ga_st[13] > 0 && ga_cells[1] == 1) {
-    ga_slots[1] = "I would start from the requirements, build a small version first, and measure it before shipping.";
+gui_interview_auto(int[] gui_state) {
+  int[] gui_cells = (import screen_interview_state);
+  string[] gui_slots = (import screen_interview_text);
+  if (gui_state[13] > 0 && gui_cells[1] == 1) {
+    gui_slots[1] = "I would start from the requirements, build a small version first, and measure it before shipping.";
     screen_interview_send();
   }
 } return void;
 
-gui_result_begin(int[] ga_st, string ga_report, string ga_log) {
-  export string[] gv_rep = [ga_report, ga_log];
-  screen_grade_load(ga_report, 0);
-  ga_st[6] = screen_grade_hire(ga_report);
-} chain (int[] ga_st, string ga_report, string ga_log) {
-  ga_st[0] = 5;
-  ga_st[1] = 0;
+gui_result_begin(int[] gui_state, string gui_report, string gui_log) {
+  export string[] gui_report_pair = [gui_report, gui_log];
+  screen_grade_load(gui_report, 0);
+  gui_state[6] = screen_grade_hire(gui_report);
+} chain (int[] gui_state, string gui_report, string gui_log) {
+  gui_state[0] = 5;
+  gui_state[1] = 0;
 } return void;

@@ -1,40 +1,40 @@
 // The nearest-neighbour upscale: screens draw on a 640x400 surface and every pixel becomes an s x s block of a
-// dw-wide surface, s and the offset of the picture inside it coming from gx_frame (scale, left, top). That is
+// dw-wide surface, s and the offset of the picture inside it coming from gui_pix_frame (scale, left, top). That is
 // what makes the strokes chunky: nothing is ever drawn finer than a logical pixel. The destination keeps the
 // width of the window it is presented into, because a buffer read at another stride comes out sheared.
 // Walking the source once keeps the work linear in source pixels (256000), s*s stores each.
 
-gui_pix_dest_index(int gx_i, int gx_dw, int[] gx_frame) {
-  int gx_sy = gx_i / 640;
-  int gx_sx = gx_i % 640;
-  int gx_d = (gx_frame[2] + gx_sy * gx_frame[0]) * gx_dw + gx_frame[1] + gx_sx * gx_frame[0];
+gui_pix_destination_index(int gui_pix_index, int gui_pix_destination_width, int[] gui_pix_frame) {
+  int gui_pix_source_row = gui_pix_index / 640;
+  int gui_pix_source_column = gui_pix_index % 640;
+  int gx_d = (gui_pix_frame[2] + gui_pix_source_row * gui_pix_frame[0]) * gui_pix_destination_width + gui_pix_frame[1] + gui_pix_source_column * gui_pix_frame[0];
 } return int gx_d;
 (0, 1280, [2, 0, 0]):(0)
 (641, 1280, [2, 0, 0]):(2562)
 (639, 1280, [2, 0, 0]):(1278)
 (1, 1000, [3, 10, 20]):(20013)
 
-gui_pix_stamp(int[] gui_pix_stamp_big, int gx_d, int gx_dw, int gui_pix_stamp_step, int gui_pix_stamp_pixel) {
-  int gx_r = 0;
-  while (gx_r < gui_pix_stamp_step) {
-    int gx_c = 0;
-    while (gx_c < gui_pix_stamp_step) {
-      integer_list_set(gui_pix_stamp_big, gx_d + gx_r * gx_dw + gx_c, gui_pix_stamp_pixel);
-      gx_c = gx_c + 1;
+gui_pix_stamp(int[] gui_pix_stamp_big, int gx_d, int gui_pix_destination_width, int gui_pix_stamp_step, int gui_pix_stamp_pixel) {
+  int gui_pix_stamp_row = 0;
+  while (gui_pix_stamp_row < gui_pix_stamp_step) {
+    int gui_pix_stamp_column = 0;
+    while (gui_pix_stamp_column < gui_pix_stamp_step) {
+      integer_list_set(gui_pix_stamp_big, gx_d + gui_pix_stamp_row * gui_pix_destination_width + gui_pix_stamp_column, gui_pix_stamp_pixel);
+      gui_pix_stamp_column = gui_pix_stamp_column + 1;
     }
-    gx_r = gx_r + 1;
+    gui_pix_stamp_row = gui_pix_stamp_row + 1;
   }
 } return void;
 
-gui_pix_present(int[] gui_pix_present_small, int[] gui_pix_present_big, int gx_dw, int[] gui_pix_present_frame) {
-  int gx_cols = fixed_point_minimum(640, (gx_dw - gui_pix_present_frame[1]) / gui_pix_present_frame[0]);
-  int gui_pix_present_rows = fixed_point_minimum(400, (len(gui_pix_present_big) / gx_dw - gui_pix_present_frame[2]) / gui_pix_present_frame[0]);
-  int gx_i = 0;
-} chain (int[] gui_pix_present_small, int[] gui_pix_present_big, int gx_dw, int[] gui_pix_present_frame) {
-  while (gx_i < len(gui_pix_present_small)) {
-    if (gx_i % 640 < gx_cols && gx_i / 640 < gui_pix_present_rows) {
-      gui_pix_stamp(gui_pix_present_big, gui_pix_dest_index(gx_i, gx_dw, gui_pix_present_frame), gx_dw, gui_pix_present_frame[0], gui_pix_present_small[gx_i]);
+gui_pix_present(int[] gui_pix_present_small, int[] gui_pix_present_big, int gui_pix_destination_width, int[] gui_pix_present_frame) {
+  int gui_pix_columns = fixed_point_minimum(640, (gui_pix_destination_width - gui_pix_present_frame[1]) / gui_pix_present_frame[0]);
+  int gui_pix_present_rows = fixed_point_minimum(400, (len(gui_pix_present_big) / gui_pix_destination_width - gui_pix_present_frame[2]) / gui_pix_present_frame[0]);
+  int gui_pix_index = 0;
+} chain (int[] gui_pix_present_small, int[] gui_pix_present_big, int gui_pix_destination_width, int[] gui_pix_present_frame) {
+  while (gui_pix_index < len(gui_pix_present_small)) {
+    if (gui_pix_index % 640 < gui_pix_columns && gui_pix_index / 640 < gui_pix_present_rows) {
+      gui_pix_stamp(gui_pix_present_big, gui_pix_destination_index(gui_pix_index, gui_pix_destination_width, gui_pix_present_frame), gui_pix_destination_width, gui_pix_present_frame[0], gui_pix_present_small[gui_pix_index]);
     }
-    gx_i = gx_i + 1;
+    gui_pix_index = gui_pix_index + 1;
   }
 } return void;

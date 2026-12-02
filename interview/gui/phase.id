@@ -2,35 +2,35 @@
 // until the interview ends; screen 4 shows one "Reviewing" frame, makes the same grader call the CLI makes
 // (flow_grade) and moves to the result screen 5. A closed window quits; a failed interviewer starts over.
 
-gui_phase(int[] ga_st) {
-  if (ga_st[0] == 3 && ga_st[2] < 0) {
-    gui_interview(ga_st);
+gui_phase(int[] gui_state) {
+  if (gui_state[0] == 3 && gui_state[2] < 0) {
+    gui_interview(gui_state);
   }
 } return void;
 
-gui_interview(int[] ga_st) {
-  string ga_system = flow_interviewer_prompt(job_brief(ga_st[11]));
-  int ga_code = gv_iv_loop(ga_st, ga_system);
-  if (ga_code >= 9) {
-    ga_st[5] = 1;
+gui_interview(int[] gui_state) {
+  string gui_system = flow_interviewer_prompt(job_brief(gui_state[11]));
+  int gui_code = gui_interview_loop(gui_state, gui_system);
+  if (gui_code >= 9) {
+    gui_state[5] = 1;
   }
-} chain (int[] ga_st) {
-  if (ga_code == 2) {
-    gui_oops_go(ga_st, (import screen_interview_text)[0], 0);
+} chain (int[] gui_state) {
+  if (gui_code == 2) {
+    gui_oops_go(gui_state, (import screen_interview_text)[0], 0);
   }
-  if (ga_code == 1) {
-    gui_grade(ga_st);
+  if (gui_code == 1) {
+    gui_grade(gui_state);
   }
 } return void;
 
-gui_grade(int[] ga_st) {
-  ga_st[0] = 4;
-  ga_st[1] = 0;
-  gui_frame(ga_st, ga_st[11]);
-} chain (int[] ga_st) {
-  string ga_prompt = flow_grader_prompt(job_brief(ga_st[11]));
-  string ga_log = flow_transcript((import screen_interview_transcript));
-  string ga_report = ai_ask(ga_prompt, [ga_log], "medium", 4096);
-} chain (int[] ga_st) {
-  gui_graded(ga_st, ga_report, ga_log);
+gui_grade(int[] gui_state) {
+  gui_state[0] = 4;
+  gui_state[1] = 0;
+  gui_frame(gui_state, gui_state[11]);
+} chain (int[] gui_state) {
+  string gui_prompt = flow_grader_prompt(job_brief(gui_state[11]));
+  string gui_log = flow_transcript((import screen_interview_transcript));
+  string gui_report = ai_ask(gui_prompt, [gui_log], "medium", 4096);
+} chain (int[] gui_state) {
+  gui_graded(gui_state, gui_report, gui_log);
 } return void;

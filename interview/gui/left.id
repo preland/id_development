@@ -2,39 +2,39 @@
 // first (stagger index 0); the rows are one function per row so the loop body stays a call. The face
 // is 16 design pixels per glyph, so names are cut to what the row can hold and the chips take two rows.
 
-screen_post_left(int screen_post_left_seed, int ga_ms, int screen_post_left_ox, int ga_a) {
-  int ga_p = gui_stagger(0, ga_ms);
-  int ga_ly = 96 + gui_slide(ga_p, 8);
-  int ga_ca = ga_a * ga_p / 1000;
-} chain (int screen_post_left_seed, int ga_ms, int screen_post_left_ox, int ga_a) {
+screen_post_left(int screen_post_left_seed, int gui_elapsed, int screen_post_left_ox, int gui_opacity) {
+  int gui_progress = gui_stagger(0, gui_elapsed);
+  int gui_card_row = 96 + gui_slide(gui_progress, 8);
+  int gui_faded_opacity = gui_opacity * gui_progress / 1000;
+} chain (int screen_post_left_seed, int gui_elapsed, int screen_post_left_ox, int gui_opacity) {
   int ga_n = job_count(screen_post_left_seed, 5, 2);
-  int ga_lx = 64 + screen_post_left_ox;
-  gui_box(ga_lx, ga_ly, 720, 238 + 76 * ga_n, gui_pix_slot(1), gui_pix_slot(7), ga_ca);
-} chain (int screen_post_left_seed, int ga_ms, int screen_post_left_ox, int ga_a) {
-  gv_iconbox(ga_lx + 32, ga_ly + 32, 56, 5, ga_ca);
-  gui_text_alpha(ga_lx + 104, ga_ly + 36, job_title(screen_post_left_seed), 16, gui_pix_slot(4), ga_ca);
-  gui_text_alpha(ga_lx + 104, ga_ly + 68, job_company(screen_post_left_seed), 16, gui_pix_slot(5), ga_ca);
-} chain (int screen_post_left_seed, int ga_ms, int screen_post_left_ox, int ga_a) {
-  int ga_cx = gui_chip(ga_lx + 32, ga_ly + 116, job_industry(screen_post_left_seed), ga_ca);
-  int screen_post_left_level_chip = gui_chip(ga_cx, ga_ly + 116, job_level_name(screen_post_left_seed), ga_ca);
-  int ga_lc = gui_chip(ga_lx + 32, ga_ly + 156, job_location(screen_post_left_seed), ga_ca);
-} chain (int screen_post_left_seed, int ga_ms, int screen_post_left_ox, int ga_a) {
-  screen_post_rows(screen_post_left_seed, ga_lx + 32, ga_ly + 216, ga_ca, ga_n);
+  int gui_card_column = 64 + screen_post_left_ox;
+  gui_box(gui_card_column, gui_card_row, 720, 238 + 76 * ga_n, gui_pix_slot(1), gui_pix_slot(7), gui_faded_opacity);
+} chain (int screen_post_left_seed, int gui_elapsed, int screen_post_left_ox, int gui_opacity) {
+  gui_icon_box(gui_card_column + 32, gui_card_row + 32, 56, 5, gui_faded_opacity);
+  gui_text_alpha(gui_card_column + 104, gui_card_row + 36, job_title(screen_post_left_seed), 16, gui_pix_slot(4), gui_faded_opacity);
+  gui_text_alpha(gui_card_column + 104, gui_card_row + 68, job_company(screen_post_left_seed), 16, gui_pix_slot(5), gui_faded_opacity);
+} chain (int screen_post_left_seed, int gui_elapsed, int screen_post_left_ox, int gui_opacity) {
+  int gui_chip_end = gui_chip(gui_card_column + 32, gui_card_row + 116, job_industry(screen_post_left_seed), gui_faded_opacity);
+  int screen_post_left_level_chip = gui_chip(gui_chip_end, gui_card_row + 116, job_level_name(screen_post_left_seed), gui_faded_opacity);
+  int gui_location_end = gui_chip(gui_card_column + 32, gui_card_row + 156, job_location(screen_post_left_seed), gui_faded_opacity);
+} chain (int screen_post_left_seed, int gui_elapsed, int screen_post_left_ox, int gui_opacity) {
+  screen_post_rows(screen_post_left_seed, gui_card_column + 32, gui_card_row + 216, gui_faded_opacity, ga_n);
 } return void;
 
-screen_post_rows(int screen_post_rows_seed, int ga_x, int ga_y, int ga_a, int ga_n) {
-  int ga_k = 0;
-  while (ga_k < ga_n) {
-    screen_post_row(screen_post_rows_seed, ga_x, ga_y + 76 * ga_k, ga_a, ga_k);
-    ga_k = ga_k + 1;
+screen_post_rows(int screen_post_rows_seed, int gui_column, int gui_row, int gui_opacity, int ga_n) {
+  int gui_requirement_index = 0;
+  while (gui_requirement_index < ga_n) {
+    screen_post_row(screen_post_rows_seed, gui_column, gui_row + 76 * gui_requirement_index, gui_opacity, gui_requirement_index);
+    gui_requirement_index = gui_requirement_index + 1;
   }
 } return void;
 
-screen_post_row(int screen_post_row_seed, int ga_x, int ga_y, int ga_a, int ga_k) {
-  gv_iconbox(ga_x, ga_y, 40, 6, ga_a);
-  string screen_post_row_name = gui_fit(job_requirement_name(screen_post_row_seed, ga_k), 37);
-  gui_text_alpha(ga_x + 56, ga_y + 2, screen_post_row_name, 16, gui_pix_slot(4), ga_a);
-} chain (int screen_post_row_seed, int ga_x, int ga_y, int ga_a, int ga_k) {
-  string screen_post_row_years = "" + job_requirement_years(screen_post_row_seed, ga_k) + "+ years";
-  gui_text_alpha(ga_x + 56, ga_y + 24, screen_post_row_years, 16, gui_pix_slot(2), ga_a);
+screen_post_row(int screen_post_row_seed, int gui_column, int gui_row, int gui_opacity, int gui_requirement_index) {
+  gui_icon_box(gui_column, gui_row, 40, 6, gui_opacity);
+  string screen_post_row_name = gui_fit(job_requirement_name(screen_post_row_seed, gui_requirement_index), 37);
+  gui_text_alpha(gui_column + 56, gui_row + 2, screen_post_row_name, 16, gui_pix_slot(4), gui_opacity);
+} chain (int screen_post_row_seed, int gui_column, int gui_row, int gui_opacity, int gui_requirement_index) {
+  string screen_post_row_years = "" + job_requirement_years(screen_post_row_seed, gui_requirement_index) + "+ years";
+  gui_text_alpha(gui_column + 56, gui_row + 24, screen_post_row_years, 16, gui_pix_slot(2), gui_opacity);
 } return void;

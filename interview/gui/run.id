@@ -4,53 +4,53 @@
 // 11 the job seed, 12 ms left of the Saved note, 13 autoplay level (ID_INTERVIEW_AUTOPLAY 1 or 2), 14 last screen reported.
 // Screens: 0 title, 1 posting, 2 prep, 3 interview, 4 reviewing, 5 result; 3 and 4 block inside gui_phase.
 
-gui_run(int ga_seed, int ga_total, int ga_mute) {
+gui_run(int gui_seed, int gui_total, int gui_muted) {
   gui_ui_open();
-  int ga_ok = graphics_open(gui_pix_size("ID_INTERVIEW_WIDTH", 1280), gui_pix_size("ID_INTERVIEW_HEIGHT", 800), "Interview");
+  int gui_ok = graphics_open(gui_pix_size("ID_INTERVIEW_WIDTH", 1280), gui_pix_size("ID_INTERVIEW_HEIGHT", 800), "Interview");
   gui_mode_begin();
-} chain (int ga_seed, int ga_total, int ga_mute) {
-  int ga_made = gui_sound_start(ga_mute);
-  int[] ga_st = [0, 0, 0 - 1, 0, ticks(), 0, ga_total, 0 - 1, ga_mute, ga_total, 0 - 1, ga_seed, 0, to_int(environment_text("ID_INTERVIEW_AUTOPLAY")), 0 - 1, 0 - 1];
-  while (ga_ok == 1 && ga_st[5] == 0) {
-    gui_frame(ga_st, ga_st[11]);
-    gui_phase(ga_st);
+} chain (int gui_seed, int gui_total, int gui_muted) {
+  int gui_made = gui_sound_start(gui_muted);
+  int[] gui_state = [0, 0, 0 - 1, 0, ticks(), 0, gui_total, 0 - 1, gui_muted, gui_total, 0 - 1, gui_seed, 0, to_int(environment_text("ID_INTERVIEW_AUTOPLAY")), 0 - 1, 0 - 1];
+  while (gui_ok == 1 && gui_state[5] == 0) {
+    gui_frame(gui_state, gui_state[11]);
+    gui_phase(gui_state);
   }
-} chain (int ga_seed, int ga_total, int ga_mute) {
-  int ga_status = 1 - ga_ok;
-  int ga_shut = graphics_close();
-  gui_sound_stop(ga_st);
-} chain (int ga_seed, int ga_total, int ga_mute) {
-  gv_sfx_stop();
-  if (ga_ok == 0) {
+} chain (int gui_seed, int gui_total, int gui_muted) {
+  int gui_status = 1 - gui_ok;
+  int gui_shut = graphics_close();
+  gui_sound_stop(gui_state);
+} chain (int gui_seed, int gui_total, int gui_muted) {
+  gui_sound_effect_stop();
+  if (gui_ok == 0) {
     eprint("interview gui: no window could be opened; run it where a display is (DISPLAY or WAYLAND_DISPLAY), or use --gui-shot N FILE.ppm");
   }
-} return int ga_status;
+} return int gui_status;
 
-gui_frame(int[] ga_st, int ga_seed) {
-  int ga_now = ticks();
-  int ga_dt = gui_dt(ga_now, ga_st[4]);
-  gui_events(ga_st);
-} chain (int[] ga_st, int ga_seed) {
-  gui_tick(ga_st, ga_dt);
-  ga_st[4] = ga_now;
-  gui_timer_count(ga_st, ga_dt);
-} chain (int[] ga_st, int ga_seed) {
-  gui_sound_frame(ga_st);
-  gui_frame_paint(ga_st, ga_seed);
-  int ga_shown = gui_pix_show();
-} chain (int[] ga_st, int ga_seed) {
+gui_frame(int[] gui_state, int gui_seed) {
+  int gui_now_ticks = ticks();
+  int gui_delta_time = gui_frame_delta(gui_now_ticks, gui_state[4]);
+  gui_events(gui_state);
+} chain (int[] gui_state, int gui_seed) {
+  gui_tick(gui_state, gui_delta_time);
+  gui_state[4] = gui_now_ticks;
+  gui_timer_count(gui_state, gui_delta_time);
+} chain (int[] gui_state, int gui_seed) {
+  gui_sound_frame(gui_state);
+  gui_frame_paint(gui_state, gui_seed);
+  int gui_shown = gui_pix_show();
+} chain (int[] gui_state, int gui_seed) {
   sleep_ms(10);
-  gui_auto(ga_st);
+  gui_auto(gui_state);
 } return void;
 
-gui_tick(int[] ga_st, int ga_dt) {
-  ga_st[1] = ga_st[1] + ga_dt;
-  if (ga_st[2] >= 0) {
-    ga_st[3] = ga_st[3] + ga_dt;
+gui_tick(int[] gui_state, int gui_delta_time) {
+  gui_state[1] = gui_state[1] + gui_delta_time;
+  if (gui_state[2] >= 0) {
+    gui_state[3] = gui_state[3] + gui_delta_time;
   }
-  if (ga_st[2] >= 0 && ga_st[3] >= 200) {
-    ga_st[0] = ga_st[2];
-    ga_st[1] = 0;
-    ga_st[2] = 0 - 1;
+  if (gui_state[2] >= 0 && gui_state[3] >= 200) {
+    gui_state[0] = gui_state[2];
+    gui_state[1] = 0;
+    gui_state[2] = 0 - 1;
   }
 } return void;

@@ -1,24 +1,24 @@
 // The chunky arc of the preparation ring: 8 by 8 logical pixel blocks laid along a circle of radius 65 at
 // 6 degree steps, so neighbours overlap into one thick stepped band. Coordinates are logical (640x400).
 
-screen_prep_dot(int gp_cx, int gp_cy, int gp_deg, int screen_prep_dot_color) {
-  int gp_a = fixed_point_minimum(gp_deg, 360);
-  int gp_x = screen_prep_arc_x(gp_cx, 65, gp_a);
-  int gp_y = screen_prep_arc_y(gp_cy, 65, gp_a);
-} chain (int gp_cx, int gp_cy, int gp_deg, int screen_prep_dot_color) {
-  surface_fill_rectangle(gp_x - 4, gp_y - 4, 8, 8, screen_prep_dot_color);
+screen_prep_dot(int gui_center_column, int gui_center_row, int gui_degrees, int screen_prep_dot_color) {
+  int gui_angle = fixed_point_minimum(gui_degrees, 360);
+  int gui_prep_column = screen_prep_arc_x(gui_center_column, 65, gui_angle);
+  int gui_prep_row = screen_prep_arc_y(gui_center_row, 65, gui_angle);
+} chain (int gui_center_column, int gui_center_row, int gui_degrees, int screen_prep_dot_color) {
+  surface_fill_rectangle(gui_prep_column - 4, gui_prep_row - 4, 8, 8, screen_prep_dot_color);
 } return void;
 given screen_prep_fixture {
   (150, 150, 0, 255):() then (import surface_pixels)[25650]:(255)
   (150, 150, 90, 255):() then (import surface_pixels)[45215]:(255)
 }
 
-screen_prep_arc(int gp_cx, int gp_cy, int screen_prep_arc_from, int screen_prep_arc_color) {
-  int gp_n = screen_prep_steps(screen_prep_arc_from);
-  int gp_k = 0;
-  while (gp_k < gp_n) {
-    screen_prep_dot(gp_cx, gp_cy, screen_prep_arc_from + gp_k * 6, screen_prep_arc_color);
-    gp_k = gp_k + 1;
+screen_prep_arc(int gui_center_column, int gui_center_row, int screen_prep_arc_from, int screen_prep_arc_color) {
+  int gui_prep_count = screen_prep_steps(screen_prep_arc_from);
+  int gui_prep_index = 0;
+  while (gui_prep_index < gui_prep_count) {
+    screen_prep_dot(gui_center_column, gui_center_row, screen_prep_arc_from + gui_prep_index * 6, screen_prep_arc_color);
+    gui_prep_index = gui_prep_index + 1;
   }
 } return void;
 given screen_prep_fixture {

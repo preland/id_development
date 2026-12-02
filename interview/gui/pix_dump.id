@@ -2,21 +2,21 @@
 // presented frame is written there as a binary PPM at the window's size, the last frame winning. A shot at a
 // size no person dragged to can then be looked at, stride and all, without a screen grabber.
 
-gui_pix_dump(int[] gui_pix_dump_dump_frame, int gx_dump_w, int gx_dump_h) {
+gui_pix_dump(int[] gui_pix_dump_dump_frame, int gui_pix_dump_width, int gui_pix_dump_height) {
   string gui_pix_dump_dump_path = environment_text("ID_INTERVIEW_FRAME_PPM");
   int gui_pix_dump_dump_lost = 0;
   if (gui_pix_dump_dump_path != "") {
-    gui_pix_dump_dump_lost = gui_pix_dump_write(gui_pix_dump_dump_path, gui_pix_dump_dump_frame, gx_dump_w, gx_dump_h);
+    gui_pix_dump_dump_lost = gui_pix_dump_write(gui_pix_dump_dump_path, gui_pix_dump_dump_frame, gui_pix_dump_width, gui_pix_dump_height);
   }
 } return int gui_pix_dump_dump_lost;
 given environment_put("ID_INTERVIEW_FRAME_PPM", "") ([1, 2], 2, 1):(0)
 given environment_put("ID_INTERVIEW_FRAME_PPM", "/nonexistent/dir/f.ppm") ([1, 2], 2, 1):(1)
 
-gui_pix_dump_write(string gui_pix_dump_write_dump_file, int[] gui_pix_dump_write_dump_frame, int gx_dump_w, int gx_dump_h) {
+gui_pix_dump_write(string gui_pix_dump_write_dump_file, int[] gui_pix_dump_write_dump_frame, int gui_pix_dump_width, int gui_pix_dump_height) {
   int gui_pix_dump_write_dump_fd = fs_open(gui_pix_dump_write_dump_file, "w");
-  string gui_pix_dump_write_dump_head = "P6\n" + gx_dump_w + " " + gx_dump_h + "\n255\n";
+  string gui_pix_dump_write_dump_head = "P6\n" + gui_pix_dump_width + " " + gui_pix_dump_height + "\n255\n";
   int gui_pix_dump_write_dump_gone = 1;
-} chain (string gui_pix_dump_write_dump_file, int[] gui_pix_dump_write_dump_frame, int gx_dump_w, int gx_dump_h) {
+} chain (string gui_pix_dump_write_dump_file, int[] gui_pix_dump_write_dump_frame, int gui_pix_dump_width, int gui_pix_dump_height) {
   if (gui_pix_dump_write_dump_fd >= 0) {
     int[] gui_pix_dump_write_dump_bytes = gui_pix_dump_bytes(gui_pix_dump_write_dump_frame);
     gui_pix_dump_write_dump_gone = len(gui_pix_dump_write_dump_head) + len(gui_pix_dump_write_dump_bytes) - fs_write(gui_pix_dump_write_dump_fd, exec_bytes(gui_pix_dump_write_dump_head), len(gui_pix_dump_write_dump_head)) - fs_write(gui_pix_dump_write_dump_fd, gui_pix_dump_write_dump_bytes, len(gui_pix_dump_write_dump_bytes));
@@ -28,11 +28,11 @@ given fs_temp_text("") ((import fs_temp_path), [1193046], 1, 1):(0)
 
 gui_pix_dump_bytes(int[] gui_pix_dump_bytes_dump_frame) {
   int[] gui_pix_dump_bytes_dump_out = [];
-  int gx_dump_i = 0;
-  while (gx_dump_i < len(gui_pix_dump_bytes_dump_frame)) {
-    int gx_dump_c = gui_pix_dump_bytes_dump_frame[gx_dump_i];
-    list_extend(gui_pix_dump_bytes_dump_out, [gx_dump_c / 65536 % 256, gx_dump_c / 256 % 256, gx_dump_c % 256]);
-    gx_dump_i = gx_dump_i + 1;
+  int gui_pix_dump_index = 0;
+  while (gui_pix_dump_index < len(gui_pix_dump_bytes_dump_frame)) {
+    int gui_pix_dump_color = gui_pix_dump_bytes_dump_frame[gui_pix_dump_index];
+    list_extend(gui_pix_dump_bytes_dump_out, [gui_pix_dump_color / 65536 % 256, gui_pix_dump_color / 256 % 256, gui_pix_dump_color % 256]);
+    gui_pix_dump_index = gui_pix_dump_index + 1;
   }
 } return int[] gui_pix_dump_bytes_dump_out;
 ([1193046]):([18, 52, 86])

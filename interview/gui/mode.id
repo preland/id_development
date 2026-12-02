@@ -3,39 +3,39 @@
 // gv_tog_*) or by Tab, Left or Right (key codes 1010, 1001, 1002). The interview's voice step reads this cell.
 
 gui_mode_begin() {
-  int ga_typed = environment_text("ID_INTERVIEW_TEXT") == "1";
-  export int[] gui_mode = [ga_typed];
+  int gui_typed = environment_text("ID_INTERVIEW_TEXT") == "1";
+  export int[] gui_mode = [gui_typed];
 } return void;
 given environment_put("ID_INTERVIEW_TEXT", "1") ():() then (import gui_mode):([1])
 given environment_put("ID_INTERVIEW_TEXT", "") ():() then (import gui_mode):([0])
 
 gui_mode_at(int ga_px, int ga_py) {
-  int ga_at = 0 - 1;
-  int ga_i = 0;
-  while (ga_i < 2) {
-    if (gui_hit((import gui_tog_x)[ga_i], (import gui_tog_y)[ga_i], (import gv_tog_w)[ga_i], (import gv_tog_h)[ga_i], ga_px, ga_py) == 1) {
-      ga_at = ga_i;
+  int gui_at = 0 - 1;
+  int gui_item = 0;
+  while (gui_item < 2) {
+    if (gui_hit((import gui_tog_x)[gui_item], (import gui_tog_y)[gui_item], (import gv_tog_w)[gui_item], (import gv_tog_h)[gui_item], ga_px, ga_py) == 1) {
+      gui_at = gui_item;
     }
-    ga_i = ga_i + 1;
+    gui_item = gui_item + 1;
   }
-} return int ga_at;
+} return int gui_at;
 (72, 448):(0)
 (196, 448):(1)
 (183, 475):(0)
 (190, 460):(-1)
 (0, 0):(-1)
 
-gui_mode_take(int[] ga_st, int ga_kind, int[] ga_in) {
-  int[] ga_cell = (import gui_mode);
-  int[] ga_view = (import gui_pix_lens);
-  int ga_at = gui_mode_at(gui_pix_map(ga_in[1], ga_view[1]), gui_pix_map(ga_in[2], ga_view[2]));
-} chain (int[] ga_st, int ga_kind, int[] ga_in) {
-  int ga_flip = ga_kind == 1 && (ga_in[1] == 1010 || ga_in[1] == 1001 || ga_in[1] == 1002);
-  if (ga_st[0] == 0 && ga_kind == 4 && ga_at >= 0) {
-    ga_cell[0] = ga_at;
+gui_mode_take(int[] gui_state, int gui_event_kind, int[] gui_event_input) {
+  int[] gui_cell = (import gui_mode);
+  int[] gui_view = (import gui_pix_lens);
+  int gui_at = gui_mode_at(gui_pix_map(gui_event_input[1], gui_view[1]), gui_pix_map(gui_event_input[2], gui_view[2]));
+} chain (int[] gui_state, int gui_event_kind, int[] gui_event_input) {
+  int gui_flip = gui_event_kind == 1 && (gui_event_input[1] == 1010 || gui_event_input[1] == 1001 || gui_event_input[1] == 1002);
+  if (gui_state[0] == 0 && gui_event_kind == 4 && gui_at >= 0) {
+    gui_cell[0] = gui_at;
   }
-  if (ga_st[0] == 0 && ga_flip == 1) {
-    ga_cell[0] = 1 - ga_cell[0];
+  if (gui_state[0] == 0 && gui_flip == 1) {
+    gui_cell[0] = 1 - gui_cell[0];
   }
 } return void;
 given gui_pix_begin(0) given environment_put("ID_INTERVIEW_TEXT", "") given gui_mode_begin() ([0], 4, [0, 200, 460, 0, 0]):() then (import gui_mode):([1])

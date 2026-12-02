@@ -3,34 +3,34 @@
 // lets the player loop. The player handle (-1 for none) is state cell 7 and the playing cue's index is
 // cell 10, because the frame loop already threads that list through every call.
 
-gui_sound_start(int ga_mute) {
+gui_sound_start(int gui_muted) {
   int ga_n = music_range(8, 10, flow_dir_path("."));
-  if (ga_mute == 0) {
+  if (gui_muted == 0) {
     ga_n = ga_n + gui_play_render(flow_dir_path("."));
   }
 } return int ga_n;
 
-gui_sound_next(int ga_h, string ga_name, int ga_same, string ga_dir) {
-  int ga_new = ga_h;
-  if (ga_same == 1) {
-    ga_new = gui_play_tick(ga_h, ga_name, ga_dir);
+gui_sound_next(int gui_height, string gui_name, int gui_same, string gui_directory) {
+  int gui_entered = gui_height;
+  if (gui_same == 1) {
+    gui_entered = gui_play_tick(gui_height, gui_name, gui_directory);
   }
-  if (ga_same == 0) {
-    ga_new = gui_play_cue(ga_h, ga_name, ga_dir);
+  if (gui_same == 0) {
+    gui_entered = gui_play_cue(gui_height, gui_name, gui_directory);
   }
-} return int ga_new;
+} return int gui_entered;
 
-gui_sound_frame(int[] ga_st) {
-  string ga_name = gui_play_pick(ga_st[0] * (ga_st[0] < 6), ga_st[6]);
-  int ga_idx = list_string_index((import music_names), ga_name);
-  int[] ga_mc = (import gui_mute);
-} chain (int[] ga_st) {
-  if (ga_mc[0] == 1) {
-    gui_sound_stop(ga_st);
-    ga_st[10] = 0 - 1;
+gui_sound_frame(int[] gui_state) {
+  string gui_name = gui_play_pick(gui_state[0] * (gui_state[0] < 6), gui_state[6]);
+  int gui_index = list_string_index((import music_names), gui_name);
+  int[] gui_mute_cell = (import gui_mute);
+} chain (int[] gui_state) {
+  if (gui_mute_cell[0] == 1) {
+    gui_sound_stop(gui_state);
+    gui_state[10] = 0 - 1;
   }
-  if (ga_mc[0] == 0) {
-    gui_sound_wake(ga_st, ga_name, ga_idx);
+  if (gui_mute_cell[0] == 0) {
+    gui_sound_wake(gui_state, gui_name, gui_index);
   }
-  gv_sfx_frame(ga_st);
+  gui_sound_effect_frame(gui_state);
 } return void;

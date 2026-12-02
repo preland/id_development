@@ -1,39 +1,39 @@
 // The result screen's two buttons (boxes as scr_grade_buttons draws them): Save transcript writes the session
 // through flow_save and shows "Saved" for two seconds, New interview goes back to the title with a new seed.
 
-gui_save(int[] ga_st) {
-  string[] ga_rep = (import gv_rep);
-  string ga_path = flow_save(job_posting(ga_st[11]), ga_rep[1], ga_rep[0]);
-  ga_st[12] = 2000 * (len(ga_path) > 0);
-} chain (int[] ga_st) {
-  if (len(ga_path) == 0) {
+gui_save(int[] gui_state) {
+  string[] gui_report_cells = (import gui_report_pair);
+  string gui_path = flow_save(job_posting(gui_state[11]), gui_report_cells[1], gui_report_cells[0]);
+  gui_state[12] = 2000 * (len(gui_path) > 0);
+} chain (int[] gui_state) {
+  if (len(gui_path) == 0) {
     eprint("interview gui: the transcript could not be saved; check the interview directory");
   }
 } return void;
 
-gui_point(int[] ga_st, int ga_px, int ga_py) {
-  if (ga_st[0] == 5 && gui_hit(360, 700, 190, 44, ga_px, ga_py) == 1) {
-    gui_save(ga_st);
+gui_point(int[] gui_state, int ga_px, int ga_py) {
+  if (gui_state[0] == 5 && gui_hit(360, 700, 190, 44, ga_px, ga_py) == 1) {
+    gui_save(gui_state);
   }
-  if (ga_st[0] == 5 && gui_hit(570, 700, 190, 44, ga_px, ga_py) == 1) {
-    gui_again(ga_st);
+  if (gui_state[0] == 5 && gui_hit(570, 700, 190, 44, ga_px, ga_py) == 1) {
+    gui_again(gui_state);
   }
-  if (ga_st[0] < 3 && gui_clicked(ga_st[0], ga_px, ga_py) == 1) {
-    gui_go(ga_st);
+  if (gui_state[0] < 3 && gui_clicked(gui_state[0], ga_px, ga_py) == 1) {
+    gui_go(gui_state);
   }
-} chain (int[] ga_st, int ga_px, int ga_py) {
-  gui_oops_point(ga_st, ga_px, ga_py);
+} chain (int[] gui_state, int ga_px, int ga_py) {
+  gui_oops_point(gui_state, ga_px, ga_py);
 } return void;
 
-gui_again(int[] ga_st) {
-  ga_st[11] = job_seed();
-  ga_st[0] = 0;
-  ga_st[1] = 0;
-} chain (int[] ga_st) {
-  ga_st[2] = 0 - 1;
-  ga_st[3] = 0;
-  ga_st[6] = ga_st[9];
-} chain (int[] ga_st) {
-  ga_st[12] = 0;
+gui_again(int[] gui_state) {
+  gui_state[11] = job_seed();
+  gui_state[0] = 0;
+  gui_state[1] = 0;
+} chain (int[] gui_state) {
+  gui_state[2] = 0 - 1;
+  gui_state[3] = 0;
+  gui_state[6] = gui_state[9];
+} chain (int[] gui_state) {
+  gui_state[12] = 0;
   gui_ui_open();
 } return void;
