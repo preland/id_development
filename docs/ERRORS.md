@@ -965,7 +965,18 @@ of three or more letters per line: SCOWL size 70), in `idc/data/words/short.txt`
 (the one- and two-letter words that are real English: `an`, `by`, `to`), or in
 `idc/data/words/allowed.txt` (valid names that are not English: brands and coding
 terms such as `utf8`, `json`, `wayland`, `ttf`; a line starting with `#` is a
-comment). `idc/data/words/denied.txt` lists programming abbreviations the
+comment). Every word of allowed.txt sits in a group (the lines up to the next
+blank line) that has a `# source: DOCUMENT` line, and the word scan stops with
+the line number of any word that does not (`tools/idunits/words/source.id`). Since
+2026-12-06 a word may be added only when an ISO/IEC, ITU-T or IEEE standard or an
+IETF RFC defines it as the name of an algorithm, protocol or format (its title or
+the thing it names, not a passing use or a glossary entry); NIST, ANSI, W3C, ECMA
+and consortium papers and drafts do not count. The word is the standard's name
+lowercased with hyphens, spaces, dots and slashes removed and digits kept
+(`x509`, `sha3`), and a parameter variant such as `sha512` counts only when the
+standard names that exact variant. The group header `# source: legacy,
+pre-2026-12-06, awaiting review` marks the words listed before the rule that have
+no such standard yet; it is closed to new words. `idc/data/words/denied.txt` lists programming abbreviations the
 dictionary happens to contain (`str`, `pos`, `len`, `idx`, `tmp`, `ptr`, `msg`,
 `min`, `max`, ...): it removes a word from english.txt, so such a piece fails
 unless short.txt or allowed.txt names it. The lookup ignores case. A piece with a
