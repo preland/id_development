@@ -27,7 +27,7 @@ PRED   := CALL | CALL OP LIT | '(' CALL OP LIT ')'
 CALL   := FUT '(' ARG {',' ARG} ')'      ARG := bound NAME | literal
 OP     := + - * / % & | ^ << >> == != < <= > >=   (int or float result only; no string +)
 ```
-- **Placement:** a forall line can go anywhere in a function's case run. `FUT` is the function the line sits under. Your sketch, `forall (int k in 0..400) then (job_round5(k) % 5):(0)`, parses as written.
+- **Placement:** a forall line can go anywhere in a function's case run. `FUT` is the function the line sits under. Your sketch, `forall (int k in 0..400) then (job_round_to_five(k) % 5):(0)`, parses as written.
 - **Multiple variables:** they are nested in the order written, first variable outermost. The domain size is the product of the per-variable counts. A list's count is `sum(|elements|^L)` over L in the length range.
 - **Enumeration order:** ascending, and lists and strings go shortest first, then lexicographic. The first failure found is therefore the smallest counterexample, with no shrinking needed.
 - **Excluded in v1** (all E0534): `given`, `stdin`, `traps`, `prints`, `calls`, `[time:…]`, and a forall inside a `given F { … }` block. One `then` per forall.
@@ -57,8 +57,8 @@ OP     := + - * / % & | ^ << >> == != < <= > >=   (int or float result only; no 
 
 ## 3. Counterexample output [I], printed with the existing literal printers (`idtc_show_double` and the rest)
 ```
-job.id:4: forall failed at k=3 (tuple 4 of 401): job_round5(3) then (job_round5(3) % 5) = 3, expected 0
-job.id:4: as a case: (3):(3)      // job_round5(3) returns 3 now; fix the function or this value
+job.id:4: forall failed at k=3 (tuple 4 of 401): job_round_to_five(3) then (job_round_to_five(3) % 5) = 3, expected 0
+job.id:4: as a case: (3):(3)      // job_round_to_five(3) returns 3 now; fix the function or this value
 ```
 - **Bare `then f(k):(LIT)`:** the pasteable line is `(3):(LIT)`, which is exact.
 - **Trap:** the pasteable line is `(0):() then traps:("division by zero")`.
