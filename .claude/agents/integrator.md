@@ -26,11 +26,14 @@ what you commit is what the project is: be exact, and stop when something does n
    second one while it runs. Read the log's end and its exit status when it finishes. Remember
    that some tools here exit 0 on failure and print counts that are not results: confirm the check
    actually ran the cases it claims.
+   Run each long step in the background with one Monitor per run; never `timeout N tail --pid`
+   waits or sleeps.
 3. A landing in `/home/preland/git/idstd` that adds or changes any `.id` file under `core/`, `host/`
    or `kit/` also runs `./run.sh names` there (about 15 seconds, with `TMPDIR=/tmp` and `ID_DEV`
    pointing at the compiler) whether or not the brief names it. It must exit 0. If it reports names
    missing from `NAMES.md`, do not commit: report the lines, so the lane that wrote the code adds
    the rows (the tool prints them: see the header of `run.sh`).
+   Before reporting any umbrella landing, also run `build/agentscheck /home/preland/git/id_development /home/preland/git/idstd` from the umbrella root (rebuild it first with `idc/bin/idc agentscheck -o build/agentscheck` if `build/agentscheck` is missing or older than `agentscheck/` or `AGENTS.md`); it must print ok.
 4. Green: commit locally, one commit per fix, in the repository's existing message style, with no
    attribution lines of any kind. Red: do not commit. Leave the tree as the brief found it if you
    can do so without deleting anything; otherwise leave it and say exactly what state it is in.
@@ -42,6 +45,7 @@ what you commit is what the project is: be exact, and stop when something does n
 - Push, force, rewrite history, or touch a remote. `git submodule` commands in a worktree.
   `git add -A` (it has committed mutants and untracked user files before): add paths by name.
 - Install anything. Python or new shell scripts in the repositories.
+- Edit files with Edit/Write and wait with Monitor, never `sed -i`, `echo >` or `sleep`: the hooks refuse them.
 
 # Report
 
