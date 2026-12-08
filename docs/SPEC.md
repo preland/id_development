@@ -941,6 +941,12 @@ it and names `bytes` as the form that does. docs/INTEROP.md has the tables.
   rest. So `word[] xs = [0, 0, 0]` is a `word[]` literal, and
   `int[] xs = ["a"]` names element 0. `[]` is the same rule with no elements
   to check.
+- **In a test case only**, a list may also be written `[V; N]`, N copies of the
+  literal V, and lists may be joined with `+`: `([1, 2] + [0; 254]):(...)` is a
+  256-element list. N is a whole-number literal of at least 1, V is one
+  value, and the copies are made when the case is read, so a case sees an
+  ordinary list. Neither form is accepted in a function body (docs/TESTS.md,
+  "Long lists in a case").
 - `xs[i]` reads, `xs[i] = v` writes; both **trap** on an index outside
   `0 <= i < len(xs)`. There is no silent drop and no growth by assignment.
 - `push(xs, v)` appends; `pop(xs)` removes and returns the last element and

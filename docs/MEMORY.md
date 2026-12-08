@@ -146,7 +146,8 @@ in these positions, and anywhere else it is treated as keeping the list.
 | operand of an operator, an index base or index, a condition, an expression statement | no |
 | argument to a builtin, except the value argument of `push` | no |
 | argument to an id function, at parameter `i` | bit `i` of its summary |
-| argument to a native, an `asm` function, a call through a function value, a function a `calls` clause records | yes |
+| argument to a native, an `asm` function, a function a `calls` clause records | yes |
+| argument to a call through a function value, at parameter `i` | bit `i` of the meet of the summaries of every function of that type named as a value (F6, section 3.5); yes when a `bind` can make the type or no function of it is named |
 | element of a list literal, value of `ys[i] = v`, value argument of `push` | yes |
 | right of `=`, or of a declaration (an alias), an export's value | yes |
 | `return xs`, the return clause | yes |
@@ -161,7 +162,7 @@ Four more positions decide whether `xs` also owns its **elements** (section
 | `xs[i]` read where the element has nothing to free (an int, a float) | no |
 | `push(xs, v)` or `xs[i] = v` where `v` is not a list literal; a list literal `[a, b]` stored in `xs` with an element that is not a list literal | yes (a list of lists) |
 | `push(xs, v)` or `xs[i] = v` where `v` is a string, list or struct that is not fresh (`esc_ownv`); a list literal stored in `xs` with such an element | yes (a list of strings, a list of structs, a struct) |
-| `push(xs, "lit")`, `xs[i] = "lit"` or a string literal in a list literal, for a `string[]` that is freed deep | no: the literal is copied to the heap as it goes in (`esc_ldstmt`), so the list owns the copy; a list freed shallow keeps the static literal |
+| `push(xs, "lit")`, `xs[i] = "lit"` or a string literal in a list literal, for a `string[]` that is freed deep, or for a `string[]` parameter (flag 4096, below) | no: the literal is copied to the heap as it goes in (`esc_ldstmt`), so the list owns the copy; a local list freed shallow keeps the static literal |
 | `xs` passed to an id function at parameter `i` whose second-mask bit is set | yes |
 
 For a type that carries a struct the same two rows are asked of every path from
@@ -475,6 +476,20 @@ the struct does, section 3.5b. Moves through a callee are narrow (below). A list
 of lists the constructor takes must have had every row pushed onto it proved
 (`esc_mvrow`, `deep/mv/sd.id`: walk flag 256 needs `esc_mvok`).
 
+**Moves out of a list at a constant slot** (landed, P11.28). When a local list
+`xs` gives up one element in a single statement, either as an element of a list
+literal (`out = [f(xs[0]), xs[1]]`) or in a store (`dst[j] = xs[1]`), the
+element is moved, not shared: the index node joins `esc_mvn`, the backend reads
+the cell and then writes 0 into the slot (`id_list_set(xs, i, 0)`), and `xs` is
+freed deep, which skips the zeroed slot, while the destination owns the
+element. The rule (`deep/elem/literal.id`, `safe.id`, `stake.id`, called from
+`esc_mvwalk`) takes the element only when the slot is a constant, the statement
+reads `xs` nowhere except other constant slots, and nothing after the statement
+reads `xs` but `len(xs)`. Without the zeroing the element would be freed twice
+(`ID_FREE_GUARD` reports "used after it was freed, or freed twice");
+tests `leak/21-move-literal` and `leak/22-move-store-guard` pin both the
+freed count and the guard.
+
 **Moves into a list of lists** (landed). `push(rows, row)` where `rows` is a
 list of lists (not `string[][]` of strings freed by type: any receiver that
 `esc_strong` accepts keeps the rule of section 3.2) takes `row` over when
@@ -519,6 +534,16 @@ struct cases free what is still reachable (free/41 aborts under
 `ID_FREE_GUARD`); without any struct move leak/07 frees 1 of 53 lists.
 
 **Moves of a list through a callee** (landed, narrow). A call `shelve(rows, row, n)` is judged like `push(rows, row)` when the callee takes one parameter into another syntactically (`esc_cmvto`, `deep/mv/cmv.id`): its top-level body has a `push(pj, pk)` of two of its own parameters, each is mentioned nowhere else in the function (summaries carry no consumed bit, so this is a proof over the body and not a new mask), and the callee is not void. The walk gives the argument for `pk` flag 512 and the argument for `pj` flag 256 (`esc_cmctx`, `deep/mv/cmx.id`, hooked in `esc_args`); the push proof falls back to `esc_cmarg` (`deep/mv/cma.id`) and `esc_mvmask` takes 67 for a non-constructor declaration. A callee that also reads the list (`len(rows)`), returns it or stores it twice is not recognised and stays refused. Cases: conform free/54 (freed; 4 of 5 lists, the same count as writing `push(rows, row)` in the caller) and free/55 (alias, refused; unchanged at 2 of 6). Cost: `esc_cmvto` scans the callee body once per argument per walk.
+
+**Stores into a parameter list** (landed, decision D-callee-store option O). A callee `fill(string[] rs) { rs[1] = "hd" + "x"; }` cannot tell from its own body whether the list it was handed owns its elements, so it asks the call graph (`own/parameter/`, `escape_parameter_slot`, hooked in `esc_slot_fn` after the local and field answers). The store becomes the freeing store of section 3.2 (the old element read first, the new one stored, the old one given back by the type of the parameter) only when all of these hold:
+
+1. the program has a `main` and the function is not `main` (a library or wasm build has callers this program never sees), and the build is not a test harness's copy of the functions;
+2. the summary of the function (section 2) has both the keeps bit and the second-mask bit of that parameter clear, so the body never keeps the list, reads an element out into a keeping position, or stores a literal or a non-fresh element into it;
+3. every call of the function (`escape_parameter_scan`, a walk of the node table) passes, at that parameter, a bare local that is deep-owned in the function the call is written in (`esc_deep`), every other argument of the call is a literal or another name (`escape_parameter_neighbor`), and the function is never used as a value or handed to `bind`. The parser makes one variable node for every identifier before it sees a `(`, so each call accounts for exactly one such node of its own; the walk adds +1 per variable node named like the function and -1 per call, +999 for a call that fails the test, and needs 0. The caller of a call node is the function whose node is the lowest one not below it (bodies are built before their function node).
+
+Any caller that passes a non-owning list (a list that holds borrowed elements, a parameter, a global, an expression), any use as a value, and any harness build fall back to the plain `id_list_set`: the old element leaks as before, and nothing is freed twice. A call through a function value is judged by the meet of section 3.5 and never makes the callee's parameter owned. Cases: conform leak/15 (1000 calls: before 2002 of 3002 strings freed, after 3002 of 3002), leak/16 (one owning and one borrowing caller: nothing freed, `src[1]` still readable under `ID_FREE_GUARD`; the emitted C with the free forced aborts with "freed twice"), leak/17 (the function used as a value: plain store). Cost: one walk of the node table per parameter that is stored into, remembered in `escape_parameter_keys` / `escape_parameter_rows`.
+
+**A literal stored into a parameter list** (landed, P11.28). `xs[i] = "lit"` or `push(xs, "lit")` where `xs` is a `string[]` parameter used to set the second summary mask (walk flag 1024), so every caller freed its list shallow and the strings the list held leaked even when the branch never ran (idstd's `idstd_http_answer` stores `""` into the response list: 3 strings per request). The store now gets its own flag, 4096 (`escape_literal_flag`, `deep/elem/lit.id`), which the summary ignores, and the statement walk copies the literal to the heap (`escape_literal_parameter`, `deep/lit/parameter.id`, asked by `esc_ldstmt`) whatever the callers do. The caller's list therefore still holds only blocks: a caller that frees it deep frees the copy with it, a caller that frees it shallow leaks the copy where it used to leak nothing for that store, and nothing frees a static literal. A struct field keeps flag 1024. Combined with D-callee-store (the callee frees the displaced element when every caller owns the list). Cases: conform leak/18 (1000 calls, branch taken for half: allocated equals freed; before 3000 strings leaked), leak/19 (one owning and one borrowing caller: nothing freed twice under `ID_FREE_GUARD`), leak/20 (the function used as a value: the displaced element still leaks, the literal copy does not; the displaced element needs the call sites of the function's type, whose lists in `http_serve` are themselves parameters, so the decision is transitive over parameter chains and is not made), free/261. Measured on an `http_serve` handler: strings leaked per request 17 to 14, lists unchanged at 4.
 
 ### 3.3 Strings
 
@@ -647,8 +672,23 @@ can change it. What remains is a call through a value: the callee is unknown at
 the call site. Because a function value can only be a name, or a `bind` of one,
 written at a line the compiler can find, the set of functions a given function
 *type* can denote is finite and known. A call through a value can therefore use
-the **meet of those functions' summaries** instead of "keeps everything", which
-the slice uses today (fork F6 asks whether to do the meet).
+the **meet of those functions' summaries** instead of "keeps everything" (fork F6,
+decided 2026-12-07 and landed: `flow/sum/meet/`).
+
+The call site asks about the callee variable's *type* (`escape_callee_name`), and
+`escape_value_call_mask` answers a type with the union of the summaries (`esc_mask`) of every
+function whose name occurs as a value anywhere in the program and has that
+type (`escape_candidates`, scanned once per type and remembered in `escape_candidate_types` and
+`escape_candidate_rows`). A bit is therefore clear only when no candidate keeps that
+parameter, and every call site of the type gets the same answer, so one keeping
+candidate makes all of them keep. A type that a `bind` can make, or that no
+function is named for, is every bit set: the closure runs its function with the
+captured arguments in front, so its parameter bits do not line up. The
+summaries are read through `esc_mask`, so a candidate that is still being
+computed is handled by the same fixpoint as a direct call. What this does not
+do: a struct or a call result produced by a call through a value is still not
+known to be fresh (`fresh/`), and strings a candidate stores into a caller's
+`string[]` are a separate gap (P11.28).
 
 **What a closure owns, and who frees it.** A closure is one runtime block
 (`id_clo_new`: a header, the captured cells and one trailing cell the cells
@@ -667,7 +707,7 @@ for the closure itself and one for a function value captured by `bind`:
 | a list passed as a value of `bind` | no: `bind` copies it, and `bind` is a builtin, which the table already treats as not keeping |
 | a function value passed as a value of `bind` | yes: `bind` shares it, as it shares a string |
 | a closure local or parameter | a local is owned by the rule below; a parameter is somebody else's |
-| a call through a closure | the same row as a call through any function value: keeps its arguments |
+| a call through a closure | the same row as a call through any function value: the meet of its type's candidates, and since a `bind` can make the type, keeps its arguments |
 
 **When a closure is freed (landed).** A local whose type is a function type is
 owned by the string rule (section 3.3): every store into it is a fresh value,
@@ -884,8 +924,10 @@ keeps, natives keep, recorded functions keep.
 **The guard.** A proof can still be wrong. `ID_FREE_GUARD=1` in the environment
 (and always in a test harness) makes `id_list_free` quarantine instead of
 release: the cells are filled with `0xDD`, the header is marked freed (`len`
--1, `cap` INT_MIN), and the block stays linked so it is released at exit and
-never reused. A later use traps with
+-1, `cap` INT_MIN), and the block waits in a first-in first-out window of
+64 MiB of later frees; once the window is full the oldest block goes back to
+the pool and is reused (`id_str_free` does the same for a string). A later use
+within the window traps with
 
     id: use of a freed list (the compiler's escape analysis freed a list that was still reachable)
 
@@ -938,7 +980,7 @@ Under ASan a freed block is poisoned, so a read after a free is reported.
 | rule | what it gives | where it stops |
 | --- | --- | --- |
 | Single-owner exports, `(import x)[i] = v` rejected | the readers of an export are a syntactic set; the writer is one function | the *values* read are ordinary lists, and a read that binds a name needs the whole section 2 check on that name |
-| Function values are named functions, or a `bind` of one that copies what it holds (SPEC 1.1.1) | a call through a value captures no variable; the candidate set is finite | the call site still has to use the set (F6), and a closure is freed early only as section 3.5 says |
+| Function values are named functions, or a `bind` of one that copies what it holds (SPEC 1.1.1) | a call through a value captures no variable; the candidate set is finite | the call site uses the set (F6, landed), and a closure is freed early only as section 3.5 says |
 | 3 actions per block, nesting 2, structured control | a function body is one walk; every exit is syntactic | precision is interprocedural, not local |
 | One type per name per unit | a name identifies a variable in a function; no alias by shadowing | the same name in two functions are two variables, so summaries are keyed by function |
 | Return clause is a name or a literal | the returned value is always a name; `return xs` is one syntactic form | none |
@@ -1034,12 +1076,16 @@ The analysis stays target-independent and each backend emits the three
 hooks of section 4 itself; there is no shared table, so a fourth backend has to
 repeat them, and `conform/free/` is what notices if one does not.
 
-**F6. Calls through function values.** Keep everything (today), or use the meet of
-the summaries of every function of that type that occurs as a value. *Trade:*
-keep-everything is always sound and costs precision only where id code calls
-through a value; the meet is small and
-depends on the list of "functions named as values", which the compiler already
-collects for reachability.
+**F6. Calls through function values.** *Decided 2026-12-07 (the meet) and
+landed:* the call site uses the meet of the summaries of every function of that
+type that occurs as a value (section 3.5), instead of keeping everything. *Trade
+taken:* the meet depends on the list of "functions named as values", scanned
+from the program's nodes, and gives up (keeps) for a type a `bind` can make. If
+any candidate keeps a parameter, every call site of the type keeps it.
+Measured on an `http_serve` handler over 1,000 requests: lists leaked 6,005 to
+4,005 (two per request); strings unchanged at 17,000.
+Pinned by `conform/leak/13-fnvalue-meet-freed` (all freed) and
+`14-fnvalue-meet-kept` (one keeping candidate: nothing freed, guard quiet).
 
 **F7. Summary precision.** *Decided 2026-10-06 and landed:* a fixpoint over the
 call graph (section 2, `flow/sum/scc/`), not "keeps everything" inside a cycle.

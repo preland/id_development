@@ -204,6 +204,18 @@ A cached index was considered and left out because nothing needs it at that spee
 if one is added, key it by function name, not by path. Exit status 1 when no
 function is found, with a message that names what to check.
 
+### Finding a function by a piece of its name: `idc --search`
+
+`idc --search TEXT [PATH]` is `--where` for when the exact name is not known:
+it prints the same `FILE:LINE: SIGNATURE -> RETURN_TYPE` rows for every function
+whose name contains TEXT, case ignored (`--search sha256`, `--search graphics_`).
+It looks in PATH and then in the standard library, both, each in path order. It
+prints at most 50 rows and then one line saying how many more there were, so a
+longer TEXT narrows it. Exit status 1 when nothing matches, with a message that
+suggests a shorter TEXT or `--where`. It is the same program as `--where`
+(`tools/idwhere`), reads source as text, takes no build slot, and so keeps
+working when the compiler's parser is broken mid-landing.
+
 ## The rubric
 
 A diagnostic is scored 0, 0.5 or 1 on each of six questions. The scores below are

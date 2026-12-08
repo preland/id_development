@@ -1776,6 +1776,12 @@ twice(int x) {
 (3):(7)
 ```
 
+The same code covers a malformed repeat in a list, `[V; N]` (docs/TESTS.md, "Long
+lists in a case"): a count that is not a whole-number literal of at least 1
+(`[0; -1]`, `[0; n]`, `[0;]`), a missing `;` (`[0 256]`), more than one value
+before the `;` (`[1, 2; 3]`), and a `+` with no list after it (`[1] + 5`).
+Write `[0; 256]` for 256 copies of 0, and `[1, 2] + [0; 254]` to join lists.
+
 ## E0507 a bound a case may not claim
 
 A counted constraint such as `[time:O(n)]` is checked by counting steps at two input
@@ -3909,6 +3915,91 @@ coverage_total(int[] bitmap) {
 } return int total;
 ```
 
+## E0652 a bool stored into a number
+
+Under `--bool-strict` a bool is not a number. Storing one into an `int`, `word` or
+`float` slot is refused wherever it happens: a declaration, an assignment, a list
+element or list literal, a struct field or constructor argument, a function
+argument, a `push`, and a `return`. The diagnostic names the path in brackets.
+Choose the number the bool stands for with an `if`, or declare the slot `bool`.
+The examples below are not built by the documentation test, which passes no
+flags.
+
+Incorrect (built with `--bool-strict`):
+
+```text
+main(int argc, string[] argv) {
+  int[] xs = [1];
+  push(xs, argc < 2);
+} return int 0;
+```
+
+Correct:
+
+```text
+main(int argc, string[] argv) {
+  int[] xs = [1];
+  if(argc < 2) {
+    push(xs, 1);
+  } else {
+    push(xs, 0);
+  }
+} return int 0;
+```
+
+## E0653 a number stored into a bool
+
+Under `--bool-strict` an `int` is not a truth value, so storing a number into a
+`bool` slot is refused in the same places E0652 covers. A literal 0 or 1 is left
+to the literal rules. Write the test the number stands for, as in `n != 0`, or
+declare the slot `int`. The examples below are not built by the documentation
+test, which passes no flags.
+
+Incorrect (built with `--bool-strict`):
+
+```text
+main(int argc, string[] argv) {
+  bool many = argc;
+  print(many);
+} return int 0;
+```
+
+Correct:
+
+```text
+main(int argc, string[] argv) {
+  bool many = argc != 0;
+  print(many);
+} return int 0;
+```
+
+## E0654 a bool as an operand of a number operator
+
+Under `--bool-strict` a bool is not an operand of `+ - * / % & | ^ << >>` or of
+an ordering comparison `< <= > >=`, including `+` that joins a string and a bool.
+`==`, `!=`, `&&` and `||` still take bools. Choose the number with an `if` and
+use that. The examples below are not built by the documentation test, which
+passes no flags.
+
+Incorrect (built with `--bool-strict`):
+
+```text
+main(int argc, string[] argv) {
+  int n = 1 + (argc < 2);
+} return int n;
+```
+
+Correct:
+
+```text
+main(int argc, string[] argv) {
+  int n = 1;
+  if(argc < 2) {
+    n = 2;
+  }
+} return int n;
+```
+
 ## E0702 a file with a generic name
 
 A name like `util.id`, `helper.id`, `misc.id` or `common.id` says nothing about
@@ -4787,7 +4878,11 @@ main(int argc, string[] argv) {
 
 Only a function marked `ct` is proved free of branches, addresses and
 variable-latency operations that depend on its secrets, so a `ct` function may call
-nothing else. Mark the callee `ct` too, after it passes the same rules.
+nothing else. Mark the callee `ct` too, after it passes the same rules. The
+exceptions are the builtins `value_barrier`, `umul_hi`, `ult`, `uword_of_int`,
+`len` and `push`, the operators checked by E0823 and E0824, and `list_slice`,
+`list_filled`, `list_extend` and `list_copy` with public positions and lengths
+(E0828).
 
 Incorrect:
 
@@ -4891,6 +4986,65 @@ ct step(int x) {
 
 main(int argc, string[] argv) {
   int r = step(1);
+} return int 0;
+```
+
+## E0828 a ct function passes a secret position or length to a list function
+
+A `ct` function may call `list_slice`, `list_filled`, `list_extend` and `list_copy`
+(a call to any other function that is not `ct` is E0825), but how many cells they
+walk, and from where, is their time and their trace in the cache. So a position or
+length argument must be public: a literal, a `public` parameter, `len` of any list
+(a length is not secret), or arithmetic on those. For `list_slice(items, start, count)`
+the position `start` and the length `count` are the ones asked about; for
+`list_filled(count, value)` it is `count`. The cell values (`items`, `value`, and the elements of `list_extend` and
+`list_copy`) may be secret. Make the bound public, or write a `ct` helper that
+always walks the same cells. A `ct` function is also `pure`, and `list_filled` and
+`list_extend` are not (E0803), so today only `list_slice` and `list_copy` compile
+in a `ct` function; the bound rule is already in place for the other two.
+
+The examples define `list_slice` themselves because they build without the standard
+library; in a real program it comes from `idstd`.
+
+Incorrect:
+
+```id
+pure list_slice(int[] items, int start, int count) {
+  int[] piece = [];
+  int index = 0;
+  while(index < count) {
+    push(piece, items[start + index]);
+    index = index + 1;
+  }
+} return int[] piece;
+
+ct cut(int[] items, int start) {
+  int[] piece = list_slice(items, start, 2);
+} return int[] piece;
+
+main(int argc, string[] argv) {
+  int[] piece = cut([1, 2, 3, 4], 1);
+} return int 0;
+```
+
+Correct:
+
+```id
+pure list_slice(int[] items, int start, int count) {
+  int[] piece = [];
+  int index = 0;
+  while(index < count) {
+    push(piece, items[start + index]);
+    index = index + 1;
+  }
+} return int[] piece;
+
+ct cut(int[] items, public int start) {
+  int[] piece = list_slice(items, start, 2);
+} return int[] piece;
+
+main(int argc, string[] argv) {
+  int[] piece = cut([1, 2, 3, 4], 1);
 } return int 0;
 ```
 

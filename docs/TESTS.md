@@ -53,6 +53,17 @@ Most cases are just `(ARGS):(EXPECTED)`:
 - **`ARGS`** — the arguments, as `id` literals, in order. `()` for none.
 - **`EXPECTED`** — the value the call must produce, as an `id` literal.
 - **`CONSTRAINTS`** — optional, in square brackets. See below.
+- **Long lists in a case.** A list literal in a case may be written `[V; N]`,
+  N copies of the literal V, and lists may be joined with `+`, so a 256-element
+  vector is `([1, 2] + [0; 254]):(...)` and no one has to count commas. N is a
+  whole-number literal of at least 1 (not a name, not a sum, not negative), V is
+  a single value (a number, a string, a nested list, `(import NAME)`), and the
+  copies are made as the case is read: the checker and the harness see the list
+  typed out in full. This is a form of case literals only; `[V; N]` and `+`
+  between lists in a function body are not part of the language. A malformed
+  form is E0506 and names the fix: `[0; -1]` and `[0; n]` (the count), `[0 256]`
+  (the missing `;`, which reads as a missing `,`), `[1, 2; 3]` (one value only
+  before the `;`), and `[1] + 5` (a list after the `+`).
 - **`given SETUP`** (or **`given SETUP(LIT, ...)`**) and **`then CHECK:(VALUE)`** (or **`then CHECK(LIT, ...):(VALUE)`**), or **`then (import NAME)[i]:(VALUE)`**, or **`then len((import NAME)):(VALUE)`**, or any of these through struct
   fields, **`then (import NAME).a.b:(VALUE)`** —
   optional, for functions whose behaviour is module state. See "Module state"
@@ -302,6 +313,25 @@ count() {
   ```
   err.id:9: test failed: err_note("x") then (import err_n)[0] = 1, expected 2
   ```
+
+  **`then ARG[i]:(VALUE)`** reads argument `i` of the call under test
+  (0-based, left to right, as the case writes them) after the call returns, for
+  a function that returns a value and also writes to a list parameter:
+
+  ```
+  calc_group(string text, int pos, int[] err) {
+    int v = calc_parse(text, pos);
+    err[0] = calc_col(text, pos);
+  } return int v;
+  ("(1+", 0, [0]):(3) then ARG[2]:([3])
+  ```
+
+  `i` is an integer literal naming a list parameter, and the value is one
+  literal of that parameter's type; several `then ARG[i]` clauses chain like
+  any other `then`. An `i` past the last argument, or a parameter that is not a
+  list (passed by value, so the call cannot change it), is refused with the fix
+  named. A failing check is reported as
+  `calc_group("(1+", 0, [0]) then ARG[2] = [3], expected [4]`.
 
   **A struct export's fields are read the same way:**
   `then (import NAME).field:(VALUE)`, nested as
