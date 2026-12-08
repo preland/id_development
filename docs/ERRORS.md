@@ -4000,6 +4000,37 @@ main(int argc, string[] argv) {
 } return int n;
 ```
 
+## E0655 a store through a plain import
+
+A store through `(import NAME)[i] = v` changes the export, which every file that
+imports it shares, so the import has to say so: write `(import mut NAME)`.
+
+Incorrect:
+
+```id
+setup() {
+  export mut int[] table = [1, 2, 3, 4];
+} return void;
+
+main(int argc, string[] argv) {
+  setup();
+  (import table)[3] = 7;
+} return int 0;
+```
+
+Correct:
+
+```id
+setup() {
+  export mut int[] table = [1, 2, 3, 4];
+} return void;
+
+main(int argc, string[] argv) {
+  setup();
+  (import mut table)[3] = 7;
+} return int 0;
+```
+
 ## E0702 a file with a generic name
 
 A name like `util.id`, `helper.id`, `misc.id` or `common.id` says nothing about

@@ -87,6 +87,9 @@ Write `NAMES.md` rows with the Edit tool, never a shell heredoc, which strips
 backticks. Never Read `NAMES.md` whole (about 1 MB): use `grep -n`, or Read with
 offset and limit.
 
+Before your first Edit or Write, start a response with one line under 150 characters beginning 'Biggest lever:' plus one read-only call; make the edit in the next response (ruleguard.sh enforces it).
+Write files only with Edit or Write; heredocs, echo/printf into files and sed -i are refused. Bash and Monitor commands are capped at 60 s and background runs are refused.
+
 ## Read the diagnostic
 
 `id`'s errors name the file, the line, the rule, and usually the fix. They are
