@@ -1,0 +1,39 @@
+// 1 when filerule_tool writes files and filerule_path is under the guarded tree and not allowed, else 0.
+filerule_blocked(string filerule_tool, string filerule_path) {
+  int filerule_hit = 0;
+  if (filerule_listed(4, filerule_tool) + string_starts_with(filerule_path, filerule_table(5)) == 2) {
+    filerule_hit = 1 - filerule_allowed(filerule_path);
+  }
+} return int filerule_hit;
+("Write", "/home/preland/git/id_development/docs/X.md"):(1)
+("Edit", "/home/preland/git/id_development/a.id"):(0)
+("NotebookEdit", "/home/preland/git/q/n.ipynb"):(1)
+("Bash", "/home/preland/git/id_development/docs/X.md"):(0)
+("Write", "/home/preland/other/docs/X.md"):(0)
+("Write", ""):(0)
+
+// The hook answer for one tool call: the block JSON when the write is refused, else "" (print nothing).
+filerule_answer(string filerule_tool, string filerule_path) {
+  string filerule_out = "";
+  if (filerule_blocked(filerule_tool, filerule_path) == 1) {
+    filerule_out = "{\"decision\":\"block\",\"reason\":" + json_quote(filerule_path + " " + filerule_table(6)) + "}";
+  }
+} return string filerule_out;
+("Edit", "/home/preland/git/a/b.id"):("")
+("Write", "/home/preland/git/a/b.md"):("{\"decision\":\"block\",\"reason\":\"/home/preland/git/a/b.md BLOCKED: id repos hold only .id/.idml code, test data and externally required files; documentation lives in the code (the only doc is the language spec, docs/SPEC.md). Instead: put the text in a header comment block of the .id file it describes, or put data under a tests/ or fixtures/ directory.\"}")
+
+// The answer for the hook JSON on stdin: file_path (notebook_path for a notebook) of tool_input, or "" for anything malformed.
+filerule_decide(string filerule_input) {
+  string filerule_path = json_text(filerule_input, "tool_input.file_path");
+  string filerule_out = "";
+  if (len(filerule_path) == 0) {
+    filerule_path = json_text(filerule_input, "tool_input.notebook_path");
+  }
+} chain (string filerule_input) {
+  filerule_out = filerule_answer(json_text(filerule_input, "tool_name"), filerule_path);
+} return string filerule_out;
+(""):("")
+("not json"):("")
+("{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"/home/preland/git/a/b.id\"}}"):("")
+("{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"/home/preland/git/a/b.md\"}}"):("")
+("{\"tool_name\":\"NotebookEdit\",\"tool_input\":{\"notebook_path\":\"/tmp/n.ipynb\"}}"):("")

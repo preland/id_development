@@ -1,0 +1,18 @@
+// filerule: a Claude Code PreToolUse hook that keeps the id repos to .id/.idml code, test data and the
+// few files outside tools require, so documentation lives in the code and the only doc is the language spec.
+//
+// The rules are data and live only in the table below, one row per kind, rows split on "|", words on spaces:
+//   0 file extensions that are code        1 file names that outside tools require
+//   2 directory names that allow anything under them (test data, tool config, transitional .handoff)
+//   3 the one document allowed (the language spec)        4 tools that write files
+//   5 the tree the rule guards             6 what the block says to the agent (no "|" in it)
+
+// Row filerule_row of the rule table, or "" for a row that does not exist.
+filerule_table(int filerule_row) {
+  string filerule_text = ".id .idml|AGENTS.md CLAUDE.md .gitignore .gitmodules .envrc flake.nix flake.lock|.claude vscode tests .tests fixtures golden conform expected testdata .handoff|/docs/SPEC.md|Edit Write NotebookEdit|/home/preland/git/|BLOCKED: id repos hold only .id/.idml code, test data and externally required files; documentation lives in the code (the only doc is the language spec, docs/SPEC.md). Instead: put the text in a header comment block of the .id file it describes, or put data under a tests/ or fixtures/ directory.";
+  string[] filerule_rows = string_split(filerule_text, "|");
+  string filerule_row_text = list_string_get_or(filerule_rows, filerule_row, "");
+} return string filerule_row_text;
+(3):("/docs/SPEC.md")
+(5):("/home/preland/git/")
+(9):("")
