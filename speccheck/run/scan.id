@@ -1,0 +1,44 @@
+// Every example marker of the text of docs/SPEC.md as one entry "name;mode;arg\n" + the code block under it
+// (the lines between the id fence and the closing fence, each ending in a newline; empty when no fence follows).
+spec_entries(string spec_text) {
+  string[] line_list = string_split(spec_text, "\n");
+  string[] entry_list = [];
+  for (int line_index = 0; line_index < len(line_list); line_index = line_index + 1) {
+    entry_add(entry_list, line_list, line_index);
+  }
+} return string[] entry_list;
+("<!-- ex: a -->\n```id\nx\n```\n"):(["a;builds;\nx\n"])
+("prose\n<!-- ex: a f.id -->\nno fence\n"):(["a;file;f.id\n"])
+("<!-- ex: a -->\n```id\n```\n<!-- ex: b rejects E1 -->\n```id\ny\nz\n```\n"):(["a;builds;\n", "b;rejects;E1\ny\nz\n"])
+(""):([])
+
+// Adds the entry for line number line_index when that line is a marker.
+entry_add(string[] entry_list, string[] line_list, int line_index) {
+  string[] row_list = marker_parse(line_list[line_index]);
+  string opener = list_string_get_or(line_list, line_index + 1, "");
+  string header_text = string_join(row_list, ";") + "\n";
+} chain (string[] entry_list, string[] line_list, int line_index) {
+  string body_text = "";
+  if (len(row_list) == 3 && opener == "```id") {
+    body_text = block_text(line_list, line_index + 2);
+  }
+  if (len(row_list) == 3) {
+    push(entry_list, header_text + body_text);
+  }
+} return void;
+(["a"], ["<!-- ex: b -->", "```id", "q", "```"], 0):()
+(["a"], ["plain"], 0):()
+
+// The lines from start_index up to the next closing fence, each followed by a newline.
+block_text(string[] line_list, int start_index) {
+  string body_text = "";
+  int line_index = start_index;
+  while (line_index < len(line_list) && list_string_get_or(line_list, line_index, "") != "```") {
+    body_text = body_text + line_list[line_index] + "\n";
+    line_index = line_index + 1;
+  }
+} return string body_text;
+(["```id", "a", "b", "```", "c"], 1):("a\nb\n")
+(["a", "```"], 1):("")
+(["a"], 0):("a\n")
+([], 0):("")

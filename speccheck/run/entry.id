@@ -1,0 +1,40 @@
+// Field number field_index (0 name, 1 mode, 2 argument) of the header line of one spec entry.
+entry_field(string entry_text, int field_index) {
+  int header_end = string_find(entry_text, "\n");
+  string[] part_list = string_split(str_sub(entry_text, 0, header_end), ";");
+  string field_text = list_string_get_or(part_list, field_index, "");
+} return string field_text;
+("a;builds;\nx\n", 0):("a")
+("a;file;f.id\nx\n", 2):("f.id")
+("b;rejects;E1\n", 1):("rejects")
+("a;builds;\n", 5):("")
+
+// The distinct examples of the entries as "name;code" plus a newline, the code being the error a refusal must carry and "" otherwise,
+// in the order the names first appear.
+example_list_of(string[] entry_list) {
+  string[] name_list = [];
+  string[] example_list = [];
+  for (int entry_index = 0; entry_index < len(entry_list); entry_index = entry_index + 1) {
+    example_add(name_list, example_list, entry_list[entry_index]);
+  }
+} return string[] example_list;
+(["a;builds;\n", "a;file;f\n", "b;rejects;E1\n"]):(["a;\n", "b;E1\n"])
+(["a;file;f\n", "a;file;g\n"]):(["a;\n"])
+([]):([])
+
+// Adds the example of one entry unless an earlier entry already named it.
+example_add(string[] name_list, string[] example_list, string entry_text) {
+  string name_text = entry_field(entry_text, 0);
+  string code_text = "";
+  int seen = list_string_index(name_list, name_text);
+} chain (string[] name_list, string[] example_list, string entry_text) {
+  if (entry_field(entry_text, 1) == "rejects") {
+    code_text = entry_field(entry_text, 2);
+  }
+  if (seen < 0) {
+    push(name_list, name_text);
+    push(example_list, name_text + ";" + code_text + "\n");
+  }
+} return void;
+([], [], "a;builds;\n"):()
+(["a"], [], "a;builds;\n"):()

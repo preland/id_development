@@ -1,0 +1,20 @@
+// The entries of a directory that end in suffix and are not directories, in listing order; [] when it cannot be listed.
+directory_files(string directory_path, string suffix) {
+  string[] entry_list = exec_list_directory(directory_path);
+  string[] file_list = [];
+  for (int entry_index = 0; entry_index < len(entry_list); entry_index = entry_index + 1) {
+    file_add(file_list, entry_list[entry_index], suffix);
+  }
+} return string[] file_list;
+("test_assets/good/docs/examples/one", ".md"):(["notes.md"])
+("test_assets/good/docs/examples/one", ".id"):([])
+("test_assets/none", ".md"):([])
+
+// Adds one listing entry to file_list when it ends in suffix; a directory entry ends in a slash and never does.
+file_add(string[] file_list, string entry_text, string suffix) {
+  if (string_ends_with(entry_text, suffix)) {
+    push(file_list, entry_text);
+  }
+} return void;
+([], "a.md", ".md"):()
+([], "a/", ".md"):()

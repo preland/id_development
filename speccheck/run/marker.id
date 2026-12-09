@@ -1,0 +1,41 @@
+// The three fields name;mode;argument of one example marker line of docs/SPEC.md, or [] when the line is no marker.
+// Mode is builds (arg ""), rejects (arg the error code) or file (arg the file of a multi-file example).
+marker_parse(string line_text) {
+  string[] field_list = string_split(line_text, " ");
+  int shaped = string_starts_with(line_text, "<!-- ex: ") * string_ends_with(line_text, " -->");
+  string[] row_list = [];
+} chain (string line_text) {
+  if (shaped == 1) {
+    row_list = marker_row(field_list);
+  }
+} return string[] row_list;
+("<!-- ex: hello -->"):(["hello", "builds", ""])
+("<!-- ex: constants conf.id -->"):(["constants", "file", "conf.id"])
+("<!-- ex: too_deep rejects E0202 -->"):(["too_deep", "rejects", "E0202"])
+("some prose"):([])
+("<!-- ex: a b c d e -->"):([])
+("<!-- other -->"):([])
+
+// The row for the fields of a well-formed marker: 4 fields is a plain example, 5 a file, 6 with "rejects" a refusal.
+marker_row(string[] field_list) {
+  int field_total = len(field_list);
+  string[] row_list = [];
+  string third_field = list_string_get_or(field_list, 3, "");
+} chain (string[] field_list) {
+  string name_text = list_string_get_or(field_list, 2, "");
+  if (field_total == 4) {
+    row_list = [name_text, "builds", ""];
+  }
+  if (field_total == 5) {
+    row_list = [name_text, "file", third_field];
+  }
+} chain (string[] field_list) {
+  if (field_total == 6 && third_field == "rejects") {
+    row_list = [name_text, "rejects", list_string_get_or(field_list, 4, "")];
+  }
+} return string[] row_list;
+(["<!--", "ex:", "n", "-->"]):(["n", "builds", ""])
+(["<!--", "ex:", "n", "f.id", "-->"]):(["n", "file", "f.id"])
+(["<!--", "ex:", "n", "rejects", "E1", "-->"]):(["n", "rejects", "E1"])
+(["<!--", "ex:", "n", "other", "E1", "-->"]):([])
+([]):([])

@@ -1,0 +1,31 @@
+// speccheck: keeps docs/SPEC.md and the programs behind its examples from drifting apart, so the one document of the
+// language is always what the compiler does.
+//
+//   speccheck UMBRELLA_ROOT
+//
+// Every marker in docs/SPEC.md ("<!-- ex: NAME -->", "<!-- ex: NAME rejects CODE -->", "<!-- ex: NAME FILE -->")
+// names a program under docs/examples/NAME. Three checks, one printed line per fault, and the exit status is the
+// number of faults, so 0 is a pass:
+//   1. Every marker has its directory and every directory has a marker.
+//   2. Each code block under a marker is byte-identical to the file it shows.
+//   3. UMBRELLA_ROOT/id builds each example with no output and exit 0, or refuses it with its code in the output
+//      when the marker says rejects. The build also runs the example's inline cases.
+main(int argc, string[] argv) {
+  int exit_status = speccheck_run(argc, argv);
+} return int exit_status;
+(1, ["speccheck"]):(2)
+(2, ["speccheck", "test_assets/none"]):(1)
+
+// What main does: no root is a mistake, else check the umbrella at argv[1] in a scratch directory that is removed after.
+speccheck_run(int argument_count, string[] argument_values) {
+  string umbrella_root = list_string_get_or(argument_values, 1, "");
+  string tmp_path = fs_mktemp("speccheck_", 1);
+  int failure_total = 2;
+} chain (int argument_count, string[] argument_values) {
+  if (argument_count >= 2) {
+    failure_total = spec_failures(umbrella_root + "/id", umbrella_root, tmp_path, ".id");
+  }
+  exec_drop(tmp_path);
+} return int failure_total;
+(1, ["speccheck"]):(2)
+(2, ["speccheck", "test_assets/none"]):(1)

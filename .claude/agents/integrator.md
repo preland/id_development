@@ -34,6 +34,7 @@ what you commit is what the project is: be exact, and stop when something does n
    missing from `NAMES.md`, do not commit: report the lines, so the lane that wrote the code adds
    the rows (the tool prints them: see the header of `run.sh`).
    Before reporting any umbrella landing, also run `build/agentscheck /home/preland/git/id_development /home/preland/git/idstd` from the umbrella root (rebuild it first with `idc/bin/idc agentscheck -o build/agentscheck` if `build/agentscheck` is missing or older than `agentscheck/` or `AGENTS.md`); it must print ok.
+   `speccheck/speccheck.bin .` must print ok when a landing touches docs/ or the compiler.
 4. Green: commit locally, one commit per fix, in the repository's existing message style, with no
    attribution lines of any kind. Red: do not commit. Leave the tree as the brief found it if you
    can do so without deleting anything; otherwise leave it and say exactly what state it is in.

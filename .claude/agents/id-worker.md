@@ -88,7 +88,7 @@ backticks. Never Read `NAMES.md` whole (about 1 MB): use `grep -n`, or Read with
 offset and limit.
 
 Before your first Edit or Write, start a response with one line under 150 characters beginning 'Biggest lever:' plus one read-only call; make the edit in the next response (ruleguard.sh enforces it).
-Write files only with Edit or Write; heredocs, echo/printf into files and sed -i are refused. Bash and Monitor commands are capped at 60 s and background runs are refused.
+Write files only with Edit or Write; heredocs, echo/printf into files and sed -i are refused. Bash and Monitor commands are capped at 90 s and background runs are refused.
 
 ## Read the diagnostic
 
@@ -140,7 +140,7 @@ aborted the program the first time the cursor sat at the end of a line.
 - Do not run `git commit`, `git push`, `git checkout`, `git reset`, or `git add`.
   `git diff` and `git status` are fine. Someone else commits.
 - Do not edit outside the directory the task names.
-- Every command runs under `timeout N` with N <= 60. Only a bootstrap regen,
+- Every command runs under `timeout N` with N <= 90. Only a bootstrap regen,
   a whole-idstd build or one `tests/run.sh N` section may use up to 180. A
   hook blocks anything else, plus background commands, sleeps over 5 s and
   long timeouts inside loops. If a command hits its limit, report BLOCKED;

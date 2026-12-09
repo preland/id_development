@@ -1,0 +1,35 @@
+// How many example directories under docs/examples have no marker in docs/SPEC.md, plus how many markers name a
+// directory that is not there; example_list is what example_list_of gave.
+orphan_failures(string umbrella_root, string[] example_list) {
+  string[] name_list = names_of(example_list);
+  string examples_path = umbrella_root + "/docs/examples";
+  string[] directory_list = exec_list_directory(examples_path);
+} chain (string umbrella_root, string[] example_list) {
+  int failure_total = directory_failures(directory_list, name_list) + marker_failures(examples_path, name_list);
+} return int failure_total;
+("test_assets/good", ["one;\n", "two;\n"]):(0)
+("test_assets/bad", ["one;\n"]):(1)
+("test_assets/bad", ["one;\n", "ghost;\n"]):(2)
+("test_assets/none", []):(0)
+
+// How many of the listed entries are a directory (ending in a slash) whose name is not in name_list; each is printed.
+directory_failures(string[] directory_list, string[] name_list) {
+  int failure_total = 0;
+  for (int directory_index = 0; directory_index < len(directory_list); directory_index = directory_index + 1) {
+    failure_total = failure_total + directory_failure(directory_list[directory_index], name_list);
+  }
+} return int failure_total;
+(["a/", ""], ["a"]):(0)
+(["a/", "b/", "f.md"], ["a"]):(1)
+([""], []):(0)
+
+// How many of the names have no directory under examples_path; each is printed.
+marker_failures(string examples_path, string[] name_list) {
+  int failure_total = 0;
+  for (int name_index = 0; name_index < len(name_list); name_index = name_index + 1) {
+    failure_total = failure_total + marker_failure(examples_path, name_list[name_index]);
+  }
+} return int failure_total;
+("test_assets/good/docs/examples", ["one", "two"]):(0)
+("test_assets/good/docs/examples", ["one", "ghost", "ghost2"]):(2)
+("test_assets/none", []):(0)

@@ -1,0 +1,37 @@
+// The names of the examples in the list, in order.
+names_of(string[] example_list) {
+  string[] name_list = [];
+  for (int example_index = 0; example_index < len(example_list); example_index = example_index + 1) {
+    push(name_list, entry_field(example_list[example_index], 0));
+  }
+} return string[] name_list;
+(["a;\n", "b;E1\n"]):(["a", "b"])
+([]):([])
+
+// 1 and a printed line when the entry is a directory that no marker names, else 0.
+directory_failure(string entry_text, string[] name_list) {
+  int failure_total = 0;
+  string directory_name = "";
+  if (string_ends_with(entry_text, "/")) {
+    directory_name = str_sub(entry_text, 0, len(entry_text) - 1);
+    if (list_string_index(name_list, directory_name) < 0) {
+      print("docs/examples/" + directory_name + ": no marker for it in docs/SPEC.md");
+      failure_total = 1;
+    }
+  }
+} return int failure_total;
+("a/", ["a"]):(0)
+("b/", ["a"]):(1)
+("", ["a"]):(0)
+("f.md", []):(0)
+
+// 1 and a printed line when the example name_text has no directory under examples_path, else 0.
+marker_failure(string examples_path, string name_text) {
+  int failure_total = 0;
+  if (fs_is_directory(examples_path + "/" + name_text) == 0) {
+    print(name_text + ": the marker in docs/SPEC.md has no directory docs/examples/" + name_text);
+    failure_total = 1;
+  }
+} return int failure_total;
+("test_assets/good/docs/examples", "one"):(0)
+("test_assets/good/docs/examples", "ghost"):(1)

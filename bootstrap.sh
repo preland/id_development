@@ -17,7 +17,7 @@ build() {
   idc/bin/idc "$2" -o "$3" || fail "$1" "fix the error above (or just re-run: a timeout resumes from caches); the compiler needs cc and idstd at $IDSTD_HOME"
 }
 build "compiler and demos/hello (2 min cold; re-run if it times out)" demos/hello demos/hello/hello.bin
-for t in filerule agentscheck; do
+for t in filerule agentscheck speccheck; do
   [ -d "$t" ] || fail "$t" "directory $t/ is missing: update the checkout (git pull, git submodule update --init)"
   build "$t" "$t" "$t/$t.bin"
 done

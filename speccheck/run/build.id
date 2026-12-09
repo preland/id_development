@@ -1,0 +1,50 @@
+// 1 and a printed line when building one example (an entry "name;code\n" of example_list_of) with compiler does not
+// go as docs/SPEC.md says, else 0: no output and exit 0 for an example, exit not 0 with its code in the output for
+// a refusal. The program is written to tmp_path/NAME.bin.
+build_failures(string compiler_path, string umbrella_root, string tmp_path, string example_text) {
+  string name_text = entry_field(example_text, 0);
+  string argument_text = compiler_path + "\n" + umbrella_root + "/docs/examples/" + name_text + "\n-o\n" + tmp_path + "/" + name_text + ".bin\n";
+  int[] input_bytes = [];
+} chain (string compiler_path, string umbrella_root, string tmp_path, string example_text) {
+  int[] output_bytes = [];
+  int[] error_bytes = [];
+  int status_code = exec_run(argument_text, 0, 0, input_bytes, output_bytes, error_bytes, 60000);
+} chain (string compiler_path, string umbrella_root, string tmp_path, string example_text) {
+  string output_text = exec_text(output_bytes) + exec_text(error_bytes);
+  int failure_total = build_verdict(name_text, entry_field(example_text, 1), status_code, output_text);
+} return int failure_total;
+("true", "test_assets/good", "/tmp", "one;\n"):(0)
+("false", "test_assets/good", "/tmp", "one;\n"):(1)
+("true", "test_assets/good", "/tmp", "one;E0402\n"):(1)
+("false", "test_assets/good", "/tmp", "one;E0402\n"):(1)
+
+// Prints a line and answers 1 when a build's exit status and output do not fit the example: code_text is the error a
+// refusal must name, "" for an example that must build quietly.
+build_verdict(string name_text, string code_text, int status_code, string output_text) {
+  string first_line = list_string_get_or(string_split(output_text, "\n"), 0, "");
+  int failure_total = 0;
+  if (code_text == "" && status_code != 0) {
+    print(name_text + ": must build but the compiler exited " + status_code + " (-2 is more than 60 s): " + first_line);
+    failure_total = 1;
+  }
+} chain (string name_text, string code_text, int status_code, string output_text) {
+  if (code_text == "" && status_code == 0 && output_text != "") {
+    print(name_text + ": built but printed output: " + first_line);
+    failure_total = 1;
+  }
+  if (code_text != "" && status_code == 0) {
+    print(name_text + ": must be refused with " + code_text + " but it built");
+    failure_total = 1;
+  }
+  if (code_text != "" && status_code != 0 && string_find(output_text, code_text) < 0) {
+    print(name_text + ": refused, but the output does not name " + code_text + ": " + first_line);
+    failure_total = 1;
+  }
+} return int failure_total;
+("a", "", 0, ""):(0)
+("a", "", 1, "boom"):(1)
+("a", "", 0, "noise"):(1)
+("a", "E1", 0, ""):(1)
+("a", "E1", 1, "error[E1]: x"):(0)
+("a", "E1", 1, "error[E2]: x"):(1)
+("a", "E1", -2, ""):(1)

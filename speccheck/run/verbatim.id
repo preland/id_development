@@ -1,0 +1,54 @@
+// 1 and a printed line when the code block of one spec entry is not byte-identical to the example file it names, else 0;
+// suffix is the extension a single-file example's file must have.
+verbatim_failures(string umbrella_root, string entry_text, string suffix) {
+  string name_text = entry_field(entry_text, 0);
+  string directory_path = umbrella_root + "/docs/examples/" + name_text;
+  string file_name = example_file(directory_path, entry_field(entry_text, 1), entry_field(entry_text, 2), suffix);
+} chain (string umbrella_root, string entry_text, string suffix) {
+  string file_text = fs_read_text(directory_path + "/" + file_name);
+  int failure_total = verbatim_verdict(name_text, file_name, entry_body(entry_text), file_text);
+} return int failure_total;
+("test_assets/good", "one;file;notes.md\nalpha\n", ".md"):(0)
+("test_assets/good", "two;builds;\nbeta\n", ".md"):(0)
+("test_assets/bad", "one;file;notes.md\nalpha\n", ".md"):(1)
+("test_assets/bad", "none;builds;\nx\n", ".md"):(1)
+
+// The file of an example: the one named by its FILE marker, else its only file ending in suffix, else "" when there
+// is not exactly one.
+example_file(string directory_path, string mode_text, string argument_text, string suffix) {
+  string[] file_list = directory_files(directory_path, suffix);
+  string file_name = argument_text;
+  if (mode_text != "file") {
+    file_name = "";
+  }
+} chain (string directory_path, string mode_text, string argument_text, string suffix) {
+  if (mode_text != "file" && len(file_list) == 1) {
+    file_name = file_list[0];
+  }
+} return string file_name;
+("test_assets/good/docs/examples/one", "file", "x.id", ".md"):("x.id")
+("test_assets/good/docs/examples/one", "builds", "", ".md"):("notes.md")
+("test_assets/good/docs/examples/one", "builds", "", ".id"):("")
+("test_assets/nowhere", "builds", "", ".md"):("")
+
+// 1 and a printed line when an example's block is missing, its file cannot be named or read, or the two differ, else 0.
+verbatim_verdict(string name_text, string file_name, string body_text, string file_text) {
+  int failure_total = 0;
+  if (body_text == "") {
+    print(name_text + ": the marker in docs/SPEC.md has no code block under it");
+    failure_total = 1;
+  }
+  if (body_text != "" && file_name == "") {
+    print(name_text + ": cannot tell which file the block shows: give the marker a FILE or leave one file in the directory");
+    failure_total = 1;
+  }
+} chain (string name_text, string file_name, string body_text, string file_text) {
+  if (body_text != "" && file_name != "" && body_text != file_text) {
+    print(name_text + "/" + file_name + ": the code block in docs/SPEC.md differs from the file, byte for byte");
+    failure_total = 1;
+  }
+} return int failure_total;
+("a", "f", "x\n", "x\n"):(0)
+("a", "f", "x\n", "y\n"):(1)
+("a", "", "x\n", ""):(1)
+("a", "f", "", "x\n"):(1)

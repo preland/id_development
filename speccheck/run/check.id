@@ -1,0 +1,44 @@
+// How many faults the umbrella at umbrella_root has in the examples of docs/SPEC.md: markers against directories, code
+// blocks against files, then a build of each example with compiler_path into tmp_path. The spec text is read
+// from umbrella_root/docs/SPEC.md; suffix is the extension of a single-file example.
+spec_failures(string compiler_path, string umbrella_root, string tmp_path, string suffix) {
+  string spec_text = fs_read_text(umbrella_root + "/docs/SPEC.md");
+  string[] entry_list = spec_entries(spec_text);
+  string[] example_list = example_list_of(entry_list);
+} chain (string compiler_path, string umbrella_root, string tmp_path, string suffix) {
+  int failure_total = orphan_failures(umbrella_root, example_list) + verbatim_all(umbrella_root, entry_list, suffix);
+  failure_total = failure_total + build_all(compiler_path, umbrella_root, tmp_path, example_list);
+  if (spec_text == "") {
+    print("docs/SPEC.md: missing or empty under " + umbrella_root);
+    failure_total = failure_total + 1;
+  }
+} chain (string compiler_path, string umbrella_root, string tmp_path, string suffix) {
+  if (failure_total == 0) {
+    print("speccheck: ok (" + len(example_list) + " examples)");
+  }
+} return int failure_total;
+("true", "test_assets/good", "/tmp", ".md"):(0)
+("true", "test_assets/bad", "/tmp", ".md"):(4)
+("true", "test_assets/none", "/tmp", ".md"):(1)
+
+// How many code blocks of the entries differ from their files.
+verbatim_all(string umbrella_root, string[] entry_list, string suffix) {
+  int failure_total = 0;
+  for (int entry_index = 0; entry_index < len(entry_list); entry_index = entry_index + 1) {
+    failure_total = failure_total + verbatim_failures(umbrella_root, entry_list[entry_index], suffix);
+  }
+} return int failure_total;
+("test_assets/good", ["one;file;notes.md\nalpha\n", "two;builds;\nbeta\n"], ".md"):(0)
+("test_assets/bad", ["one;file;notes.md\nalpha\n", "two;builds;\nbeta\n"], ".md"):(2)
+("test_assets/good", [], ".md"):(0)
+
+// How many of the examples do not build as the spec says.
+build_all(string compiler_path, string umbrella_root, string tmp_path, string[] example_list) {
+  int failure_total = 0;
+  for (int example_index = 0; example_index < len(example_list); example_index = example_index + 1) {
+    failure_total = failure_total + build_failures(compiler_path, umbrella_root, tmp_path, example_list[example_index]);
+  }
+} return int failure_total;
+("true", "test_assets/good", "/tmp", ["one;\n", "two;E1\n"]):(1)
+("false", "test_assets/good", "/tmp", ["one;\n", "two;\n"]):(2)
+("true", "test_assets/good", "/tmp", []):(0)
