@@ -52,8 +52,10 @@ A program is a set of source files with the extension `.id`, read as bytes.
 - **String literals** are double-quoted. Escapes: `\n`, `\t`, `\\`, `\"`, `\xHH`
   with exactly two hex digits (E0108 otherwise), and a backslash with one to three
   octal digits. A string cannot hold a NUL byte, so `\0` and `\x00` are errors.
-- **Statements** end with `;`. *Undecided:* the compiler currently also accepts a
-  simple statement without its `;`.
+- **Separators are required.** Every statement ends with `;`, and `,` separates
+  every parameter, argument, list element and case value. *Decided, not yet
+  implemented:* the compiler still accepts a simple statement without its `;`
+  and list elements without their `,`.
 
 <!-- ex: lexical -->
 ```id
@@ -172,6 +174,7 @@ fits_after_tab(string text) {
 | a struct | a named record of one to three fields |
 | `func(T1, T2) return R` | a function value (section 5) |
 | `sender(T)`, `receiver(T)` | the two ends of a channel (section 11) |
+| `shared(T)`, `worker(R)` | a value several threads change, and a running thread (section 11; decided, not yet implemented) |
 
 Widths are promises: `int` is 32 bits on every target.
 
@@ -291,6 +294,13 @@ described_mean(float first, float second) {
 
 Comparisons and `&& || !` yield `bool`; `&&` and `||` short-circuit. A `bool`
 joined to a string reads `true` or `false`.
+
+**The return type carries the meaning.** A function that answers yes or no
+returns `bool`. A function that succeeds or fails returns a status type whose
+values are named, never an `int` or `bool` code whose meaning a caller must
+know. A change to what a result means changes its type, so every caller that
+relied on the old meaning stops compiling. *Decided, not yet implemented:*
+status types with named values.
 
 *Undecided:* whether a condition must be a `bool` and whether a `bool` may be
 used as a number. Today an `int` condition means "not zero", and `true` and
@@ -432,8 +442,8 @@ program-wide variable, created when that function runs; it is read anywhere as
 export that is changed is declared `export mut`, and an import that changes it
 says `(import mut NAME)`; a store through a plain import is E0655. *Decided, not
 yet implemented:* exports become read-only once start-up is over; constants
-stay. *Undecided:* the safer form of shared state that replaces mutable
-exports.
+stay. State that several threads change is a `shared(T)` value (section 11),
+not a mutable export.
 
 <!-- ex: mutation -->
 ```id
@@ -812,7 +822,9 @@ two copies.
   call sites instead. An operation that cannot change its value (`x + 0`) is
   E0409.
 - *Decided, not yet implemented:* chain segments obey the same rule as
-  functions: no segment may duplicate a function or another segment.
+  functions: no segment may duplicate a function or another segment. Functions
+  are compared with their chain markers removed, so where a function is split
+  never makes two copies of the same logic different.
 
 <!-- ex: duplicate_logic rejects E0402 -->
 ```id
@@ -856,10 +868,15 @@ newline_code() {
 - **No undefined behaviour.** Every operation either has a defined result or
   traps: overflow wraps, shifts are defined for every count, and evaluation
   order is fixed.
-- **Memory is freed.** The compiler frees a list, string, `bytes` or struct
-  that it can prove is no longer reachable, at the end of the scope that made
-  it, and keeps anything it cannot prove. No syntax marks it, and freeing never
-  causes a use after free. What is freed is the same on every target.
+- **Every variable owns its value.** A value moves at its last use and is
+  copied at any other use, so no two variables ever hold the same value. It is
+  freed right after its last use. The caller frees what a function returns,
+  after using it, and frees an argument once its own variable is no longer
+  used; a callee never frees its parameters. No syntax marks any of this,
+  freeing never causes a use after free, and what is freed is the same on
+  every target. *Decided, not yet implemented:* today the compiler frees a
+  value it can prove unreachable at the end of the scope that made it, and
+  keeps anything it cannot prove.
 - **The flat store.** `alloc(n)` reserves `n` bytes and returns a nonzero,
   8-aligned `word` address; `peek8/16/32/64` and `poke8/16/32/64` read and write
   little-endian, checked against the store's extent. The store is the one place
@@ -869,7 +886,8 @@ newline_code() {
 ## 10. Errors
 
 **Traps.** A trap writes one line, `id: MESSAGE`, to standard error and ends the
-process with status 1. It cannot be caught; `id` has no exceptions.
+process with status 1, except in a spawned worker (section 11). It cannot be
+caught; `id` has no exceptions.
 `fail(MESSAGE)` is the program's own trap, for a state the caller should not
 have reached; a recoverable condition is a return value. Trap messages are part
 of the language.
@@ -894,21 +912,48 @@ another is tagged as such, not hidden.
 
 ## 11. Concurrency
 
-There is no shared mutable memory between threads and never any locks in the
-language. Threads communicate only through typed channels and through pure
-functions.
+There are never any locks in the language. Threads share data in three ways:
+typed channels, pure functions run over a list, and `shared(T)` values changed
+only by named change functions. Threads are operating-system threads.
 
-- `chan_new(N)` makes a channel of capacity `N` and answers its `receiver(T)`;
-  `chan_sender(r)` answers a `sender(T)` for it. `chan_send` sends,
-  `chan_wait` waits and answers `1` when a message is ready, and `chan_take`
-  takes it; taking from an empty channel traps. A channel end is closed when it is freed.
-- A message is never a `word` (an address means nothing in another thread,
-  E0809), a function value or `void` (E0810).
-- `actor NAME(...)` declares a function that runs on its own thread; `spawn(NAME,
-  ARGS...)` starts it (E0811) with `int`, `sender` and `receiver` arguments only
-  (E0812), and `actor_join` waits for its result. A trap in any thread ends the
-  process.
-- A pure function may be run on many threads at once over a list.
+- **Values cross threads by ownership** (section 9): a value handed to another
+  thread moves if this is its last use and copies otherwise.
+- **Channels.** `chan_new(N)` makes a channel of capacity `N` and answers its
+  `receiver(T)`; `chan_sender(r)` answers a `sender(T)` for it. `chan_send`
+  sends, `chan_wait` waits and answers `1` when a message is ready, and
+  `chan_take` takes it; taking from an empty channel traps. A channel end is
+  closed when it is freed. A message is never a `word` (an address means
+  nothing in another thread, E0809), a function value or `void` (E0810).
+- **Workers.** `actor NAME(...)` declares a function that runs on its own
+  thread; `spawn(NAME, ARGS...)` starts it (E0811) with `int`, `sender` and
+  `receiver` arguments only (E0812), and `actor_join` waits for its result.
+- **Pure maps.** A pure function may be run on many threads at once over a
+  list with `thread_map`.
+
+*Decided, not yet implemented:*
+
+- **Shared values.** `shared(T) s = VALUE;` declares a value several threads
+  change; copying the handle shares the value. `change(s, f, ARGS...)` runs the
+  change function `f` on the value, whole, in one order with every other change
+  to it, and answers `f`'s result. `read(s)` answers the value as of the last
+  finished change, read-only, without a lock, and valid until the reading
+  function returns; that function may not wait on a thread or channel after
+  the `read`. A change argument may not be derived from a `read` of the same
+  value: the arithmetic belongs in the change function.
+- **Change functions.** A change function's first parameter is `mut T`. It
+  changes nothing else, does no I/O, never waits, and has no `while` and no
+  recursion, so every change ends.
+- **Workers.** `spawn` answers a `worker(R)` and accepts any argument; `join`
+  waits for its result, and a worker not joined is joined when the function
+  that spawned it returns. `actor` and `actor_join` go. A channel ends when its
+  last sender is gone: `chan_wait` then answers `0` once it is empty, and a
+  channel may have several receivers.
+- **Traps.** A trap in `main` ends the program. A trap in a spawned worker ends
+  only that worker: its values are freed, a change it had not finished is
+  discarded, and `join` on it answers the failed status. A trap inside a pure
+  function under `thread_map` fails the whole map at its caller. A trap in a
+  change function discards that change and is raised in the thread that called
+  `change`.
 
 *Undecided:* a real-time tier, closures run on other threads, and whether a pure
 function may change a list argument.
