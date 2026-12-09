@@ -3242,7 +3242,7 @@
             "id": "P12.130",
             "title": "mut: immutable by default (design in memory decision-mut)",
             "status": "active",
-            "note": "01:33 Lane 1 landed idc aefe42a6: mut is accepted on declarations, parameters and call arguments and recorded in a side list, not yet enforced; bootstrap C and MAP.md regenerated; gates, IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok, mapgen --check current, parse cases 15119 run 0 cached rc 0, run.sh core 19/0, core_parse 26/0, diagnostics 30/0, idstd whole 0 failed, word scan on compiler/parse 10943 not spelled, agentscheck ok",
+            "note": "13:01 Umbrella abe49b75 commits the idc pointer fa2661d3 plus docs/ERRORS.md E0655 and .claude/agents/id-worker.md; plan.json is deliberately left uncommitted (user's choice, 2026-12-08) | prior: 01:33 Lane 1 landed idc aefe42a6: mut is accepted on declarations, parameters and call arguments and recorded in a side list, not yet enforced; bootstrap C and MAP.md regenerated; gates, IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok, mapgen --check current, parse cases 15119 run 0 cached rc 0, run.sh core 19/0, core_parse 26/0, diagnostics 30/0, idstd whole 0 failed, word scan on compiler/parse 10943 not spelled, agentscheck ok | prior: 01:34 Umbrella commits 9e897b89, 8cfb9d77, 45b6b165, a1d69d50 recorded (submodules idc aefe42a6, kernel a8a37572); enforcement split into children 2 to 8",
             "children": [
               {
                 "id": "P12.130.1",
@@ -3252,7 +3252,129 @@
               },
               {
                 "id": "P12.130.2",
-                "title": "Enforcement: every change to a non-mut variable, parameter or call argument is a compiler error",
+                "title": "Function types carry mut per parameter, exact match, no subtyping",
+                "status": "done",
+                "note": "08:55 Landed idc 2877395d: function types spell and compare mut per parameter (exact match), E0609 names the parameter whose mut differs; new tests/invalid/fn_value_mut.id and tests/conform/fn/10-mut-param; gates, IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok and mapgen --check current after regenerating idparse.c and MAP.md (the lane's copies were stale), parse cases rc 0, run.sh core 19/0, core_parse 26/0, diagnostics 30/0, invalid.sh 375/0, conform fn 30/0, idstd whole 0 failed, word scan 10943, agentscheck ok"
+              },
+              {
+                "id": "P12.130.3",
+                "title": "`(import mut X)[i] = v` becomes a real store (parse_stmt5 lookahead; chk_exprstmt/disc_hint at mid/types/check/expr/op/exprstmt.id)",
+                "status": "done",
+                "note": "09:20 Landed idc 118e9ce1: `(import mut NAME)[i] = v` stores into the export, without mut it is E0655 (docs/ERRORS.md, umbrella); new tests/conform/list/40-import-mut-store, tests/invalid/import_store_needs_mut and import_index_compare; tests/invalid/discarded_comparison now stores through a call result, since its old statement is E0655; gates, IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok, mapgen --check current, parse cases 15168 run 0 cached, run.sh core 19/0, core_parse 26/0, diagnostics 30/0, invalid.sh 377/0, conform list 148/0 on c llvm wasm, idstd whole 1 passed 0 failed, word scan 10943, agentscheck ok"
+              },
+              {
+                "id": "P12.130.4",
+                "title": "One builtin-mutates table (merge `mutnames` in compiler/parse/conf.id with fix_wmut), per-parameter write summary, `--fix` inserts mut",
+                "status": "done",
+                "note": "03:55 4b landed idc e7baec51: --check --mut-report prints FILE:LINE: missing mut (declaration|parameter|argument) NAME and --fix inserts it, nothing becomes an error; bootstrap C and MAP.md regenerated (both were stale in the lane); missing counts compiler/parse declaration 2714 parameter 623 argument 2503, idstd declaration 4245 parameter 2039 argument 5109; gates IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok, mapgen --check current, parse cases 15286 run 0 cached rc 0, run.sh core 19/0, core_parse 26/0, diagnostics 30/0, invalid.sh 377/0, idstd whole 1 passed 0 failed, word scan 10943, agentscheck ok | prior: 4a landed idc 99243806. Gates IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok, mapgen --check current, parse cases 15219 run 0 cached, run.sh core 19/0, core_parse 26/0, diagnostics 30/0, invalid.sh 377/0, idstd whole 1 passed 0 failed, word scan 10943"
+              },
+              {
+                "id": "P12.130.5",
+                "title": "Enforce: warning first, then error",
+                "status": "active",
+                "children": [
+                  {
+                    "id": "P12.130.5.1",
+                    "title": "--mut-report kind local + --fix copy-into-local rewrite (D-mut-param-reassign a)",
+                    "status": "done",
+                    "note": "14:21 Landed idc c759e33d: --mut-report kind local for parameters a function only reassigns, --fix copies them into a local (initial_NAME), import arguments are rewritten as (import mut X); missing counts compiler/parse declaration 2663 parameter 429 local 136 argument 2227, idstd 4175 1818 147 4747; gates IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap and mapgen --check ok, parse cases 15443 run 0 cached rc 0, run.sh core 19/0 core_parse 26/0 diagnostics 30/0, invalid.sh 377/0, idstd run.sh 47/0, word-scan 10941 not spelled (after renames, files local_*.id, store_*.id), agentscheck ok"
+                  },
+                  {
+                    "id": "P12.130.5.4",
+                    "title": "--fix must insert mut into matching chain (...) parameter lists (119 compiler, ~900 idstd chain-restates errors block the whole-tree dry run); also 34 unnamed argument rows on indexed imports `push((import fnpar)[fn], v)` and one E0407",
+                    "status": "done",
+                    "note": "23:35 Landed idc e7597a8e: --fix adds mut to every chain header that restates a parameter it marks mut; dry run on a copy of compiler/parse: 4074 edits in 1727 files, applied, 0 chain-restates errors; left: 1 E0407 (bar_at vs ll_asm_end differ only in literals), 34 argument rows 'not a plain name', 12 local rows skipped because the function is chained (first segment must be exactly 3 actions) (leftovers tracked in P12.130.5.5); gates IDC_CASE_MAX_AGE_DAYS=0: regen_bootstrap --check ok, mapgen --check ok, parse cases 15467 run 0 cached rc 0, run.sh core core_parse diagnostics rc 0, invalid.sh 377/0, idstd run.sh 47/0, word-scan 10941 not spelled, agentscheck ok [covered: leftovers were closed in P12.130.5.5, remaining refusals are P12.130.5.6]"
+                  },
+                  {
+                    "id": "P12.130.5.5",
+                    "title": "Close the dry-run leftovers: the E0407 after --fix (bar_at vs ll_asm_end), 34 argument rows on indexed imports, 12 local rows in chained functions; then the idstd dry run",
+                    "status": "done",
+                    "note": "01:34 Landed idc 193653d3 (--fix rewrites function types a changed function value flows into, calls and case arguments, refuses on conflicting mut) and idstd b4d0c723 (idml digits scan is scan_to with a negative delimiter, avoids the E0402 pair). Gates IDC_CASE_MAX_AGE_DAYS=0: word scan 10940, regen --check, mapgen --check, parse cases, core/core_parse/diagnostics, invalid.sh, idstd run.sh names and whole, agentscheck all passed; tests/fix.sh 56 passed 48 failed (46 red at HEAD plus 2 func_value rows, because tests/fix/func_value was left untracked on disk and is not committed). Dry runs: idstd 6728 edits, 0 errors; 37 missing-mut rows left (36 locals skipped because the first block would pass 3 actions, 1 argument at jpeg/fixture_walk.id:5); 40 shared-list rows wait on D-concurrent-state/D-shared-state; compiler 4086 edits, 0 errors, 14 rows. | 00:35 Landed idc ce6f13e9 (--fix marks indexed imports (import mut t)[i]; bar_at/ll_asm_end merged into scan_to_code) and idstd ec4826f8 (expire functions take now; cases use fixed times, ticks() wrapped at 24.9 days; NAMES.md rows updated). Gates IDC_CASE_MAX_AGE_DAYS=0: idc regen, mapgen, parse cases 15472 rc 0, word scan 10940, core/core_parse/diagnostics, invalid.sh 377/0 all passed; idstd run.sh names ok, idstd run.sh 47/0, agentscheck ok. Compiler dry run: 4084 edits in 1729 files, applied, no errors; left: 12 local rows in chained functions (wait on D-chain-cut-uniqueness) and 2 argument rows that are not names (calls_len.id:14 list literal, range.id:4 nested call). idstd dry run on a copy (--std pointed at the copy, else idc also loads the real idstd and reports E0618): 6724 edits in 2079 files, applied; after it --check on the copy shows 2 E0402 (kit/ui/idml/scan/delim.id:3 idstd_gui_scan_to, digits.id:2 idstd_gui_scan_digits) and 47 case-type errors (no code) where cases in host/io/net/http/serve/*.id pass idstd_http_test_fixture_route, now func(string[], mut string[]), to a func(string[], string[]) parameter; --mut-report left 37 missing-mut rows (36 locals, 1 argument at kit/media/image/jpeg/fixture_walk.id:5) and 40 shared-list rows. Not done until those are closed"
+                  },
+                  {
+                    "id": "P12.130.5.2",
+                    "title": "Apply --fix to compiler/parse and idstd (all kinds)",
+                    "status": "todo"
+                  },
+                  {
+                    "id": "P12.130.5.3",
+                    "title": "Missing mut becomes a warning, then an error",
+                    "status": "todo",
+                    "note": "re-add tests/fix/func_value from scratchpad ws/cmutfunc when missing mut becomes an error"
+                  },
+                  {
+                    "id": "P12.130.5.6",
+                    "title": "--fix splits the first block when adding a mut copy would pass 3 actions (48 of 51 refusals)",
+                    "status": "todo"
+                  }
+                ]
+              },
+              {
+                "id": "P12.130.6",
+                "title": "Export mut / import mut rules",
+                "status": "done",
+                "note": "04:30 Landed idc 3239cc65: --mut-report kinds export (stored through (import mut X) without export mut) and import (import mut never used to write); --fix inserts or removes the mut; bootstrap C and MAP.md regenerated (stale); gates IDC_CASE_MAX_AGE_DAYS=0: regen and mapgen --check ok, bin/idc compiler/parse 15331 cases run, word-scan 10943 not spelled, tests/run.sh core core_parse diagnostics 30 passed, tests/invalid.sh 377 passed, idstd run.sh 47 passed, agentscheck ok"
+              },
+              {
+                "id": "P12.130.7",
+                "title": "List assignment copies, plus move analysis",
+                "status": "active",
+                "note": "step 1 (shared-list report) landed idc abc98f1a: 11 compiler sites, 52 idstd; step 2 landed 1c59c9c9 (compiler shared sites 0; idstd 52 remain); step 3 copy waits on D-list-copy-depth; idstd: 12 shared sites rewritten (idstd 94bf01b8), 40 remain, waiting on D-mut-local-alias; 23:39 D-list-copy-depth answered b (copy-on-write); step 3 design pass next. D-mut-local-alias tabled, replaced by D-global-mutable; the 40 idstd shared sites wait on it."
+              },
+              {
+                "id": "P12.130.8",
+                "title": "mut arguments pass by reference (emit_param_dup, lw_param)",
+                "status": "todo"
+              }
+            ]
+          },
+          {
+            "id": "P12.133",
+            "title": "Security audit 2026-12-08",
+            "status": "active",
+            "children": [
+              {
+                "id": "P12.133.1",
+                "title": "F1 F2 F3 F6 F7 fixes",
+                "status": "done",
+                "note": "Landed idc 2027c97d (driver: stage 0 built with -fwrapv and rebuilt when the compiler or its flags change) and idc 60785ead (idl cell-size product check, fprintf real length, teardown never follows a symlink, negative string length clamped)"
+              },
+              {
+                "id": "P12.133.2",
+                "title": "F5 vscode extension",
+                "status": "done",
+                "note": "Already fixed, nothing to do"
+              },
+              {
+                "id": "P12.133.3",
+                "title": "F4+F8 kernel: TSS with a double-fault IST stack, cld in isr_common, split the 2 MiB page under the boot stack for a 4 KiB guard page, and a boot test that faults on purpose",
+                "status": "todo"
+              },
+              {
+                "id": "P12.133.4",
+                "title": "Audit the loop-versioning proof that swaps in unchecked id_list_cell accesses (back/ir/build/stmt/flow/loop/ver.id)",
+                "status": "done",
+                "note": "Landed idc fa2661d3: xcall hole fixed fail-closed; versioned-loop counts unchanged in 9 projects; regression conform test 08-xcall-loop unfinished (P12.133.7); name-clash question untested (P12.133.7)"
+              },
+              {
+                "id": "P12.133.7",
+                "title": "Finish the regression conform test 08-xcall-loop for the C function-pointer call in a versioned loop, and test the name-clash question",
+                "status": "todo"
+              },
+              {
+                "id": "P12.133.8",
+                "title": "C function-pointer call as a bare statement (`h.f(0);`) mis-parses; only `int z = h.f(0);` works",
+                "status": "todo",
+                "note": "13:01 Found by the 08-xcall-loop lane"
+              },
+              {
+                "id": "P12.133.5",
+                "title": "Trace LLVM string indexing for bounds checks",
+                "status": "todo"
+              },
+              {
+                "id": "P12.133.6",
+                "title": "Fuzz the id-written untrusted-input parsers: zip, inflate, xml, ttf, c2id, kernel shell",
                 "status": "todo"
               }
             ]
@@ -3332,10 +3454,68 @@
             ]
           },
           {
-            "id": "P12.130",
+            "id": "P12.134",
             "title": "Agent orientation: AGENTS.md + agentscheck",
             "status": "active",
             "note": "Working tree only, umbrella commits on hold: AGENTS.md (root, real file), CLAUDE.md (only @AGENTS.md), agentscheck/ (id checker: CLAUDE.md exact, listed paths exist, listed '$ ' commands exit 0 with output within 15 s, AGENTS.md under 10000 bytes); built to build/agentscheck, prints ok rc 0 against the real root in about 2 s; mutation (extra line in CLAUDE.md) failed naming CLAUDE.md, restored; wired into ~/.claude/hooks/planlint-hook.sh (stop, cwd in umbrella; rebuilds when stale) and .claude/agents/integrator.md gate list; left: SubagentStart hook that injects AGENTS.md, behaviour test that agents find things by reading code, commit once umbrella commits resume; mapgen.sh --check is prose only because MAP.md is out of date (exit 1) [covered: tracked here]; later: idc c55cc57e regenerated MAP.md so mapgen.sh --check exits 0, and AGENTS.md now lists it as a checked command, --where graphics_open instead of main, and the --search sha256 command"
+          },
+          {
+            "id": "P12.135",
+            "title": "Push all repos with Claude attribution stripped",
+            "status": "done",
+            "note": "13:04 all 8 branches pushed by the user; orchestrator checked with git ls-remote: umbrella 8f7c368d, idc fa2661d3, c2id fd5624f6, kernel 1f6a809e, idem 701b1cb3, idstd b65a7273, editor test-assets 2b436aa1, vscode fe3cd433 all match",
+            "children": [
+              {
+                "id": "P12.135.1",
+                "title": "Global block: settings attribution false plus a global commit-msg hook in ~/.config/git/hooks",
+                "status": "done"
+              },
+              {
+                "id": "P12.135.2",
+                "title": "Rewrite unpushed messages in idstd, kernel, idem, editor, vscode (filter-branch with --original refs/original-2026-12-08; the delete-guard hook blocks agents, the user runs it)",
+                "status": "done",
+                "note": "13:03 user ran filter-branch; trees identical, 0 attribution lines (orchestrator checked)"
+              },
+              {
+                "id": "P12.135.3",
+                "title": "Push idc, c2id, kernel, idem, idstd, editor, vscode",
+                "status": "done",
+                "note": "13:04 all 8 branches pushed by the user; orchestrator checked with git ls-remote: umbrella 8f7c368d, idc fa2661d3, c2id fd5624f6, kernel 1f6a809e, idem 701b1cb3, idstd b65a7273, editor test-assets 2b436aa1, vscode fe3cd433 all match"
+              },
+              {
+                "id": "P12.135.4",
+                "title": "Umbrella commit re-pointing kernel, idem, editor, vscode, then push the umbrella",
+                "status": "done",
+                "note": "13:04 all 8 branches pushed by the user; orchestrator checked with git ls-remote: umbrella 8f7c368d, idc fa2661d3, c2id fd5624f6, kernel 1f6a809e, idem 701b1cb3, idstd b65a7273, editor test-assets 2b436aa1, vscode fe3cd433 all match"
+              }
+            ]
+          },
+          {
+            "id": "P12.136",
+            "title": "Make the compiler's case run fit under 60 s again (user, D-lane-proof-time: limit raised to 90 s for now)",
+            "status": "todo"
+          },
+          {
+            "id": "P12.137",
+            "title": "Shared state after D-global-mutable=a: census + designs, then a user decision, then migration",
+            "status": "todo",
+            "note": "23:54 design/census agent running"
+          },
+          {
+            "id": "P12.138",
+            "title": "Numeric conversions per D-numeric-narrowing: table, open cells to the user, strict compat + named conversions, migration",
+            "status": "todo",
+            "note": "23:54 design/census agent running"
+          },
+          {
+            "id": "P12.138.2",
+            "title": "tests/fix.sh has 46 rows red at HEAD; not a landing gate, so --fix regressions go unseen",
+            "status": "todo"
+          },
+          {
+            "id": "P12.138.1",
+            "title": "idstd time functions take now: ~15 files still read ticks() (tls, http client fill/poll, wl event keys.id fixtures, proc, sig clock, ui tooltip/textbox); cases must not depend on uptime",
+            "status": "todo"
           },
           {
             "id": "P12.131",
@@ -3348,6 +3528,88 @@
             "title": "D-catchable-traps: try_call S0, trap helpers write id_trap_msg directly",
             "status": "active",
             "note": "16:52 S0 landed idc b59f75b2: id_fprintf and its fprintf define removed from both prelude copies, id_trapf added (plain fprintf in non-ID_TRAPS builds), trap sites use id_trapf, id_mtab_put, id_realloc large-block path and the id_mem_free guard path check before mutating; closure text.id, cabi bound.id and field.id follow; new tests/conform/cabi/07-eprint-in-entry (c and llvm); bootstrap regenerated; gates regen_bootstrap --check, mapgen --check, conform cabi trap eprint closure chan 0 failed, run.sh core core_parse core_self diagnostics diagnostics_docs_0-2 invalid_1of4-4of4 0 failed, tests/lib.sh 0 failed, idstd run.sh whole 0 failed, agentscheck ok; mutation (pre-lane conf.id and backend files in a scratch copy, regenerated) made cabi/07-eprint-in-entry fail on c and llvm, lane files back gave the same idparse.c md5"
+          },
+          {
+            "id": "P12.139",
+            "title": "Repos hold only id code, test data and externally required files; docs only the language spec; agent tooling ported to id",
+            "status": "active",
+            "children": [
+              {
+                "id": "P12.139.1",
+                "title": "filerule hook in id enforces file types",
+                "status": "done",
+                "note": "14:50 landed umbrella commit 71120289: filerule/*.id, hook in .claude/settings.json"
+              },
+              {
+                "id": "P12.139.2",
+                "title": "single language spec drafted from docs/, every example a checked program; other docs deleted",
+                "status": "done",
+                "note": "15:20 landed in the umbrella: docs/SPEC.md and docs/examples/ (32 programs, all build or are refused with the named code), 64 other umbrella docs deleted; docs/ERRORS.md kept because idc --explain and idc/tests/diagnostics.sh read it"
+              },
+              {
+                "id": "P12.139.3",
+                "title": "AGENTS.md is a fresh-clone bootstrap + search-the-code pointer",
+                "status": "done",
+                "note": "15:20 landed: AGENTS.md, CLAUDE.md, bootstrap.sh (re-execs under nix develop when cc is missing), filerule allows bootstrap.sh"
+              },
+              {
+                "id": "P12.139.4",
+                "title": "plan, planlint and hooks ported to id",
+                "status": "todo"
+              },
+              {
+                "id": "P12.139.5",
+                "title": "spec examples compiled on every build, by an id program, not shell",
+                "status": "todo"
+              },
+              {
+                "id": "P12.139.6",
+                "title": "delete docs in idc (incl. MAP.md + mapgen gate), idstd (incl. NAMES.md; names check reads code), c2id, idem, editor",
+                "status": "todo"
+              },
+              {
+                "id": "P12.139.7",
+                "title": "update every reference to a deleted doc; move error explanations (docs/ERRORS.md) into idc as id data, then delete it; replace the docs/README.md index check in idc/tests/run.sh (lines 1038-1063)",
+                "status": "todo"
+              }
+            ]
+          },
+          {
+            "id": "P12.140",
+            "title": "language changes decided 2026-12-09",
+            "status": "todo",
+            "children": [
+              {
+                "id": "P12.140.1",
+                "title": "status return types carry meaning: bool for yes/no, a named-value status type for success/failure; callers of a changed function fail to compile; non-blocking connect in id over raw syscalls (no C)",
+                "status": "todo"
+              },
+              {
+                "id": "P12.140.2",
+                "title": "ownership: every variable owns its value; move at last use, copy otherwise; free right after last use; caller frees arguments",
+                "status": "todo"
+              },
+              {
+                "id": "P12.140.3",
+                "title": "chains compared for uniqueness with markers removed",
+                "status": "todo"
+              },
+              {
+                "id": "P12.140.4",
+                "title": "semicolons and commas required",
+                "status": "todo"
+              },
+              {
+                "id": "P12.140.5",
+                "title": "update SPEC for .1-.4",
+                "status": "todo"
+              },
+              {
+                "id": "P12.140.6",
+                "title": "thread_map on a persistent pool writing in place (concurrency v3 step 1), measured against OpenMP/Rayon",
+                "status": "todo"
+              }
+            ]
           }
         ],
         "note": "13:00 five user decisions recorded; deliberate script failures are ignored by the failure-burst alert via expect-fail (landed)"

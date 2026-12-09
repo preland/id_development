@@ -1,0 +1,33 @@
+// agentscheck: keeps AGENTS.md honest so the orientation every agent reads cannot go stale.
+//
+//   agentscheck UMBRELLA_ROOT [IDSTD_ROOT]
+//
+// Four checks, one printed line per fault, and the exit status is the number of faults, so 0 is a pass:
+//   1. CLAUDE.md is exactly the import line "@AGENTS.md".
+//   2. AGENTS.md is there and is under 10000 bytes (a hook injects it into agents, and context over 10000
+//      is replaced by a file pointer).
+//   3. Every backticked string in AGENTS.md with no spaces, starting with a letter and ending in a slash or a
+//      .md, .id or .sh extension names a path that exists. A path starting with idstd/ is looked up under
+//      IDSTD_ROOT, which is UMBRELLA_ROOT/../idstd when it is not given.
+//   4. Every backticked string starting with a dollar sign and a space is a command: it is run with
+//      UMBRELLA_ROOT as its working directory and must exit 0 with output within 15 seconds.
+main(int argc, string[] argv) {
+  int exit_status = agents_run(argc, argv);
+} return int exit_status;
+(1, ["agentscheck"]):(2)
+(2, ["agentscheck", "test_assets/good"]):(0)
+
+// What main does: no root is a mistake, else check the umbrella at argv[1] against the idstd at argv[2].
+agents_run(int argument_count, string[] argument_values) {
+  string umbrella_root = list_string_get_or(argument_values, 1, "");
+  string library_default = umbrella_root + "/../idstd";
+  string library_root = list_string_get_or(argument_values, 2, library_default);
+} chain (int argument_count, string[] argument_values) {
+  int failure_total = 2;
+  if (argument_count >= 2) {
+    failure_total = agents_check(umbrella_root, library_root);
+  }
+} return int failure_total;
+(1, ["agentscheck"]):(2)
+(2, ["agentscheck", "test_assets/bad"]):(3)
+(3, ["agentscheck", "test_assets/good", "test_assets/good"]):(0)

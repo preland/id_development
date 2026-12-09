@@ -1,0 +1,38 @@
+// How many faults one backticked string has: a command is run, a path is looked up, anything else is prose.
+token_failures(string token_text, int line_number, string umbrella_root, string library_root) {
+  int failure_total = 0;
+  if (command_shaped(token_text)) {
+    failure_total = command_failures(token_text, line_number, umbrella_root);
+  }
+  if (path_shaped(token_text)) {
+    failure_total = path_failures(token_text, line_number, umbrella_root, library_root);
+  }
+} return int failure_total;
+("$ echo hi", 3, "/", "/"):(0)
+("nowhere/", 3, "/", "/"):(1)
+("--where", 3, "/", "/"):(0)
+
+// 1 when the string is a command to run: a dollar sign, a space, and then something.
+command_shaped(string token_text) {
+  int shaped = 0;
+  if (string_starts_with(token_text, "$ ") && len(token_text) > 2) {
+    shaped = 1;
+  }
+} return int shaped;
+("$ echo hi"):(1)
+("$ "):(0)
+("echo hi"):(0)
+
+// 1 when the string is a path to look up: no spaces, starts with a letter, ends in a slash or .md, .id, .sh.
+path_shaped(string token_text) {
+  int shaped = 0;
+  if (string_find(token_text, " ") < 0 && letter_first(token_text) == 1 && path_ending(token_text) == 1) {
+    shaped = 1;
+  }
+} return int shaped;
+("idc/tools/"):(1)
+("AGENTS.md"):(1)
+("idc/bin/idc"):(0)
+("@AGENTS.md"):(0)
+("a b/"):(0)
+(".md"):(0)

@@ -1,0 +1,36 @@
+// How many faults the paths and commands in the text of AGENTS.md have, line by line.
+lines_failures(string agents_text, string umbrella_root, string library_root) {
+  string[] line_list = string_split(agents_text, "\n");
+  int failure_total = 0;
+  for (int line_index = 0; line_index < len(line_list); line_index = line_index + 1) {
+    failure_total = failure_total + line_failures(line_list[line_index], line_index + 1, umbrella_root, library_root);
+  }
+} return int failure_total;
+("`$ true`\n", "/", "/"):(1)
+("`$ echo hi`\n`$ echo ho`\n", "/", "/"):(0)
+("no ticks here\n`nowhere/`\n", "/", "/"):(1)
+
+// How many faults the backticked strings of one line have; line_number is where it sits in AGENTS.md.
+line_failures(string line_text, int line_number, string umbrella_root, string library_root) {
+  string[] token_list = quoted_pieces(line_text);
+  int failure_total = 0;
+  for (int token_index = 0; token_index < len(token_list); token_index = token_index + 1) {
+    failure_total = failure_total + token_failures(token_list[token_index], line_number, umbrella_root, library_root);
+  }
+} return int failure_total;
+("plain", 1, "/", "/"):(0)
+("see `nowhere/` and `$ echo hi`", 7, "/", "/"):(1)
+("`$ false` and `$ true`", 2, "/", "/"):(2)
+
+// The strings between pairs of backticks on a line, in order; a backtick with no partner closes nothing.
+quoted_pieces(string line_text) {
+  string[] piece_list = string_split(line_text, "`");
+  string[] token_list = [];
+  for (int piece_index = 1; piece_index < len(piece_list) - 1; piece_index = piece_index + 2) {
+    push(token_list, piece_list[piece_index]);
+  }
+} return string[] token_list;
+("a `b` c `d e` f"):(["b", "d e"])
+("no ticks"):([])
+("odd `b` and `unclosed"):(["b"])
+(""):([])

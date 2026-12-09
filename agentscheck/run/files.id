@@ -1,0 +1,43 @@
+// How many faults the umbrella at umbrella_root has: CLAUDE.md, the size of AGENTS.md, then its paths and commands.
+agents_check(string umbrella_root, string library_root) {
+  string agents_text = fs_read_text(umbrella_root + "/AGENTS.md");
+  int failure_total = import_failures(umbrella_root) + size_failures(len(agents_text));
+  failure_total = failure_total + lines_failures(agents_text, umbrella_root, library_root);
+} chain (string umbrella_root, string library_root) {
+  if (failure_total == 0) {
+    print("agentscheck: ok");
+  }
+} return int failure_total;
+("test_assets/good", "test_assets/good"):(0)
+("test_assets/bad", "test_assets/bad"):(3)
+("test_assets/none", "test_assets/none"):(2)
+
+// 1 when CLAUDE.md under umbrella_root is anything but the import line "@AGENTS.md", else 0.
+import_failures(string umbrella_root) {
+  string import_text = string_trim(fs_read_text(umbrella_root + "/CLAUDE.md"));
+  int failure_total = 0;
+  if (import_text != "@AGENTS.md") {
+    print("CLAUDE.md: must contain only the line @AGENTS.md, found " + len(import_text) + " bytes: " + import_text);
+    failure_total = 1;
+  }
+} return int failure_total;
+("test_assets/good"):(0)
+("test_assets/bad"):(1)
+("test_assets/none"):(1)
+
+// 1 when AGENTS.md is missing (size 0) or its size in bytes is 10000 or more, else 0.
+size_failures(int agents_size) {
+  int failure_total = 0;
+  if (agents_size == 0) {
+    print("AGENTS.md: missing or empty");
+    failure_total = 1;
+  }
+  if (agents_size >= 10000) {
+    print("AGENTS.md: " + agents_size + " bytes, must stay under 10000 so a hook can inject it whole");
+    failure_total = 1;
+  }
+} return int failure_total;
+(9999):(0)
+(10000):(1)
+(0):(1)
+(50000):(1)

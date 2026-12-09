@@ -1,0 +1,29 @@
+actor sum_inbox(receiver(int) inbox, int expected) {
+  mut int total = 0;
+  for (mut int seen = 0; seen < expected; seen = seen + 1) {
+    int ready = chan_wait(inbox);
+    total = total + chan_take(inbox) * ready;
+  }
+} return int total;
+given mailbox_setup ((import mailbox), 2):(3)
+given mailbox_setup ((import mailbox), 1):(1)
+
+send_range(sender(int) outbox, int count) {
+  mut int sent = 0;
+  for (mut int value = 1; value <= count; value = value + 1) {
+    sent = sent + chan_send(outbox, value);
+  }
+} return int sent;
+given mailbox_setup ((import mailbox_sender), 2):(2)
+given mailbox_setup ((import mailbox_sender), 0):(0)
+
+parallel_sum(int count) {
+  receiver(int) inbox = chan_new(4);
+  sender(int) outbox = chan_sender(inbox);
+  int worker = spawn(sum_inbox, inbox, count);
+} chain (int count) {
+  int sent = send_range(outbox, count);
+  int total = actor_join(worker);
+} return int total;
+(4):(10)
+(10):(55)

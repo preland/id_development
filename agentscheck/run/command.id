@@ -1,0 +1,41 @@
+// How many faults one command of AGENTS.md has: run from umbrella_root, it must exit 0 with output.
+command_failures(string token_text, int line_number, string umbrella_root) {
+  int[] output_bytes = [];
+  string command_line = str_sub(token_text, 2, len(token_text) - 2);
+  int status_code = command_run(command_line, umbrella_root, output_bytes);
+} chain (string token_text, int line_number, string umbrella_root) {
+  int failure_total = command_verdict(token_text, line_number, status_code, len(output_bytes));
+} return int failure_total;
+("$ echo hi", 5, "/"):(0)
+("$ false", 5, "/"):(1)
+("$ true", 5, "/"):(1)
+("$ echo hi", 5, "/nowhere"):(1)
+
+// Runs the shell text command_line in umbrella_root, keeps its stdout in output_bytes, answers its exit status
+// (-2 when it ran past 15 seconds and was killed).
+command_run(string command_line, string umbrella_root, int[] output_bytes) {
+  int[] input_bytes = [];
+  int[] error_bytes = [];
+  string argument_text = "sh\n-c\ncd '" + umbrella_root + "' && " + command_line + "\n";
+} chain (string command_line, string umbrella_root, int[] output_bytes) {
+  int status_code = exec_run(argument_text, 0, 0, input_bytes, output_bytes, error_bytes, 15000);
+} return int status_code;
+("echo hi", "/", []):(0)
+("exit 3", "/", []):(3)
+
+// 1 and a printed line when a command's status is not 0 or it printed nothing, else 0.
+command_verdict(string token_text, int line_number, int status_code, int output_size) {
+  int failure_total = 0;
+  if (status_code != 0) {
+    print("AGENTS.md:" + line_number + ": command failed with exit status " + status_code + " (-2 is more than 15 s): " + token_text);
+    failure_total = 1;
+  }
+  if (status_code == 0 && output_size == 0) {
+    print("AGENTS.md:" + line_number + ": command printed nothing: " + token_text);
+    failure_total = 1;
+  }
+} return int failure_total;
+("$ x", 1, 0, 5):(0)
+("$ x", 1, 1, 5):(1)
+("$ x", 1, 0, 0):(1)
+("$ x", 1, -2, 0):(1)

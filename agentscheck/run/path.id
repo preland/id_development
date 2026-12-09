@@ -1,0 +1,23 @@
+// 1 and a printed line naming the path and the AGENTS.md line when the path does not exist, else 0.
+path_failures(string token_text, int line_number, string umbrella_root, string library_root) {
+  string full_path = path_resolve(token_text, umbrella_root, library_root);
+  int failure_total = 0;
+  if (fs_exists(full_path) == 0) {
+    print("AGENTS.md:" + line_number + ": path does not exist: " + token_text + " (looked for " + full_path + ")");
+    failure_total = 1;
+  }
+} return int failure_total;
+("nowhere/", 4, "/", "/"):(1)
+("tmp/", 4, "/", "/"):(0)
+("idstd/tmp/", 4, "/nowhere", "/"):(0)
+
+// Where a path of AGENTS.md lives: under library_root when it starts with idstd/, else under umbrella_root.
+path_resolve(string token_text, string umbrella_root, string library_root) {
+  string full_path = umbrella_root + "/" + token_text;
+  if (string_starts_with(token_text, "idstd/")) {
+    full_path = library_root + "/" + str_sub(token_text, 6, len(token_text) - 6);
+  }
+} return string full_path;
+("a/b.md", "/r", "/l"):("/r/a/b.md")
+("idstd/core/", "/r", "/l"):("/l/core/")
+("idstd/", "/r", "/l"):("/l/")
