@@ -30,23 +30,11 @@ gate_output(string gate_tree, string gate_name, int[] gate_rc) {
 } chain (string gate_tree, string gate_name, int[] gate_rc) {
   gate_rc[0] = 2;
   if (len(gate_cmd) > 0) {
-    gate_text = gate_capture(gate_argv_text, gate_rc);
+    gate_text = exec_out_within(gate_argv_text, gate_rc, 3000000);
   }
   if (gate_name == "mem") {
-    gate_text = gate_capture(gate_argv_text, gate_rc);
+    gate_text = exec_out_within(gate_argv_text, gate_rc, 3000000);
   }
 } return string gate_text;
 ("/nonexistent_gate_tree", "bogus", [0]):("unknown gate (known: core invalid leak free fix cases regen mem)")
 ("/nonexistent_gate_tree", "nope", [5]):("unknown gate (known: core invalid leak free fix cases regen mem)")
-// Runs argv (one argument per line) with both output streams already merged by the shell and answers its stdout;
-// the status goes to gate_rc[0]. The 50 minute allowance covers the slowest gate, free.
-gate_capture(string gate_argv_text, int[] gate_rc) {
-  int[] gate_in = [];
-  int[] gate_out = [];
-  int[] gate_err = [];
-} chain (string gate_argv_text, int[] gate_rc) {
-  gate_rc[0] = exec_run(gate_argv_text, 0, 0, gate_in, gate_out, gate_err, 3000000);
-  string gate_got = exec_text(gate_out);
-} return string gate_got;
-("sh\n-c\nprintf hi; exit 3\n", [0]):("hi")
-("sh\n-c\nprintf ab; echo c >&2\n", [0]):("ab")
