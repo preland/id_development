@@ -53,9 +53,16 @@ A program is a set of source files with the extension `.id`, read as bytes.
   with exactly two hex digits (E0108 otherwise), and a backslash with one to three
   octal digits. A string cannot hold a NUL byte, so `\0` and `\x00` are errors.
 - **Separators are required.** Every statement ends with `;`, and `,` separates
-  every parameter, argument, list element and case value. *Decided, not yet
-  implemented:* the compiler still accepts a simple statement without its `;`
-  and list elements without their `,`.
+  every parameter, argument, list element and case value. A missing one is
+  E0101, reported after parsing; `idc --fix` inserts it.
+
+<!-- ex: missing-semicolon rejects E0101 -->
+```id
+main(int argc, string[] argv) {
+  int x = 1
+  print(x);
+} return int 0;
+```
 
 <!-- ex: lexical -->
 ```id
