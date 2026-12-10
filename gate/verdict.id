@@ -1,0 +1,46 @@
+// What a gate's output means: pass or fail, the one-line summary, and where the full log goes.
+
+// 1 when the gate passed: exit status 0, and for mem a peak resident size under 710 MB.
+gate_ok(string gate_name, int gate_status, string gate_text) {
+  int gate_good = 0;
+  int gate_kb = gate_peak(gate_text);
+  if (gate_status == 0) {
+    gate_good = 1;
+  }
+} chain (string gate_name, int gate_status, string gate_text) {
+  if (gate_name == "mem") {
+    gate_good = gate_good * gate_fits(gate_kb);
+  }
+} return int gate_good;
+("core", 0, ""):(1)
+("core", 1, "x"):(0)
+("mem", 0, "Maximum resident set size (kbytes): 700000\n"):(1)
+("mem", 0, "Maximum resident set size (kbytes): 800000\n"):(0)
+("mem", 0, "nothing"):(0)
+
+// 1 when a peak of gate_kb kilobytes is known and under 710 MB.
+gate_fits(int gate_kb) {
+  int gate_yes = 0;
+  if (gate_kb > 0 && gate_kb < 727040) {
+    gate_yes = 1;
+  }
+} return int gate_yes;
+(727039):(1)
+(727040):(0)
+(-1):(0)
+
+// The summary printed after the status: peak size for mem, else the gate's own count line, else its last non-empty line.
+gate_summary(string gate_name, string gate_text) {
+  int gate_kb = gate_peak(gate_text);
+  string gate_note = gate_pick(gate_text);
+  if (gate_name == "mem") {
+    gate_note = "peak " + gate_kb / 1024 + " MB";
+  }
+} chain (string gate_name, string gate_text) {
+  if (gate_name == "mem" && gate_kb < 0) {
+    gate_note = "no peak found";
+  }
+} return string gate_note;
+("core", "a\n12 passed, 1 failed\nb\n"):("12 passed, 1 failed")
+("mem", "x\n\tMaximum resident set size (kbytes): 614400\ny\n"):("peak 600 MB")
+("mem", "oops"):("no peak found")

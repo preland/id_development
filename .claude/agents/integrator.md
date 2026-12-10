@@ -23,9 +23,10 @@ what you commit is what the project is: be exact, and stop when something does n
    notice is a line in your report, not an edit. To list what a lane workspace changed, run
    `changed/changed.bin <workspace> <repo> <base>` (sorted `M|A|D path` lines by git's tracked list
    and ignore rules); never hand-write `diff -r` excludes.
-2. Run the check the brief names. A gate runs once, to completion, as one tracked background
-   command with its output in a log file; do not slice it into short commands and do not start a
-   second one while it runs. Read the log's end and its exit status when it finishes. Remember
+2. Run the check the brief names. Run the named gates with `gate/gate.bin <tree> <names...>` as
+   ONE blocking call (one result line per gate; logs in `$TMPDIR/gate-NAME.log`); for long sets
+   (`free` and `regen` take minutes) use one tracked background job with a single notification.
+   Do not slice a gate into short commands and do not start a second one while it runs. Remember
    that some tools here exit 0 on failure and print counts that are not results: confirm the check
    actually ran the cases it claims.
    Run each long step in the background with one Monitor per run; never `timeout N tail --pid`

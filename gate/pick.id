@@ -1,0 +1,49 @@
+// Reading a gate's output: the count line it printed itself, the last non-empty line, and time(1)'s peak size.
+
+// The last line that looks like a count ("N passed, M failed" from conform and fix, "N cases (" from casework), else
+// the last non-empty line, else "".
+gate_pick(string gate_text) {
+  string[] gate_lines = string_split(gate_text, "\n");
+  string[] gate_seen = ["", ""];
+  for (int gate_i = 0; gate_i < len(gate_lines); gate_i = gate_i + 1) {
+    gate_mark_line(gate_seen,gate_lines[gate_i]);
+  }
+} chain (string gate_text) {
+  if (len(gate_seen[1]) > 0) {
+    gate_seen[0] = gate_seen[1] + "";
+  }
+  string gate_chosen = gate_seen[0] + "";
+} return string gate_chosen;
+("a\n\nb\n"):("b")
+("x\n3 passed, 0 failed, 2 gaps\ny\n"):("3 passed, 0 failed, 2 gaps")
+("casework: ok -- 5 cases (0 run)\n\n"):("casework: ok -- 5 cases (0 run)")
+(""):("")
+
+// Records line as the last non-empty line in gate_seen[0], and as the last count line in gate_seen[1].
+gate_mark_line(string[] gate_seen, string gate_line) {
+  if (len(string_trim(gate_line)) > 0) {
+    gate_seen[0] = gate_line + "";
+  }
+  if (string_find(gate_line, " passed, ") >= 0 || string_find(gate_line, " cases (") >= 0) {
+    gate_seen[1] = gate_line + "";
+  }
+} return void;
+(["", ""], "hi"):(["hi", ""], "hi")
+(["a", "b"], "7 passed, 1 failed"):(["7 passed, 1 failed", "7 passed, 1 failed"], "7 passed, 1 failed")
+(["a", ""], ""):(["a", ""], "")
+
+// The peak resident size in kilobytes from a time -v report, or -1 when the report has none.
+gate_peak(string gate_text) {
+  string gate_mark = "Maximum resident set size (kbytes): ";
+  int gate_at = string_find(gate_text, gate_mark);
+  int[] gate_num = [-1];
+} chain (string gate_text) {
+  if (gate_at >= 0) {
+    string gate_tail = str_sub(gate_text, gate_at + len(gate_mark), len(gate_text) - gate_at - len(gate_mark));
+    string gate_digits = string_split(gate_tail, "\n")[0];
+    int gate_parsed = string_parse_integer(gate_digits, gate_num);
+  }
+  int gate_value = gate_num[0];
+} return int gate_value;
+("a\n\tMaximum resident set size (kbytes): 1234\nb"):(1234)
+("none"):(-1)

@@ -1,0 +1,25 @@
+// gate: runs the named integration gates in order against one idc tree, blocks until each is done, and prints one
+// result line per gate: NAME ok|FAIL rc=N secs=S summary. Integrators used to run the gates in the background and poll
+// their logs 22-31 times each; this answers with a few short lines instead. Full output of each gate goes to
+// $TMPDIR/gate-NAME.log. Exit status 0 only when every gate passed.
+main(int argc, string[] argv) {
+  int gate_status = 2;
+  if (argc >= 3) {
+    gate_status = gate_all(argv);
+  }
+  if (argc < 3) {
+    eprint("usage: gate TREE NAME...   (NAME: core invalid leak free fix cases regen mem)");
+  }
+} return int gate_status;
+(1, ["gate"]):(2) then eprints:("usage: gate TREE NAME...   (NAME: core invalid leak free fix cases regen mem)\n")
+(3, ["gate", "/nonexistent_gate_tree", "bogus"]):(1) then prints:("bogus FAIL rc=2 secs=0 unknown gate (known: core invalid leak free fix cases regen mem)\n")
+
+// Runs every gate named from argument 2 on, even after a failure, and counts the failures.
+gate_all(string[] gate_av) {
+  int gate_bad = 0;
+  for (int gate_i = 2; gate_i < len(gate_av); gate_i = gate_i + 1) {
+    gate_bad = gate_bad + gate_one(gate_av[1], gate_av[gate_i]);
+  }
+} return int gate_bad;
+(["gate", "/nonexistent_gate_tree", "bogus"]):(1) then prints:("bogus FAIL rc=2 secs=0 unknown gate (known: core invalid leak free fix cases regen mem)\n")
+(["gate", "/nonexistent_gate_tree", "bogus", "nope"]):(2) then prints:("bogus FAIL rc=2 secs=0 unknown gate (known: core invalid leak free fix cases regen mem)\nnope FAIL rc=2 secs=0 unknown gate (known: core invalid leak free fix cases regen mem)\n")

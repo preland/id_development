@@ -1,0 +1,33 @@
+// The built-in gate table: one fixed shell command per gate name, run with the tree as its working directory.
+// Every command ends in 2>&1 so the log holds both streams; IDC_MEM_LIMIT is unset except for regen, which needs 0.
+// mem prints only the time(1) report, whose peak resident size is what the gate judges.
+gate_script(string gate_name) {
+  string gate_rows = "core|env -u IDC_MEM_LIMIT tests/run.sh core core_parse diagnostics 2>&1\ninvalid|env -u IDC_MEM_LIMIT tests/invalid.sh 2>&1\nleak|env -u IDC_MEM_LIMIT tests/conform.sh leak 2>&1\nfree|env -u IDC_MEM_LIMIT tests/conform.sh free 2>&1\nfix|env -u IDC_MEM_LIMIT tests/fix.sh 2>&1\ncases|env -u IDC_MEM_LIMIT tools/casework.sh verify compiler/parse 2>&1\nregen|env IDC_MEM_LIMIT=0 IDC_CASE_MAX_AGE_DAYS=0 tools/regen_bootstrap.sh 2>&1\nmem|env -u IDC_MEM_LIMIT IDC_NO_CACHE=1 /run/current-system/sw/bin/time -v bin/idc ../demos/hello --calls 2>&1 >/dev/null";
+  string gate_cmd = gate_find(gate_rows, gate_name);
+} return string gate_cmd;
+("cases"):("env -u IDC_MEM_LIMIT tools/casework.sh verify compiler/parse 2>&1")
+("regen"):("env IDC_MEM_LIMIT=0 IDC_CASE_MAX_AGE_DAYS=0 tools/regen_bootstrap.sh 2>&1")
+("bogus"):("")
+
+// The text after "NAME|" on the row that starts with it, or "" when no row does.
+gate_find(string gate_text, string gate_name) {
+  string[] gate_lines = string_split(gate_text, "\n");
+  string gate_key = gate_name + "|";
+  mut string gate_found = "";
+} chain (string gate_text, string gate_name) {
+  for (int gate_i = 0; gate_i < len(gate_lines); gate_i = gate_i + 1) {
+    if (string_starts_with(gate_lines[gate_i], gate_key) == 1) {
+      gate_found = string_strip_prefix(gate_lines[gate_i], gate_key);
+    }
+  }
+} return string gate_found;
+("a|x\nb|y c", "b"):("y c")
+("a|x\nb|y", "c"):("")
+("a|x\nab|y", "a"):("x")
+
+// The argv text for exec_run: sh runs the table command with cwd TREE (passed as $1 so no quoting is needed).
+gate_argv(string gate_tree, string gate_cmd) {
+  string gate_line = "sh\n-c\ncd \"$1\" && " + gate_cmd + "\nsh\n" + gate_tree + "\n";
+} return string gate_line;
+("/t", "echo hi"):("sh\n-c\ncd \"$1\" && echo hi\nsh\n/t\n")
+("", "x"):("sh\n-c\ncd \"$1\" && x\nsh\n\n")

@@ -1,0 +1,52 @@
+// Runs one gate end to end: executes its command, saves the whole output to the log, and prints the one result line.
+// Answers 0 for a pass and 1 for a failure so gate_all can count failures.
+gate_one(string gate_tree, string gate_name) {
+  int gate_t0 = ticks();
+  int[] gate_rc = [0];
+  string gate_text = gate_output(gate_tree, gate_name, gate_rc);
+} chain (string gate_tree, string gate_name) {
+  string gate_path = gate_log_path(environment_text("TMPDIR"), gate_name);
+  int gate_logged = fs_write_text(gate_path, gate_text);
+  int gate_good = gate_ok(gate_name, gate_rc[0], gate_text);
+} chain (string gate_tree, string gate_name) {
+  string gate_word = "FAIL";
+  string gate_note = gate_summary(gate_name, gate_text);
+  if (gate_good == 1) {
+    gate_word = "ok";
+  }
+} chain (string gate_tree, string gate_name) {
+  print(gate_name + " " + gate_word + " rc=" + gate_rc[0] + " secs=" + (ticks() - gate_t0) / 1000 + " " + gate_note);
+  int gate_failed = 1 - gate_good;
+} return int gate_failed;
+("/nonexistent_gate_tree", "bogus"):(1) then prints:("bogus FAIL rc=2 secs=0 unknown gate (known: core invalid leak free fix cases regen mem)\n")
+("/nonexistent_gate_tree", "nope"):(1) then prints:("nope FAIL rc=2 secs=0 unknown gate (known: core invalid leak free fix cases regen mem)\n")
+
+// The gate's whole output with its exit status in gate_rc[0]. mem runs twice and answers the second run, because the
+// first one only warms the file cache. An unknown name answers a message and status 2 without running anything.
+gate_output(string gate_tree, string gate_name, int[] gate_rc) {
+  string gate_cmd = gate_script(gate_name);
+  string gate_argv_text = gate_argv(gate_tree, gate_cmd);
+  mut string gate_text = "unknown gate (known: core invalid leak free fix cases regen mem)";
+} chain (string gate_tree, string gate_name, int[] gate_rc) {
+  gate_rc[0] = 2;
+  if (len(gate_cmd) > 0) {
+    gate_text = gate_capture(gate_argv_text, gate_rc);
+  }
+  if (gate_name == "mem") {
+    gate_text = gate_capture(gate_argv_text, gate_rc);
+  }
+} return string gate_text;
+("/nonexistent_gate_tree", "bogus", [0]):("unknown gate (known: core invalid leak free fix cases regen mem)")
+("/nonexistent_gate_tree", "nope", [5]):("unknown gate (known: core invalid leak free fix cases regen mem)")
+// Runs argv (one argument per line) with both output streams already merged by the shell and answers its stdout;
+// the status goes to gate_rc[0]. The 50 minute allowance covers the slowest gate, free.
+gate_capture(string gate_argv_text, int[] gate_rc) {
+  int[] gate_in = [];
+  int[] gate_out = [];
+  int[] gate_err = [];
+} chain (string gate_argv_text, int[] gate_rc) {
+  gate_rc[0] = exec_run(gate_argv_text, 0, 0, gate_in, gate_out, gate_err, 3000000);
+  string gate_got = exec_text(gate_out);
+} return string gate_got;
+("sh\n-c\nprintf hi; exit 3\n", [0]):("hi")
+("sh\n-c\nprintf ab; echo c >&2\n", [0]):("ab")
