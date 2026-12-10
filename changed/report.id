@@ -1,0 +1,42 @@
+// Prints the events in order: D for a tracked path gone, M for a tracked path whose hash differs, A for a new path
+// that git does not ignore. chg_cursor holds the next hash and the next ignored path to consume.
+chg_report(string[] chg_event_paths, string[] chg_event_kinds, string[] chg_event_shas, string[] chg_hashes, string[] chg_ignored) {
+  int[] chg_cursor = [0, 0];
+  for (int chg_i = 0; chg_i < len(chg_event_paths); chg_i = chg_i + 1) {
+    chg_event(chg_event_paths[chg_i], chg_event_kinds[chg_i], chg_event_shas[chg_i], chg_hashes, chg_ignored, chg_cursor);
+  }
+} return void;
+(["a", "b", "c", "d"], ["B", "B", "D", "N"], ["1", "2", "3", ""], ["1", "9", ""], [""]):(["a", "b", "c", "d"], ["B", "B", "D", "N"], ["1", "2", "3", ""], ["1", "9", ""], [""]) then prints:("M b\nD c\nA d\n")
+([], [], [], [], []):([], [], [], [], []) then prints:("")
+
+// One event.
+chg_event(string chg_path, string chg_kind, string chg_sha, string[] chg_hashes, string[] chg_ignored, int[] chg_cursor) {
+  if (chg_kind == "D") {
+    print("D " + chg_path);
+  }
+  if (chg_kind == "B") {
+    chg_both(chg_path, chg_sha, chg_hashes, chg_cursor);
+  }
+  if (chg_kind == "N") {
+    chg_added(chg_path, chg_ignored, chg_cursor);
+  }
+} return void;
+("p", "D", "", [], [], [0, 0]):() then prints:("D p\n")
+("p", "B", "1", ["1"], [], [0, 0]):("p", "B", "1", ["1"], [], [1, 0]) then prints:("")
+("p", "N", "", [], [], [0, 0]):() then prints:("A p\n")
+
+// A path in both: M when the workspace hash is not the tracked blob id; always consumes one hash.
+chg_both(string chg_path, string chg_sha, string[] chg_hashes, int[] chg_cursor) {
+  string chg_have = "";
+  if (chg_cursor[0] < len(chg_hashes)) {
+    chg_have = chg_hashes[chg_cursor[0]];
+  }
+  chg_cursor[0] = chg_cursor[0] + 1;
+} chain (string chg_path, string chg_sha, string[] chg_hashes, int[] chg_cursor) {
+  if (chg_have != chg_sha) {
+    print("M " + chg_path);
+  }
+} return void;
+("p", "1", ["2"], [0, 0]):("p", "1", ["2"], [1, 0]) then prints:("M p\n")
+("p", "1", ["1"], [0, 0]):("p", "1", ["1"], [1, 0]) then prints:("")
+("p", "1", [], [0, 0]):("p", "1", [], [1, 0]) then prints:("M p\n")

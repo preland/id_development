@@ -1,0 +1,54 @@
+// Walks the tracked list and the workspace listing together, both sorted alike, and records one event per path in
+// order: B (in both: compare content later), D (tracked only) or N (workspace only: new unless ignored).
+chg_merge(string[] chg_tracked_paths, string[] chg_tracked_shas, string[] chg_walked, string[] chg_event_paths, string[] chg_event_kinds, string[] chg_event_shas) {
+  int[] chg_cursor = [0, 0];
+  while (chg_cursor[0] < len(chg_tracked_paths) || chg_cursor[1] < len(chg_walked)) {
+    chg_step(chg_tracked_paths, chg_tracked_shas, chg_walked, chg_event_paths, chg_event_kinds, chg_event_shas, chg_cursor);
+  }
+} return void;
+(["a", "b"], ["1", "2"], ["a", "c"], [], [], []):(["a", "b"], ["1", "2"], ["a", "c"], ["a", "b", "c"], ["B", "D", "N"], ["1", "2", ""])
+([], [], [], [], [], []):([], [], [], [], [], [])
+([], [], ["x"], [], [], []):([], [], ["x"], ["x"], ["N"], [""])
+
+// One event: the smaller of the two heads, or both when equal.
+chg_step(string[] chg_tracked_paths, string[] chg_tracked_shas, string[] chg_walked, string[] chg_event_paths, string[] chg_event_kinds, string[] chg_event_shas, int[] chg_cursor) {
+  int chg_order = chg_choose(chg_tracked_paths, chg_walked, chg_cursor);
+  int chg_left = chg_cursor[0];
+  int chg_right = chg_cursor[1];
+} chain (string[] chg_tracked_paths, string[] chg_tracked_shas, string[] chg_walked, string[] chg_event_paths, string[] chg_event_kinds, string[] chg_event_shas, int[] chg_cursor) {
+  if (chg_order < 0) {
+    chg_emit(chg_event_paths, chg_event_kinds, chg_event_shas, chg_tracked_paths[chg_left], "D", chg_tracked_shas[chg_left]);
+    chg_cursor[0] = chg_cursor[0] + 1;
+  }
+  if (chg_order == 0) {
+    chg_emit(chg_event_paths, chg_event_kinds, chg_event_shas, chg_tracked_paths[chg_left], "B", chg_tracked_shas[chg_left]);
+    chg_cursor[0] = chg_cursor[0] + 1;
+    chg_cursor[1] = chg_cursor[1] + 1;
+  }
+  if (chg_order > 0) {
+    chg_emit(chg_event_paths, chg_event_kinds, chg_event_shas, chg_walked[chg_right], "N", "");
+    chg_cursor[1] = chg_cursor[1] + 1;
+  }
+} return void;
+(["a"], ["1"], ["b"], [], [], [], [0, 0]):(["a"], ["1"], ["b"], ["a"], ["D"], ["1"], [1, 0])
+(["a"], ["1"], ["a"], [], [], [], [0, 0]):(["a"], ["1"], ["a"], ["a"], ["B"], ["1"], [1, 1])
+([], [], ["a"], [], [], [], [0, 0]):([], [], ["a"], ["a"], ["N"], [""], [0, 1])
+
+// -1 when the tracked head comes first or the workspace is used up, 0 when the heads are the same path, 1 otherwise.
+chg_choose(string[] chg_tracked_paths, string[] chg_walked, int[] chg_cursor) {
+  int chg_order = 1;
+  int chg_left = chg_cursor[0] < len(chg_tracked_paths);
+  int chg_right = chg_cursor[1] < len(chg_walked);
+} chain (string[] chg_tracked_paths, string[] chg_walked, int[] chg_cursor) {
+  if (chg_left == 1 && chg_right == 1) {
+    chg_order = string_compare(chg_tracked_paths[chg_cursor[0]], chg_walked[chg_cursor[1]]);
+  }
+  if (chg_left == 1 && chg_right == 0) {
+    chg_order = 0 - 1;
+  }
+} return int chg_order;
+(["a"], ["b"], [0, 0]):(-1)
+(["b"], ["a"], [0, 0]):(1)
+(["a"], ["a"], [0, 0]):(0)
+(["a"], [], [0, 0]):(-1)
+([], ["a"], [0, 0]):(1)

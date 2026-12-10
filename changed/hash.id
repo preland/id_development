@@ -1,0 +1,38 @@
+// What git answers for the events of one kind, in event order, asking CHUNK paths per git run: a run fed more than a
+// pipe holds while its answer is unread would stall, so no run gets the whole list. git hash-object gives the blob id
+// of each B path, git check-ignore the N paths its rules drop.
+chg_ask(string chg_argv, string[] chg_event_paths, string[] chg_event_kinds, string chg_kind) {
+  string[] chg_answer = [];
+  for (int chg_start = 0; chg_start < len(chg_event_paths); chg_start = chg_start + 200) {
+    chg_ask_chunk(chg_argv, chg_event_paths, chg_event_kinds, chg_kind, chg_start, chg_answer);
+  }
+} return string[] chg_answer;
+("sh\n-c\ncat\n", ["a", "b", "c"], ["B", "D", "B"], "B"):(["a", "c"])
+("sh\n-c\ncat\n", ["a"], ["N"], "B"):([])
+
+// One run of git over the events from chg_start for at most 200 of them; its non-empty answer lines join chg_answer.
+chg_ask_chunk(string chg_argv, string[] chg_event_paths, string[] chg_event_kinds, string chg_kind, int chg_start, string[] chg_answer) {
+  string[] chg_picked = [];
+  int chg_stop = chg_start + 200;
+  for (int chg_i = chg_start; chg_i < chg_stop && chg_i < len(chg_event_paths); chg_i = chg_i + 1) {
+    chg_pick_one(chg_picked, chg_event_paths[chg_i], chg_event_kinds[chg_i], chg_kind);
+  }
+} chain (string chg_argv, string[] chg_event_paths, string[] chg_event_kinds, string chg_kind, int chg_start, string[] chg_answer) {
+  string chg_input = string_join(chg_picked, "\n") + "\n";
+  string[] chg_lines_got = chg_lines(chg_argv, chg_input);
+  chg_ask_more(chg_answer, chg_lines_got, len(chg_picked));
+} return void;
+("sh\n-c\ncat\n", ["a", "b"], ["B", "B"], "B", 0, []):("sh\n-c\ncat\n", ["a", "b"], ["B", "B"], "B", 0, ["a", "b"])
+("sh\n-c\ncat\n", ["a", "b"], ["D", "D"], "B", 0, []):("sh\n-c\ncat\n", ["a", "b"], ["D", "D"], "B", 0, [])
+
+// Appends the first chg_count lines of chg_got to chg_answer (git's output ends with an empty line after the last).
+chg_ask_more(string[] chg_answer, string[] chg_got, int chg_count) {
+  for (int chg_j = 0; chg_j < chg_count && chg_j < len(chg_got); chg_j = chg_j + 1) {
+    if (len(chg_got[chg_j]) > 0) {
+      push(chg_answer, chg_got[chg_j]);
+    }
+  }
+} return void;
+([], ["a", "b", ""], 2):(["a", "b"], ["a", "b", ""], 2)
+([], ["a", "", "b"], 3):(["a", "b"], ["a", "", "b"], 3)
+([], ["a", ""], 0):([], ["a", ""], 0)

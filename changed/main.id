@@ -1,0 +1,36 @@
+// changed: lists what a lane workspace changed against its base commit, one line per path, sorted: M path (differs
+// from BASE), A path (new, and not ignored by REPO's ignore rules), D path (in BASE, missing in the workspace).
+// Git decides what exists (ls-tree) and what is ignored (check-ignore), so no exclude pattern can hide a directory.
+// Replaces hand-written diff -r with excludes, where an exclude of "build" once hid compiler/parse/back/ir/build/.
+main(int argc, string[] argv) {
+  if (argc == 4) {
+    chg_run(argv[1], argv[2], argv[3]);
+  }
+  if (argc != 4) {
+    print("usage: changed WORKSPACE REPO BASE");
+  }
+} return int 0;
+(1, ["changed"]):(0) then prints:("usage: changed WORKSPACE REPO BASE\n")
+(3, ["changed", "a", "b"]):(0) then prints:("usage: changed WORKSPACE REPO BASE\n")
+(4, ["changed", "/nonexistent_chg_ws", "/nonexistent_chg_repo", "HEAD"]):(0) then prints:("")
+
+// Gathers the tracked list, the workspace listing, merges them into events, then asks git for hashes and ignores.
+chg_run(string chg_workspace, string chg_repo, string chg_base) {
+  string[] chg_tracked_paths = [];
+  string[] chg_tracked_shas = [];
+  string[] chg_walked = [];
+} chain (string chg_workspace, string chg_repo, string chg_base) {
+  chg_tracked(chg_repo, chg_base, chg_tracked_paths, chg_tracked_shas);
+  chg_walk(chg_workspace + "/", "", chg_walked);
+  string[] chg_event_paths = [];
+} chain (string chg_workspace, string chg_repo, string chg_base) {
+  string[] chg_event_kinds = [];
+  string[] chg_event_shas = [];
+  chg_merge(chg_tracked_paths, chg_tracked_shas, chg_walked, chg_event_paths, chg_event_kinds, chg_event_shas);
+} chain (string chg_workspace, string chg_repo, string chg_base) {
+  string[] chg_hashes = chg_ask("git\n-C\n" + chg_workspace + "\nhash-object\n--no-filters\n--stdin-paths\n", chg_event_paths, chg_event_kinds, "B");
+  string[] chg_ignored = chg_ask("git\n-c\ncore.quotepath=off\n-C\n" + chg_repo + "\ncheck-ignore\n--no-index\n--stdin\n", chg_event_paths, chg_event_kinds, "N");
+  chg_report(chg_event_paths, chg_event_kinds, chg_event_shas, chg_hashes, chg_ignored);
+} return void;
+("/nonexistent_chg_ws", "/nonexistent_chg_repo", "HEAD"):() then prints:("")
+("test_assets/none", "/nonexistent_chg_repo", "HEAD"):() then prints:("")

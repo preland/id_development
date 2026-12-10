@@ -1,0 +1,26 @@
+// What BASE holds: the paths and blob ids from git ls-tree, in git's own order (bytewise on the full path).
+chg_tracked(string chg_repo, string chg_base, string[] chg_tracked_paths, string[] chg_tracked_shas) {
+  int[] chg_status = [0];
+  string chg_text = exec_out("git\n-c\ncore.quotepath=off\n-C\n" + chg_repo + "\nls-tree\n-r\n" + chg_base + "\n", chg_status);
+  string[] chg_split = string_split(chg_text, "\n");
+} chain (string chg_repo, string chg_base, string[] chg_tracked_paths, string[] chg_tracked_shas) {
+  for (int chg_i = 0; chg_i < len(chg_split); chg_i = chg_i + 1) {
+    chg_tracked_line(chg_tracked_paths, chg_tracked_shas, chg_split[chg_i]);
+  }
+} return void;
+("/nonexistent_chg_repo", "HEAD", [], []):("/nonexistent_chg_repo", "HEAD", [], [])
+("/nonexistent_chg_repo", "e5ae6930", ["x"], ["y"]):("/nonexistent_chg_repo", "e5ae6930", ["x"], ["y"])
+
+// One ls-tree line "MODE blob SHA<TAB>PATH"; anything else (a submodule, a blank line) is skipped.
+chg_tracked_line(string[] chg_tracked_paths, string[] chg_tracked_shas, string chg_line) {
+  int chg_tab = string_find(chg_line, "\t");
+  int chg_blob = character_code_at(chg_line, 7) == 98;
+  if (chg_tab > 0 && chg_blob == 1) {
+    int chg_rest = len(chg_line) - chg_tab - 1;
+    push(chg_tracked_shas, str_sub(chg_line, 12, 40));
+    push(chg_tracked_paths, str_sub(chg_line, chg_tab + 1, chg_rest));
+  }
+} return void;
+([], [], "100644 blob 0123456789012345678901234567890123456789\ta/b c.id"):(["a/b c.id"], ["0123456789012345678901234567890123456789"])
+([], [], "160000 commit 0123456789012345678901234567890123456789\tsub"):([], [])
+([], [], ""):([], [])

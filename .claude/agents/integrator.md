@@ -20,7 +20,9 @@ what you commit is what the project is: be exact, and stop when something does n
 # Landing a change
 
 1. Apply exactly the change you were given. Do not fix, tidy or extend it. A second problem you
-   notice is a line in your report, not an edit.
+   notice is a line in your report, not an edit. To list what a lane workspace changed, run
+   `changed/changed.bin <workspace> <repo> <base>` (sorted `M|A|D path` lines by git's tracked list
+   and ignore rules); never hand-write `diff -r` excludes.
 2. Run the check the brief names. A gate runs once, to completion, as one tracked background
    command with its output in a log file; do not slice it into short commands and do not start a
    second one while it runs. Read the log's end and its exit status when it finishes. Remember

@@ -1,0 +1,28 @@
+// Every file under chg_root + chg_relative, as a path relative to chg_root, in bytewise path order (directories are
+// sorted as name plus "/", so the depth-first order equals git's ls-tree order).
+chg_walk(string chg_root, string chg_relative, string[] chg_walked) {
+  string[] chg_names = exec_list_directory(chg_root + chg_relative);
+  chg_sort(chg_names);
+  for (int chg_i = 0; chg_i < len(chg_names); chg_i = chg_i + 1) {
+    chg_walk_one(chg_root, chg_relative, chg_names[chg_i], chg_walked);
+  }
+} return void;
+("test_assets/tree/", "", []):("test_assets/tree/", "", ["a.b", "a/x.txt", "a/y.txt", "b.txt"])
+("test_assets/tree/", "a/", ["z"]):("test_assets/tree/", "a/", ["z", "a/x.txt", "a/y.txt"])
+("test_assets/none/", "", []):("test_assets/none/", "", [])
+
+// One listing entry: a directory is walked, a file is recorded, the listing's empty last entry is dropped.
+chg_walk_one(string chg_root, string chg_relative, string chg_entry, string[] chg_walked) {
+  int chg_real = len(chg_entry) > 0;
+  int chg_directory = string_ends_with(chg_entry, "/");
+  if (chg_real == 1 && chg_directory == 1) {
+    chg_walk(chg_root, chg_relative + chg_entry, chg_walked);
+  }
+} chain (string chg_root, string chg_relative, string chg_entry, string[] chg_walked) {
+  if (chg_real == 1 && chg_directory == 0) {
+    push(chg_walked, chg_relative + chg_entry);
+  }
+} return void;
+("test_assets/tree/", "", "b.txt", []):("test_assets/tree/", "", "b.txt", ["b.txt"])
+("test_assets/tree/", "", "", []):("test_assets/tree/", "", "", [])
+("test_assets/tree/", "", "a/", []):("test_assets/tree/", "", "a/", ["a/x.txt", "a/y.txt"])

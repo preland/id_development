@@ -1,0 +1,15 @@
+// A path only the workspace has: skipped when it is the next path git reported ignored, printed as A otherwise.
+chg_added(string chg_path, string[] chg_ignored, int[] chg_cursor) {
+  int chg_hit = 0;
+  if (chg_cursor[1] < len(chg_ignored)) {
+    chg_hit = chg_ignored[chg_cursor[1]] == chg_path;
+  }
+  chg_cursor[1] = chg_cursor[1] + chg_hit;
+} chain (string chg_path, string[] chg_ignored, int[] chg_cursor) {
+  if (chg_hit == 0) {
+    print("A " + chg_path);
+  }
+} return void;
+("p", ["p"], [0, 0]):("p", ["p"], [0, 1]) then prints:("")
+("p", ["q"], [0, 0]):("p", ["q"], [0, 0]) then prints:("A p\n")
+("p", [], [0, 0]):("p", [], [0, 0]) then prints:("A p\n")
