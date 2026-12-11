@@ -649,6 +649,15 @@ compile error listing every function missing one. The C backend is temporary: it
 builds the bootstrap and is compared against the LLVM output. (decided
 2026-12-11: the platform layer must be readable and checked, not implicit.)
 
+*Decided, not yet implemented:* all platform bodies of one function share its
+test cases. Where a platform's expected output must differ, the case gives a
+per-platform expected value. Every such case is listed in a divergence list
+that the compiler can print, so the platform versions can be compared side by
+side and checked for congruence (same meaning, different platform detail).
+Cases for a platform the build machine cannot run are reported as not run,
+never as passed. (decided 2026-12-11: a divergence must be visible, and an
+unrun case must not look like a pass.)
+
 ## 6. Statements and limits
 
 | statement | actions |
@@ -787,6 +796,11 @@ case passes.
   conformance test for a compiler-output bug) that fails without the fix, so no
   bug occurs twice. (decided 2026-12-11: cases are the evidence that a function
   is finished.)
+  *Decided, not yet implemented:* a case's performance bound is a scaling
+  claim, big-O in a named input size. The runner checks it by running the
+  function at several input sizes and fitting the growth, so a case is a family
+  of inputs, not one point. Memory scaling and time scaling are both checked.
+  (decided 2026-12-11: one measured point proves nothing about growth.)
 - **At least two cases per function**, `main` included (E0501). A never
   function needs none.
 - **The form** is `(ARGUMENTS):(EXPECTED)`, each a tuple of literals (E0506). A
