@@ -34,7 +34,9 @@ A program is a set of source files with the extension `.id`, read as bytes.
   ISO/IEC, ITU-T or IEEE standard or an IETF RFC defines as the name of an
   algorithm, protocol or format, spelled as the standard's name lowercased with
   punctuation removed (E0311). *Decided, not yet implemented as a default:*
-  the compiler checks the rule only on request.
+  the compiler checks the rule only on request. A library-internal prefix must
+  also be a readable word, with `idstd` the one allowed exception (decided
+  2026-12-11: names are read, not decoded).
 - **Keywords** cannot be names (E0312): `int word float bool string bytes void
   true false if else while for loop break return never chain blank export import
   mut func pure struct native asm sender receiver given then prints eprints calls
@@ -185,6 +187,14 @@ fits_after_tab(string text) {
 
 Widths are promises: `int` is 32 bits on every target.
 
+A type is a meaning given to bits, and it determines how a value may be used.
+*Decided, not yet implemented:* every type, `bool`, `int`, `word` and `bytes`
+included, is decomposable to first principles: its representation and its
+operations are readable in `id`, down to the bits, and are not a compiler black
+box. A developer declares a new type the same way. The same holds for functions:
+nothing intrinsic is a black box. (decided 2026-12-11: determinability; the
+inconsistent behaviour of built-in types came from types not defined this way.)
+
 **One name, one type.** A variable name has one type across the whole program,
 every file and the standard library included (E0303). `count` cannot be an `int`
 in one function and a `string` in another.
@@ -234,7 +244,12 @@ widen_sum(int small, word big) {
 
 ### 3.2 Integers
 
-`int` and `word` arithmetic wraps modulo 2^32 and 2^64. `/` truncates toward
+`int` and `word` arithmetic wraps modulo 2^32 and 2^64. *Decided, not yet
+implemented:* plain integer arithmetic traps on overflow instead. Wrapping
+happens only in a dedicated wrapping integer type, and the wrapping is explicit
+and clear where it is written; converting the wrapping type to `int` is lossy
+(section 3.1). (decided 2026-12-11: wrapping is lossy and lossy operations must
+be named; it existed only for C parity.) `/` truncates toward
 zero and `%` takes the sign of the dividend. Division or remainder by zero
 traps, and so does `MIN / -1`. For a value of width W, a shift by a negative
 count traps, and a shift by W or more gives 0 (or -1 for `>>` of a negative
@@ -309,9 +324,11 @@ know. A change to what a result means changes its type, so every caller that
 relied on the old meaning stops compiling. *Decided, not yet implemented:*
 status types with named values.
 
-*Undecided:* whether a condition must be a `bool` and whether a `bool` may be
-used as a number. Today an `int` condition means "not zero", and `true` and
-`false` convert to `1` and `0`.
+*Decided, not yet implemented:* `bool` is its own type, defined in `id`
+(section 3). A condition must be a `bool`, and a `bool` becomes a number only
+through a readable function. (decided 2026-12-11: follows from types being
+defined from first principles.) Today an `int` condition means "not zero", and
+`true` and `false` convert to `1` and `0`.
 
 ### 3.5 Strings and bytes
 
@@ -448,9 +465,10 @@ program-wide variable, created when that function runs; it is read anywhere as
 `(import NAME)`. Reading an export before its function has run traps. An
 export that is changed is declared `export mut`, and an import that changes it
 says `(import mut NAME)`; a store through a plain import is E0655. *Decided, not
-yet implemented:* exports become read-only once start-up is over; constants
-stay. State that several threads change is a `shared(T)` value (section 11),
-not a mutable export.
+yet implemented:* mutable globals and mutable exports are not allowed: an export
+is immutable after initialisation, and `export mut` goes. (decided 2026-12-11: an
+importer cannot know a mutable import's incoming value or what changed it.)
+State that several threads change is a `shared(T)` value (section 11).
 
 <!-- ex: mutation -->
 ```id
@@ -623,6 +641,14 @@ written for a named platform. The compiler cannot see inside either, so what a
 not kept after the call), `keeps` (it is kept) and `fresh` (the result is a new
 block the caller owns). These promises are believed, not proved.
 
+*Decided, not yet implemented:* `native` and `asm` are the per-platform layer
+for the LLVM target. One function may have several bodies, all with the same
+name, each tagged with the platform triple or triples it serves; all bodies
+share the same test cases. Building for a platform that lacks a body is a
+compile error listing every function missing one. The C backend is temporary: it
+builds the bootstrap and is compared against the LLVM output. (decided
+2026-12-11: the platform layer must be readable and checked, not implicit.)
+
 ## 6. Statements and limits
 
 | statement | actions |
@@ -752,7 +778,17 @@ A function is finished when its cases pass. Cases follow the return clause, one
 per line, and are part of the function: the program does not build unless every
 case passes.
 
-- **At least two cases per function** (E0501). A never function needs none.
+- **Cases are examples for readers and evidence of behaviour**, on the model of
+  a programming-contest problem: inputs, expected output and a performance
+  bound. *Decided, not yet implemented:* the bound that matters is scaling
+  (big-O in a stated input size); absolute time and memory limits are sanity
+  limits that stop the runner from hanging. A case that would pass whatever the
+  function did is refused. Every runtime bug, once fixed, gets a case (a
+  conformance test for a compiler-output bug) that fails without the fix, so no
+  bug occurs twice. (decided 2026-12-11: cases are the evidence that a function
+  is finished.)
+- **At least two cases per function**, `main` included (E0501). A never
+  function needs none.
 - **The form** is `(ARGUMENTS):(EXPECTED)`, each a tuple of literals (E0506). A
   function value argument is written as the function's name. In a case only, a
   list may be written `[V; N]` (N copies of V) and lists may be joined with `+`.
@@ -827,7 +863,10 @@ two copies.
   and belongs in `conf.id` (E0403). A function that only forwards to another
   (E0406), or that is one operation on its inputs (E0408), is written at its
   call sites instead. An operation that cannot change its value (`x + 0`) is
-  E0409.
+  E0409. *Decided, not yet implemented:* a forwarder is still refused except
+  when what it adds is fixing an argument to a named constant from `conf.id`
+  (decided 2026-12-11: the constant's name carries the meaning, so it is not an
+  alias; a fixed choice is meaning, an alias is not).
 - *Decided, not yet implemented:* chain segments obey the same rule as
   functions: no segment may duplicate a function or another segment. Functions
   are compared with their chain markers removed, so where a function is split
@@ -873,7 +912,8 @@ newline_code() {
   of an empty list and flat-store access outside the store trap. No build of a
   program drops these checks.
 - **No undefined behaviour.** Every operation either has a defined result or
-  traps: overflow wraps, shifts are defined for every count, and evaluation
+  traps: overflow wraps (*decided, not yet implemented:* overflow traps, and
+  only the wrapping type wraps, section 3.2), shifts are defined for every count, and evaluation
   order is fixed.
 - **Every variable owns its value.** A value moves at its last use and is
   copied at any other use, so no two variables ever hold the same value. It is
@@ -900,7 +940,9 @@ have reached; a recoverable condition is a return value. Trap messages are part
 of the language.
 
 **Compile errors** are reported by class. `id` has no warnings: a program is
-accepted or refused.
+accepted or refused. *Decided, not yet implemented:* the compiler still emits
+warnings (for example a missing `mut`); they become errors in one migration.
+(decided 2026-12-11: a program is accepted or refused.)
 
 | class | what it covers |
 | --- | --- |
