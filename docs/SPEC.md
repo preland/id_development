@@ -961,6 +961,21 @@ proves into the source).
 - Removing a guess mark takes an explicit step by a person. The form of that
   step is not decided.
 
+**Proofs, unproved values, platform model** (decided 2026-12-11: proofs
+replace runtime checks).
+
+- An access the compiler proves safe carries no runtime check, so proved code
+  runs at C and Rust speed. A runtime check remains only where a fact depends on
+  outside input (file contents, arguments, results from the operating system),
+  and it is placed once, where that data enters the program.
+- Values from code the compiler cannot prove (raw memory, results of native and
+  asm code) have types distinct from the safe types, so an unproved value cannot
+  flow silently into safe code.
+- The behaviour of native and asm instructions is described by a per-platform
+  model file committed to the repository. The model is calibrated by running on
+  that platform, and the calibration result is the committed file. Proofs about
+  native and asm results use that model.
+
 ## 10. Errors
 
 **Traps.** A trap writes one line, `id: MESSAGE`, to standard error and ends the
