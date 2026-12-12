@@ -8,3 +8,18 @@ gate_log_path(string gate_tmp, string gate_name) {
 } return string gate_path;
 ("/var/t", "x"):("/var/t/gate-x.log")
 ("", "y"):("/tmp/gate-y.log")
+
+// Saves a gate's output at gate_path, first moving the log that was there to gate_path + ".1", because a rerun used to
+// overwrite the only record of a first-run failure. A missing or empty old log is not kept, so a first run never
+// clobbers an earlier .1 with nothing. Answers fs_write_text's result for the new log.
+gate_log_write(string gate_path, string gate_text) {
+  string gate_old = fs_read_text(gate_path);
+  int gate_kept = 0;
+  if (len(gate_old) > 0) {
+    gate_kept = fs_write_text(gate_path + ".1", gate_old);
+  }
+} chain (string gate_path, string gate_text) {
+  int gate_written = fs_write_text(gate_path, gate_text);
+} return int gate_written;
+("/nonexistent_gate_dir/gate-a.log", "x"):(-1)
+("/nonexistent_gate_dir/gate-b.log", ""):(-1)
