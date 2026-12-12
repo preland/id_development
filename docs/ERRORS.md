@@ -1279,9 +1279,13 @@ main(int argc, string[] argv) {
 
 A function whose whole body is one call to another function, passing its own
 parameters unchanged and in the same order and returning the result, adds a name
-to read and a call to follow and says nothing the target does not. Delete it and
-call the target at every site that called it; test cases the forwarder carried
-move onto the target. Not reported: `main`, a `native`, a function read as a
+to read and a call to follow and says nothing the target does not. The same
+holds when the call also fixes some arguments to values of its own: that is an
+error unless every fixed argument is an imported conf.id constant. Delete the
+forwarder and call the target at every site that called it, writing the fixed
+value at the call site; if the value is configuration, name it in conf.id and
+import it instead. Test cases the forwarder carried move onto the target. Not
+reported: `main`, a `native`, a function read as a
 function value somewhere in the program (it may exist to adapt to a `func(...)`
 type), and a function whose signature differs from its target's, which adapts
 rather than forwards.
