@@ -219,13 +219,15 @@ label_count(string count) {
 *Decided, not yet implemented:* a conversion that is lossless, so that it can
 be reversed without doubt, is implicit. A conversion that can lose information
 is explicit, written as a call whose name states the scheme used (rounding up or
-down, truncation, modulus, and so on).
+down, truncation, modulus, and so on). Narrowing a `word` to an `int` is such a
+named function, never implicit. (decided 2026-12-12: this resolves the conflict
+between "lossless implicit" and the compiler's word to int narrowing.)
 
 What the compiler does today: `int` widens to `word` implicitly, and mixing
 `int` and `word` in one operation widens to `word`. A declaration or assignment
-may narrow a `word` into an `int`, which wraps; an argument and a return clause
-may not narrow (an error without a code yet). Mixing an integer with a `float`
-widens to `float`.
+may still narrow a `word` into an `int`, which wraps; that is the behaviour the
+decision above removes. An argument and a return clause may not narrow (an error
+without a code yet). Mixing an integer with a `float` widens to `float`.
 
 *Undecided:* whether `int` to `float` is implicit, how signed and unsigned
 readings of one width convert, and what a conversion of NaN or of an
@@ -629,6 +631,13 @@ pure noisy_square(int value) {
 (0):(1) then prints:("0\n")
 ```
 
+**Effects.** *Decided, not yet implemented:* there is one effect set: writing an
+export, doing I/O, reading a clock or the store, calling a function value,
+trapping, allocating and running forever. Each marker (`pure`, `ct` and any
+later one) names a subset of that set that the function may use, and the
+compiler proves the function stays inside it. (decided 2026-12-12: one set, so
+markers cannot contradict each other.)
+
 **Constant-time functions.** In a function marked `ct`, every parameter is
 secret unless marked `public`. It may not branch on, index with, divide by, or
 shift by a secret, pass a secret where a public value is expected, and it calls
@@ -935,7 +944,9 @@ newline_code() {
   after using it, and frees an argument once its own variable is no longer
   used; a callee never frees its parameters. No syntax marks any of this,
   freeing never causes a use after free, and what is freed is the same on
-  every target. *Decided, not yet implemented:* today the compiler frees a
+  every target. Tooling shows ownership (`idc --lower` prints where each value
+  moves, is copied and is freed); the source never states it. (decided
+  2026-12-12.) *Decided, not yet implemented:* today the compiler frees a
   value it can prove unreachable at the end of the scope that made it, and
   keeps anything it cannot prove.
 - **The flat store.** `alloc(n)` reserves `n` bytes and returns a nonzero,
@@ -958,8 +969,22 @@ proves into the source).
   contract the compiler derived with no such choice carries no mark.
   Developer-written contracts carry no mark. The spelling of the mark is not
   decided.
-- Removing a guess mark takes an explicit step by a person. The form of that
-  step is not decided.
+- A guess can be accepted by hand. Accepting replaces the guess mark with the
+  name of who approved it, so the mark always shows who approved the contract.
+- A tool lists the unreviewed guesses, and a review tool accepts them.
+- An approval is signed (decided 2026-12-12). Signatures use SLH-DSA
+  (`idstd` `core/data/crypt/slhdsa`) and live in a side file next to the
+  source; the approver's name is in the source. The compiler refuses a name
+  whose signature is missing or invalid.
+- Each person generates their own key. Each project commits a trusted-keys
+  file, which by default holds only the committer's own key. A key is revoked
+  by a revoke message signed with that key; revocations live in the trusted-keys
+  file and take effect at the next build. The revoke message is produced when
+  the key is created and kept offline by its owner.
+- A sign-off notice is off by default. When on, the compiler injects it into
+  standard output, naming the individual or group who signed off.
+- Signatures and proof certificates are checked in the full gate; the edit loop
+  reuses their results by content hash.
 
 **Proofs, unproved values, platform model** (decided 2026-12-11: proofs
 replace runtime checks).
@@ -975,6 +1000,11 @@ replace runtime checks).
   model file committed to the repository. The model is calibrated by running on
   that platform, and the calibration result is the committed file. Proofs about
   native and asm results use that model.
+- Proofs are checked by a small checker written in `id`, not by outside solvers
+  (decided 2026-12-12).
+- Memory facts are reasoned about with typed views plus extent facts, combined by
+  separation logic inside the compiler. No new syntax is added for it (decided
+  2026-12-12).
 
 ## 10. Errors
 
@@ -987,8 +1017,9 @@ of the language.
 
 **Compile errors** are reported by class. `id` has no warnings: a program is
 accepted or refused. *Decided, not yet implemented:* the compiler still emits
-warnings (for example a missing `mut`); they become errors in one migration.
-(decided 2026-12-11: a program is accepted or refused.)
+warnings (for example a missing `mut`); each check becomes an error once its
+rule is current, and the `mut` check goes first. (decided 2026-12-11: a program
+is accepted or refused; 2026-12-12: per check, not one migration.)
 
 | class | what it covers |
 | --- | --- |
