@@ -944,6 +944,23 @@ newline_code() {
   for raw layouts; a struct is never one.
 - **Goal:** the control over memory that C gives, with the safety Rust gives.
 
+**Inferred contracts** (decided 2026-12-11: the compiler writes the facts it
+proves into the source).
+
+- `--fix` writes the facts the compiler proves, preconditions and store
+  invariants, into the source as contracts.
+- A store invariant is a fact about stored memory, for example that every next
+  pointer stored in an arena points into the arena. It is checked at every
+  place that writes that memory, and readers may then assume it. The compiler
+  may infer store invariants.
+- A guess mark is a visible mark on an inferred contract, present exactly when
+  the compiler picked one fact among several that would all prove the code. A
+  contract the compiler derived with no such choice carries no mark.
+  Developer-written contracts carry no mark. The spelling of the mark is not
+  decided.
+- Removing a guess mark takes an explicit step by a person. The form of that
+  step is not decided.
+
 ## 10. Errors
 
 **Traps.** A trap writes one line, `id: MESSAGE`, to standard error and ends the
